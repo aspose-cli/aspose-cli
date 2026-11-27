@@ -148,6 +148,36 @@ public sealed class WordsResourceTests
             OmissionMessages(convert));
     }
 
+    /// <summary>
+    /// The engine asks for a linked image of a DOCX with no address (WORDS-RESOURCE-EMPTY-URI): it
+    /// is named by the target the package writes and left out with no address from the engine,
+    /// whether a file of that name is beside the document or not.
+    /// </summary>
+    [Fact]
+    public void LinkedImage_IsLeftOutWithNoAddressFromTheEngine()
+    {
+        using var workspace = new TempWorkspace();
+        File.WriteAllBytes(workspace.File("beside.png"), ResourceHttpServer.Image);
+        var source = new Document();
+        var builder = new DocumentBuilder(source);
+        foreach (string target in new[] { "beside.png", "missing.png" })
+        {
+            var linked = new Shape(source, ShapeType.Image) { Width = 20, Height = 20, WrapType = WrapType.Inline };
+            linked.ImageData.SourceFullName = target;
+            builder.InsertNode(linked);
+        }
+
+        string input = workspace.File("linked.docx");
+        source.Save(input);
+
+        CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("linked.pdf")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.Equal(
+            ["2 resource(s) the document references were omitted: beside.png (no address from the engine), missing.png (no address from the engine)."],
+            OmissionMessages(convert));
+    }
+
     [Fact]
     public async Task SvgImageWithExternalReferences_IsRefusedAsAnImageValue()
     {

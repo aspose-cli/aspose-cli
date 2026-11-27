@@ -160,7 +160,7 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.False(loader.TryRead(null, out _, original: "linked.png"));
 
         Assert.Equal(
-            [("a b.png", "not found"), (Path.Combine("img", "sub.png"), "not found"), ("linked.png", "empty reference")],
+            [("a b.png", "not found"), (Path.Combine("img", "sub.png"), "not found"), ("linked.png", "no address from the engine")],
             loader.Omitted.Select(static item => (item.Reference, item.Reason)));
     }
 

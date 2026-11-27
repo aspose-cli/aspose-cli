@@ -262,7 +262,9 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         path = null;
         if (string.IsNullOrWhiteSpace(reference))
         {
-            return "empty reference";
+            // As Aspose.Words asks for a linked image (WORDS-RESOURCE-EMPTY-URI); another address
+            // the engine gives is not resolved in its place.
+            return "no address from the engine";
         }
         if (FilePaths.IsRemoteOrDevice(reference))
         {
