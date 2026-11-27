@@ -164,6 +164,75 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
             loader.Omitted.Select(static item => (item.Reference, item.Reason)));
     }
 
+    /// <summary>
+    /// A local resource outside the input folder is named by its full path, so two references that
+    /// share a file name are two resources, each with its reason; a share is named by its path too.
+    /// </summary>
+    [Fact]
+    public void Omitted_OutsideTheInputFolder_AreNamedByTheirFullPaths()
+    {
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.html");
+        File.WriteAllText(document, "document");
+        string elsewhere = Path.Combine(Path.GetDirectoryName(_root)!, "elsewhere", "x.png");
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        Assert.False(loader.TryRead("x.png", out _));
+        Assert.False(loader.TryRead(new Uri(elsewhere).AbsoluteUri, out _));
+        Assert.False(loader.TryRead("//example.invalid/proto.png", out _));
+
+        Assert.Equal(
+            new[] { (elsewhere, "outside the input folder"), (@"\\example.invalid\proto.png", "network address"), ("x.png", "not found") }
+                .OrderBy(static item => item.Item1, StringComparer.Ordinal),
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// A path rooted on no drive, such as /img/x.png, is named on the input folder's drive, where
+    /// the loader resolves it and judges it, whatever drive the process's current directory is on.
+    /// </summary>
+    [Fact]
+    public void Omitted_OnNoDrive_AreNamedOnTheInputFoldersDrive()
+    {
+        char drive = char.ToUpperInvariant(Environment.CurrentDirectory[0]) == 'Z' ? 'Y' : 'Z';
+        Assert.Equal($@"{drive}:\img\x.png", LocalDocumentResourceLoader.NameOf("/img/x.png", $@"{drive}:\in"));
+        Assert.Equal(Path.Combine("img", "x.png"), LocalDocumentResourceLoader.NameOf(@"\in\img\x.png", $@"{drive}:\in"));
+
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.html");
+        File.WriteAllText(document, "document");
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        Assert.False(loader.TryRead("/img/x.png", out _));
+
+        Assert.Equal(
+            [(Path.Combine(Path.GetPathRoot(_root)!, "img", "x.png"), "outside the input folder")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// Two resources outside the input folder whose full paths share their first 120 characters
+    /// are two: they are told apart by their whole names, and only the warning shortens them.
+    /// </summary>
+    [Fact]
+    public void Omitted_ThatShareALongPrefix_AreTwo()
+    {
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.html");
+        File.WriteAllText(document, "document");
+        string folder = Path.Combine(Path.GetDirectoryName(_root)!, new string('d', 120));
+        string region = Path.Combine(folder, "chart-revenue-by-region.png");
+        string product = Path.Combine(folder, "chart-revenue-by-product.png");
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        Assert.False(loader.TryRead(region, out _));
+        Assert.False(loader.TryRead(product, out _));
+
+        Assert.Equal([product, region], loader.Omitted.Select(static item => item.Reference));
+        string shown = $"{folder[..120]}... (outside the input folder)";
+        Assert.Equal($"2 resource(s) the document references were omitted: {shown}, {shown}.", Assert.IsType<Warning>(loader.Warning).Message);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root))

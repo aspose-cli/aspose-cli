@@ -41,9 +41,8 @@ public sealed class NetworkGateTests
                 Warning warning = Assert.IsType<Warning>(NetworkGate.Warning);
                 Assert.Equal(WarningCodes.RemoteResourcesBlocked, warning.Code);
                 Assert.Contains(ftp.GetLeftPart(UriPartial.Path), warning.Message, StringComparison.Ordinal);
-                // A file is named, never its folder.
-                Assert.Contains("outside.txt", warning.Message, StringComparison.Ordinal);
-                Assert.DoesNotContain(workspace.Path, warning.Message, StringComparison.OrdinalIgnoreCase);
+                // With no input folder, a file is named by its full path.
+                Assert.Contains(outside, warning.Message, StringComparison.Ordinal);
             }
 
             NetworkGate.Permit(outside);
@@ -111,10 +110,10 @@ public sealed class NetworkGateTests
     }
     /// <summary>
     /// The warning names a blocked file as the input's resource loader names it: relative to the
-    /// input's folder below it, by its file name elsewhere, and two files that share a name as two.
+    /// input's folder below it and by its full path elsewhere, so two files that share a name are two.
     /// </summary>
     [Fact]
-    public void BlockedFiles_AreNamedWithoutTheirFolders()
+    public void BlockedFiles_AreNamedBelowTheInputFolderOrByTheirFullPaths()
     {
         using var workspace = new TempWorkspace();
         string input = workspace.File("in/input.html");
@@ -123,7 +122,10 @@ public sealed class NetworkGateTests
         string below = workspace.File("in/images/below.png");
         string first = workspace.File("one/same.png");
         string second = workspace.File("two/same.png");
-        foreach (string file in new[] { below, first, second })
+        // Two whose full paths share their first 120 characters: two names, each written shortened.
+        string region = workspace.File(Path.Combine(new string('d', 120), "region.png"));
+        string product = workspace.File(Path.Combine(new string('d', 120), "product.png"));
+        foreach (string file in new[] { below, first, second, region, product })
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllText(file, "png");
@@ -133,16 +135,16 @@ public sealed class NetworkGateTests
             NetworkGate.Admit();
             using var loader = new LocalDocumentResourceLoader(input, TestBudgets.Create());
 
-            foreach (string file in new[] { below, first, second })
+            foreach (string file in new[] { below, first, second, region, product })
             {
                 Assert.Throws<WebException>(() => WebRequest.Create(new Uri(file)).GetResponse());
             }
 
-            string message = Assert.IsType<Warning>(NetworkGate.Warning).Message;
-            Assert.StartsWith("3 resource(s)", message, StringComparison.Ordinal);
-            Assert.Contains(Path.Combine("images", "below.png"), message, StringComparison.Ordinal);
-            Assert.Equal(2, message.Split("same.png").Length - 1);
-            Assert.DoesNotContain(workspace.Path, message, StringComparison.OrdinalIgnoreCase);
+            string[] named = [.. new[] { Path.Combine("images", "below.png"), Path.GetFullPath(first), Path.GetFullPath(second), region, product }
+                .Order(StringComparer.Ordinal).Select(static name => name.Length <= 120 ? name : name[..120] + "...")];
+            Assert.Equal(
+                $"5 resource(s) outside the input were blocked or removed before the document engine could read them: {string.Join(", ", named)}.",
+                Assert.IsType<Warning>(NetworkGate.Warning).Message);
         }
         finally
         {

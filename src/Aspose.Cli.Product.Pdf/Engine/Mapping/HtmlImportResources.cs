@@ -46,7 +46,8 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
     /// <summary>
     /// The references the loader supplied no bytes for, each with why, once each: network
     /// addresses, and then local references the local loader left out, each part in ordinal
-    /// order of its references. Null when there are none.
+    /// order of its whole references; a long local one is written shortened, as the warning writes
+    /// it. Null when there are none.
     /// </summary>
     internal JsonObject? NotSupplied()
     {
@@ -66,9 +67,9 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
             ? null
             : new JsonObject
             {
-                ["notSupplied"] = new JsonArray([.. distinct.Select(static item => (JsonNode)new JsonObject
+                ["notSupplied"] = new JsonArray([.. distinct.Select(item => (JsonNode)new JsonObject
                 {
-                    ["reference"] = item.Reference,
+                    ["reference"] = network.Contains(item.Reference, StringComparer.Ordinal) ? item.Reference : LocalDocumentResourceLoader.Shortened(item.Reference),
                     ["reason"] = item.Reason,
                 })]),
             };
