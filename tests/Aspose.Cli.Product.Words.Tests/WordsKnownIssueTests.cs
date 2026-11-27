@@ -41,6 +41,62 @@ public sealed class WordsKnownIssueTests
     }
 
     [Fact]
+    public void ResourceCallback_GetsNoUriAtTheSave_ThoughTheEngineReadsTheImageItself()
+    {
+        WordsFixture.RequireLicense();
+        using var fixture = new WordsFixture();
+        var picture = new Document();
+        new DocumentBuilder(picture).Writeln("Linked picture");
+        picture.Save(fixture.File("linked.png"), SaveFormat.Png);
+        byte[] image = File.ReadAllBytes(fixture.File("linked.png"));
+        var linking = new Document();
+        var shape = new Shape(linking, ShapeType.Image) { Width = 40, Height = 40, WrapType = WrapType.Inline };
+        shape.ImageData.SourceFullName = "linked.png";
+        new DocumentBuilder(linking).InsertNode(shape);
+        linking.Save(fixture.File("linked.docx"));
+        File.WriteAllText(fixture.File("page.html"), """<html><body><img src="linked.png"></body></html>""");
+        File.WriteAllText(fixture.File("page.md"), "![p](<missing one.png>)\n");
+
+        (Requests skippedLoad, Requests skippedSave, long skipped) = SavePdf("linked.docx", ResourceLoadingAction.Skip);
+        (_, _, long defaulted) = SavePdf("linked.docx", ResourceLoadingAction.Default);
+        (_, _, long supplied) = SavePdf("linked.docx", ResourceLoadingAction.UserProvided);
+        (_, _, long defaultedByUri) = SavePdf("linked.docx", ResourceLoadingAction.Default, fileUri: true);
+        (Requests pageLoad, Requests pageSave, _) = SavePdf("page.html", ResourceLoadingAction.Skip);
+        (Requests markdownLoad, Requests markdownSave, _) = SavePdf("page.md", ResourceLoadingAction.Skip);
+
+        KnownIssue.Reproduces(
+            "WORDS-RESOURCE-EMPTY-URI",
+            skippedLoad.Asked.Count == 0 && skippedSave.Asked.SequenceEqual([("", "linked.png")])
+                && pageLoad.Asked.SequenceEqual([(fixture.File("linked.png"), "linked.png")])
+                && pageSave.Asked.SequenceEqual([("", fixture.File("linked.png"))])
+                && markdownLoad.Asked.SequenceEqual([("missing one.png", "missing%20one.png")])
+                && markdownSave.Asked.SequenceEqual([("", "missing%20one.png")])
+                && defaulted == supplied && defaulted != skipped && defaultedByUri == skipped,
+            $"linked image asked at the load [{string.Join(", ", skippedLoad.Asked)}] and the save [{string.Join(", ", skippedSave.Asked)}]; "
+            + $"HTML image at the load [{string.Join(", ", pageLoad.Asked)}] and the save [{string.Join(", ", pageSave.Asked)}]; "
+            + $"Markdown image at the load [{string.Join(", ", markdownLoad.Asked)}] and the save [{string.Join(", ", markdownSave.Asked)}]; "
+            + $"PDF of {skipped} bytes skipped, {defaulted} by Default, {supplied} supplied, {defaultedByUri} by Default with a file URI as BaseUri");
+
+        (Requests Load, Requests Save, long Pdf) SavePdf(string input, ResourceLoadingAction atSave, bool fileUri = false)
+        {
+            var load = new Requests(ResourceLoadingAction.Skip, image);
+            var save = new Requests(atSave, image);
+            Aspose.Words.Loading.LoadOptions options = Path.GetExtension(input) switch
+            {
+                ".html" => new HtmlLoadOptions(),
+                ".md" => new MarkdownLoadOptions(),
+                _ => new Aspose.Words.Loading.LoadOptions(),
+            };
+            options.ResourceLoadingCallback = load;
+            options.BaseUri = fileUri ? new Uri(fixture.Temp.Path + Path.DirectorySeparatorChar).AbsoluteUri : null;
+            var document = new Document(fixture.File(input), options) { ResourceLoadingCallback = save };
+            using var pdf = new MemoryStream();
+            document.Save(pdf, SaveFormat.Pdf);
+            return (load, save, pdf.Length);
+        }
+    }
+
+    [Fact]
     public void TextSave_WritesAFootnoteIntoTheBodyText()
     {
         WordsFixture.RequireLicense();
@@ -628,6 +684,23 @@ public sealed class WordsKnownIssueTests
     {
         using var saved = new MemoryStream();
         document.Save(saved, SaveFormat.Docx);
+    }
+
+    /// <summary>Records each resource the engine asks for, by Uri and OriginalUri, and answers it with <paramref name="answer"/>.</summary>
+    private sealed class Requests(ResourceLoadingAction answer, byte[] image) : IResourceLoadingCallback
+    {
+        public List<(string Uri, string Original)> Asked { get; } = [];
+
+        public ResourceLoadingAction ResourceLoading(ResourceLoadingArgs args)
+        {
+            Asked.Add((args.Uri, args.OriginalUri));
+            if (answer == ResourceLoadingAction.UserProvided)
+            {
+                args.SetData(image);
+            }
+
+            return answer;
+        }
     }
 
     /// <summary>Lets the engine read the SVG image itself, and answers the image the SVG names with <paramref name="image"/>.</summary>

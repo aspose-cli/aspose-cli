@@ -1019,6 +1019,28 @@ the engine then finds no image; so it does when the callback supplies the image'
 The CLI answers `Skip` for every resource it does not supply, so `words convert` of such a page
 reports `FILE_CORRUPT`.
 
+### WORDS-RESOURCE-EMPTY-URI
+
+Saving or rendering a document that links an image (`ImageData.SourceFullName`, which a DOCX
+stores as an external relationship), the engine asks `ResourceLoadingCallback` for the image with
+`ResourceLoadingArgs.Uri` empty and `OriginalUri` the target the package writes, such as
+`linked.png`. An image the callback skipped while an HTML page loaded is asked for once more at the
+save, again with `Uri` empty, and with `OriginalUri` the resolved address `Uri` held at the load.
+Loading Markdown, `Uri` is not resolved: it is the reference as written with its percent escapes
+decoded, `missing one.png`, while `OriginalUri` has the space encoded, `missing%20one.png`; the save
+asks again with `Uri` empty and that `OriginalUri`. The API reference says of `Uri`: "initially it's
+set to absolute URI of the resource".
+
+The engine can find a linked image all the same. Answered `Default`, it reads the image itself
+when the document was loaded from its path with no `LoadOptions.BaseUri`, or with `BaseUri` the
+folder's path, and, loaded from a stream with no `BaseUri`, only from the process's current
+directory; the PDF it saves is then the one it saves when the callback supplies the image's bytes.
+With `BaseUri` the folder's file URI, such as `file:///D:/folder/`, whether the document was loaded
+from its path or from a stream, `Default` reads the image no more than `Skip` does.
+
+The CLI reads a resource only from the address `Uri` gives, and does not resolve `OriginalUri`
+itself, so it supplies no linked image of a document.
+
 ## Memory on untrusted documents
 
 An SDK expands a document in memory while it loads it, before `--max-input-bytes` can count what
