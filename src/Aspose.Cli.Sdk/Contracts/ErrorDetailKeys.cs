@@ -39,7 +39,7 @@ public static class ErrorDetailKeys
         ("height", "The height of a render, in pixels."),
         ("index", "The position of the failing operation in an object table batch's ops, from 0."),
         ("limit", "The budget's limit, in unit."),
-        ("notSupplied", "The resources a document names that the CLI's resource loader supplied no bytes for, each as {reference, reason}: the reference as the document writes it and why nothing was supplied, such as a network address."),
+        ("notSupplied", "The resources a document names that the CLI's resource loader supplied no bytes for, each as {reference, reason}: the address the engine asked for the resource by and why nothing was supplied, such as a network address."),
         ("option", "The option the error is about, such as --pages."),
         ("originalError", "The error that stopped a publication: its code and details."),
         ("originalPath", "Where the original that a publication moved aside is now, when the publication could not move it back."),

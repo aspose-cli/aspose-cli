@@ -1275,7 +1275,7 @@
               "description": "The budget's limit, in unit."
             },
             "notSupplied": {
-              "description": "The resources a document names that the CLI's resource loader supplied no bytes for, each as {reference, reason}: the reference as the document writes it and why nothing was supplied, such as a network address."
+              "description": "The resources a document names that the CLI's resource loader supplied no bytes for, each as {reference, reason}: the address the engine asked for the resource by and why nothing was supplied, such as a network address."
             },
             "option": {
               "description": "The option the error is about, such as --pages."
