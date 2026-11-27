@@ -1039,7 +1039,9 @@ With `BaseUri` the folder's file URI, such as `file:///D:/folder/`, whether the 
 from its path or from a stream, `Default` reads the image no more than `Skip` does.
 
 The CLI reads a resource only from the address `Uri` gives, and does not resolve `OriginalUri`
-itself, so it supplies no linked image of a document.
+itself, so it supplies no linked image of a document. It lists a resource it supplied nothing for
+once, by the address of the first request, and takes a later request with no `Uri` as the resource
+an earlier request gave its `OriginalUri` for.
 
 ## Memory on untrusted documents
 

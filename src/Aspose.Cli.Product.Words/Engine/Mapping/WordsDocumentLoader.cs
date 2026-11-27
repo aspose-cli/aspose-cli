@@ -157,7 +157,7 @@ internal sealed class WordsDocumentLoader
     {
         public ResourceLoadingAction ResourceLoading(ResourceLoadingArgs args)
         {
-            if (resources.TryRead(args.Uri, out byte[] data, image: checksImages && args.ResourceType == ResourceType.Image, written: args.OriginalUri))
+            if (resources.TryRead(args.Uri, out byte[] data, image: checksImages && args.ResourceType == ResourceType.Image, original: args.OriginalUri))
             {
                 args.SetData(data);
                 return ResourceLoadingAction.UserProvided;

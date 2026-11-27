@@ -78,6 +78,76 @@ public sealed class WordsResourceTests
         Assert.Contains(Directory.GetFiles(workspace.File("images")), file => File.ReadAllBytes(file).AsSpan().SequenceEqual(ResourceHttpServer.Image));
     }
 
+    /// <summary>
+    /// Which of a page's missing images are one resource does not depend on their order: an HTML
+    /// load gives as OriginalUri the reference relative to the page or its base, which can be the
+    /// name of another image, and is not matched. A page and the page written backwards list the
+    /// same images, and each once although the engine asks for it again at the save.
+    /// </summary>
+    [Theory]
+    [InlineData("", "a b.png|a%20b.png|a%2520b.png", 2)]
+    [InlineData("<base href=\"sub/\">", "x.png|{page}x.png", 2)]
+    public void HtmlToPdf_ListsTheSameImages_WhateverTheirOrder(string head, string images, int count)
+    {
+        using var workspace = new TempWorkspace();
+        string page = new Uri(workspace.Path + Path.DirectorySeparatorChar).AbsoluteUri;
+        string[] sources = [.. images.Split('|').Select(source => source.Replace("{page}", page, StringComparison.Ordinal))];
+        File.WriteAllText(workspace.File("forwards.html"), Page(sources));
+        File.WriteAllText(workspace.File("backwards.html"), Page([.. sources.Reverse()]));
+
+        CliResult forwards = workspace.Run(["words", "convert", workspace.File("forwards.html"), "--to", "pdf", "--out", workspace.File("forwards.pdf")]);
+        CliResult backwards = workspace.Run(["words", "convert", workspace.File("backwards.html"), "--to", "pdf", "--out", workspace.File("backwards.pdf")]);
+
+        Assert.True(forwards.ExitCode == 0, forwards.StdErr);
+        Assert.True(backwards.ExitCode == 0, backwards.StdErr);
+        Assert.StartsWith($"{count} resource(s)", Assert.Single(OmissionMessages(forwards)), StringComparison.Ordinal);
+        Assert.Equal(OmissionMessages(forwards), OmissionMessages(backwards));
+
+        string Page(string[] written) =>
+            $"<html><head>{head}</head><body>{string.Concat(written.Select(static source => $"<img src=\"{source}\">"))}</body></html>";
+    }
+
+    /// <summary>
+    /// Converting Markdown to PDF, the engine asks once more at the save for each image it was
+    /// refused at the load, by the reference with its space and other characters percent-encoded,
+    /// the OriginalUri it gave at the load beside the decoded Uri (WORDS-RESOURCE-EMPTY-URI): each
+    /// missing image is listed once, by the decoded reference, with the reason of the load.
+    /// </summary>
+    [Fact]
+    public void MarkdownToPdf_ListsEachMissingImageOnce_ThoughItsNameIsEncoded()
+    {
+        using var workspace = new TempWorkspace();
+        string input = workspace.File("page.md");
+        File.WriteAllText(input, "# Page\n\n![p](<sp ace.png>)\n\n![p](<缺失 图.png>)\n");
+
+        CliResult convert = workspace.Run(["words", "convert", input, "--encoding", "utf-8", "--to", "pdf", "--out", workspace.File("page.pdf")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.Equal(
+            ["2 resource(s) the document references were omitted: sp ace.png (not found), 缺失 图.png (not found)."],
+            OmissionMessages(convert));
+    }
+
+    /// <summary>
+    /// Converting HTML to PDF, the engine asks once more at the save for each image it was refused
+    /// at the load, by the address it resolved there (WORDS-RESOURCE-EMPTY-URI): each missing image
+    /// is listed once, by that address, with the reason of the load.
+    /// </summary>
+    [Fact]
+    public void HtmlToPdf_ListsEachMissingImageOnce_ByTheAddressTheEngineResolved()
+    {
+        using var workspace = new TempWorkspace();
+        string input = workspace.File("page.html");
+        File.WriteAllText(input, """<html><body><img src="img/sub.png"><img src="img/../up.png"></body></html>""");
+
+        CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("page.pdf")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.Equal(
+            [$"2 resource(s) the document references were omitted: {Path.Combine("img", "sub.png")} (not found), up.png (not found)."],
+            OmissionMessages(convert));
+    }
+
     [Fact]
     public async Task SvgImageWithExternalReferences_IsRefusedAsAnImageValue()
     {
@@ -96,4 +166,11 @@ public sealed class WordsResourceTests
         Assert.False(File.Exists(workspace.File("out.docx")));
         Assert.Equal(0, server.RequestCount);
     }
+
+    private static string[] OmissionMessages(CliResult result) =>
+    [
+        .. JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray()
+            .Where(static warning => warning!["code"]!.GetValue<string>() == WarningCodes.RemoteResourcesBlocked.Name)
+            .Select(static warning => warning!["message"]!.GetValue<string>()),
+    ];
 }
