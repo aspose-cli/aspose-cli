@@ -66,8 +66,7 @@ public static class NetworkGate
 
     /// <summary>
     /// Names the local files the warning lists relative to <paramref name="folder"/>, the input's
-    /// folder, when they are below it; any other is named by its file name alone, so the warning
-    /// never names a local folder.
+    /// folder, when they are below it; any other is named by its full path.
     /// </summary>
     /// <param name="folder">The folder of the input a resource loader reads for.</param>
     public static void NameFilesBelow(string folder)
@@ -118,7 +117,7 @@ public static class NetworkGate
                     return null;
                 }
 
-                string listed = string.Join(", ", omitted.Take(ListedAddresses));
+                string listed = string.Join(", ", omitted.Take(ListedAddresses).Select(LocalDocumentResourceLoader.Shortened));
                 string more = omitted.Length > ListedAddresses ? $", and {omitted.Length - ListedAddresses} more" : "";
                 return new Warning(WarningCodes.RemoteResourcesBlocked,
                     $"{omitted.Length} resource(s) outside the input were blocked or removed before the document engine could read them: {listed}{more}.")
@@ -129,7 +128,7 @@ public static class NetworkGate
         }
     }
 
-    // Each is listed once by what it resolves to, and named as the loaders name it.
+    // Each is listed once by what it resolves to, named and ordered as the loaders name it, whole.
     private static IEnumerable<string> Named(IEnumerable<string> references) => references
         .Select(static reference => LocalDocumentResourceLoader.NameOf(reference, _inputFolder))
         .Order(StringComparer.Ordinal);

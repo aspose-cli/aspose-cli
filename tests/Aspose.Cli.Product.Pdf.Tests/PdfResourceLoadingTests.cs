@@ -214,6 +214,50 @@ public sealed class PdfResourceLoadingTests
                 .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>())));
     }
 
+    // Two local references whose full paths share their first 120 characters are two, each
+    // written shortened as the warning writes it.
+    [Fact]
+    public void HtmlImport_ListsTwoReferencesThatShareALongPrefix_AsTwo()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("input.html");
+        File.WriteAllText(input, "<html><body>Local</body></html>");
+        string folder = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(input)!)!, new string('d', 120));
+        using var resources = new HtmlImportResources(input, ProductTestBudgets.Create<PdfModule>());
+
+        resources.Load(new Uri(Path.Combine(folder, "region.png")).AbsoluteUri);
+        resources.Load(new Uri(Path.Combine(folder, "product.png")).AbsoluteUri);
+
+        string shown = folder[..120] + "...";
+        Assert.Equal(
+            [(shown, "outside the input folder"), (shown, "outside the input folder")],
+            resources.NotSupplied()!["notSupplied"]!.AsArray()
+                .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>())));
+    }
+
+    /// <summary>
+    /// A page that names an image beside it and one of the same file name outside its folder: the
+    /// engine asks for the two on threads of its own, and each is listed as a resource of its own,
+    /// the one outside by its full path, with its own reason whichever is asked for first.
+    /// </summary>
+    [Fact]
+    public void HtmlConversion_ListsTwoImagesThatShareAFileName_AsTwo()
+    {
+        using var workspace = new TempWorkspace();
+        Directory.CreateDirectory(workspace.File("page"));
+        string input = workspace.File("page/input.html");
+        string elsewhere = workspace.File(Path.Combine("elsewhere", "x.png"));
+        File.WriteAllText(input, $"""<html><body><img src="x.png"><img src="{elsewhere}"></body></html>""");
+
+        CliResult result = workspace.Run(["pdf", "convert", input, "--out", workspace.File("page/out.pdf")]);
+
+        Assert.True(result.ExitCode == 0, result.StdErr);
+        string listed = string.Join(", ", new[] { $"{elsewhere} (outside the input folder)", "x.png (not found)" }.Order(StringComparer.Ordinal));
+        Assert.Contains(
+            $"2 resource(s) the document references were omitted: {listed}.",
+            JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray().Select(static warning => warning!["message"]!.GetValue<string>()));
+    }
+
     // A document must not read a local file outside its input directory: a sentinel image
     // beside it, named by a plain path, a UNC path to the same file (an SMB request) or a file
     // URI, must not appear in the output.

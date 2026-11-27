@@ -7,9 +7,9 @@ namespace Aspose.Cli.Sdk.IO.Input;
 
 /// <summary>A resource a document names that was left out of the output, and why.</summary>
 /// <param name="Reference">
-/// The address the engine asked for the resource by. A local path is named only from the input
-/// folder: a path below it relative to it, any other one by its file name, so no result carries a
-/// local folder.
+/// The address the engine asked for the resource by. A local path below the input folder is named
+/// relative to it, and any other one by its full path. The name is whole: a warning or an error's
+/// details write a long one shortened (<see cref="LocalDocumentResourceLoader.Shortened"/>).
 /// </param>
 /// <param name="Reason">Why it was left out, such as <c>not found</c> or <c>outside the input folder</c>.</param>
 public sealed record OmittedResource(string Reference, string Reason);
@@ -117,7 +117,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     public static string Describe(IReadOnlyCollection<OmittedResource> omitted)
     {
         ArgumentNullException.ThrowIfNull(omitted);
-        string listed = string.Join(", ", omitted.Take(ListedResources).Select(static item => $"{item.Reference} ({item.Reason})"));
+        string listed = string.Join(", ", omitted.Take(ListedResources).Select(static item => $"{Shortened(item.Reference)} ({item.Reason})"));
         return omitted.Count > ListedResources ? $"{listed}, and {omitted.Count - ListedResources} more" : listed;
     }
 
@@ -323,15 +323,15 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     }
 
     /// <summary>
-    /// How a warning names a reference: as written, unless it is a local path or file URI, which
-    /// is named relative to the input folder when below it and by its file name otherwise; a
-    /// network address loses its query. Long references are shortened.
+    /// How a warning names a reference: as given, unless it is a local path or file URI, which is
+    /// named relative to the input folder when below it and by its full path otherwise; a network
+    /// address loses its query. The name is whole; only what writes it shortens it (<see cref="Shortened"/>).
     /// </summary>
     public string ReferenceName(string reference) => NameOf(reference, _root);
 
     /// <inheritdoc cref="ReferenceName(string)"/>
     /// <param name="reference">The address the engine asked for a resource by.</param>
-    /// <param name="root">The input folder, or null when there is none: a local file is then named by its file name.</param>
+    /// <param name="root">The input folder, or null when there is none: a local file is then named by its full path.</param>
     internal static string NameOf(string reference, string? root)
     {
         ArgumentNullException.ThrowIfNull(reference);
@@ -348,10 +348,11 @@ public sealed class LocalDocumentResourceLoader : IDisposable
                 : Path.IsPathFullyQualified(named) || named.StartsWith('\\') || named.StartsWith('/') ? named : null;
             if (local is not null)
             {
-                string full = Path.GetFullPath(local);
+                // A path rooted on no drive is on the input folder's, as the loader resolves it.
+                string full = root is null ? Path.GetFullPath(local) : Path.GetFullPath(local, root);
                 named = root is not null && FilePaths.IsWithin(root, full, allowEqual: false)
                     ? Path.GetRelativePath(root, full)
-                    : Path.GetFileName(full.TrimEnd('\\', '/'));
+                    : full;
             }
             else if (uri is not null && !string.IsNullOrEmpty(uri.Query))
             {
@@ -363,7 +364,18 @@ public sealed class LocalDocumentResourceLoader : IDisposable
             named = "(unreadable reference)";
         }
 
-        return named.Length <= ReferenceLength ? named : named[..ReferenceLength] + "...";
+        return named;
+    }
+
+    /// <summary>
+    /// A resource's name as a warning or an error's details writes it, cut to its first 120
+    /// characters and "..." when it is longer. Resources are listed and told apart by their whole
+    /// names.
+    /// </summary>
+    public static string Shortened(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return name.Length <= ReferenceLength ? name : name[..ReferenceLength] + "...";
     }
 
     public void Dispose()
