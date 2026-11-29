@@ -1026,10 +1026,10 @@ stores as an external relationship), the engine asks `ResourceLoadingCallback` f
 `ResourceLoadingArgs.Uri` empty and `OriginalUri` the target the package writes, such as
 `linked.png`. An image the callback skipped while an HTML page loaded is asked for once more at the
 save, again with `Uri` empty, and with `OriginalUri` the resolved address `Uri` held at the load.
-Loading Markdown, `Uri` is not resolved: it is the reference as written with its percent escapes
-decoded, `missing one.png`, while `OriginalUri` has the space encoded, `missing%20one.png`; the save
-asks again with `Uri` empty and that `OriginalUri`. The API reference says of `Uri`: "initially it's
-set to absolute URI of the resource".
+Loading Markdown, `Uri` is the reference as a path (WORDS-RESOURCE-PATH), `missing one.png`,
+while `OriginalUri` has the space encoded, `missing%20one.png`; the save asks again with `Uri` empty
+and that `OriginalUri`. The API reference says of `Uri`: "initially it's set to absolute URI of the
+resource".
 
 The engine can find a linked image all the same. Answered `Default`, it reads the image itself
 when the document was loaded from its path with no `LoadOptions.BaseUri`, or with `BaseUri` the
@@ -1042,6 +1042,28 @@ The CLI reads a resource only from the address `Uri` gives, and does not resolve
 itself, so it supplies no linked image of a document. It lists a resource it supplied nothing for
 once, by the address of the first request, and takes a later request with no `Uri` as the resource
 an earlier request gave its `OriginalUri` for.
+
+### WORDS-RESOURCE-PATH
+
+Loading Markdown or MHTML, the engine asks `ResourceLoadingCallback` for an image the page
+references by a relative address with `ResourceLoadingArgs.Uri` that address as a path, not
+resolved, whose percent escapes are decoded once. Markdown gives the path as it is:
+`![i](p%2520q.png)` is asked for as `p%20q.png`, `a%23b.png` as `a#b.png` and `100%25.png` as
+`100%.png`. An MHTML page whose `Content-Location` is `page.html` gives it after `./`:
+`<img src="p%2520q.png">` is asked for as `./p%20q.png` and `a%23b.png` as `./a#b.png`. Escaped
+UTF-8 is decoded as Latin-1, one character for each byte: `%E4%B8%AD.png` is asked for as `ä¸­.png`
+or `./ä¸­.png`, not as `中.png`. In Markdown a Windows path is given decoded too, and a `file:` or
+network address as written. The API reference says of `Uri`: "initially it's set to absolute URI of
+the resource". Loaded from its path with no callback, the engine reads a Markdown image from that
+path itself: `p%20q.png` and `a#b.png`, and not `中.png` for `%E4%B8%AD.png`. Of an MHTML page it
+reads none of these images.
+
+A Markdown address that holds a space, which Markdown allows only between `<` and `>`, is given as
+written, its escapes not decoded: `![i](<My Report/fig 100%25.png>)` is asked for as
+`My Report/fig 100%25.png`, with `OriginalUri` `My%20Report/fig%20100%2525.png`, and
+`<p q%2520r.png>` as `p q%2520r.png`. Loaded from its path with no callback, the engine reads those
+files itself, `My Report/fig 100%25.png` and `p q%2520r.png`. Written with no space,
+`My%20Report/fig%20100%25.png` is decoded once, to `My Report/fig 100%.png`.
 
 ## Memory on untrusted documents
 
