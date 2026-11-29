@@ -129,6 +129,27 @@ public sealed class WordsResourceTests
     }
 
     /// <summary>
+    /// The input folder's file URI names the folder whole, so an image beside a page in a folder
+    /// whose name holds an escape is the file beside it, and not one outside the folder.
+    /// </summary>
+    [Theory]
+    [InlineData("page.md", "# Page\n\n![x](x.png)\n", "--encoding", "utf-8")]
+    [InlineData("page.html", "<html><body><p>Page</p><img src=\"x.png\"></body></html>")]
+    public void PageImage_InAFolderWhoseNameHoldsAnEscape_IsTheFileBesideIt(string name, string page, params string[] options)
+    {
+        using var workspace = new TempWorkspace();
+        string folder = Directory.CreateDirectory(workspace.File("in%41")).FullName;
+        File.WriteAllBytes(Path.Combine(folder, "x.png"), ResourceHttpServer.Image);
+        string input = Path.Combine(folder, name);
+        File.WriteAllText(input, page);
+
+        CliResult convert = workspace.Run(["words", "convert", input, .. options, "--to", "docx", "--out", workspace.File("page.docx")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.DoesNotContain(WarningCodes.RemoteResourcesBlocked.Name, convert.StdOut, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The engine asks for a Markdown or MHTML image by its reference as a path, with its escapes
     /// decoded once (WORDS-RESOURCE-PATH): the image supplied is the file of that name, whose name
     /// keeps the '%' or '#' the path holds, and not the file a second decoding would name.

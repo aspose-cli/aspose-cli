@@ -287,9 +287,9 @@ ASCII escapes decoded: `p%2520q.png` is asked for as `p%20q.png` and `a%23b.png`
 `%E4%B8%AD.png` as `%E4%B8%AD.png`, not `中.png`. A `file:` target, such as the one a full path
 gives `Picture.SourceFullName`, is given as a Windows path decoded the same way.
 
-The CLI reads a `DefaultPath` that is no absolute URI as a path relative to the input folder, so it
-looks for `%E4%B8%AD.png` by that name, and leaves the picture out as not found when no file of that
-name is beside the workbook.
+The CLI reads a `DefaultPath` as a path, a relative one beneath the input folder, so it looks for
+`%E4%B8%AD.png` by that name, and leaves the picture out as not found when no file of that name is
+beside the workbook.
 
 ## Aspose.PDF.Drawing 26.8.0
 
@@ -362,6 +362,9 @@ folder named `in%41` it asks for `file:///…/in%41/brand.png`, which names the 
 folder named `a#b` for `file:///…/brand.png`, in the folder above, and in one named `100%` for
 `file:///…/100%/brand.png`; in `本地 资源` it asks for
 `file:///…/%E6%9C%AC%E5%9C%B0%20%E8%B5%84%E6%BA%90/brand.png`, which names that folder.
+
+The CLI gives the importer the page's folder as a path, so an image beside a page in a folder whose
+name holds `%` or `#` is left out as outside the input folder.
 
 ### PDF-MOVE-BOOKMARK
 
@@ -1088,10 +1091,10 @@ written, its escapes not decoded: `![i](<My Report/fig 100%25.png>)` is asked fo
 files itself, `My Report/fig 100%25.png` and `p q%2520r.png`. Written with no space,
 `My%20Report/fig%20100%25.png` is decoded once, to `My Report/fig 100%.png`.
 
-The CLI reads a `Uri` that is no absolute URI as a path relative to the input folder, as the engine
-reads a Markdown image itself, so it looks for `%E4%B8%AD.png` as `ä¸­.png` in Markdown and MHTML
-alike, and for `<My Report/fig 100%25.png>` as `My Report/fig 100%25.png`, the file the engine
-reads.
+The CLI reads a `Uri` that is no absolute URI as a path relative to the input folder, and a Windows
+path as that path, as the engine reads a Markdown image itself, so it looks for `%E4%B8%AD.png` as
+`ä¸­.png` in Markdown and MHTML alike, and for `<My Report/fig 100%25.png>` as
+`My Report/fig 100%25.png`, the file the engine reads.
 
 ## Memory on untrusted documents
 

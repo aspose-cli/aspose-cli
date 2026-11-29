@@ -100,6 +100,61 @@ public sealed class SlidesResourceLoadingTests
         Assert.Contains(outside.Warnings!, IsOmission);
     }
 
+    /// <summary>
+    /// The input folder's file URI names the folder whole, so a picture beside a deck in a folder
+    /// whose name holds an escape is the file beside it, and not one outside the folder.
+    /// </summary>
+    [Fact]
+    public void LinkedPicture_InAFolderWhoseNameHoldsAnEscape_IsTheFileBesideIt()
+    {
+        using var fixture = new SlidesEngineFixture();
+        string directory = Directory.CreateDirectory(fixture.File("deck%41")).FullName;
+        string input = Path.Combine(directory, "local.pptx");
+        File.WriteAllBytes(Path.Combine(directory, "beside.png"), ResourceHttpServer.Image);
+        LinkPicture(input, "beside.png");
+
+        SlidesRenderResult rendered = SlidesExport.Render(fixture.Session, new SlidesRenderRequest
+        {
+            Input = input,
+            Output = TestOutput.At(fixture.File("beside-render.png"), format: "png"),
+        });
+
+        Assert.DoesNotContain(rendered.Warnings ?? [], IsOmission);
+    }
+
+    /// <summary>
+    /// The engine gives a picture's file: target as a Windows path, its escapes decoded: the
+    /// picture supplied is the file of that name, whose name keeps the escape the path holds.
+    /// </summary>
+    [Fact]
+    public void LinkedPicture_OfAFileUri_IsTheFileItsPathNames()
+    {
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.File("local.pptx");
+        File.WriteAllBytes(fixture.File("x%41.png"), ResourceHttpServer.Image);
+        LinkPicture(input, "placeholder.png");
+        string target = "file:///" + fixture.File("x%41.png").Replace('\\', '/').Replace("%", "%25", StringComparison.Ordinal);
+        Assert.Equal(1, Relink(input, "placeholder.png", target));
+
+        SlidesRenderResult rendered = SlidesExport.Render(fixture.Session, new SlidesRenderRequest
+        {
+            Input = input,
+            Output = TestOutput.At(fixture.File("render.png"), format: "png"),
+        });
+
+        Assert.DoesNotContain(rendered.Warnings ?? [], IsOmission);
+    }
+
+    /// <summary>Writes a deck with one picture linked to <paramref name="target"/>.</summary>
+    private static void LinkPicture(string input, string target)
+    {
+        using var presentation = new Presentation();
+        IPPImage image = presentation.Images.AddImage(ResourceHttpServer.Image);
+        presentation.Slides[0].Shapes.AddPictureFrame(ShapeType.Rectangle, 20, 20, 120, 120, image)
+            .PictureFormat.Picture.LinkPathLong = target;
+        presentation.Save(input, SaveFormat.Pptx);
+    }
+
     private static bool IsOmission(Warning warning) =>
         warning.Code == WarningCodes.RemoteResourcesBlocked && warning.AffectsCompleteness;
 
