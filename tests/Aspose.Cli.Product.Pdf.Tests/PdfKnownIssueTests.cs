@@ -133,6 +133,44 @@ public sealed class PdfKnownIssueTests
             $"HTML made {htmlRequests} request(s) past a refusing loader, Markdown {markdownRequests}");
     }
 
+    /// <summary>
+    /// Given the page's folder as a path, the HTML importer asks for a resource the page references
+    /// by a file URI that holds the folder's '%' and '#' as they are: in a folder named in%41 it
+    /// names the folder inA, and in one named a#b the folder above.
+    /// </summary>
+    [LicensedFact]
+    public void HtmlImport_AsksForAResourceByAFileUriThatKeepsTheFoldersPercentAndHash()
+    {
+        using var fixture = new PdfEngineFixture();
+
+        string Asked(string folder)
+        {
+            string directory = Directory.CreateDirectory(fixture.File(folder)).FullName;
+            File.WriteAllText(Path.Combine(directory, "page.html"), "<html><body><p>Text</p><img src=\"brand.png\"></body></html>");
+            var asked = new ConcurrentBag<string>();
+            using var page = File.OpenRead(Path.Combine(directory, "page.html"));
+            using var document = new Document(page, new HtmlLoadOptions(directory + Path.DirectorySeparatorChar)
+            {
+                CustomLoaderOfExternalResources = address =>
+                {
+                    asked.Add(address);
+                    return new LoadOptions.ResourceLoadingResult([]) { LoadingCancelled = false };
+                },
+            });
+            return string.Join(" | ", asked);
+        }
+
+        // The importer's own spelling of the folder the test folders are in.
+        string plain = Asked("in");
+        string parent = plain.EndsWith("/in/brand.png", StringComparison.Ordinal) ? plain[..^"in/brand.png".Length] : "";
+        string percent = Asked("in%41");
+        string hash = Asked("a#b");
+        KnownIssue.Reproduces(
+            "PDF-HTML-BASE-PATH",
+            parent.Length > 0 && percent == parent + "in%41/brand.png" && hash == parent + "brand.png",
+            $"asked for [{plain}] in a folder named in, [{percent}] in in%41 and [{hash}] in a#b");
+    }
+
     [Fact]
     public void LinkDestination_KeepsItsPageNumberAfterAPageDeletion()
     {

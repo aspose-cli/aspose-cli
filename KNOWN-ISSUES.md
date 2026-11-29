@@ -348,6 +348,17 @@ working directory.
 The CLI blocks every http, https, ftp and file request the engine makes itself, and its loader
 supplies only the files beneath the HTML page's folder.
 
+### PDF-HTML-BASE-PATH
+
+Importing an HTML page with `HtmlLoadOptions(basePath)` given the page's folder as a path, the
+importer asks `HtmlLoadOptions.CustomLoaderOfExternalResources` for a resource the page references
+by a relative address with a `file:` URI that holds the folder's path with its `%` and `#` as they
+are, while it escapes the path's spaces and non-ASCII characters. For `<img src="brand.png">` in a
+folder named `in%41` it asks for `file:///…/in%41/brand.png`, which names the folder `inA`, in a
+folder named `a#b` for `file:///…/brand.png`, in the folder above, and in one named `100%` for
+`file:///…/100%/brand.png`; in `本地 资源` it asks for
+`file:///…/%E6%9C%AC%E5%9C%B0%20%E8%B5%84%E6%BA%90/brand.png`, which names that folder.
+
 ### PDF-MOVE-BOOKMARK
 
 Destination getters read an omitted (null) coordinate as 0, and no public API writes one
