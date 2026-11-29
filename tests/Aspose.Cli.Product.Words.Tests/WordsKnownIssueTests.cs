@@ -97,6 +97,54 @@ public sealed class WordsKnownIssueTests
     }
 
     [Fact]
+    public void MarkdownOrMhtmlImage_IsAskedForByItsReferenceDecodedOnce_AsAPath()
+    {
+        WordsFixture.RequireLicense();
+        using var fixture = new WordsFixture();
+        // The files a reference decoded once or twice names, each a picture of its own name.
+        var pictures = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string name in new[] { "p%20q.png", "p q.png", "a#b.png", "中.png", "p q%2520r.png", "p q%20r.png" })
+        {
+            var picture = new Document();
+            new DocumentBuilder(picture).Writeln(name);
+            picture.Save(fixture.File(name), SaveFormat.Png);
+            pictures[Convert.ToHexString(File.ReadAllBytes(fixture.File(name)))] = name;
+        }
+        File.WriteAllText(fixture.File("page.md"), "![i](p%2520q.png)\n\n![i](a%23b.png)\n\n![i](%E4%B8%AD.png)\n\n![i](<p q%2520r.png>)\n");
+        File.WriteAllText(fixture.File("page.mhtml"),
+            "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"B\"; type=\"text/html\"\r\n\r\n--B\r\n"
+            + "Content-Type: text/html; charset=\"utf-8\"\r\nContent-Location: page.html\r\n\r\n"
+            + "<html><body><img src=\"p%2520q.png\"><img src=\"a%23b.png\"><img src=\"%E4%B8%AD.png\"></body></html>\r\n--B--\r\n");
+
+        (string[] markdownAsked, string[] markdownRead) = Load("page.md", static () => new MarkdownLoadOptions());
+        (string[] mhtmlAsked, string[] mhtmlRead) = Load("page.mhtml", static () => new Aspose.Words.Loading.LoadOptions());
+
+        KnownIssue.Reproduces(
+            "WORDS-RESOURCE-PATH",
+            // The UTF-8 bytes of 中 decoded as Latin-1, and an address with a space as written.
+            markdownAsked.SequenceEqual(["p%20q.png", "a#b.png", "ä¸­.png", "p q%2520r.png"])
+                && markdownRead.SequenceEqual(["p%20q.png", "a#b.png", "another file", "p q%2520r.png"])
+                && mhtmlAsked.SequenceEqual(["./p%20q.png", "./a#b.png", "./ä¸­.png"])
+                && mhtmlRead.SequenceEqual(["another file", "another file", "another file"]),
+            $"Markdown image asked for [{string.Join(", ", markdownAsked)}], the engine read [{string.Join(", ", markdownRead)}] itself; "
+            + $"MHTML image asked for [{string.Join(", ", mhtmlAsked)}], the engine read [{string.Join(", ", mhtmlRead)}] itself");
+
+        // What the callback is asked for at the load, and the picture each image holds when the
+        // engine loads the page from its path with no callback.
+        (string[] Asked, string[] Read) Load(string input, Func<Aspose.Words.Loading.LoadOptions> options)
+        {
+            var requests = new Requests(ResourceLoadingAction.Skip, []);
+            Aspose.Words.Loading.LoadOptions asking = options();
+            asking.ResourceLoadingCallback = requests;
+            _ = new Document(fixture.File(input), asking);
+            var own = new Document(fixture.File(input), options());
+            return ([.. requests.Asked.Select(static request => request.Uri)],
+                [.. own.GetChildNodes(NodeType.Shape, true).Cast<Shape>()
+                    .Select(shape => pictures.GetValueOrDefault(Convert.ToHexString(shape.ImageData.ToByteArray() ?? []), "another file"))]);
+        }
+    }
+
+    [Fact]
     public void TextSave_WritesAFootnoteIntoTheBodyText()
     {
         WordsFixture.RequireLicense();
