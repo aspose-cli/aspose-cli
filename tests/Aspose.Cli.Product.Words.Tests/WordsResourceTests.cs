@@ -129,6 +129,50 @@ public sealed class WordsResourceTests
     }
 
     /// <summary>
+    /// The engine asks for a Markdown or MHTML image by its reference as a path, with its escapes
+    /// decoded once (WORDS-RESOURCE-PATH): the image supplied is the file of that name, whose name
+    /// keeps the '%' or '#' the path holds, and not the file a second decoding would name.
+    /// </summary>
+    [Theory]
+    [InlineData("page.md", "# Page\n\n![p](p%2520q.png)\n\n![a](a%23b.png)\n", "--encoding", "utf-8")]
+    [InlineData("page.mhtml",
+        "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"B\"; type=\"text/html\"\r\n\r\n--B\r\n"
+        + "Content-Type: text/html; charset=\"utf-8\"\r\nContent-Location: page.html\r\n\r\n"
+        + "<html><body><img src=\"p%2520q.png\"><img src=\"a%23b.png\"></body></html>\r\n--B--\r\n")]
+    public void PageImage_IsTheFileItsPathNames(string name, string page, params string[] options)
+    {
+        using var workspace = new TempWorkspace();
+        byte[] named = Png(200);
+        byte[] decoded = Png(100);
+        byte[] fragment = Png(150);
+        File.WriteAllBytes(workspace.File("p%20q.png"), named);
+        File.WriteAllBytes(workspace.File("p q.png"), decoded);
+        File.WriteAllBytes(workspace.File("a#b.png"), fragment);
+        string input = workspace.File(name);
+        File.WriteAllText(input, page);
+        string output = workspace.File("page.docx");
+
+        CliResult convert = workspace.Run(["words", "convert", input, .. options, "--to", "docx", "--out", output]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.DoesNotContain(WarningCodes.RemoteResourcesBlocked.Name, convert.StdOut, StringComparison.Ordinal);
+        CliResult extract = workspace.Run(["words", "extract", output, "--what", "images", "--out-dir", workspace.File("images")]);
+        Assert.True(extract.ExitCode == 0, extract.StdErr);
+        string[] images = [.. Directory.GetFiles(workspace.File("images")).Select(static file => Convert.ToHexString(File.ReadAllBytes(file)))];
+        Assert.Contains(Convert.ToHexString(named), images);
+        Assert.Contains(Convert.ToHexString(fragment), images);
+        Assert.DoesNotContain(Convert.ToHexString(decoded), images);
+
+        static byte[] Png(byte red)
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(2, 2);
+            bitmap.Erase(new SkiaSharp.SKColor(red, 0, 0));
+            using SkiaSharp.SKData encoded = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            return encoded.ToArray();
+        }
+    }
+
+    /// <summary>
     /// Converting HTML to PDF, the engine asks once more at the save for each image it was refused
     /// at the load, by the address it resolved there (WORDS-RESOURCE-EMPTY-URI): each missing image
     /// is listed once, by that address, with the reason of the load.

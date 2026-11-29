@@ -25,6 +25,24 @@ public sealed class CellsResourceTests : IDisposable
         Assert.DoesNotContain("REMOTE_RESOURCES_BLOCKED", converted.StdOut, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The engine gives a linked picture's target as a path, its escapes decoded once: the picture
+    /// supplied is the file of that name, whose name keeps the '%' or '#' the path holds.
+    /// </summary>
+    [Theory]
+    [InlineData("p%2520q.png", "p%20q.png")]
+    [InlineData("a%23b.png", "a#b.png")]
+    public void LinkedPicture_IsTheFileItsPathNames(string target, string file)
+    {
+        File.WriteAllBytes(_workspace.File(file), ResourceHttpServer.Image);
+        WriteLinked("linked.xlsx", target);
+
+        CliResult converted = _workspace.Run("cells", "convert", "linked.xlsx", "--to", "pdf");
+
+        Assert.True(converted.ExitCode == 0, converted.StdErr);
+        Assert.DoesNotContain("REMOTE_RESOURCES_BLOCKED", converted.StdOut, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void LinkedPicture_OutsideTheInputsFolder_IsLeftOutAndCounted()
     {
