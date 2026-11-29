@@ -279,6 +279,14 @@ the collection it refuses the name with a `CellsException`.
   workbook.Worksheets.Insert(workbook.Worksheets.Count, SheetType.Worksheet, "Data");   // throws
   ```
 
+### CELLS-RESOURCE-PATH-UTF8
+
+Asking `WorkbookSettings.ResourceProvider` for a linked picture, the engine gives the target the
+package writes, a URI reference, as the path `StreamProviderOptions.DefaultPath` with only its
+ASCII escapes decoded: `p%2520q.png` is asked for as `p%20q.png` and `a%23b.png` as `a#b.png`, but
+`%E4%B8%AD.png` as `%E4%B8%AD.png`, not `中.png`. A `file:` target, such as the one a full path
+gives `Picture.SourceFullName`, is given as a Windows path decoded the same way.
+
 ## Aspose.PDF.Drawing 26.8.0
 
 Reproductions: [PdfKnownIssueTests](tests/Aspose.Cli.Product.Pdf.Tests/PdfKnownIssueTests.cs).
