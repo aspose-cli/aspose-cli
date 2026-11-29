@@ -43,6 +43,25 @@ public sealed class CellsResourceTests : IDisposable
         Assert.DoesNotContain("REMOTE_RESOURCES_BLOCKED", converted.StdOut, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The input folder's file URI names the folder whole, so a picture beside a workbook in a
+    /// folder whose name holds an escape is the file beside it, and not one outside the folder.
+    /// </summary>
+    [Theory]
+    [InlineData("in%41")]
+    [InlineData("in%E4%B8%AD")]
+    public void LinkedPicture_InAFolderWhoseNameHoldsAnEscape_IsTheFileBesideIt(string folder)
+    {
+        Directory.CreateDirectory(_workspace.File(folder));
+        File.WriteAllBytes(_workspace.File(Path.Combine(folder, "logo.png")), ResourceHttpServer.Image);
+        WriteLinked(Path.Combine(folder, "linked.xlsx"), "logo.png");
+
+        CliResult converted = _workspace.Run("cells", "convert", Path.Combine(folder, "linked.xlsx"), "--to", "pdf", "--out", "linked.pdf");
+
+        Assert.True(converted.ExitCode == 0, converted.StdErr);
+        Assert.DoesNotContain("REMOTE_RESOURCES_BLOCKED", converted.StdOut, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void LinkedPicture_OutsideTheInputsFolder_IsLeftOutAndCounted()
     {

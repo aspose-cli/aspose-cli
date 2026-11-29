@@ -100,6 +100,164 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
     }
 
     /// <summary>
+    /// A Windows path on a drive is a path, as every engine gives one with its escapes decoded
+    /// already: it names the file of that name, its escapes kept, whether or not the caller says
+    /// the engine gives paths, and one that is missing is named so.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TryRead_OfAWindowsPath_ReadsTheFileOfThatName(bool asPath)
+    {
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.pptx");
+        File.WriteAllText(document, "document");
+        (string Name, byte Content)[] files = [("x%41.png", 1), ("xA.png", 2), ("%E4%B8%AD.png", 3), ("中.png", 4)];
+        foreach ((string name, byte content) in files)
+        {
+            File.WriteAllBytes(Path.Combine(_root, name), [content]);
+        }
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        byte[] Read(string reference) => loader.TryRead(reference, out byte[] data, asPath: asPath) ? data : [];
+
+        Assert.Equal([1], Read(Path.Combine(_root, "x%41.png")));
+        Assert.Equal([1], Read(Path.Combine(_root, "x%41.png").Replace('\\', '/')));
+        Assert.Equal([3], Read(Path.Combine(_root, "%E4%B8%AD.png")));
+        Assert.Empty(Read(Path.Combine(_root, "y%41.png")));
+        Assert.Equal(
+            [("y%41.png", "not found")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// A Windows path on a drive is read and named as one path: white space before it is no part
+    /// of it, and a trailing dot is, which the boundary refuses as an alias, so the name is the
+    /// file looked for and not one beside it. One that holds a NUL names no file.
+    /// </summary>
+    [Fact]
+    public void TryRead_OfAWindowsPath_NamesTheFileItReads()
+    {
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.xlsx");
+        File.WriteAllText(document, "document");
+        (string Name, byte Content)[] files = [("y%41.png", 1), ("yA.png", 2), ("x.png", 3)];
+        foreach ((string name, byte content) in files)
+        {
+            File.WriteAllBytes(Path.Combine(_root, name), [content]);
+        }
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        byte[] Read(string reference) => loader.TryRead(reference, out byte[] data, asPath: true) ? data : [];
+
+        Assert.Equal([1], Read(" " + Path.Combine(_root, "y%41.png")));
+        Assert.Empty(Read(" " + Path.Combine(_root, "z%41.png")));
+        Assert.Empty(Read(Path.Combine(_root, "x.png.")));
+        Assert.Empty(Read(_root + Path.DirectorySeparatorChar + "\0.png"));
+        Assert.Equal(
+            [("(unreadable reference)", "not a file reference"), ("x.png.", "not an ordinary file"), ("z%41.png", "not found")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// A file URI and a Windows path that name one file are one resource, named by the path read,
+    /// whose trailing dot or device name the boundary refuses: the engine gives an HTML page's
+    /// relative image as the one and its full path as the other.
+    /// </summary>
+    [Fact]
+    public void TryRead_OfAFileUriAndAWindowsPathToOneFile_ListsItOnce()
+    {
+        Directory.CreateDirectory(_root);
+        string document = Path.Combine(_root, "input.html");
+        File.WriteAllText(document, "document");
+        File.WriteAllBytes(Path.Combine(_root, "x.png"), [1]);
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+        string uri = "file:///" + _root.Replace('\\', '/') + "/";
+
+        foreach (string name in new[] { "x.png.", "nul.png" })
+        {
+            Assert.False(loader.TryRead(uri + name, out _));
+            Assert.False(loader.TryRead(Path.Combine(_root, name), out _));
+        }
+
+        Assert.Equal(
+            [("nul.png", "not found"), ("x.png.", "not an ordinary file")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// A path rooted on no drive and a file URI are named by the path read: an empty segment kept
+    /// before "..", and the escapes a URI reference decodes decoded in the name too.
+    /// </summary>
+    [Fact]
+    public void TryRead_OfAPathRootedOnNoDriveOrAFileUri_NamesTheFileItReads()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "sub"));
+        string document = Path.Combine(_root, "input.pptx");
+        File.WriteAllText(document, "document");
+        File.WriteAllBytes(Path.Combine(_root, "x.png"), [1]);
+        File.WriteAllBytes(Path.Combine(_root, "p%20q.png"), [2]);
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+        string rooted = _root[2..].Replace('\\', '/');
+
+        Assert.False(loader.TryRead(rooted + "/sub//../x.png", out _));
+        Assert.False(loader.TryRead("file:///" + _root.Replace('\\', '/') + "/sub//../y.png", out _));
+        Assert.False(loader.TryRead(rooted + "/p%20q.png", out _));
+        Assert.True(loader.TryRead(rooted + "/p%20q.png", out byte[] data, asPath: true));
+        Assert.Equal([2], data);
+        Assert.False(loader.TryRead("file:///" + _root.Replace('\\', '/') + "/%00.png", out _));
+
+        Assert.Equal(
+            [("(unreadable reference)", "not found"), ("p q.png", "not found"), (Path.Combine("sub", "x.png"), "not found"), (Path.Combine("sub", "y.png"), "not found")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// A Windows path's dot segments are removed as a URI removes them, an empty segment kept
+    /// before "..", and the name is the file looked for so.
+    /// </summary>
+    [Fact]
+    public void TryRead_OfAWindowsPathWithAnEmptySegment_NamesTheFileItLooksFor()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "sub"));
+        string document = Path.Combine(_root, "input.xlsx");
+        File.WriteAllText(document, "document");
+        File.WriteAllBytes(Path.Combine(_root, "pic.png"), [1]);
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+        string root = _root.Replace('\\', '/');
+
+        Assert.True(loader.TryRead(root + "/sub/../pic.png", out byte[] data));
+        Assert.Equal([1], data);
+        Assert.False(loader.TryRead(root + "/sub//../pic.png", out _));
+        Assert.Equal(
+            [(Path.Combine("sub", "pic.png"), "not found")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
+    /// The input folder's file URI names the folder whole, the escapes its name holds included,
+    /// so a reference relative to it is read beneath it.
+    /// </summary>
+    [Theory]
+    [InlineData("in%41")]
+    [InlineData("in%E4%B8%AD")]
+    public void TryRead_InAFolderWhoseNameHoldsAnEscape_ReadsTheFilesBesideTheInput(string folder)
+    {
+        string directory = Directory.CreateDirectory(Path.Combine(_root, folder)).FullName;
+        string document = Path.Combine(directory, "input.md");
+        File.WriteAllText(document, "document");
+        File.WriteAllBytes(Path.Combine(directory, "x.png"), [1]);
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        Assert.Equal(directory + Path.DirectorySeparatorChar, new Uri(loader.BaseUri).LocalPath);
+        Assert.True(loader.TryRead("x.png", out byte[] uriReference));
+        Assert.Equal([1], uriReference);
+        Assert.True(loader.TryRead("x.png", out byte[] path, asPath: true));
+        Assert.Equal([1], path);
+        Assert.Empty(loader.Omitted);
+    }
+
+    /// <summary>
     /// An engine asks for resources on several threads, so the loader lists what it left out by
     /// reference, whatever order it was asked in, and its warning names the first ten of them.
     /// </summary>

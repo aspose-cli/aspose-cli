@@ -54,8 +54,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
                 "Local resource limits must be positive.");
         }
         _root = Path.GetDirectoryName(Path.GetFullPath(documentPath))!;
-        _baseUri = new Uri(new Uri(Path.EndsInDirectorySeparator(_root)
-            ? _root : _root + Path.DirectorySeparatorChar).AbsoluteUri);
+        _baseUri = FolderUri(_root);
         _boundary = new VerifiedFileBoundary(_root);
         // The gate names the files it blocks for this document as this loader names them.
         NetworkGate.NameFilesBelow(_root);
@@ -64,7 +63,10 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         _maximumTotalBytes = maximumTotalBytes;
     }
 
-    /// <summary>Canonical base used by native importers for relative resource references.</summary>
+    /// <summary>
+    /// The input folder's file URI, which names the folder whole (<see cref="FileUri"/>): the base
+    /// native importers resolve relative resource references against.
+    /// </summary>
     public string BaseUri => _baseUri.AbsoluteUri;
 
     /// <summary>
@@ -173,8 +175,8 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// <param name="asPath">
     /// Whether the engine gives <paramref name="reference"/> as a file path rather than a URI
     /// reference: one that is no absolute URI then names the file of that name, its <c>%</c>,
-    /// <c>#</c> and <c>?</c> included. An absolute URI, a Windows path among them, is read as a
-    /// URI either way.
+    /// <c>#</c> and <c>?</c> included. A Windows path on a drive is read as a path either way, and
+    /// any other absolute URI as a URI.
     /// </param>
     public bool TryRead(string? reference, out byte[] data, bool image = false, string? original = null, bool asPath = false)
     {
@@ -186,29 +188,29 @@ public sealed class LocalDocumentResourceLoader : IDisposable
             try
             {
                 ThrowIfFailed();
-                if (_items >= _maximumItems) { return Omit(reference, original, $"over the limit of {_maximumItems} resources"); }
+                if (_items >= _maximumItems) { return Omit(reference, original, asPath, $"over the limit of {_maximumItems} resources"); }
                 _items++;
                 if (Resolve(reference, asPath, out string? path) is { } unresolved)
                 {
-                    return Omit(reference, original, unresolved);
+                    return Omit(reference, original, asPath, unresolved);
                 }
                 if (!FilePaths.IsWithin(_root, path!, allowEqual: false))
                 {
-                    return Omit(reference, original, "outside the input folder");
+                    return Omit(reference, original, asPath, "outside the input folder");
                 }
                 using VerifiedReadLease? stream = _boundary.TryOpenRead(path!);
                 if (stream is null)
                 {
-                    return Omit(reference, original, File.Exists(path) || Directory.Exists(path) ? "not an ordinary file" : "not found");
+                    return Omit(reference, original, asPath, File.Exists(path) || Directory.Exists(path) ? "not an ordinary file" : "not found");
                 }
                 long length = stream.Length;
                 if (length > _maximumItemBytes || length > Array.MaxLength)
                 {
-                    return Omit(reference, original, "too large");
+                    return Omit(reference, original, asPath, "too large");
                 }
                 if (length > _maximumTotalBytes - _totalBytes)
                 {
-                    return Omit(reference, original, "over the total size limit for resources");
+                    return Omit(reference, original, asPath, "over the total size limit for resources");
                 }
                 _totalBytes += length;
                 // Reserve before allocating or reading; failed attempts cannot reclaim a budget.
@@ -222,21 +224,21 @@ public sealed class LocalDocumentResourceLoader : IDisposable
                     int read = stream.Read(buffer, offset, Math.Min(64 * 1024, buffer.Length - offset));
                     if (read == 0)
                     {
-                        return Omit(reference, original, "changed while it was read");
+                        return Omit(reference, original, asPath, "changed while it was read");
                     }
                     offset += read;
                 }
                 _budgets.Cancellation.ThrowIfCancellationRequested();
                 if (stream.ReadByte() != -1 || stream.Length != length)
                 {
-                    return Omit(reference, original, "changed while it was read");
+                    return Omit(reference, original, asPath, "changed while it was read");
                 }
                 refused = image ? ImageInput.Refusal(buffer, _budgets, path!, ImageInput.Corrupt) : null;
                 byte[]? content = image && refused is null ? ImageInput.KeepInternal(buffer) : buffer;
                 if (content is null)
                 {
                     // An SVG that cannot be cleaned is left out like any refused resource.
-                    return Omit(reference, original, "not a supported image");
+                    return Omit(reference, original, asPath, "not a supported image");
                 }
 
                 if (refused is null)
@@ -253,7 +255,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                return Omit(reference, original, "unreadable");
+                return Omit(reference, original, asPath, "unreadable");
             }
 
             _refusedImage = refused;
@@ -263,9 +265,8 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     }
 
     /// <summary>
-    /// Resolves a reference to a local path, or returns why it names none: as a URI reference
-    /// against the input folder's file URI, and a path given as one (<paramref name="asPath"/>)
-    /// as the URI reference that spells it.
+    /// Resolves a reference to a local path (<see cref="Locate"/>), or returns why it names none.
+    /// The boundary validates the path as resolved, ADS and Win32 aliases included.
     /// </summary>
     private string? Resolve(string? reference, bool asPath, out string? path)
     {
@@ -282,32 +283,54 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         }
         try
         {
-            // A path is spelled as a URI reference with its '%', '#' and '?' escaped, which keeps
-            // them in the file's name: unescaped, the first starts an escape and the others end it.
-            string address = asPath && !Uri.TryCreate(reference, UriKind.Absolute, out _)
-                ? reference.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal).Replace("?", "%3F", StringComparison.Ordinal)
-                : reference;
-            if (!Uri.TryCreate(_baseUri, address, out Uri? resolved))
-            {
-                return "not a file reference";
-            }
-            if (!resolved.IsFile || resolved.IsUnc)
-            {
-                return "network address";
-            }
-            if (!string.IsNullOrEmpty(resolved.Query) || !string.IsNullOrEmpty(resolved.Fragment))
-            {
-                return "not a file reference";
-            }
-            // The boundary validates decoded segments, including ADS and Win32 aliases.
-            path = resolved.LocalPath;
-            return null;
+            return Locate(reference, _baseUri, asPath, out path);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {
+            path = null;
             return "not a file reference";
         }
     }
+
+    /// <summary>
+    /// The local path a reference names, which the loader reads and a local address that is
+    /// absolute is named by, or why it names none: a Windows path on a drive as the path it is
+    /// (<see cref="IsDrivePath"/>), any other reference as a URI reference against
+    /// <paramref name="baseUri"/>, the input folder's file URI, and a relative path given as one
+    /// (<paramref name="asPath"/>) as the URI reference that spells it. With no base, only an
+    /// absolute reference names a path.
+    /// </summary>
+    private static string? Locate(string reference, Uri? baseUri, bool asPath, out string? path)
+    {
+        path = null;
+        if (IsDrivePath(reference, out string? local))
+        {
+            path = local;
+            return local is null ? "not a file reference" : null;
+        }
+
+        // A path is spelled with its '%', '#' and '?' escaped, which keeps them in the file's
+        // name: unescaped, the first starts an escape and the others end it.
+        string address = asPath && !Uri.TryCreate(reference, UriKind.Absolute, out _) ? Escaped(reference) : reference;
+        if (!(baseUri is null ? Uri.TryCreate(address, UriKind.Absolute, out Uri? resolved) : Uri.TryCreate(baseUri, address, out resolved)))
+        {
+            return "not a file reference";
+        }
+        if (!resolved.IsFile || resolved.IsUnc)
+        {
+            return "network address";
+        }
+        if (!string.IsNullOrEmpty(resolved.Query) || !string.IsNullOrEmpty(resolved.Fragment))
+        {
+            return "not a file reference";
+        }
+        path = resolved.LocalPath;
+        return null;
+    }
+
+    /// <summary>The file URI of a folder (<see cref="FileUri"/>), which relative references resolve against.</summary>
+    private static Uri FolderUri(string folder) =>
+        new(FileUri(Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar));
 
     /// <summary>
     /// Leaves out the resource the engine asked for by <paramref name="reference"/>, or by
@@ -318,38 +341,43 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// only such a request is matched so, since another address, as an HTML reference relative to
     /// the page or its base, can be the name of another resource.
     /// </summary>
-    private bool Omit(string? reference, string? original, string reason)
+    private bool Omit(string? reference, string? original, bool asPath, string reason)
     {
         bool addressed = !string.IsNullOrWhiteSpace(reference);
-        string name = ReferenceName(addressed ? reference! : original ?? string.Empty);
+        string name = addressed ? ReferenceName(reference!, asPath) : ReferenceName(original ?? string.Empty);
         if (addressed || !_addresses.Contains(name))
         {
             _omitted.TryAdd(name, reason);
         }
 
-        string?[] addresses = [reference, original];
-        foreach (string? address in addresses)
+        if (addressed)
         {
-            if (!string.IsNullOrWhiteSpace(address))
-            {
-                _addresses.Add(ReferenceName(address));
-            }
+            _addresses.Add(name);
+        }
+        if (!string.IsNullOrWhiteSpace(original))
+        {
+            _addresses.Add(ReferenceName(original));
         }
 
         return false;
     }
 
     /// <summary>
-    /// How a warning names a reference: as given, unless it is a local path or file URI, which is
-    /// named relative to the input folder when below it and by its full path otherwise; a network
-    /// address loses its query. The name is whole; only what writes it shortens it (<see cref="Shortened"/>).
+    /// How a warning names a reference: a local address that is absolute (a Windows path, a file
+    /// URI, a path rooted on no drive) by the path the loader reads for it (<see cref="Locate"/>),
+    /// relative to the input folder when below it and whole otherwise; any other as given, but a
+    /// network address loses its query. The name is whole; only what writes it shortens it
+    /// (<see cref="Shortened"/>).
     /// </summary>
-    public string ReferenceName(string reference) => NameOf(reference, _root);
+    /// <param name="reference">The address the engine asked for a resource by.</param>
+    /// <param name="asPath">Whether the engine gives the address as a file path, as <see cref="TryRead"/> takes it.</param>
+    public string ReferenceName(string reference, bool asPath = false) => NameOf(reference, _root, asPath);
 
-    /// <inheritdoc cref="ReferenceName(string)"/>
+    /// <inheritdoc cref="ReferenceName(string, bool)"/>
     /// <param name="reference">The address the engine asked for a resource by.</param>
     /// <param name="root">The input folder, or null when there is none: a local file is then named by its full path.</param>
-    internal static string NameOf(string reference, string? root)
+    /// <param name="asPath">Whether the engine gives the address as a file path.</param>
+    internal static string NameOf(string reference, string? root, bool asPath = false)
     {
         ArgumentNullException.ThrowIfNull(reference);
         string named = reference.Trim();
@@ -360,6 +388,17 @@ public sealed class LocalDocumentResourceLoader : IDisposable
 
         try
         {
+            if ((Path.IsPathRooted(named) || Uri.TryCreate(named, UriKind.Absolute, out _))
+                && Locate(reference, root is null ? null : FolderUri(root), asPath, out string? path) is null)
+            {
+                // A path that holds a NUL, which no Windows path can, is named as unreadable.
+                return path!.Contains('\0', StringComparison.Ordinal) ? "(unreadable reference)"
+                    : root is not null && FilePaths.IsWithin(root, path, allowEqual: false)
+                        ? path[(Path.EndsInDirectorySeparator(root) ? root.Length : root.Length + 1)..]
+                    : path;
+            }
+
+            // What names no path the loader reads is named as before.
             string? local = Uri.TryCreate(named, UriKind.Absolute, out Uri? uri)
                 ? uri.IsFile ? uri.LocalPath : null
                 : Path.IsPathFullyQualified(named) || named.StartsWith('\\') || named.StartsWith('/') ? named : null;
@@ -383,6 +422,51 @@ public sealed class LocalDocumentResourceLoader : IDisposable
 
         return named;
     }
+
+    /// <summary>
+    /// Whether a reference is a Windows path on a drive, such as <c>D:\x</c> or <c>D:/x</c>, and if
+    /// so the one local path that is both read and named: the path its file URI
+    /// (<see cref="FileUri"/>) holds, with its dot segments removed as a URI removes them, or null
+    /// when that is no URI or holds a NUL, which no Windows path can. White space before the drive
+    /// is no part of the path, as a URI drops it; white space after it is, so the boundary judges
+    /// an alias such as <c>x.png </c> itself.
+    /// </summary>
+    private static bool IsDrivePath(string reference, out string? path)
+    {
+        string spelled = reference.TrimStart();
+        path = null;
+        if (spelled is not [var drive, ':', '\\' or '/', ..] || !char.IsAsciiLetter(drive))
+        {
+            return false;
+        }
+
+        path = Uri.TryCreate(FileUri(spelled), UriKind.Absolute, out Uri? uri) && !uri.LocalPath.Contains('\0', StringComparison.Ordinal)
+            ? uri.LocalPath
+            : null;
+        return true;
+    }
+
+    /// <summary>
+    /// The file URI that names a full local path whole, which the URI of a Windows path read as
+    /// one does not: that decodes escapes the path's names hold, such as <c>%41</c> and UTF-8's.
+    /// The path's <c>%</c>, <c>#</c> and <c>?</c> are escaped (<see cref="Escaped"/>), and its
+    /// spaces, which a URI drops at its end; a share, <c>\\server\share\x</c>, is
+    /// <c>file://server/share/x</c>.
+    /// </summary>
+    private static string FileUri(string path)
+    {
+        string spelled = Escaped(path).Replace(" ", "%20", StringComparison.Ordinal).Replace('\\', '/');
+        return spelled.StartsWith("//", StringComparison.Ordinal) ? "file:" + spelled : "file:///" + spelled;
+    }
+
+    /// <summary>
+    /// A path as a URI reference: its <c>%</c>, <c>#</c> and <c>?</c> escaped, which a URI reads
+    /// as an escape, a fragment and a query.
+    /// </summary>
+    private static string Escaped(string path) => path
+        .Replace("%", "%25", StringComparison.Ordinal)
+        .Replace("#", "%23", StringComparison.Ordinal)
+        .Replace("?", "%3F", StringComparison.Ordinal);
 
     /// <summary>
     /// A resource's name as a warning or an error's details writes it, cut to its first 120
