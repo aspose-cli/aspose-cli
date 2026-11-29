@@ -157,7 +157,9 @@ internal sealed class WordsDocumentLoader
     {
         public ResourceLoadingAction ResourceLoading(ResourceLoadingArgs args)
         {
-            if (resources.TryRead(args.Uri, out byte[] data, image: checksImages && args.ResourceType == ResourceType.Image, original: args.OriginalUri))
+            // A Markdown or MHTML image's Uri is a path with its escapes decoded
+            // (WORDS-RESOURCE-PATH); an HTML page's is an absolute URI.
+            if (resources.TryRead(args.Uri, out byte[] data, image: checksImages && args.ResourceType == ResourceType.Image, original: args.OriginalUri, asPath: true))
             {
                 args.SetData(data);
                 return ResourceLoadingAction.UserProvided;

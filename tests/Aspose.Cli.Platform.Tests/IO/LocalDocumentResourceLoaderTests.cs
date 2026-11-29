@@ -69,6 +69,37 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
     }
 
     /// <summary>
+    /// An address the engine gives as a file path, as Aspose.Cells gives DefaultPath, names the
+    /// file of that name below the input folder, with the '%', '#' and '?' that a URI reference
+    /// would decode or end at; a file of the name a URI reference reads is not read.
+    /// </summary>
+    [Fact]
+    public void TryRead_OfAPath_ReadsTheFileOfThatName()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "sub"));
+        string document = Path.Combine(_root, "input.xlsx");
+        File.WriteAllText(document, "document");
+        (string Name, byte Content)[] files = [("p%20q.png", 1), ("p q.png", 2), ("a#b.png", 3), ("a", 4), ("100%.png", 5), (Path.Combine("sub", "p%20q.png"), 6), ("x.png", 7)];
+        foreach ((string name, byte content) in files)
+        {
+            File.WriteAllBytes(Path.Combine(_root, name), [content]);
+        }
+        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
+
+        byte[] Read(string reference) => loader.TryRead(reference, out byte[] data, asPath: true) ? data : [];
+
+        Assert.Equal([1], Read("p%20q.png"));
+        Assert.Equal([3], Read("a#b.png"));
+        Assert.Equal([5], Read("100%.png"));
+        Assert.Equal([6], Read("sub/p%20q.png"));
+        Assert.Empty(Read("x.png?v=1"));
+        Assert.Empty(Read("x.png#f"));
+        Assert.Equal(
+            [("x.png#f", "not found"), ("x.png?v=1", "not found")],
+            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+    }
+
+    /// <summary>
     /// An engine asks for resources on several threads, so the loader lists what it left out by
     /// reference, whatever order it was asked in, and its warning names the first ten of them.
     /// </summary>

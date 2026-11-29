@@ -287,6 +287,10 @@ ASCII escapes decoded: `p%2520q.png` is asked for as `p%20q.png` and `a%23b.png`
 `%E4%B8%AD.png` as `%E4%B8%AD.png`, not `中.png`. A `file:` target, such as the one a full path
 gives `Picture.SourceFullName`, is given as a Windows path decoded the same way.
 
+The CLI reads a `DefaultPath` that is no absolute URI as a path relative to the input folder, so it
+looks for `%E4%B8%AD.png` by that name, and leaves the picture out as not found when no file of that
+name is beside the workbook.
+
 ## Aspose.PDF.Drawing 26.8.0
 
 Reproductions: [PdfKnownIssueTests](tests/Aspose.Cli.Product.Pdf.Tests/PdfKnownIssueTests.cs).
@@ -1083,6 +1087,11 @@ written, its escapes not decoded: `![i](<My Report/fig 100%25.png>)` is asked fo
 `<p q%2520r.png>` as `p q%2520r.png`. Loaded from its path with no callback, the engine reads those
 files itself, `My Report/fig 100%25.png` and `p q%2520r.png`. Written with no space,
 `My%20Report/fig%20100%25.png` is decoded once, to `My Report/fig 100%.png`.
+
+The CLI reads a `Uri` that is no absolute URI as a path relative to the input folder, as the engine
+reads a Markdown image itself, so it looks for `%E4%B8%AD.png` as `ä¸­.png` in Markdown and MHTML
+alike, and for `<My Report/fig 100%25.png>` as `My Report/fig 100%25.png`, the file the engine
+reads.
 
 ## Memory on untrusted documents
 

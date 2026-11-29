@@ -170,7 +170,13 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// which is never read. When <paramref name="reference"/> is empty it names an omitted
     /// resource, and the request is the resource an earlier request gave that address for.
     /// </param>
-    public bool TryRead(string? reference, out byte[] data, bool image = false, string? original = null)
+    /// <param name="asPath">
+    /// Whether the engine gives <paramref name="reference"/> as a file path rather than a URI
+    /// reference: one that is no absolute URI then names the file of that name, its <c>%</c>,
+    /// <c>#</c> and <c>?</c> included. An absolute URI, a Windows path among them, is read as a
+    /// URI either way.
+    /// </param>
+    public bool TryRead(string? reference, out byte[] data, bool image = false, string? original = null, bool asPath = false)
     {
         data = [];
         Exception? refused;
@@ -182,7 +188,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
                 ThrowIfFailed();
                 if (_items >= _maximumItems) { return Omit(reference, original, $"over the limit of {_maximumItems} resources"); }
                 _items++;
-                if (Resolve(reference, out string? path) is { } unresolved)
+                if (Resolve(reference, asPath, out string? path) is { } unresolved)
                 {
                     return Omit(reference, original, unresolved);
                 }
@@ -256,8 +262,12 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         throw refused;
     }
 
-    /// <summary>Resolves a reference to a local path, or returns why it names none.</summary>
-    private string? Resolve(string? reference, out string? path)
+    /// <summary>
+    /// Resolves a reference to a local path, or returns why it names none: as a URI reference
+    /// against the input folder's file URI, and a path given as one (<paramref name="asPath"/>)
+    /// as the URI reference that spells it.
+    /// </summary>
+    private string? Resolve(string? reference, bool asPath, out string? path)
     {
         path = null;
         if (string.IsNullOrWhiteSpace(reference))
@@ -272,7 +282,12 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         }
         try
         {
-            if (!Uri.TryCreate(_baseUri, reference, out Uri? resolved))
+            // A path is spelled as a URI reference with its '%', '#' and '?' escaped, which keeps
+            // them in the file's name: unescaped, the first starts an escape and the others end it.
+            string address = asPath && !Uri.TryCreate(reference, UriKind.Absolute, out _)
+                ? reference.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal).Replace("?", "%3F", StringComparison.Ordinal)
+                : reference;
+            if (!Uri.TryCreate(_baseUri, address, out Uri? resolved))
             {
                 return "not a file reference";
             }

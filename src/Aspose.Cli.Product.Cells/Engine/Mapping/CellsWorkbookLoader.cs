@@ -206,7 +206,8 @@ internal sealed class CellsResourcePolicy : IStreamProvider, IDisposable
     public void InitStream(StreamProviderOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        options.Stream = _local.TryRead(options.DefaultPath, out byte[] data, image: true) ? new MemoryStream(data, writable: false) : null;
+        // DefaultPath is a path: the target with its escapes decoded, but for UTF-8's (CELLS-RESOURCE-PATH-UTF8).
+        options.Stream = _local.TryRead(options.DefaultPath, out byte[] data, image: true, asPath: true) ? new MemoryStream(data, writable: false) : null;
     }
 
     public void CloseStream(StreamProviderOptions options)
