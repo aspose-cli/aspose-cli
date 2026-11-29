@@ -84,6 +84,39 @@ public sealed class CellsKnownIssueTests
     }
 
     [LicensedFact]
+    public void LinkedPicture_IsAskedForByAPath_ThatKeepsTheUtf8EscapesOfItsTarget()
+    {
+        using var fixture = new CellsFixture();
+        string input = fixture.Temp.File("linked.xlsx");
+        string[] targets = ["p%2520q.png", "a%23b.png", "%E4%B8%AD.png"];
+        using (var workbook = new Workbook())
+        {
+            Worksheet sheet = workbook.Worksheets[0];
+            for (int index = 0; index < targets.Length; index++)
+            {
+                using var image = new MemoryStream(ResourceHttpServer.Image, writable: false);
+                Aspose.Cells.Drawing.Picture picture = sheet.Pictures[sheet.Pictures.Add(5 * index, 0, image)];
+                picture.SourceFullName = targets[index];
+                picture.IsLink = true;
+            }
+            workbook.Save(input, SaveFormat.Xlsx);
+        }
+
+        var asked = new AskedPaths();
+        using (var workbook = new Workbook(input))
+        {
+            workbook.Settings.ResourceProvider = asked;
+            workbook.Save(new MemoryStream(), SaveFormat.Pdf);
+        }
+
+        string[] paths = [.. asked.Paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        KnownIssue.Reproduces(
+            "CELLS-RESOURCE-PATH-UTF8",
+            paths.SequenceEqual(["%E4%B8%AD.png", "a#b.png", "p%20q.png"]),
+            $"the targets {string.Join(", ", targets)} were asked for as [{string.Join(", ", paths)}]");
+    }
+
+    [LicensedFact]
     public void CsvSaveWithoutFormatting_WritesNumbersInTheThreadsCulture()
     {
         using var fixture = new CellsFixture();
@@ -867,6 +900,28 @@ public sealed class CellsKnownIssueTests
     private sealed class ChinesePivotTotals : Aspose.Cells.Settings.PivotGlobalizationSettings
     {
         public override string GetTextOfTotal() => "汇总";
+    }
+
+    /// <summary>Records the path the engine gives for each resource it asks for, and supplies none.</summary>
+    private sealed class AskedPaths : IStreamProvider
+    {
+        private readonly List<string> _paths = [];
+
+        public IReadOnlyList<string> Paths { get { lock (_paths) { return [.. _paths]; } } }
+
+        public void InitStream(StreamProviderOptions options)
+        {
+            lock (_paths)
+            {
+                _paths.Add(options.DefaultPath);
+            }
+
+            options.Stream = null;
+        }
+
+        public void CloseStream(StreamProviderOptions options)
+        {
+        }
     }
 
     /// <summary>The documented refusal: skip every resource and supply no stream.</summary>
