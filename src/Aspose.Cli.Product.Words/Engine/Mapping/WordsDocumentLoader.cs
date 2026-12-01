@@ -94,7 +94,7 @@ internal sealed class WordsDocumentLoader
             options.Password = password.Password?.Reveal();
             // A stream carries no name: relative links resolve against the file's folder, as a path load does.
             options.BaseUri = resources.BaseUri;
-            options.ResourceLoadingCallback = new LocalResources(resources, checksImages: WordsFormats.IsMarkdown(id));
+            options.ResourceLoadingCallback = new LocalResources(resources, markdown: WordsFormats.IsMarkdown(id));
             options.WarningCallback = new WordsWarnings(warnings);
             var document = new Document(input, options);
             // FILENAME fields name the file, as a path load does.
@@ -153,13 +153,19 @@ internal sealed class WordsDocumentLoader
     };
 
     /// <summary>Supplies the resources beneath the document's folder through its loader, and no other.</summary>
-    private sealed class LocalResources(LocalDocumentResourceLoader resources, bool checksImages) : IResourceLoadingCallback
+    private sealed class LocalResources(LocalDocumentResourceLoader resources, bool markdown) : IResourceLoadingCallback
     {
         public ResourceLoadingAction ResourceLoading(ResourceLoadingArgs args)
         {
             // A Markdown or MHTML image's Uri is a path with its escapes decoded
-            // (WORDS-RESOURCE-PATH); an HTML page's is an absolute URI.
-            if (resources.TryRead(args.Uri, out byte[] data, image: checksImages && args.ResourceType == ResourceType.Image, original: args.OriginalUri, asPath: true))
+            // (WORDS-RESOURCE-PATH); an HTML page's is an absolute URI. OriginalUri goes along
+            // where the engine names a resource by it (WORDS-RESOURCE-EMPTY-URI): in a request
+            // with no Uri, as a linked image's or a save's, and in a Markdown image's, which the
+            // save asks for again with no Uri and that OriginalUri. An HTML page's save asks by
+            // the Uri it gave; its OriginalUri is relative to a base the loader does not see, and
+            // a linked image spelled alike is another resource.
+            string? original = markdown || string.IsNullOrWhiteSpace(args.Uri) ? args.OriginalUri : null;
+            if (resources.TryRead(args.Uri, out byte[] data, image: markdown && args.ResourceType == ResourceType.Image, original: original, asPath: true))
             {
                 args.SetData(data);
                 return ResourceLoadingAction.UserProvided;
