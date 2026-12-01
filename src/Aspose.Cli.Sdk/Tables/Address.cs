@@ -59,9 +59,15 @@ internal sealed partial record TableAddress(string Text, ObjectKind Kind, IReadO
                 string[] segments = [.. table.Placements.Where(candidate => candidate.Parent == current).Select(static candidate => candidate.Segment)
                     .Concat(table.Aliases.Where(candidate => candidate.Target.Parent == current).Select(static candidate => candidate.Segment))];
                 string after = steps.Count == 0 ? "the start of an address" : $"'{string.Join('/', steps.Select(static step => step.Text))}', of kind {current.Name}";
-                throw new TableValueException(segments.Length == 0
-                    ? $"'{text}' goes on after {after}, which has no objects below it"
-                    : $"'{segment}' in '{text}' is no segment after {after}; segments there: {string.Join(", ", segments)}");
+                if (segments.Length == 0)
+                {
+                    throw new TableValueException($"'{text}' goes on after {after}, which has no objects below it");
+                }
+
+                string named = segment == text ? $"'{segment}'" : $"'{segment}' in '{text}'";
+                throw new TableValueException(steps.Count == 0
+                    ? $"{named} is no segment at the start of an address; an address is {table.Root.Name} or starts with one of: {string.Join(", ", segments)}"
+                    : $"{named} is no segment after {after}; segments there: {string.Join(", ", segments)}");
             }
 
             IReadOnlyList<KeyPart> parts = alias?.Key ?? placement!.Key;

@@ -46,6 +46,25 @@ public sealed class TableKeysAndListingTests
         }
     }
 
+    /// <summary>
+    /// A first segment the table does not have is named once when the address is that segment as
+    /// read, and otherwise in its address, beside the root's address and the segments an address
+    /// starts with; a later one is named in its address, beside the segments below the steps
+    /// before it.
+    /// </summary>
+    [Theory]
+    [InlineData("Data", "'Data' is no segment at the start of an address; an address is book or starts with one of: sheet")]
+    [InlineData(@"Sales\/2024", @"'Sales/2024' in 'Sales\/2024' is no segment at the start of an address; an address is book or starts with one of: sheet")]
+    [InlineData("page/1", "'page' in 'page/1' is no segment at the start of an address; an address is book or starts with one of: sheet")]
+    [InlineData("book/sheet/Data", "'book' in 'book/sheet/Data' is no segment at the start of an address; an address is book or starts with one of: sheet")]
+    [InlineData("sheet/Data/page", "'page' in 'sheet/Data/page' is no segment after 'sheet/Data', of kind sheet; segments there: cell, area, row, column")]
+    public void Parse_OfASegmentTheTableDoesNotHave_SaysWhatAnAddressHasThere(string address, string message)
+    {
+        TableValueException error = Assert.Throws<TableValueException>(() => TableAddress.Parse(Grid.Table, address));
+
+        Assert.Equal(message, error.Message);
+    }
+
     /// <summary>A key the engine's lookup matches on more than one object is ambiguous, never the first match.</summary>
     [Fact]
     public void Resolve_ReportsAKeyThatMatchesSeveralObjectsAsAmbiguous()
