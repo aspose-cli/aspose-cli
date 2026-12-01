@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Words;
@@ -241,6 +242,56 @@ public sealed class WordsResourceTests
         Assert.Equal(
             ["2 resource(s) the document references were omitted: beside.png (no address from the engine), missing.png (no address from the engine)."],
             OmissionMessages(convert));
+    }
+
+    /// <summary>
+    /// A DOCX's linked image, asked for with no address and the target its package spells
+    /// (WORDS-RESOURCE-EMPTY-URI), and an image of its altChunk HTML spelled alike are two resources
+    /// when the HTML's base resolves its image elsewhere or the two name two files, each listed with
+    /// its reason. They are one when that target is the name of the HTML image's file, as a bare
+    /// file name beside the input is.
+    /// </summary>
+    [Theory]
+    [InlineData("<base href=\"sub/\">", "miss.png", "2 resource(s) the document references were omitted: miss.png (no address from the engine), {sub} (not found).")]
+    [InlineData("", "other.png", "2 resource(s) the document references were omitted: miss.png (no address from the engine), other.png (not found).")]
+    [InlineData("", "miss.png", "1 resource(s) the document references were omitted: miss.png (not found).")]
+    public void LinkedImage_AndAnAltChunkImage_AreListedApart_UnlessNamedAlike(string head, string source, string listed)
+    {
+        using var workspace = new TempWorkspace();
+        var document = new Document();
+        var builder = new DocumentBuilder(document);
+        var linked = new Shape(document, ShapeType.Image) { Width = 20, Height = 20, WrapType = WrapType.Inline };
+        linked.ImageData.SourceFullName = "miss.png";
+        builder.InsertNode(linked);
+        string input = workspace.File("linked.docx");
+        document.Save(input);
+        using (ZipArchive package = ZipFile.Open(input, ZipArchiveMode.Update))
+        {
+            Rewrite(package, "[Content_Types].xml", static xml => xml.Replace("</Types>", "<Override PartName=\"/word/chunk.html\" ContentType=\"text/html\"/></Types>", StringComparison.Ordinal));
+            Rewrite(package, "word/_rels/document.xml.rels", static xml => xml.Replace("</Relationships>", "<Relationship Id=\"rIdChunk\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk\" Target=\"chunk.html\"/></Relationships>", StringComparison.Ordinal));
+            Rewrite(package, "word/document.xml", static xml => xml.Insert(xml.LastIndexOf("<w:sectPr", StringComparison.Ordinal), "<w:altChunk r:id=\"rIdChunk\"/>"));
+            using var chunk = new StreamWriter(package.CreateEntry("word/chunk.html").Open());
+            chunk.Write($"<html><head>{head}</head><body><p>Chunk</p><img src=\"{source}\"></body></html>");
+        }
+
+        CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("linked.pdf")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.Equal([listed.Replace("{sub}", Path.Combine("sub", "miss.png"), StringComparison.Ordinal)], OmissionMessages(convert));
+
+        static void Rewrite(ZipArchive package, string part, Func<string, string> change)
+        {
+            ZipArchiveEntry entry = package.GetEntry(part)!;
+            string xml;
+            using (var reader = new StreamReader(entry.Open()))
+            {
+                xml = reader.ReadToEnd();
+            }
+
+            entry.Delete();
+            using var writer = new StreamWriter(package.CreateEntry(part).Open());
+            writer.Write(change(xml));
+        }
     }
 
     [Fact]

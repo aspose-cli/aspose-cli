@@ -171,6 +171,8 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// The other address the engine gives for the resource, such as Aspose.Words' OriginalUri,
     /// which is never read. When <paramref name="reference"/> is empty it names an omitted
     /// resource, and the request is the resource an earlier request gave that address for.
+    /// Given beside a reference, it is kept for such a later request, so a caller gives it only
+    /// when the engine asks again by it.
     /// </param>
     /// <param name="asPath">
     /// Whether the engine gives <paramref name="reference"/> as a file path rather than a URI
