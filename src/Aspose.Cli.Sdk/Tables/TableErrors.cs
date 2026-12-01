@@ -1,6 +1,8 @@
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Sdk.Errors;
+using Aspose.Cli.Sdk.Serialization;
 
 namespace Aspose.Cli.Sdk.Tables;
 
@@ -86,7 +88,10 @@ public static class TableErrors
                 ["available"] = new JsonArray([.. takes.Select(static name => (JsonNode)name)]),
             });
 
-    /// <summary>Every invalid operation at once: the first leads, <c>details.errors</c> lists each.</summary>
+    /// <summary>
+    /// Every invalid operation at once: the first leads, <c>details.errors</c> lists each as the
+    /// error envelope states an error, with its code, message and details.
+    /// </summary>
     internal static CliException InvalidAll(IReadOnlyList<CliException> failures)
     {
         if (failures.Count == 1)
@@ -95,7 +100,7 @@ public static class TableErrors
         }
 
         JsonObject details = failures[0].Details!.DeepClone().AsObject();
-        details["errors"] = new JsonArray([.. failures.Select(static failure => failure.Details!.DeepClone())]);
+        details["errors"] = new JsonArray([.. failures.Select(static failure => JsonSerializer.SerializeToNode(failure.ToEnvelope().Error, SdkJsonContext.Default.ErrorPayload))]);
         return CliException.Create(
             ErrorCodes.OpsInvalid,
             $"{failures.Count} problems make the batch invalid, each listed in details.errors; the first: {failures[0].Message}",
@@ -187,9 +192,17 @@ public static class TableErrors
     /// <summary>The <c>ENGINE_ERROR</c> of an engine call no operation makes, such as the save of the edited document.</summary>
     internal static CliException EngineDuring(string doing, Exception exception) => EngineErrors.EngineFailed(doing, exception);
 
-    /// <summary>An error an operation raised, restated with the operation's position and address.</summary>
+    /// <summary>
+    /// An error an operation raised, restated with the operation's position and address; one
+    /// that states a position already is returned as it is.
+    /// </summary>
     internal static CliException At(int index, string? at, CliException error)
     {
+        if (error.Details?["index"] is not null)
+        {
+            return error;
+        }
+
         JsonObject details = error.Details?.DeepClone().AsObject() ?? [];
         details["index"] = index;
         if (at is not null && details["at"] is null)

@@ -101,7 +101,8 @@ public sealed class TableBatch
             }
             catch (CliException failure)
             {
-                failures.Add(failure);
+                // An error the inputs raise, such as an image argument's file, states no operation.
+                failures.Add(TableErrors.At(index, at: null, failure));
                 if (failure.IsInvocationFailure)
                 {
                     break;

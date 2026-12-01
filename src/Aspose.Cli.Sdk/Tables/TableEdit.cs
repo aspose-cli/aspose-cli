@@ -184,7 +184,7 @@ public static class TableEdit
                     _ => throw new InvalidOperationException($"Unknown operation {op.GetType().Name}."),
                 });
             }
-            catch (CliException error) when (error.Details?["index"] is null)
+            catch (CliException error)
             {
                 throw TableErrors.At(op.Index, at, error);
             }

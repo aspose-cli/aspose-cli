@@ -197,13 +197,16 @@ public sealed class TableTests
         Assert.Equal("""The operation document is invalid: the ops document is an object with one member "ops"; this one is an array""", error.Message);
     }
 
+    /// <summary>Every invalid operation is listed in details.errors as the envelope states an error: its code, message and details.</summary>
     [Fact]
     public void Parse_ListsEveryInvalidOperation()
     {
         CliException error = Assert.Throws<CliException>(() => Parse("""{"ops":[{"set":"card/7","props":{"x":1}},{"do":"count"},{"delete":"deck"}]}"""));
 
-        Assert.Equal(2, error.Details!["errors"]!.AsArray().Count);
-        Assert.Equal([0, 2], error.Details["errors"]!.AsArray().Select(static item => item!["index"]!.GetValue<int>()));
+        JsonArray errors = error.Details!["errors"]!.AsArray();
+        Assert.Equal(["OPS_INVALID", "OPS_INVALID"], errors.Select(static item => item!["code"]!.GetValue<string>()));
+        Assert.Equal([0, 2], errors.Select(static item => item!["details"]!["index"]!.GetValue<int>()));
+        Assert.StartsWith("ops[2]: ", errors[1]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
     }
 
     [Fact]
