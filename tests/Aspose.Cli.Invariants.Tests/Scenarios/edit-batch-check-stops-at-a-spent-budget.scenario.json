@@ -12,7 +12,8 @@
         "exitCode": 3,
         "error": "FILE_TOO_LARGE",
         "json": [
-          { "path": "error.message", "equals": "Input file is 20 bytes, exceeding the 10-byte budget." },
+          { "path": "error.message", "equals": "ops[0]: Input file is 20 bytes, exceeding the 10-byte budget." },
+          { "path": "error.details.index", "equals": 0 },
           { "path": "error.details.errors", "exists": false }
         ],
         "files": { "nothingWritten": true }

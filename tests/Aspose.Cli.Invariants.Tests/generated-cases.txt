@@ -1099,6 +1099,7 @@ C-R25 | cells invalid option value error details
 C-R25 | cells missing argument error details
 C-R25 | cells missing input error details
 C-R25 | cells missing target error details
+C-R25 | cells several invalid operations error details
 C-R25 | cells unknown command error details
 C-R25 | cells unknown created extension error details
 C-R25 | cells unknown option error details
@@ -1112,6 +1113,7 @@ C-R25 | pdf invalid option value error details
 C-R25 | pdf missing argument error details
 C-R25 | pdf missing input error details
 C-R25 | pdf missing target error details
+C-R25 | pdf several invalid operations error details
 C-R25 | pdf unknown command error details
 C-R25 | pdf unknown created extension error details
 C-R25 | pdf unknown option error details
@@ -1125,6 +1127,7 @@ C-R25 | slides invalid option value error details
 C-R25 | slides missing argument error details
 C-R25 | slides missing input error details
 C-R25 | slides missing target error details
+C-R25 | slides several invalid operations error details
 C-R25 | slides unknown command error details
 C-R25 | slides unknown created extension error details
 C-R25 | slides unknown option error details
@@ -1136,6 +1139,7 @@ C-R25 | words invalid option value error details
 C-R25 | words missing argument error details
 C-R25 | words missing input error details
 C-R25 | words missing target error details
+C-R25 | words several invalid operations error details
 C-R25 | words unknown command error details
 C-R25 | words unknown created extension error details
 C-R25 | words unknown option error details

@@ -1,0 +1,34 @@
+{
+  "name": "a missing image an operation names is stated with the operation's position, alone or listed beside another operation's error",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\":[{\"set\":\"sheet/Sheet1/cell/A1\",\"props\":{\"value\":\"x\"}},{\"add\":\"picture\",\"in\":\"sheet/Sheet1\",\"args\":{\"upperLeftCell\":\"B2\",\"image\":\"no-such.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [
+          { "path": "error.message", "startsWith": "ops[1]: Input file not found: " },
+          { "path": "error.details.index", "equals": 1 },
+          { "path": "error.details.path", "equals": "<workspace>/no-such.png" }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\":[{\"delete\":\"no-such-segment/1\"},{\"add\":\"picture\",\"in\":\"sheet/Sheet1\",\"args\":{\"upperLeftCell\":\"B2\",\"image\":\"no-such.png\"}}]}"],
+      "expect": {
+        "error": "OPS_INVALID",
+        "json": [
+          { "path": "error.details.errors[0].details.index", "equals": 0 },
+          { "path": "error.details.errors[1].code", "equals": "FILE_NOT_FOUND" },
+          { "path": "error.details.errors[1].message", "startsWith": "ops[1]: Input file not found: " },
+          { "path": "error.details.errors[1].details.index", "equals": 1 }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

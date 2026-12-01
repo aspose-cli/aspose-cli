@@ -148,6 +148,13 @@ internal static partial class ContractRules
             yield return new DetailsSample($"{id} unknown command", id, new Invocation([id, "no-such-command"]));
             yield return new DetailsSample($"{id} missing argument", id, new Invocation(inspect.Tokens));
 
+            if (catalog.Commands.FirstOrDefault(command => command.Words == $"{id} edit" && command.Has("--ops")) is { } edit)
+            {
+                Invocation several = Invocation.For(edit, "--ops").Add("--ops", "several.ops.json");
+                several.Files["several.ops.json"] = new ScenarioFile { Text = """{"ops":[{"delete":"no-such-segment/1"},{"delete":"no-such-segment/2"}]}""" };
+                yield return new DetailsSample($"{id} several invalid operations", id, several);
+            }
+
             if (catalog.Commands.Where(command => command.Product == id)
                     .SelectMany(static command => command.Options.Select(option => (command, option)))
                     .FirstOrDefault(pair => pair.option.AllowedValues.Count > 0 && pair.option.Type != "boolean" && !globals.Contains(pair.option.Name))
@@ -198,7 +205,8 @@ internal static partial class ContractRules
 
     /// <summary>
     /// Runs a failing sample and checks its error details against C-R25: the envelope matches the
-    /// error schema, every key, and every key of each <c>errors</c> item, is in the dictionary, no value is null, <c>errors</c> lists
+    /// error schema, every key is in the dictionary, each <c>errors</c> item that is an object is an
+    /// error as the error payload schema describes it, no value is null, <c>errors</c> lists
     /// several problems, <c>path</c> is absolute, <c>option</c> names an option, every <c>reason</c>
     /// is a kebab-case token and an <c>OPS_INVALID</c> about one field names it in <c>field</c>. A
     /// sample that no longer fails, or fails without an error envelope, is reported, so it cannot
@@ -245,10 +253,9 @@ internal static partial class ContractRules
             .Select(key => $"{code} details.{key} is not in the details dictionary"));
         if (details["errors"] is JsonArray errors)
         {
-            problems.AddRange(errors.OfType<JsonObject>().SelectMany(static item => item.Select(static member => member.Key))
-                .Distinct(StringComparer.Ordinal)
-                .Where(static key => !DetailsKeys.Value.Contains(key))
-                .Select(key => $"{code} details.errors[].{key} is not in the details dictionary"));
+            string payload = ErrorPayload().SchemaId;
+            problems.AddRange(errors.OfType<JsonObject>().Select(item => ScenarioContract.Validate(payload, item)).OfType<string>()
+                .Select(invalid => $"{code} details.errors[] is not an error: {invalid}"));
             if (errors.Count == 1)
             {
                 problems.Add($"{code} details.errors lists a single error");
@@ -263,7 +270,7 @@ internal static partial class ContractRules
         {
             problems.Add($"{code} details.option '{name}' names an argument; details.argument names one");
         }
-        JsonObject[] reasoned = [details, .. (details["errors"] as JsonArray ?? []).OfType<JsonObject>()];
+        JsonObject[] reasoned = [details, .. (details["errors"] as JsonArray ?? []).OfType<JsonObject>().Select(static item => item["details"]).OfType<JsonObject>()];
         foreach (JsonObject item in reasoned)
         {
             string? reason = item["reason"] is JsonValue value && value.TryGetValue(out string? token) ? token : null;
