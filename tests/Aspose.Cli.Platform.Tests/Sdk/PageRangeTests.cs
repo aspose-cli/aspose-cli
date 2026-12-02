@@ -95,7 +95,6 @@ public sealed class PageRangeTests
         Assert.Equal("--slides", error.Details!["option"]!.GetValue<string>());
         Assert.Equal(20, error.Details["limit"]!.GetValue<int>());
         Assert.Equal(21, error.Details["actual"]!.GetValue<int>());
-        Assert.Null(error.Details["errors"]);
     }
 
     [Fact]

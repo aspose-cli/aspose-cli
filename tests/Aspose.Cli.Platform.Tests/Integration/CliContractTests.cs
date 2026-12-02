@@ -297,8 +297,6 @@ public sealed class CliContractTests : IDisposable
         Assert.Equal(2, result.ExitCode);
         JsonNode error = Parse(result.StdErr)["error"]!;
         Assert.Equal("USAGE_ERROR", error["code"]!.GetValue<string>());
-        // One problem is the message; details.errors lists problems only when there are several.
-        Assert.Null(error["details"]!["errors"]);
     }
 
     [Fact]

@@ -1,0 +1,18 @@
+{
+  "name": "several usage problems of one command line are each stated in the message alone",
+  "steps": [
+    {
+      "args": ["cells", "read", "--max-objects", "abc"],
+      "expect": {
+        "exitCode": 2,
+        "error": "USAGE_ERROR",
+        "json": [
+          { "path": "error.message", "contains": "'abc' is not a whole number, which --max-objects takes." },
+          { "path": "error.message", "contains": "Required argument missing for command: 'read'." },
+          { "path": "error.details.errors", "exists": false }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}
