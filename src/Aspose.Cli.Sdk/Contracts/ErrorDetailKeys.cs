@@ -29,7 +29,7 @@ public static class ErrorDetailKeys
         ("dpi", "The resolution of a render, in dots per inch."),
         ("engineException", "The type of the exception the document engine threw, such as System.ArgumentException."),
         ("engineMessage", "The document engine's own message."),
-        ("errors", "Every problem, when there are several."),
+        ("errors", "Every problem, when there are several. The check of an object table batch stops at a spent budget, so no problem after it is listed."),
         ("expectedExists", "Whether the output existed when the command read it."),
         ("expectedSha256", "The SHA-256 the file had when the command read it."),
         ("expectedSizeBytes", "The size the file had when the command read it."),
