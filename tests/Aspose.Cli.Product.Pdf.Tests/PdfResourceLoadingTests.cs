@@ -215,7 +215,7 @@ public sealed class PdfResourceLoadingTests
     }
 
     // Two local references whose full paths share their first 120 characters are two, each
-    // written shortened as the warning writes it.
+    // written shortened as the warning writes it, its file name kept.
     [Fact]
     public void HtmlImport_ListsTwoReferencesThatShareALongPrefix_AsTwo()
     {
@@ -228,9 +228,10 @@ public sealed class PdfResourceLoadingTests
         resources.Load(new Uri(Path.Combine(folder, "region.png")).AbsoluteUri);
         resources.Load(new Uri(Path.Combine(folder, "product.png")).AbsoluteUri);
 
-        string shown = folder[..120] + "...";
+        string product = Path.Combine(folder, "product.png");
+        string region = Path.Combine(folder, "region.png");
         Assert.Equal(
-            [(shown, "outside the input folder"), (shown, "outside the input folder")],
+            [(product[..60] + "..." + product[^60..], "outside the input folder"), (region[..60] + "..." + region[^60..], "outside the input folder")],
             resources.NotSupplied()!["notSupplied"]!.AsArray()
                 .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>())));
     }

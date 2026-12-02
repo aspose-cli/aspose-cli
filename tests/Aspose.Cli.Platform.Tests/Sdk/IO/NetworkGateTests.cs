@@ -141,7 +141,7 @@ public sealed class NetworkGateTests
             }
 
             string[] named = [.. new[] { Path.Combine("images", "below.png"), Path.GetFullPath(first), Path.GetFullPath(second), region, product }
-                .Order(StringComparer.Ordinal).Select(static name => name.Length <= 120 ? name : name[..120] + "...")];
+                .Order(StringComparer.Ordinal).Select(static name => name.Length <= 120 ? name : name[..60] + "..." + name[^60..])];
             Assert.Equal(
                 $"5 resource(s) outside the input were blocked or removed before the document engine could read them: {string.Join(", ", named)}.",
                 Assert.IsType<Warning>(NetworkGate.Warning).Message);

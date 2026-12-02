@@ -471,14 +471,23 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         .Replace("?", "%3F", StringComparison.Ordinal);
 
     /// <summary>
-    /// A resource's name as a warning or an error's details writes it, cut to its first 120
-    /// characters and "..." when it is longer. Resources are listed and told apart by their whole
-    /// names.
+    /// A resource's name as a warning or an error's details writes it: when it is longer than 120
+    /// characters, its first 60 and its last 60 with "..." between them, so its file name stays.
+    /// A cut that would fall inside a surrogate pair leaves the pair out whole. Resources are
+    /// listed and told apart by their whole names.
     /// </summary>
     public static string Shortened(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return name.Length <= ReferenceLength ? name : name[..ReferenceLength] + "...";
+        if (name.Length <= ReferenceLength)
+        {
+            return name;
+        }
+
+        const int Half = ReferenceLength / 2;
+        int head = char.IsHighSurrogate(name[Half - 1]) ? Half - 1 : Half;
+        int tail = char.IsLowSurrogate(name[^Half]) ? Half - 1 : Half;
+        return name[..head] + "..." + name[^tail..];
     }
 
     public void Dispose()

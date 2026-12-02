@@ -401,7 +401,8 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
 
     /// <summary>
     /// Two resources outside the input folder whose full paths share their first 120 characters
-    /// are two: they are told apart by their whole names, and only the warning shortens them.
+    /// are two: they are told apart by their whole names, and only the warning shortens them,
+    /// each to its first and last 60 characters, so each keeps its file name.
     /// </summary>
     [Fact]
     public void Omitted_ThatShareALongPrefix_AreTwo()
@@ -418,8 +419,40 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.False(loader.TryRead(product, out _));
 
         Assert.Equal([product, region], loader.Omitted.Select(static item => item.Reference));
-        string shown = $"{folder[..120]}... (outside the input folder)";
-        Assert.Equal($"2 resource(s) the document references were omitted: {shown}, {shown}.", Assert.IsType<Warning>(loader.Warning).Message);
+        Assert.Equal(
+            $"2 resource(s) the document references were omitted: {product[..60]}...{product[^60..]} (outside the input folder), {region[..60]}...{region[^60..]} (outside the input folder).",
+            Assert.IsType<Warning>(loader.Warning).Message);
+    }
+
+    /// <summary>
+    /// A name longer than 120 characters is written as its first 60 and its last 60 with "..."
+    /// between them, so its file name stays; one of 120 is written whole.
+    /// </summary>
+    [Fact]
+    public void Shortened_KeepsTheStartAndTheEndOfALongName()
+    {
+        string name = $@"D:\reports\{new string('d', 100)}\quarterly-2026\figures\revenue-by-region.png";
+        string whole = new('w', 120);
+
+        string shown = LocalDocumentResourceLoader.Shortened(name);
+
+        Assert.Equal($@"D:\reports\{new string('d', 49)}...{new string('d', 15)}\quarterly-2026\figures\revenue-by-region.png", shown);
+        Assert.Equal(whole, LocalDocumentResourceLoader.Shortened(whole));
+    }
+
+    /// <summary>
+    /// A cut that would fall inside a surrogate pair, such as an emoji's, leaves the pair out
+    /// whole, so no half of a character is written: that side keeps one character fewer.
+    /// </summary>
+    [Fact]
+    public void Shortened_LeavesOutASurrogatePairACutWouldSplit()
+    {
+        const string Emoji = "\U0001F600";
+        string atHead = new string('h', 59) + Emoji + new string('t', 89);
+        string atTail = new string('h', 89) + Emoji + new string('t', 59);
+
+        Assert.Equal(new string('h', 59) + "..." + new string('t', 60), LocalDocumentResourceLoader.Shortened(atHead));
+        Assert.Equal(new string('h', 60) + "..." + new string('t', 59), LocalDocumentResourceLoader.Shortened(atTail));
     }
 
     public void Dispose()
