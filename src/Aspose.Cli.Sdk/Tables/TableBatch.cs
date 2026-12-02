@@ -60,7 +60,7 @@ public sealed class TableBatch
     /// <param name="table">The product's table.</param>
     /// <param name="inputs">Reads what the operations name outside the document: files, images and secrets.</param>
     /// <param name="quotesContent">Whether a syntax error may quote the text it stopped at; false for a document read from standard input.</param>
-    /// <exception cref="CliException"><c>OPS_INVALID</c>, every problem listed.</exception>
+    /// <exception cref="CliException"><c>OPS_INVALID</c>, every problem listed up to a failure of the whole invocation, at which the check stops.</exception>
     public static TableBatch Parse(string json, DocumentTable table, ITableInputs inputs, bool quotesContent = true)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -102,6 +102,10 @@ public sealed class TableBatch
             catch (CliException failure)
             {
                 failures.Add(failure);
+                if (failure.IsInvocationFailure)
+                {
+                    break;
+                }
             }
 
             index++;

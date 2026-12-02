@@ -95,7 +95,7 @@ public sealed class CliException : Exception
     /// <summary>The process exit code this error maps to.</summary>
     public ExitCode ExitCode => Code.ExitCode;
 
-    /// <summary>Whether the failure concerns the whole invocation, so an operation that raises it is not its cause.</summary>
+    /// <summary>Whether the failure concerns the whole invocation rather than one operation, such as a spent budget: the check of a batch stops at it.</summary>
     public bool IsInvocationFailure => Code == ErrorCodes.OperationTimeout
         || Code == ErrorCodes.InputBudgetExceeded || Code == ErrorCodes.FileTooLarge
         || Code == ErrorCodes.OutputBudgetExceeded;

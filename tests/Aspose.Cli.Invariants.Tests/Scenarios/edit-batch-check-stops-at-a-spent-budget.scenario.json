@@ -1,0 +1,22 @@
+{
+  "name": "the check of an edit's batch stops at a spent budget, which every read after it raises again",
+  "files": {
+    "in.csv": { "text": "a,b\n" },
+    "big.png": { "text": "twenty bytes of text" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "in.csv", "--out", "out.xlsx", "--max-input-bytes", "10", "--ops", "{\"ops\":[{\"add\":\"picture\",\"in\":\"sheet/Sheet1\",\"args\":{\"upperLeftCell\":\"B2\",\"image\":\"big.png\"}},{\"do\":\"unprotect_workbook\",\"args\":{\"passwordEnv\":\"SCENARIO_SET_SECRET\"}}]}"],
+      "env": { "SCENARIO_SET_SECRET": "pw" },
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_TOO_LARGE",
+        "json": [
+          { "path": "error.message", "equals": "Input file is 20 bytes, exceeding the 10-byte budget." },
+          { "path": "error.details.errors", "exists": false }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}
