@@ -75,7 +75,7 @@ public sealed class SlidesImageInputTests : IDisposable
         Assert.Equal(6, edited.ExitCode);
         JsonNode error = JsonNode.Parse(edited.StdErr)!["error"]!;
         Assert.Equal("FORMAT_UNSUPPORTED", error["code"]!.GetValue<string>());
-        Assert.Contains("SVG", error["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Contains("its content is markup with an svg tag, which this input does not take", error["message"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.False(File.Exists(_workspace.File("out.pptx")));
     }
 
