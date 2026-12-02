@@ -60,7 +60,7 @@ public sealed class ImageInputTests : IDisposable
         Assert.Equal(path, refused.Details!["path"]!.GetValue<string>());
     }
 
-    // A compressed image would be an SVGZ, whose references no one can remove: refused.
+    // A gzip-compressed image may be an SVGZ, whose references no one can remove: refused, whatever it holds.
     [Fact]
     public void Read_RefusesACompressedImage()
     {
@@ -69,7 +69,7 @@ public sealed class ImageInputTests : IDisposable
         CliException input = Assert.Throws<CliException>(() => ImageInput.Read(Budgets().Inputs, path));
 
         Assert.Equal(ErrorCodes.FeatureUnsupported, input.Code);
-        Assert.Contains("SVGZ", input.Message, StringComparison.Ordinal);
+        Assert.Equal($"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.", input.Message);
     }
 
     public static TheoryData<string, byte[]> EngineFormats() => new()
