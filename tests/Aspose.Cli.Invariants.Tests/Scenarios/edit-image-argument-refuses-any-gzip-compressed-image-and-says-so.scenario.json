@@ -1,0 +1,22 @@
+{
+  "name": "an image argument refuses gzip-compressed content whatever it holds, here plain text, and says it is refused for being compressed",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" },
+    "notes.txt.gz": { "base64": "H4sIAAAAAAAC//NNTS3JzEtXyMsvSS22AlEZIG5GalGqQmaxQmKeQmZuYnqqHhcAqnbJCykAAAA=" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\":[{\"add\":\"picture\",\"in\":\"sheet/Sheet1\",\"args\":{\"upperLeftCell\":\"B2\",\"image\":\"notes.txt.gz\"}}]}"],
+      "expect": {
+        "error": "FEATURE_UNSUPPORTED",
+        "json": [
+          { "path": "error.message", "startsWith": "ops[0]: The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: " },
+          { "path": "error.message", "contains": "notes.txt.gz." },
+          { "path": "error.details.reason", "equals": "resource-refused" },
+          { "path": "error.details.index", "equals": 0 }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

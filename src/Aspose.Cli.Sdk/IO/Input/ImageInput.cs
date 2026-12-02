@@ -34,8 +34,9 @@ public enum EngineImageFormat
 /// embeds is <c>FILE_CORRUPT</c> naming the image. An engine reads what an SVG image
 /// names past any resource hook, local files and shares included, so a read SVG keeps only what
 /// it holds itself (<see cref="SvgReferences"/>) and the gate lists what was removed
-/// (<see cref="NetworkGate.Withhold"/>); an SVG that does not parse as XML, and a compressed one
-/// (SVGZ), are refused.
+/// (<see cref="NetworkGate.Withhold"/>); an SVG that does not parse as XML is refused, and so is
+/// any gzip-compressed image, since it may be a compressed SVG (SVGZ) whose references cannot be
+/// removed.
 /// </summary>
 public static class ImageInput
 {
@@ -185,9 +186,9 @@ public static class ImageInput
     }
 
     /// <summary>
-    /// The error for bytes that are not an intact image, or null when they are. A compressed
-    /// image is refused, since it would be a compressed SVG whose references no one can remove;
-    /// any other problem becomes the caller's error.
+    /// The error for bytes that are not an intact image, or null when they are. A gzip-compressed
+    /// image is refused whatever it holds, since it may be a compressed SVG whose references no
+    /// one can remove; any other problem becomes the caller's error.
     /// </summary>
     internal static Exception? Refusal(byte[] content, ResourceBudgetLedger budgets, string path, Func<string, string, Exception> invalid)
     {
@@ -195,7 +196,7 @@ public static class ImageInput
         if (content.Length >= 2 && content[0] == 0x1F && content[1] == 0x8B)
         {
             return CliErrors.ResourceRefused(
-                $"The image is compressed (SVGZ) and its references cannot be removed: {path}.");
+                $"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.");
         }
 
         return Problem(content, budgets) is { } reason ? invalid(path, reason) : null;
