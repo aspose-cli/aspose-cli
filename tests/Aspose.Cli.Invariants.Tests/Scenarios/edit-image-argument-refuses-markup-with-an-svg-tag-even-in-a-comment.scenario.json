@@ -1,0 +1,22 @@
+{
+  "name": "an image argument refuses markup with an svg tag, even one only a comment holds, and says so",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" },
+    "page.html": { "text": "<!DOCTYPE html>\n<html><body>\n<!-- the <svg> logo that used to be here was removed -->\n<p>Just text.</p>\n</body></html>\n" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\":[{\"add\":\"picture\",\"in\":\"sheet/Sheet1\",\"args\":{\"upperLeftCell\":\"B2\",\"image\":\"page.html\"}}]}"],
+      "expect": {
+        "exitCode": 6,
+        "error": "FORMAT_UNSUPPORTED",
+        "json": [
+          { "path": "error.message", "contains": "(its content is markup with an svg tag, which this input does not take)" },
+          { "path": "error.details.path", "equals": "<workspace>/page.html" },
+          { "path": "error.details.index", "equals": 0 }
+        ],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

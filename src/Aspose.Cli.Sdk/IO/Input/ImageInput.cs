@@ -69,8 +69,8 @@ public static class ImageInput
     /// </summary>
     public static IReadOnlyList<FormatDescriptor> Formats { get; } = [.. Table.Select(static row => row.Format)];
 
-    // The root element of an SVG document, with or without a namespace prefix.
-    private static readonly Regex SvgRoot = new(
+    // An svg tag, with or without a namespace prefix.
+    private static readonly Regex SvgTag = new(
         @"<(?:[a-z_][a-z0-9_.\-]*:)?svg[\s/>]",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking,
         TimeSpan.FromSeconds(10));
@@ -95,8 +95,8 @@ public static class ImageInput
 
     /// <summary>
     /// Reads an image file in full, as <see cref="Read(InputSource, string)"/> does, and refuses
-    /// an SVG image too, as <c>FORMAT_UNSUPPORTED</c>: its bytes reach the engine as they are, so
-    /// only an image that names nothing outside itself is taken.
+    /// markup with an svg tag too, as <c>FORMAT_UNSUPPORTED</c>: its bytes reach the engine as they
+    /// are, so only an image that names nothing outside itself is taken.
     /// </summary>
     /// <param name="inputs">The invocation's input reader.</param>
     /// <param name="path">The image file.</param>
@@ -107,7 +107,7 @@ public static class ImageInput
         byte[] content = inputs.ReadAllBytes(path);
         if (IsSvg(content))
         {
-            throw CliErrors.FormatUnsupported(Corrupt(path, "its content is an SVG image, which this input does not take"));
+            throw CliErrors.FormatUnsupported(Corrupt(path, "its content is markup with an svg tag, which this input does not take"));
         }
 
         Check(inputs.Budgets, content, path, Corrupt);
@@ -470,11 +470,11 @@ public static class ImageInput
         _ => EngineImageFormat.None,
     };
 
-    // Markup with an svg element. Latin-1 keeps every ASCII token intact, and removing NUL
-    // exposes those of unmarked UTF-16.
+    // Markup with an svg tag anywhere, a comment included. Latin-1 keeps every ASCII token
+    // intact, and removing NUL exposes those of unmarked UTF-16.
     private static bool IsSvg(ReadOnlySpan<byte> content) =>
         IsMarkup(content)
-        && SvgRoot.IsMatch(Encoding.Latin1.GetString(content).Replace("\0", "", StringComparison.Ordinal));
+        && SvgTag.IsMatch(Encoding.Latin1.GetString(content).Replace("\0", "", StringComparison.Ordinal));
 
     // Markup starts with '<' after an optional byte order mark, whitespace and, for unmarked
     // UTF-16, NUL bytes. No raster image format starts that way.
