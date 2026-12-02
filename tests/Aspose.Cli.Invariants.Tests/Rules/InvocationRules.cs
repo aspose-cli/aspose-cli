@@ -28,7 +28,7 @@ internal static partial class ContractRules
 
     /// <summary>
     /// Every group command run without a subcommand exits 2 with a <c>USAGE_ERROR</c> that lists
-    /// the visible subcommands in <c>details.available</c> and no <c>details.errors</c>. A group other than the root with
+    /// the visible subcommands in <c>details.available</c>. A group other than the root with
     /// options or arguments of its own would run an action of its own, which C-R03's declared
     /// part reports instead.
     /// </summary>
@@ -57,11 +57,6 @@ internal static partial class ContractRules
             yield return $"JSON mode fails with {error?["code"]?.ToJsonString() ?? "no error"}, expected USAGE_ERROR";
         }
         JsonNode? details = error?["details"];
-        // The missing subcommand is one problem, which the message states; details.errors lists several.
-        if (details?["errors"] is { } errors)
-        {
-            yield return $"the error lists details.errors for one problem: {Excerpt(errors.ToJsonString())}";
-        }
         if (Strings(details?["available"]) is not { } available)
         {
             yield return $"the error has no details.available; its details: {Excerpt(details?.ToJsonString() ?? "none")}";

@@ -17,8 +17,7 @@ public static partial class CliErrors
     /// <summary>
     /// The error for a command line that does not parse. <paramref name="mistake"/> is the first
     /// unknown command, option or value: the message ends with the names it could have been,
-    /// which <c>details.available</c> lists too. <c>details.errors</c> lists the problems only
-    /// when there are several.
+    /// which <c>details.available</c> lists too.
     /// </summary>
     /// <param name="problems">Each problem, one sentence each.</param>
     /// <param name="mistake">The first unknown command, option or value, if any.</param>
@@ -36,11 +35,6 @@ public static partial class CliErrors
         if (parameter is not null)
         {
             details[ParameterKey(parameter)] = parameter;
-        }
-
-        if (problems.Count > 1)
-        {
-            details["errors"] = Strings(problems);
         }
 
         mistake?.WriteTo(details);
@@ -68,11 +62,6 @@ public static partial class CliErrors
         ArgumentNullException.ThrowIfNull(problems);
         ArgumentException.ThrowIfNullOrWhiteSpace(parameter);
         var details = new JsonObject { [ParameterKey(parameter)] = parameter };
-        if (problems.Count > 1)
-        {
-            details["errors"] = Strings(problems);
-        }
-
         mistake?.WriteTo(details);
         string message = string.Join(" ", problems.Select(static problem => Sentence(problem)));
         if (mistake is { Available.Count: > 0 })

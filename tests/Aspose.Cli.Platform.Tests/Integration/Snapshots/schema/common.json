@@ -1245,7 +1245,7 @@
               "description": "The document engine's own message."
             },
             "errors": {
-              "description": "Every problem, when there are several: a command line's each as its message, an object table batch's each as an error with its code, message and details. The check of a batch stops at a spent budget, so no problem after it is listed."
+              "description": "Every problem of an object table batch, when there are several, each as an error with its code, message and details. The check stops at a spent budget, so no problem after it is listed."
             },
             "expectedExists": {
               "description": "Whether the output existed when the command read it."

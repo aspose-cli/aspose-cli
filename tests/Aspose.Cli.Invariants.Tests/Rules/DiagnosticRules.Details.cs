@@ -205,8 +205,8 @@ internal static partial class ContractRules
 
     /// <summary>
     /// Runs a failing sample and checks its error details against C-R25: the envelope matches the
-    /// error schema, every key is in the dictionary, each <c>errors</c> item that is an object is an
-    /// error as the error payload schema describes it, no value is null, <c>errors</c> lists
+    /// error schema, every key is in the dictionary, each <c>errors</c> item is an error as the
+    /// error payload schema describes it, no value is null, <c>errors</c> lists
     /// several problems, <c>path</c> is absolute, <c>option</c> names an option, every <c>reason</c>
     /// is a kebab-case token and an <c>OPS_INVALID</c> about one field names it in <c>field</c>. A
     /// sample that no longer fails, or fails without an error envelope, is reported, so it cannot
@@ -254,7 +254,7 @@ internal static partial class ContractRules
         if (details["errors"] is JsonArray errors)
         {
             string payload = ErrorPayload().SchemaId;
-            problems.AddRange(errors.OfType<JsonObject>().Select(item => ScenarioContract.Validate(payload, item)).OfType<string>()
+            problems.AddRange(errors.Select(item => ScenarioContract.Validate(payload, item)).OfType<string>()
                 .Select(invalid => $"{code} details.errors[] is not an error: {invalid}"));
             if (errors.Count == 1)
             {

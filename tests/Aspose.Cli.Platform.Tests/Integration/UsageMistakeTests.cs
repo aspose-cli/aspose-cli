@@ -104,8 +104,9 @@ public sealed class UsageMistakeTests : IDisposable
         JsonNode error = Refused("cells read b.xlsx --at sheet/Sheet1 sheet/Sheet2 sheet/Sheet3", "USAGE_ERROR");
 
         Assert.Equal(
-            ["--at takes one value; 'sheet/Sheet2' is one too many.", "--at takes one value; 'sheet/Sheet3' is one too many."],
-            error["details"]!["errors"]!.AsArray().Select(static problem => problem!.GetValue<string>()));
+            "--at takes one value; 'sheet/Sheet2' is one too many. --at takes one value; 'sheet/Sheet3' is one too many.",
+            error["message"]!.GetValue<string>());
+        Assert.Null(error["details"]!["errors"]);
     }
 
     /// <summary>What follows a password may be the rest of it, so no output repeats it, even beside a missing option a bare argument may stand for.</summary>
