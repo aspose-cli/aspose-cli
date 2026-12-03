@@ -78,7 +78,10 @@ internal static class PdfSign
     private static IEnumerable<SignatureField> SignedFields(Document document) =>
         PdfTable.Fields(document).OfType<SignatureField>().Where(static field => field.Signature is not null);
 
-    /// <summary>Opens the PKCS #12 file with its password, so a password that does not open it is reported as the input's.</summary>
+    /// <summary>
+    /// Opens the PKCS #12 file with its password, so a password that does not open it, and a file
+    /// that is no PKCS #12 file, are reported as the input's.
+    /// </summary>
     private static void EnsurePassword(string path, byte[] pkcs12, Secret password)
     {
         try
@@ -88,6 +91,10 @@ internal static class PdfSign
         catch (CryptographicException exception) when (exception.HResult == WrongPassword)
         {
             throw CliErrors.PasswordInvalid(Path.GetFullPath(path));
+        }
+        catch (CryptographicException exception)
+        {
+            throw CliErrors.InputUnreadable(path, "PKCS #12 file", exception.Message.Trim(), exception);
         }
     }
 
