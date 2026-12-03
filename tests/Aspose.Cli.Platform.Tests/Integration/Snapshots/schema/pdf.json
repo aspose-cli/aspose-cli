@@ -1150,111 +1150,77 @@
           ],
           "properties": {
             "pages.count": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Document.Pages.Count.",
               "readOnly": true
             },
             "version": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Version.",
               "readOnly": true
             },
             "pdfFormat": {
-              "type": "string",
-              "enum": [
-                "PDF_A_1A",
-                "PDF_A_1B",
-                "PDF_A_2A",
-                "PDF_A_3A",
-                "PDF_A_2B",
-                "PDF_A_2U",
-                "PDF_A_3B",
-                "PDF_A_3U",
-                "v_1_0",
-                "v_1_1",
-                "v_1_2",
-                "v_1_3",
-                "v_1_4",
-                "v_1_5",
-                "v_1_6",
-                "v_1_7",
-                "v_2_0",
-                "PDF_UA_1",
-                "PDF_X_1A_2001",
-                "PDF_X_1A",
-                "PDF_X_3",
-                "ZUGFeRD",
-                "PDF_A_4",
-                "PDF_A_4E",
-                "PDF_A_4F",
-                "PDF_X_4",
-                "PDF_E_1"
-              ],
+              "$ref": "#/$defs/value.enum:PdfFormat",
               "description": "Document.PdfFormat.",
               "readOnly": true
             },
             "isEncrypted": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.IsEncrypted; the encrypt and decrypt actions change it.",
               "readOnly": true
             },
             "permissions": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Document.Permissions: the bits of the file's permissions as the engine gives them.",
               "readOnly": true
             },
             "isLinearized": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.IsLinearized.",
               "readOnly": true
             },
             "form.hasXfa": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.Form.HasXfa.",
               "readOnly": true
             },
             "form.type": {
-              "type": "string",
-              "enum": [
-                "Standard",
-                "Static",
-                "Dynamic"
-              ],
+              "$ref": "#/$defs/value.enum:FormType",
               "description": "Document.Form.Type.",
               "readOnly": true
             },
             "info.title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Title."
             },
             "info.author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Author."
             },
             "info.subject": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Subject."
             },
             "info.keywords": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Keywords."
             },
             "info.creator": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Creator."
             },
             "info.producer": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info.Producer: the engine writes its own when it saves.",
               "readOnly": true
             },
             "info.creationDate": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info[\"CreationDate\"]: the date as the file holds it, such as D:20260515093000+08'00'; null when the file holds none.",
               "readOnly": true
             },
             "info.modDate": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info[\"ModDate\"]: the date as the file holds it; the engine writes its own when it saves.",
               "readOnly": true
             }
@@ -1270,7 +1236,7 @@
           "x-move": false,
           "properties": {
             "rootElement.childElements.count": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Document.TaggedContent.RootElement.ChildElements.Count: 0 for a document without a structure tree.",
               "readOnly": true
             }
@@ -1287,36 +1253,15 @@
           "x-listedWhenNamed": true,
           "properties": {
             "rotate": {
-              "type": "string",
-              "enum": [
-                "None",
-                "on90",
-                "on180",
-                "on270",
-                "on360"
-              ],
+              "$ref": "#/$defs/value.enum:Rotation",
               "description": "Page.Rotate."
             },
             "mediaBox": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-              "examples": [
-                "150,700,258,713.2"
-              ],
+              "$ref": "#/$defs/value.rectangle",
               "description": "Page.MediaBox."
             },
             "cropBox": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-              "examples": [
-                "150,700,258,713.2"
-              ],
+              "$ref": "#/$defs/value.rectangle",
               "description": "Page.CropBox."
             }
           }
@@ -1332,7 +1277,7 @@
           "x-listedWhenNamed": true,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "TextAbsorber.Text after Page.Accept(new TextAbsorber()): the engine's default extraction, TextExtractionOptions.FormattingMode Pure.",
               "readOnly": true
             }
@@ -1348,19 +1293,12 @@
           "x-move": false,
           "properties": {
             "rect": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-              "examples": [
-                "150,700,258,713.2"
-              ],
+              "$ref": "#/$defs/value.rectangle",
               "description": "The Rectangle the key names.",
               "readOnly": true
             },
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "TextAbsorber.Text after Page.Accept(new TextAbsorber(new TextSearchOptions(rect))): the text the engine finds in the rectangle.",
               "readOnly": true
             }
@@ -1377,108 +1315,55 @@
           "x-listedWhenNamed": true,
           "properties": {
             "annotationType": {
-              "type": "string",
-              "enum": [
-                "Text",
-                "Circle",
-                "Polygon",
-                "PolyLine",
-                "Line",
-                "Square",
-                "FreeText",
-                "Highlight",
-                "Underline",
-                "Squiggly",
-                "StrikeOut",
-                "Caret",
-                "Ink",
-                "Link",
-                "Popup",
-                "FileAttachment",
-                "Sound",
-                "Movie",
-                "Screen",
-                "Widget",
-                "Watermark",
-                "TrapNet",
-                "PrinterMark",
-                "Redaction",
-                "Stamp",
-                "RichMedia",
-                "Unknown",
-                "PDF3D",
-                "ColorBar",
-                "TrimMark",
-                "BleedMark",
-                "RegistrationMark",
-                "PageInformation"
-              ],
+              "$ref": "#/$defs/value.enum:AnnotationType",
               "description": "Annotation.AnnotationType.",
               "readOnly": true
             },
             "rect": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-              "examples": [
-                "150,700,258,713.2"
-              ],
+              "$ref": "#/$defs/value.rectangle",
               "description": "Annotation.Rect."
             },
             "contents": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Annotation.Contents."
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Annotation.Name."
             },
             "color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.pdf-color",
               "description": "Annotation.Color."
             },
             "fullName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Annotation.FullName: the full name of the field the widget belongs to. Only on WidgetAnnotation.",
               "readOnly": true
             },
             "action.uri": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "((GoToURIAction)LinkAnnotation.Action).URI; null for a link whose action is no GoToURIAction. Only on LinkAnnotation."
             },
             "destinationPage": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:integer",
               "description": "ExplicitDestination.PageNumber of LinkAnnotation.Destination, or of the GoToAction's Destination; null for a link that leads to no page of this document. Only on LinkAnnotation.",
               "readOnly": true
             },
             "action.file": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "((GoToRemoteAction)LinkAnnotation.Action).File.Name: the other document a link opens; null otherwise. Only on LinkAnnotation.",
               "readOnly": true
             },
             "title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "MarkupAnnotation.Title. Only on MarkupAnnotation."
             },
             "subject": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "MarkupAnnotation.Subject. Only on MarkupAnnotation."
             },
             "file.name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FileAttachmentAnnotation.File.Name. Only on FileAttachmentAnnotation.",
               "readOnly": true
             }
@@ -1495,27 +1380,27 @@
           "x-listedWhenNamed": true,
           "properties": {
             "fontName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Font.FontName.",
               "readOnly": true
             },
             "baseFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Font.BaseFont.",
               "readOnly": true
             },
             "isEmbedded": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Font.IsEmbedded.",
               "readOnly": true
             },
             "isSubset": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Font.IsSubset.",
               "readOnly": true
             },
             "isAccessible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Font.IsAccessible.",
               "readOnly": true
             }
@@ -1532,12 +1417,12 @@
           "x-listedWhenNamed": true,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Layer.Name.",
               "readOnly": true
             },
             "locked": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Layer.Locked.",
               "readOnly": true
             }
@@ -1555,43 +1440,32 @@
           "x-listedWhenNamed": true,
           "properties": {
             "title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "OutlineItemCollection.Title."
             },
             "bold": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "OutlineItemCollection.Bold."
             },
             "italic": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "OutlineItemCollection.Italic."
             },
             "open": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "OutlineItemCollection.Open."
             },
             "color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "OutlineItemCollection.Color."
             },
             "level": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "OutlineItemCollection.Level, from 1.",
               "readOnly": true
             },
             "destinationPage": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:integer",
               "description": "ExplicitDestination.PageNumber of OutlineItemCollection.Destination, of the GoToAction it is, or of its Action's; null for a bookmark that leads to no page of this document.",
               "readOnly": true
             }
@@ -1608,143 +1482,106 @@
           "x-listedWhenNamed": true,
           "properties": {
             "fieldType": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "The engine type of the field, such as TextBoxField or RadioButtonField.",
               "readOnly": true
             },
             "value": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Field.Value."
             },
             "partialName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Field.PartialName."
             },
             "alternateName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Field.AlternateName."
             },
             "readOnly": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Field.ReadOnly."
             },
             "required": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Field.Required."
             },
             "pageIndex": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Field.PageIndex: the page of its first control, from 1.",
               "readOnly": true
             },
             "rect": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-              "examples": [
-                "150,700,258,713.2"
-              ],
+              "$ref": "#/$defs/value.rectangle",
               "description": "Field.Rect.",
               "readOnly": true
             },
             "count": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Field.Count: the controls the field holds as kids; 0 for a field that is its own one control.",
               "readOnly": true
             },
             "checked": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "CheckboxField.Checked. Only on CheckboxField."
             },
             "allowedStates": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "CheckboxField.AllowedStates. Only on CheckboxField.",
               "readOnly": true
             },
             "exportValue": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "CheckboxField.ExportValue. Only on CheckboxField.",
               "readOnly": true
             },
             "options": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "value": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                }
-              },
+              "$ref": "#/$defs/value.options",
               "description": "ChoiceField.Options, from 1 in the engine's order. Only on ChoiceField.",
               "readOnly": true
             },
             "selected": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ChoiceField.Selected: the selected option's position, from 1; for a radio group the engine gives -1 when none is selected. Only on ChoiceField.",
               "readOnly": true
             },
             "multiSelect": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ChoiceField.MultiSelect. Only on ChoiceField.",
               "readOnly": true
             },
             "signature.exists": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "SignatureField.Signature != null: whether the field is signed. Only on SignatureField.",
               "readOnly": true
             },
             "signature.reason": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "SignatureField.Signature.Reason; null for an unsigned field. Only on SignatureField.",
               "readOnly": true
             },
             "signature.location": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "SignatureField.Signature.Location. Only on SignatureField.",
               "readOnly": true
             },
             "signature.contactInfo": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "SignatureField.Signature.ContactInfo. Only on SignatureField.",
               "readOnly": true
             },
             "signature.authority": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "SignatureField.Signature.Authority. Only on SignatureField.",
               "readOnly": true
             },
             "signature.date": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.date-time",
               "description": "SignatureField.Signature.Date. Only on SignatureField.",
               "readOnly": true
             },
             "signature.verify": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:boolean",
               "description": "SignatureField.Signature.Verify(): whether the engine verifies the signature over the bytes it signed. Only on SignatureField.",
               "readOnly": true
             }
@@ -1760,32 +1597,25 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FileSpecification.Name.",
               "readOnly": true
             },
             "unicodeName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FileSpecification.UnicodeName.",
               "readOnly": true
             },
             "description": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FileSpecification.Description."
             },
             "mimeType": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FileSpecification.MIMEType."
             },
             "params.size": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:integer",
               "description": "FileSpecification.Params.Size: the size the file records, in bytes; null when it records none.",
               "readOnly": true
             }
@@ -1801,23 +1631,15 @@
           "x-move": false,
           "properties": {
             "prefix": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageLabel.Prefix."
             },
             "startingValue": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "PageLabel.StartingValue."
             },
             "numberingStyle": {
-              "type": "string",
-              "enum": [
-                "NumeralsArabic",
-                "NumeralsRomanUppercase",
-                "NumeralsRomanLowercase",
-                "LettersUppercase",
-                "LettersLowercase",
-                "None"
-              ],
+              "$ref": "#/$defs/value.enum:NumberingStyle",
               "description": "PageLabel.NumberingStyle."
             }
           }
@@ -1832,7 +1654,7 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Info[key]."
             }
           }
@@ -1847,7 +1669,7 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.Metadata[key].ToString().",
               "readOnly": true
             }
@@ -1875,12 +1697,11 @@
               "additionalProperties": false,
               "properties": {
                 "pageNumber": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The number, from 1, the new page has; the page there and those after it move one on. Not given, the page goes last."
                 },
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "A page of this document the new page is a copy of; not given, the new page is empty, of the engine's default size.",
                   "x-addresses": [
                     "page/<ordinal>"
@@ -1918,18 +1739,11 @@
               "additionalProperties": false,
               "properties": {
                 "rect": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-                  "examples": [
-                    "150,700,258,713.2"
-                  ],
+                  "$ref": "#/$defs/value.rectangle",
                   "description": "The link's rectangle, LLX,LLY,URX,URY in points."
                 },
                 "uri": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The address the link opens."
                 }
               },
@@ -1968,12 +1782,11 @@
               "additionalProperties": false,
               "properties": {
                 "title": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "OutlineItemCollection.Title."
                 },
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The page the bookmark leads to, through new GoToAction(page).",
                   "x-addresses": [
                     "page/<ordinal>"
@@ -2014,16 +1827,15 @@
               "additionalProperties": false,
               "properties": {
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file-bytes",
                   "description": "The file to embed; its content is read under the command's input budget."
                 },
                 "name": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The name the file has in the document."
                 },
                 "description": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "FileSpecification.Description."
                 }
               },
@@ -2062,7 +1874,7 @@
               "additionalProperties": false,
               "properties": {
                 "pageIndex": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The engine's index of the page the label starts at, from 0."
                 }
               },
@@ -2100,11 +1912,11 @@
               "additionalProperties": false,
               "properties": {
                 "key": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The entry's key."
                 },
                 "value": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The entry's value."
                 }
               },
@@ -2138,123 +1950,74 @@
               "additionalProperties": false,
               "properties": {
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The page the stamp goes on.",
                   "x-addresses": [
                     "page/<ordinal>"
                   ]
                 },
                 "value": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The stamp's text, TextStamp.Value."
                 },
                 "horizontalAlignment": {
-                  "type": "string",
-                  "enum": [
-                    "None",
-                    "Left",
-                    "Center",
-                    "Right",
-                    "Justify",
-                    "FullJustify"
-                  ],
+                  "$ref": "#/$defs/value.enum:HorizontalAlignment",
                   "description": "Stamp.HorizontalAlignment."
                 },
                 "verticalAlignment": {
-                  "type": "string",
-                  "enum": [
-                    "None",
-                    "Top",
-                    "Center",
-                    "Bottom"
-                  ],
+                  "$ref": "#/$defs/value.enum:VerticalAlignment",
                   "description": "Stamp.VerticalAlignment."
                 },
                 "xIndent": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.XIndent, in points from the page's left edge."
                 },
                 "yIndent": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.YIndent, in points from the page's bottom edge."
                 },
                 "leftMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.LeftMargin, in points."
                 },
                 "rightMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.RightMargin, in points."
                 },
                 "topMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.TopMargin, in points."
                 },
                 "bottomMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.BottomMargin, in points."
                 },
                 "rotateAngle": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.RotateAngle, in degrees."
                 },
                 "opacity": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.Opacity, from 0 to 1."
                 },
                 "zoom": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.Zoom."
                 },
                 "background": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Stamp.Background: true puts the stamp behind the page's content."
                 },
                 "textState.font": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The font's name, set as TextState.Font = FontRepository.FindFont(name)."
                 },
                 "textState.fontSize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.single",
                   "description": "TextState.FontSize, in points."
                 },
                 "textState.foregroundColor": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "$ref": "#/$defs/value.pdf-color",
                   "description": "TextState.ForegroundColor."
                 }
               },
@@ -2284,119 +2047,70 @@
               "additionalProperties": false,
               "properties": {
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The page the stamp goes on.",
                   "x-addresses": [
                     "page/<ordinal>"
                   ]
                 },
                 "image": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.image",
                   "description": "The image the stamp shows."
                 },
                 "horizontalAlignment": {
-                  "type": "string",
-                  "enum": [
-                    "None",
-                    "Left",
-                    "Center",
-                    "Right",
-                    "Justify",
-                    "FullJustify"
-                  ],
+                  "$ref": "#/$defs/value.enum:HorizontalAlignment",
                   "description": "Stamp.HorizontalAlignment."
                 },
                 "verticalAlignment": {
-                  "type": "string",
-                  "enum": [
-                    "None",
-                    "Top",
-                    "Center",
-                    "Bottom"
-                  ],
+                  "$ref": "#/$defs/value.enum:VerticalAlignment",
                   "description": "Stamp.VerticalAlignment."
                 },
                 "xIndent": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.XIndent, in points from the page's left edge."
                 },
                 "yIndent": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.YIndent, in points from the page's bottom edge."
                 },
                 "leftMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.LeftMargin, in points."
                 },
                 "rightMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.RightMargin, in points."
                 },
                 "topMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.TopMargin, in points."
                 },
                 "bottomMargin": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.BottomMargin, in points."
                 },
                 "rotateAngle": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.RotateAngle, in degrees."
                 },
                 "opacity": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.Opacity, from 0 to 1."
                 },
                 "zoom": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "Stamp.Zoom."
                 },
                 "background": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Stamp.Background: true puts the stamp behind the page's content."
                 },
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "ImageStamp.Width, in points."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "ImageStamp.Height, in points."
                 }
               },
@@ -2426,34 +2140,22 @@
               "additionalProperties": false,
               "properties": {
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The page to redact.",
                   "x-addresses": [
                     "page/<ordinal>"
                   ]
                 },
                 "rect": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
-                  "examples": [
-                    "150,700,258,713.2"
-                  ],
+                  "$ref": "#/$defs/value.rectangle",
                   "description": "The area to redact, LLX,LLY,URX,URY in points, such as a search hit's rect."
                 },
                 "fillColor": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "$ref": "#/$defs/value.pdf-color",
                   "description": "RedactionAnnotation.FillColor."
                 },
                 "overlayText": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "RedactionAnnotation.OverlayText: text drawn over the area."
                 }
               },
@@ -2503,8 +2205,7 @@
               "additionalProperties": false,
               "properties": {
                 "field": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The field to flatten.",
                   "x-addresses": [
                     "field/<name>"
@@ -2536,25 +2237,18 @@
               "additionalProperties": false,
               "properties": {
                 "page": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The page to resize.",
                   "x-addresses": [
                     "page/<ordinal>"
                   ]
                 },
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.single",
                   "description": "The new width, in points."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.single",
                   "description": "The new height, in points."
                 }
               },
@@ -2585,24 +2279,19 @@
               "additionalProperties": false,
               "properties": {
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file",
                   "description": "The PDF the pages come from; it may be the edited file itself, as it was before the edit."
                 },
                 "pages": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  },
+                  "$ref": "#/$defs/value.list:integer",
                   "description": "The numbers of the pages to import, from 1, in the order they go in."
                 },
                 "pageNumber": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The number, from 1, the first imported page has; not given, they go last."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password the file opens with."
                 }
               },
@@ -2672,45 +2361,23 @@
               "additionalProperties": false,
               "properties": {
                 "userPasswordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password the file opens with; not given, the user password is empty and the file opens without one."
                 },
                 "ownerPasswordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the owner password, which lifts the permissions."
                 },
                 "permissions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "PrintDocument",
-                      "ModifyContent",
-                      "ExtractContent",
-                      "ModifyTextAnnotations",
-                      "FillForm",
-                      "ExtractContentWithDisabilities",
-                      "AssembleDocument",
-                      "PrintingQuality"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.list:enum:Permissions",
                   "description": "The members of the engine's Permissions the file grants without the owner password, combined; an empty list grants none."
                 },
                 "cryptoAlgorithm": {
-                  "type": "string",
-                  "enum": [
-                    "RC4x40",
-                    "RC4x128",
-                    "AESx128",
-                    "AESx256",
-                    "Custom"
-                  ],
+                  "$ref": "#/$defs/value.enum:CryptoAlgorithm",
                   "description": "The engine's CryptoAlgorithm."
                 },
                 "usePdf20": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "The usePdf20 parameter of the overload that takes it."
                 }
               },
@@ -2760,94 +2427,396 @@
               "additionalProperties": false,
               "properties": {
                 "allowReusePageContent": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.AllowReusePageContent."
                 },
                 "compressAllContentStreams": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.CompressAllContentStreams."
                 },
                 "compressObjects": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.CompressObjects."
                 },
                 "linkDuplicateStreams": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.LinkDuplicateStreams."
                 },
                 "removePrivateInfo": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.RemovePrivateInfo."
                 },
                 "removeUnusedObjects": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.RemoveUnusedObjects."
                 },
                 "removeUnusedStreams": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.RemoveUnusedStreams."
                 },
                 "subsetFonts": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.SubsetFonts."
                 },
                 "unembedFonts": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.UnembedFonts."
                 },
                 "maxResoultion": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "OptimizationOptions.MaxResoultion, the engine's spelling."
                 },
                 "imageEncoding": {
-                  "type": "string",
-                  "enum": [
-                    "Unchanged",
-                    "Jpeg",
-                    "Flate",
-                    "Jpeg2000"
-                  ],
+                  "$ref": "#/$defs/value.enum:ImageEncoding",
                   "description": "OptimizationOptions.ImageEncoding."
                 },
                 "imageCompressionOptions.compressImages": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.ImageCompressionOptions.CompressImages."
                 },
                 "imageCompressionOptions.imageQuality": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "OptimizationOptions.ImageCompressionOptions.ImageQuality, from 0 to 100."
                 },
                 "imageCompressionOptions.resizeImages": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "OptimizationOptions.ImageCompressionOptions.ResizeImages."
                 },
                 "imageCompressionOptions.maxResolution": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "OptimizationOptions.ImageCompressionOptions.MaxResolution."
                 },
                 "imageCompressionOptions.version": {
-                  "type": "string",
-                  "enum": [
-                    "Standard",
-                    "Fast",
-                    "Mixed"
-                  ],
+                  "$ref": "#/$defs/value.enum:ImageCompressionVersion",
                   "description": "OptimizationOptions.ImageCompressionOptions.Version."
                 },
                 "imageCompressionOptions.encoding": {
-                  "type": "string",
-                  "enum": [
-                    "Unchanged",
-                    "Jpeg",
-                    "Flate",
-                    "Jpeg2000"
-                  ],
+                  "$ref": "#/$defs/value.enum:ImageEncoding",
                   "description": "OptimizationOptions.ImageCompressionOptions.Encoding."
                 }
               },
               "description": "The engine call's parameters, by name."
             }
           }
+        },
+        "value.address": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An object's address, as read gives it in at."
+        },
+        "value.boolean": {
+          "type": "boolean",
+          "description": "true or false."
+        },
+        "value.color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "A color as #RRGGBB; null where the engine gives an empty color."
+        },
+        "value.date-time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A date and time as the engine gives it, written yyyy-MM-ddTHH:mm:ss.fffffff; null where the engine gives none."
+        },
+        "value.enum:AnnotationType": {
+          "type": "string",
+          "enum": [
+            "Text",
+            "Circle",
+            "Polygon",
+            "PolyLine",
+            "Line",
+            "Square",
+            "FreeText",
+            "Highlight",
+            "Underline",
+            "Squiggly",
+            "StrikeOut",
+            "Caret",
+            "Ink",
+            "Link",
+            "Popup",
+            "FileAttachment",
+            "Sound",
+            "Movie",
+            "Screen",
+            "Widget",
+            "Watermark",
+            "TrapNet",
+            "PrinterMark",
+            "Redaction",
+            "Stamp",
+            "RichMedia",
+            "Unknown",
+            "PDF3D",
+            "ColorBar",
+            "TrimMark",
+            "BleedMark",
+            "RegistrationMark",
+            "PageInformation"
+          ],
+          "description": "A member name of the engine's AnnotationType."
+        },
+        "value.enum:CryptoAlgorithm": {
+          "type": "string",
+          "enum": [
+            "RC4x40",
+            "RC4x128",
+            "AESx128",
+            "AESx256",
+            "Custom"
+          ],
+          "description": "A member name of the engine's CryptoAlgorithm."
+        },
+        "value.enum:FormType": {
+          "type": "string",
+          "enum": [
+            "Standard",
+            "Static",
+            "Dynamic"
+          ],
+          "description": "A member name of the engine's FormType."
+        },
+        "value.enum:HorizontalAlignment": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Left",
+            "Center",
+            "Right",
+            "Justify",
+            "FullJustify"
+          ],
+          "description": "A member name of the engine's HorizontalAlignment."
+        },
+        "value.enum:ImageCompressionVersion": {
+          "type": "string",
+          "enum": [
+            "Standard",
+            "Fast",
+            "Mixed"
+          ],
+          "description": "A member name of the engine's ImageCompressionVersion."
+        },
+        "value.enum:ImageEncoding": {
+          "type": "string",
+          "enum": [
+            "Unchanged",
+            "Jpeg",
+            "Flate",
+            "Jpeg2000"
+          ],
+          "description": "A member name of the engine's ImageEncoding."
+        },
+        "value.enum:NumberingStyle": {
+          "type": "string",
+          "enum": [
+            "NumeralsArabic",
+            "NumeralsRomanUppercase",
+            "NumeralsRomanLowercase",
+            "LettersUppercase",
+            "LettersLowercase",
+            "None"
+          ],
+          "description": "A member name of the engine's NumberingStyle."
+        },
+        "value.enum:PdfFormat": {
+          "type": "string",
+          "enum": [
+            "PDF_A_1A",
+            "PDF_A_1B",
+            "PDF_A_2A",
+            "PDF_A_3A",
+            "PDF_A_2B",
+            "PDF_A_2U",
+            "PDF_A_3B",
+            "PDF_A_3U",
+            "v_1_0",
+            "v_1_1",
+            "v_1_2",
+            "v_1_3",
+            "v_1_4",
+            "v_1_5",
+            "v_1_6",
+            "v_1_7",
+            "v_2_0",
+            "PDF_UA_1",
+            "PDF_X_1A_2001",
+            "PDF_X_1A",
+            "PDF_X_3",
+            "ZUGFeRD",
+            "PDF_A_4",
+            "PDF_A_4E",
+            "PDF_A_4F",
+            "PDF_X_4",
+            "PDF_E_1"
+          ],
+          "description": "A member name of the engine's PdfFormat."
+        },
+        "value.enum:Permissions": {
+          "type": "string",
+          "enum": [
+            "PrintDocument",
+            "ModifyContent",
+            "ExtractContent",
+            "ModifyTextAnnotations",
+            "FillForm",
+            "ExtractContentWithDisabilities",
+            "AssembleDocument",
+            "PrintingQuality"
+          ],
+          "description": "A member name of the engine's Permissions."
+        },
+        "value.enum:Rotation": {
+          "type": "string",
+          "enum": [
+            "None",
+            "on90",
+            "on180",
+            "on270",
+            "on360"
+          ],
+          "description": "A member name of the engine's Rotation."
+        },
+        "value.enum:VerticalAlignment": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Top",
+            "Center",
+            "Bottom"
+          ],
+          "description": "A member name of the engine's VerticalAlignment."
+        },
+        "value.file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local file to read, relative to the directory the command runs in."
+        },
+        "value.file-bytes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local file whose content the operation takes, relative to the directory the command runs in."
+        },
+        "value.image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in."
+        },
+        "value.integer": {
+          "type": "integer",
+          "description": "A whole number."
+        },
+        "value.list:enum:Permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.enum:Permissions"
+          },
+          "description": "A list; each item: A member name of the engine's Permissions."
+        },
+        "value.list:integer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.integer"
+          },
+          "description": "A list; each item: A whole number."
+        },
+        "value.list:text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.text"
+          },
+          "description": "A list; each item: A string, as the engine gives it."
+        },
+        "value.number": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.optional:boolean": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "true or false. null where the engine gives none."
+        },
+        "value.optional:integer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A whole number. null where the engine gives none."
+        },
+        "value.options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "description": "The field's options in the engine's order, each {\"name\": Option.Name, \"value\": Option.Value}."
+        },
+        "value.pdf-color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "A color as #RRGGBB, the engine's Color.ToRgb(), set with Color.FromRgb; null where the engine gives none."
+        },
+        "value.rectangle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
+          "examples": [
+            "150,700,258,713.2"
+          ],
+          "description": "The engine's Rectangle as Rectangle.ToString() writes it and Rectangle.Parse reads it, LLX,LLY,URX,URY: the lower-left and upper-right corners in points, in the page's user space, whose origin is the page's lower-left corner before any rotation; null where the engine gives none."
+        },
+        "value.secret-variable": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of an environment variable that holds the secret."
+        },
+        "value.single": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.text": {
+          "type": "string",
+          "description": "A string, as the engine gives it."
         }
       }
     },

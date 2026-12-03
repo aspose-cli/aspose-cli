@@ -8,7 +8,8 @@ namespace Aspose.Cli.IntegrationTests;
 /// Every field a product's ops schema publishes, on an operation or on a record an operation
 /// nests, carries a description, since an agent writes the operation from the schema alone. The
 /// <c>op</c> discriminator and the shared <c>id</c>, described by the definition it references,
-/// are the envelope's and not a field of the operation.
+/// are the envelope's and not a field of the operation. A value kind's definition
+/// (<c>value.&lt;name&gt;</c>) is described whole by the kind's own description.
 /// </summary>
 public sealed class OperationDescriptionTests
 {
@@ -26,7 +27,7 @@ public sealed class OperationDescriptionTests
             JsonObject definitions = PublishedSchemas.Document(id)["$defs"]!.AsObject();
             foreach ((string definition, JsonNode? schema) in definitions)
             {
-                if (schema?["properties"] is not JsonObject properties)
+                if (definition.StartsWith("value.", StringComparison.Ordinal) || schema?["properties"] is not JsonObject properties)
                 {
                     continue;
                 }

@@ -511,7 +511,7 @@ internal static class InvariantCases
         // password as the wrong one; nothing else.
         int refused = catalog.Diagnostics[PasswordInvalid].ExitCode!.Value;
         HashSet<string> removals = RemovalVerbs(catalog);
-        foreach ((string name, JsonObject operation) in SecretOperations(definitions))
+        foreach ((string name, JsonObject operation) in SecretOperations(schema, definitions))
         {
             var invocation = new Invocation([product.Id, "edit", input, "--ops", "ops.json", "--out", "output." + extension]);
             invocation.Files[input] = new ScenarioFile { Fixture = $"{product.Id}.{extension}" };
@@ -530,14 +530,14 @@ internal static class InvariantCases
     /// other required field the first value of its enum, or a list of its first member. One that
     /// needs another required value is left out.
     /// </summary>
-    private static IEnumerable<(string Name, JsonObject Operation)> SecretOperations(JsonNode definitions)
+    private static IEnumerable<(string Name, JsonObject Operation)> SecretOperations(string schema, JsonNode definitions)
     {
         foreach ((string key, JsonNode? definition) in definitions.AsObject())
         {
             if (key.StartsWith(ActionPrefix, StringComparison.Ordinal)
                 && definition?["properties"]?["args"] is { } args
                 && args["properties"] is JsonObject properties
-                && Fields(properties, args["required"]) is { } fields)
+                && Fields(schema, properties, args["required"]) is { } fields)
             {
                 string action = key[ActionPrefix.Length..];
                 yield return (action, new JsonObject { ["do"] = action, ["args"] = fields });
@@ -553,7 +553,7 @@ internal static class InvariantCases
     private const string ActionPrefix = "do.";
 
     /// <summary>The secret fields and the enum values of the other required fields, or null without a secret or with another required value.</summary>
-    private static JsonObject? Fields(JsonObject properties, JsonNode? required)
+    private static JsonObject? Fields(string schema, JsonObject properties, JsonNode? required)
     {
         string[] secrets = [.. properties.Select(static property => property.Key).Where(static key => key.EndsWith("Env", StringComparison.Ordinal))];
         if (secrets.Length == 0)
@@ -567,13 +567,14 @@ internal static class InvariantCases
         }
         foreach (string name in (required as JsonArray ?? []).Select(static name => name!.GetValue<string>()).Where(name => !secrets.Contains(name)))
         {
-            if (properties[name]?["items"]?["enum"] is JsonArray { Count: > 0 } members)
+            JsonObject field = PublishedSchema.Resolve(schema, (JsonObject)properties[name]!).Node;
+            if (field["items"] is JsonObject items && PublishedSchema.Resolve(schema, items).Node["enum"] is JsonArray { Count: > 0 } members)
             {
                 // A list of enum members, such as the permissions an encryption grants: its first member.
                 fields[name] = new JsonArray(members[0]!.DeepClone());
                 continue;
             }
-            if (properties[name]?["enum"] is not JsonArray { Count: > 0 } values)
+            if (field["enum"] is not JsonArray { Count: > 0 } values)
             {
                 return null;
             }

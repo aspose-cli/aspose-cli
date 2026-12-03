@@ -1055,36 +1055,24 @@
           ],
           "properties": {
             "activeSheetName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Workbook.Worksheets.ActiveSheetName."
             },
             "defaultStyle.font.name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Workbook.DefaultStyle.Font.Name; set on the DefaultStyle, which is then set back."
             },
             "defaultStyle.font.doubleSize": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Workbook.DefaultStyle.Font.DoubleSize, in points; set on the DefaultStyle, which is then set back."
             },
             "settings.protectionType": {
-              "type": "string",
-              "enum": [
-                "All",
-                "Contents",
-                "Objects",
-                "Scenarios",
-                "Structure",
-                "Windows",
-                "None"
-              ],
+              "$ref": "#/$defs/value.enum:ProtectionType",
               "description": "Workbook.Settings.ProtectionType; the protect_workbook and unprotect_workbook actions change it.",
               "readOnly": true
             },
             "isWorkbookProtectedWithPassword": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Workbook.IsWorkbookProtectedWithPassword.",
               "readOnly": true
             }
@@ -1100,83 +1088,55 @@
           "x-move": true,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Worksheet.Name."
             },
             "index": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Worksheet.Index: the sheet's position, from 0; move changes it.",
               "readOnly": true
             },
             "type": {
-              "type": "string",
-              "enum": [
-                "VB",
-                "Worksheet",
-                "Chart",
-                "BIFF4Macro",
-                "InternationalMacro",
-                "Other",
-                "Dialog"
-              ],
+              "$ref": "#/$defs/value.enum:SheetType",
               "description": "Worksheet.Type.",
               "readOnly": true
             },
             "visibilityType": {
-              "type": "string",
-              "enum": [
-                "Visible",
-                "Hidden",
-                "VeryHidden"
-              ],
+              "$ref": "#/$defs/value.enum:VisibilityType",
               "description": "Worksheet.VisibilityType."
             },
             "tabColor": {
-              "anyOf": [
-                {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:color",
               "description": "Worksheet.TabColor; null sets Color.Empty, no tab color."
             },
             "isGridlinesVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Worksheet.IsGridlinesVisible."
             },
             "isRowColumnHeadersVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Worksheet.IsRowColumnHeadersVisible."
             },
             "zoom": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Worksheet.Zoom, in percent."
             },
             "isProtected": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Worksheet.IsProtected; the protect_sheet and unprotect_sheet actions change it.",
               "readOnly": true
             },
             "autoFilter.range": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Worksheet.AutoFilter.Range, an area such as A1:F20; null without an AutoFilter."
             },
             "freezedPanes": {
-              "type": [
-                "object",
-                "null"
-              ],
+              "$ref": "#/$defs/value.freezed-panes",
               "description": "Worksheet.GetFreezedPanes(out row, out column, out freezedRows, out freezedColumns), the cell as A1 writes it; null when the panes are not frozen; the freeze_panes and unfreeze_panes actions change it.",
               "readOnly": true
             },
             "maxDisplayRange": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Worksheet.Cells.MaxDisplayRange.Address: the area that holds the sheet's data, merged cells and shapes, which --at <sheet>/range/<area> reads; null for an empty sheet.",
               "readOnly": true
             }
@@ -1193,48 +1153,34 @@
           "x-listedWhenNamed": true,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "IsUnknown",
-                "IsNull",
-                "IsNumeric",
-                "IsDateTime",
-                "IsString",
-                "IsBool",
-                "IsError"
-              ],
+              "$ref": "#/$defs/value.enum:CellValueType",
               "description": "Cell.Type.",
               "readOnly": true
             },
             "value": {
-              "type": [
-                "number",
-                "string",
-                "boolean",
-                "null"
-              ],
+              "$ref": "#/$defs/value.cell-value",
               "description": "Cell.Value, a date as Cell.DoubleValue; set with Cell.PutValue of the value's type."
             },
             "formula": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Cell.Formula: null in a cell without one; a formula set is not calculated until the calculate action."
             },
             "formulaR1C1": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Cell.R1C1Formula."
             },
             "stringValue": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Cell.StringValue: the value as the cell's number format shows it.",
               "readOnly": true
             },
             "isMerged": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Cell.IsMerged.",
               "readOnly": true
             },
             "isDynamicArrayFormula": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Cell.IsDynamicArrayFormula; the set_dynamic_array_formula action sets one.",
               "readOnly": true
             }
@@ -1251,273 +1197,107 @@
           "x-listedWhenNamed": true,
           "properties": {
             "font.name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Font.Name; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.doubleSize": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Style.Font.DoubleSize, in points; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.isBold": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.Font.IsBold; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.isItalic": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.Font.IsItalic; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.underline": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Single",
-                "Double",
-                "Accounting",
-                "DoubleAccounting",
-                "Dash",
-                "DashDotDotHeavy",
-                "DashDotHeavy",
-                "DashedHeavy",
-                "DashLong",
-                "DashLongHeavy",
-                "DotDash",
-                "DotDotDash",
-                "Dotted",
-                "DottedHeavy",
-                "Heavy",
-                "Wave",
-                "WavyDouble",
-                "WavyHeavy",
-                "Words"
-              ],
+              "$ref": "#/$defs/value.enum:FontUnderlineType",
               "description": "Style.Font.Underline; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.isStrikeout": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.Font.IsStrikeout; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "font.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Font.Color; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "foregroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.ForegroundColor: the fill's color, which shows under a Pattern other than None; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "backgroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.BackgroundColor: the color of a pattern's background; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "pattern": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Solid",
-                "Gray50",
-                "Gray75",
-                "Gray25",
-                "HorizontalStripe",
-                "VerticalStripe",
-                "ReverseDiagonalStripe",
-                "DiagonalStripe",
-                "DiagonalCrosshatch",
-                "ThickDiagonalCrosshatch",
-                "ThinHorizontalStripe",
-                "ThinVerticalStripe",
-                "ThinReverseDiagonalStripe",
-                "ThinDiagonalStripe",
-                "ThinHorizontalCrosshatch",
-                "ThinDiagonalCrosshatch",
-                "Gray12",
-                "Gray6"
-              ],
+              "$ref": "#/$defs/value.enum:BackgroundType",
               "description": "Style.Pattern: the fill's pattern; Solid fills with foregroundColor; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "custom": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Custom: the number format's code, such as #,##0; empty for a built-in format; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "number": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Style.Number: the built-in number format's id; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "horizontalAlignment": {
-              "type": "string",
-              "enum": [
-                "Left",
-                "Right",
-                "Top",
-                "Bottom",
-                "Distributed",
-                "JustifiedLow",
-                "ThaiDistributed",
-                "Fill",
-                "CenterAcross",
-                "General",
-                "Center",
-                "Justify"
-              ],
+              "$ref": "#/$defs/value.enum:TextAlignmentType",
               "description": "Style.HorizontalAlignment; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "verticalAlignment": {
-              "type": "string",
-              "enum": [
-                "Left",
-                "Right",
-                "Top",
-                "Bottom",
-                "Distributed",
-                "JustifiedLow",
-                "ThaiDistributed",
-                "Fill",
-                "CenterAcross",
-                "General",
-                "Center",
-                "Justify"
-              ],
+              "$ref": "#/$defs/value.enum:TextAlignmentType",
               "description": "Style.VerticalAlignment; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "isTextWrapped": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.IsTextWrapped; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "indentLevel": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Style.IndentLevel; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "isLocked": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.IsLocked; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "quotePrefix": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Style.QuotePrefix; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.top.lineStyle": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Thin",
-                "Medium",
-                "Dashed",
-                "Dotted",
-                "Thick",
-                "Double",
-                "Hair",
-                "MediumDashed",
-                "DashDot",
-                "MediumDashDot",
-                "DashDotDot",
-                "MediumDashDotDot",
-                "SlantedDashDot"
-              ],
+              "$ref": "#/$defs/value.enum:CellBorderType",
               "description": "Style.Borders[BorderType.TopBorder].LineStyle; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.top.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Borders[BorderType.TopBorder].Color; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.bottom.lineStyle": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Thin",
-                "Medium",
-                "Dashed",
-                "Dotted",
-                "Thick",
-                "Double",
-                "Hair",
-                "MediumDashed",
-                "DashDot",
-                "MediumDashDot",
-                "DashDotDot",
-                "MediumDashDotDot",
-                "SlantedDashDot"
-              ],
+              "$ref": "#/$defs/value.enum:CellBorderType",
               "description": "Style.Borders[BorderType.BottomBorder].LineStyle; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.bottom.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Borders[BorderType.BottomBorder].Color; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.left.lineStyle": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Thin",
-                "Medium",
-                "Dashed",
-                "Dotted",
-                "Thick",
-                "Double",
-                "Hair",
-                "MediumDashed",
-                "DashDot",
-                "MediumDashDot",
-                "DashDotDot",
-                "MediumDashDotDot",
-                "SlantedDashDot"
-              ],
+              "$ref": "#/$defs/value.enum:CellBorderType",
               "description": "Style.Borders[BorderType.LeftBorder].LineStyle; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.left.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Borders[BorderType.LeftBorder].Color; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.right.lineStyle": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Thin",
-                "Medium",
-                "Dashed",
-                "Dotted",
-                "Thick",
-                "Double",
-                "Hair",
-                "MediumDashed",
-                "DashDot",
-                "MediumDashDot",
-                "DashDotDot",
-                "MediumDashDotDot",
-                "SlantedDashDot"
-              ],
+              "$ref": "#/$defs/value.enum:CellBorderType",
               "description": "Style.Borders[BorderType.RightBorder].LineStyle; Cell.GetStyle(), then Cell.SetStyle(style)."
             },
             "borders.right.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Borders[BorderType.RightBorder].Color; Cell.GetStyle(), then Cell.SetStyle(style)."
             }
           }
@@ -1532,18 +1312,7 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": "array",
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": [
-                    "number",
-                    "string",
-                    "boolean",
-                    "null"
-                  ]
-                }
-              },
+              "$ref": "#/$defs/value.range-value",
               "description": "Range.Value: one list per row, one value per column, a date as its serial number; set, the value has the range's numbers of rows and columns."
             }
           }
@@ -1558,17 +1327,17 @@
           "x-move": false,
           "properties": {
             "fullText": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Name.FullText.",
               "readOnly": true
             },
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Name.Text.",
               "readOnly": true
             },
             "refersTo": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Name.RefersTo, such as =Sales!$B$2."
             }
           }
@@ -1583,242 +1352,92 @@
           "x-move": false,
           "properties": {
             "orientation": {
-              "type": "string",
-              "enum": [
-                "Landscape",
-                "Portrait"
-              ],
+              "$ref": "#/$defs/value.enum:PageOrientationType",
               "description": "PageSetup.Orientation."
             },
             "paperSize": {
-              "type": "string",
-              "enum": [
-                "Custom",
-                "PaperLetter",
-                "PaperLetterSmall",
-                "PaperTabloid",
-                "PaperLedger",
-                "PaperLegal",
-                "PaperStatement",
-                "PaperExecutive",
-                "PaperA3",
-                "PaperA4",
-                "PaperA4Small",
-                "PaperA5",
-                "PaperB4",
-                "PaperB5",
-                "PaperFolio",
-                "PaperQuarto",
-                "Paper10x14",
-                "Paper11x17",
-                "PaperNote",
-                "PaperEnvelope9",
-                "PaperEnvelope10",
-                "PaperEnvelope11",
-                "PaperEnvelope12",
-                "PaperEnvelope14",
-                "PaperCSheet",
-                "PaperDSheet",
-                "PaperESheet",
-                "PaperEnvelopeDL",
-                "PaperEnvelopeC5",
-                "PaperEnvelopeC3",
-                "PaperEnvelopeC4",
-                "PaperEnvelopeC6",
-                "PaperEnvelopeC65",
-                "PaperEnvelopeB4",
-                "PaperEnvelopeB5",
-                "PaperEnvelopeB6",
-                "PaperEnvelopeItaly",
-                "PaperEnvelopeMonarch",
-                "PaperEnvelopePersonal",
-                "PaperFanfoldUS",
-                "PaperFanfoldStdGerman",
-                "PaperFanfoldLegalGerman",
-                "PaperISOB4",
-                "PaperJapanesePostcard",
-                "Paper9x11",
-                "Paper10x11",
-                "Paper15x11",
-                "PaperEnvelopeInvite",
-                "PaperLetterExtra",
-                "PaperLegalExtra",
-                "PaperTabloidExtra",
-                "PaperA4Extra",
-                "PaperLetterTransverse",
-                "PaperA4Transverse",
-                "PaperLetterExtraTransverse",
-                "PaperSuperA",
-                "PaperSuperB",
-                "PaperLetterPlus",
-                "PaperA4Plus",
-                "PaperA5Transverse",
-                "PaperJISB5Transverse",
-                "PaperA3Extra",
-                "PaperA5Extra",
-                "PaperISOB5Extra",
-                "PaperA2",
-                "PaperA3Transverse",
-                "PaperA3ExtraTransverse",
-                "PaperJapaneseDoublePostcard",
-                "PaperA6",
-                "PaperJapaneseEnvelopeKaku2",
-                "PaperJapaneseEnvelopeKaku3",
-                "PaperJapaneseEnvelopeChou3",
-                "PaperJapaneseEnvelopeChou4",
-                "PaperLetterRotated",
-                "PaperA3Rotated",
-                "PaperA4Rotated",
-                "PaperA5Rotated",
-                "PaperJISB4Rotated",
-                "PaperJISB5Rotated",
-                "PaperJapanesePostcardRotated",
-                "PaperJapaneseDoublePostcardRotated",
-                "PaperA6Rotated",
-                "PaperJapaneseEnvelopeKaku2Rotated",
-                "PaperJapaneseEnvelopeKaku3Rotated",
-                "PaperJapaneseEnvelopeChou3Rotated",
-                "PaperJapaneseEnvelopeChou4Rotated",
-                "PaperJISB6",
-                "PaperJISB6Rotated",
-                "Paper12x11",
-                "PaperJapaneseEnvelopeYou4",
-                "PaperJapaneseEnvelopeYou4Rotated",
-                "PaperPRC16K",
-                "PaperPRC32K",
-                "PaperPRCBig32K",
-                "PaperPRCEnvelope1",
-                "PaperPRCEnvelope2",
-                "PaperPRCEnvelope3",
-                "PaperPRCEnvelope4",
-                "PaperPRCEnvelope5",
-                "PaperPRCEnvelope6",
-                "PaperPRCEnvelope7",
-                "PaperPRCEnvelope8",
-                "PaperPRCEnvelope9",
-                "PaperPRCEnvelope10",
-                "PaperPRC16KRotated",
-                "PaperPRC32KRotated",
-                "PaperPRCBig32KRotated",
-                "PaperPRCEnvelope1Rotated",
-                "PaperPRCEnvelope2Rotated",
-                "PaperPRCEnvelope3Rotated",
-                "PaperPRCEnvelope4Rotated",
-                "PaperPRCEnvelope5Rotated",
-                "PaperPRCEnvelope6Rotated",
-                "PaperPRCEnvelope7Rotated",
-                "PaperPRCEnvelope8Rotated",
-                "PaperPRCEnvelope9Rotated",
-                "PaperPRCEnvelope10Rotated",
-                "PaperB3",
-                "PaperBusinessCard",
-                "PaperThermal"
-              ],
+              "$ref": "#/$defs/value.enum:PaperSizeType",
               "description": "PageSetup.PaperSize."
             },
             "fitToPagesWide": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "PageSetup.FitToPagesWide."
             },
             "fitToPagesTall": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "PageSetup.FitToPagesTall."
             },
             "zoom": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "PageSetup.Zoom, in percent."
             },
             "isPercentScale": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "PageSetup.IsPercentScale.",
               "readOnly": true
             },
             "topMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.TopMarginInch, in inches."
             },
             "bottomMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.BottomMarginInch, in inches."
             },
             "leftMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.LeftMarginInch, in inches."
             },
             "rightMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.RightMarginInch, in inches."
             },
             "headerMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.HeaderMarginInch, in inches."
             },
             "footerMarginInch": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "PageSetup.FooterMarginInch, in inches."
             },
             "header.left": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetHeader(0), set with SetHeader(0, script)."
             },
             "header.center": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetHeader(1), set with SetHeader(1, script)."
             },
             "header.right": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetHeader(2), set with SetHeader(2, script)."
             },
             "footer.left": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetFooter(0), set with SetFooter(0, script)."
             },
             "footer.center": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetFooter(1), set with SetFooter(1, script)."
             },
             "footer.right": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.GetFooter(2), set with SetFooter(2, script)."
             },
             "printComments": {
-              "type": "string",
-              "enum": [
-                "PrintInPlace",
-                "PrintNoComments",
-                "PrintSheetEnd",
-                "PrintWithThreadedComments"
-              ],
+              "$ref": "#/$defs/value.enum:PrintCommentsType",
               "description": "PageSetup.PrintComments."
             },
             "printArea": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.PrintArea, such as A1:F20; null without one."
             },
             "printTitleRows": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.PrintTitleRows, such as $1:$1."
             },
             "printTitleColumns": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PageSetup.PrintTitleColumns, such as $A:$A."
             }
           }
@@ -1833,35 +1452,35 @@
           "x-move": false,
           "properties": {
             "allowFormattingCell": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowFormattingCell."
             },
             "allowInsertingRow": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowInsertingRow."
             },
             "allowInsertingColumn": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowInsertingColumn."
             },
             "allowDeletingRow": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowDeletingRow."
             },
             "allowDeletingColumn": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowDeletingColumn."
             },
             "allowSorting": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowSorting."
             },
             "allowFiltering": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.AllowFiltering."
             },
             "isProtectedWithPassword": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Protection.IsProtectedWithPassword.",
               "readOnly": true
             }
@@ -1878,23 +1497,20 @@
           "x-listedWhenNamed": true,
           "properties": {
             "height": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Row.Height, in points."
             },
             "isHidden": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Row.IsHidden."
             },
             "groupLevel": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Row.GroupLevel; the group_rows and ungroup_rows actions change it.",
               "readOnly": true
             },
             "isCollapsed": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Row.IsCollapsed.",
               "readOnly": true
             }
@@ -1911,23 +1527,20 @@
           "x-listedWhenNamed": true,
           "properties": {
             "width": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Column.Width, in characters of the workbook's default font."
             },
             "isHidden": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Column.IsHidden."
             },
             "groupLevel": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Column.GroupLevel; the group_columns and ungroup_columns actions change it.",
               "readOnly": true
             },
             "isCollapsed": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Column.IsCollapsed.",
               "readOnly": true
             }
@@ -1953,15 +1566,15 @@
           "x-move": false,
           "properties": {
             "note": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Comment.Note."
             },
             "author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Comment.Author."
             },
             "isThreadedComment": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Comment.IsThreadedComment.",
               "readOnly": true
             }
@@ -1977,30 +1590,24 @@
           "x-move": false,
           "properties": {
             "address": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Hyperlink.Address."
             },
             "textToDisplay": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Hyperlink.TextToDisplay."
             },
             "screenTip": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Hyperlink.ScreenTip."
             },
             "area": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Hyperlink.Area, as A1 writes it.",
               "readOnly": true
             },
             "linkType": {
-              "type": "string",
-              "enum": [
-                "External",
-                "FilePath",
-                "Email",
-                "CellReference"
-              ],
+              "$ref": "#/$defs/value.enum:TargetModeType",
               "description": "Hyperlink.LinkType.",
               "readOnly": true
             }
@@ -2016,71 +1623,47 @@
           "x-move": false,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "AnyValue",
-                "WholeNumber",
-                "Decimal",
-                "List",
-                "Date",
-                "Time",
-                "TextLength",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:ValidationType",
               "description": "Validation.Type."
             },
             "operator": {
-              "type": "string",
-              "enum": [
-                "Between",
-                "Equal",
-                "GreaterThan",
-                "GreaterOrEqual",
-                "LessThan",
-                "LessOrEqual",
-                "None",
-                "NotBetween",
-                "NotEqual"
-              ],
+              "$ref": "#/$defs/value.enum:OperatorType",
               "description": "Validation.Operator."
             },
             "formula1": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Validation.Formula1, such as =$A$1:$A$9 or East,West for a list."
             },
             "formula2": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Validation.Formula2."
             },
             "ignoreBlank": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Validation.IgnoreBlank."
             },
             "inCellDropDown": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Validation.InCellDropDown."
             },
             "showInput": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Validation.ShowInput."
             },
             "inputMessage": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Validation.InputMessage."
             },
             "showError": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Validation.ShowError."
             },
             "errorMessage": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Validation.ErrorMessage."
             },
             "areas": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "Validation.Areas, each as A1 writes it.",
               "readOnly": true
             }
@@ -2096,10 +1679,7 @@
           "x-move": false,
           "properties": {
             "areas": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "FormatConditionCollection.GetCellArea(i) for each of its RangeCount areas, as A1 writes it.",
               "readOnly": true
             }
@@ -2115,220 +1695,92 @@
           "x-move": false,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "CellValue",
-                "Expression",
-                "Top10",
-                "UniqueValues",
-                "DuplicateValues",
-                "ContainsText",
-                "NotContainsText",
-                "BeginsWith",
-                "EndsWith",
-                "ContainsBlanks",
-                "NotContainsBlanks",
-                "ContainsErrors",
-                "NotContainsErrors",
-                "TimePeriod",
-                "AboveAverage",
-                "ColorScale",
-                "DataBar",
-                "IconSet"
-              ],
+              "$ref": "#/$defs/value.enum:FormatConditionType",
               "description": "FormatCondition.Type.",
               "readOnly": true
             },
             "operator": {
-              "type": "string",
-              "enum": [
-                "Between",
-                "Equal",
-                "GreaterThan",
-                "GreaterOrEqual",
-                "LessThan",
-                "LessOrEqual",
-                "None",
-                "NotBetween",
-                "NotEqual"
-              ],
+              "$ref": "#/$defs/value.enum:OperatorType",
               "description": "FormatCondition.Operator."
             },
             "formula1": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FormatCondition.Formula1."
             },
             "formula2": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FormatCondition.Formula2."
             },
             "colorScale.minColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.ColorScale.MinColor."
             },
             "colorScale.midColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.ColorScale.MidColor."
             },
             "colorScale.maxColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.ColorScale.MaxColor."
             },
             "colorScale.is3ColorScale": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.ColorScale.Is3ColorScale."
             },
             "dataBar.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.DataBar.Color."
             },
             "top10.rank": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "FormatCondition.Top10.Rank."
             },
             "top10.isPercent": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.Top10.IsPercent."
             },
             "top10.isBottom": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.Top10.IsBottom."
             },
             "iconSet.type": {
-              "type": "string",
-              "enum": [
-                "Arrows3",
-                "ArrowsGray3",
-                "Flags3",
-                "Signs3",
-                "Symbols3",
-                "Symbols32",
-                "TrafficLights31",
-                "TrafficLights32",
-                "Arrows4",
-                "ArrowsGray4",
-                "Rating4",
-                "RedToBlack4",
-                "TrafficLights4",
-                "Arrows5",
-                "ArrowsGray5",
-                "Quarters5",
-                "Rating5",
-                "Stars3",
-                "Boxes5",
-                "Triangles3",
-                "None",
-                "CustomSet",
-                "Smilies3",
-                "ColorSmilies3"
-              ],
+              "$ref": "#/$defs/value.enum:IconSetType",
               "description": "FormatCondition.IconSet.Type."
             },
             "style.font.isBold": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.Style.Font.IsBold; set on the Style, which is then set back."
             },
             "style.font.isItalic": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.Style.Font.IsItalic; set on the Style, which is then set back."
             },
             "style.font.isStrikeout": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "FormatCondition.Style.Font.IsStrikeout; set on the Style, which is then set back."
             },
             "style.font.underline": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Single",
-                "Double",
-                "Accounting",
-                "DoubleAccounting",
-                "Dash",
-                "DashDotDotHeavy",
-                "DashDotHeavy",
-                "DashedHeavy",
-                "DashLong",
-                "DashLongHeavy",
-                "DotDash",
-                "DotDotDash",
-                "Dotted",
-                "DottedHeavy",
-                "Heavy",
-                "Wave",
-                "WavyDouble",
-                "WavyHeavy",
-                "Words"
-              ],
+              "$ref": "#/$defs/value.enum:FontUnderlineType",
               "description": "FormatCondition.Style.Font.Underline; set on the Style, which is then set back."
             },
             "style.font.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.Style.Font.Color; set on the Style, which is then set back."
             },
             "style.foregroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.Style.ForegroundColor; set on the Style, which is then set back."
             },
             "style.backgroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "FormatCondition.Style.BackgroundColor; set on the Style, which is then set back."
             },
             "style.pattern": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Solid",
-                "Gray50",
-                "Gray75",
-                "Gray25",
-                "HorizontalStripe",
-                "VerticalStripe",
-                "ReverseDiagonalStripe",
-                "DiagonalStripe",
-                "DiagonalCrosshatch",
-                "ThickDiagonalCrosshatch",
-                "ThinHorizontalStripe",
-                "ThinVerticalStripe",
-                "ThinReverseDiagonalStripe",
-                "ThinDiagonalStripe",
-                "ThinHorizontalCrosshatch",
-                "ThinDiagonalCrosshatch",
-                "Gray12",
-                "Gray6"
-              ],
+              "$ref": "#/$defs/value.enum:BackgroundType",
               "description": "FormatCondition.Style.Pattern; set on the Style, which is then set back."
             },
             "style.custom": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FormatCondition.Style.Custom; set on the Style, which is then set back."
             }
           }
@@ -2343,93 +1795,29 @@
           "x-move": false,
           "properties": {
             "displayName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ListObject.DisplayName."
             },
             "area": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ListObject.StartRow, StartColumn, EndRow and EndColumn, as A1 writes the area; the resize_table action changes it.",
               "readOnly": true
             },
             "tableStyleType": {
-              "type": "string",
-              "enum": [
-                "None",
-                "TableStyleLight1",
-                "TableStyleLight2",
-                "TableStyleLight3",
-                "TableStyleLight4",
-                "TableStyleLight5",
-                "TableStyleLight6",
-                "TableStyleLight7",
-                "TableStyleLight8",
-                "TableStyleLight9",
-                "TableStyleLight10",
-                "TableStyleLight11",
-                "TableStyleLight12",
-                "TableStyleLight13",
-                "TableStyleLight14",
-                "TableStyleLight15",
-                "TableStyleLight16",
-                "TableStyleLight17",
-                "TableStyleLight18",
-                "TableStyleLight19",
-                "TableStyleLight20",
-                "TableStyleLight21",
-                "TableStyleMedium1",
-                "TableStyleMedium2",
-                "TableStyleMedium3",
-                "TableStyleMedium4",
-                "TableStyleMedium5",
-                "TableStyleMedium6",
-                "TableStyleMedium7",
-                "TableStyleMedium8",
-                "TableStyleMedium9",
-                "TableStyleMedium10",
-                "TableStyleMedium11",
-                "TableStyleMedium12",
-                "TableStyleMedium13",
-                "TableStyleMedium14",
-                "TableStyleMedium15",
-                "TableStyleMedium16",
-                "TableStyleMedium17",
-                "TableStyleMedium18",
-                "TableStyleMedium19",
-                "TableStyleMedium20",
-                "TableStyleMedium21",
-                "TableStyleMedium22",
-                "TableStyleMedium23",
-                "TableStyleMedium24",
-                "TableStyleMedium25",
-                "TableStyleMedium26",
-                "TableStyleMedium27",
-                "TableStyleMedium28",
-                "TableStyleDark1",
-                "TableStyleDark2",
-                "TableStyleDark3",
-                "TableStyleDark4",
-                "TableStyleDark5",
-                "TableStyleDark6",
-                "TableStyleDark7",
-                "TableStyleDark8",
-                "TableStyleDark9",
-                "TableStyleDark10",
-                "TableStyleDark11",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:TableStyleType",
               "description": "ListObject.TableStyleType."
             },
             "tableStyleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ListObject.TableStyleName."
             },
             "showHeaderRow": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ListObject.ShowHeaderRow.",
               "readOnly": true
             },
             "showTotals": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ListObject.ShowTotals."
             }
           }
@@ -2444,22 +1832,16 @@
           "x-move": false,
           "properties": {
             "upperLeftCell": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Picture.UpperLeftRow and UpperLeftColumn, as A1 writes the cell.",
               "readOnly": true
             },
             "widthPt": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Picture.WidthPt, in points."
             },
             "heightPt": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Picture.HeightPt, in points."
             }
           }
@@ -2474,35 +1856,15 @@
           "x-move": false,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "Line",
-                "Column",
-                "Stacked",
-                "WinLoss"
-              ],
+              "$ref": "#/$defs/value.enum:SparklineType",
               "description": "SparklineGroup.Type."
             },
             "seriesColor": {
-              "anyOf": [
-                {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:color",
               "description": "SparklineGroup.SeriesColor.Color."
             },
             "sparklines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "SparklineGroup.Sparklines: each sparkline's cell, as A1 writes it, and its DataRange, written cell=dataRange.",
               "readOnly": true
             }
@@ -2518,199 +1880,82 @@
           "x-move": false,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "Area",
-                "AreaStacked",
-                "Area100PercentStacked",
-                "Area3D",
-                "Area3DStacked",
-                "Area3D100PercentStacked",
-                "Bar",
-                "BarStacked",
-                "Bar100PercentStacked",
-                "Bar3DClustered",
-                "Bar3DStacked",
-                "Bar3D100PercentStacked",
-                "Bubble",
-                "Bubble3D",
-                "Column",
-                "ColumnStacked",
-                "Column100PercentStacked",
-                "Column3D",
-                "Column3DClustered",
-                "Column3DStacked",
-                "Column3D100PercentStacked",
-                "Cone",
-                "ConeStacked",
-                "Cone100PercentStacked",
-                "ConicalBar",
-                "ConicalBarStacked",
-                "ConicalBar100PercentStacked",
-                "ConicalColumn3D",
-                "Cylinder",
-                "CylinderStacked",
-                "Cylinder100PercentStacked",
-                "CylindricalBar",
-                "CylindricalBarStacked",
-                "CylindricalBar100PercentStacked",
-                "CylindricalColumn3D",
-                "Doughnut",
-                "DoughnutExploded",
-                "Line",
-                "LineStacked",
-                "Line100PercentStacked",
-                "LineWithDataMarkers",
-                "LineStackedWithDataMarkers",
-                "Line100PercentStackedWithDataMarkers",
-                "Line3D",
-                "Pie",
-                "Pie3D",
-                "PiePie",
-                "PieExploded",
-                "Pie3DExploded",
-                "PieBar",
-                "Pyramid",
-                "PyramidStacked",
-                "Pyramid100PercentStacked",
-                "PyramidBar",
-                "PyramidBarStacked",
-                "PyramidBar100PercentStacked",
-                "PyramidColumn3D",
-                "Radar",
-                "RadarWithDataMarkers",
-                "RadarFilled",
-                "Scatter",
-                "ScatterConnectedByCurvesWithDataMarker",
-                "ScatterConnectedByCurvesWithoutDataMarker",
-                "ScatterConnectedByLinesWithDataMarker",
-                "ScatterConnectedByLinesWithoutDataMarker",
-                "StockHighLowClose",
-                "StockOpenHighLowClose",
-                "StockVolumeHighLowClose",
-                "StockVolumeOpenHighLowClose",
-                "Surface3D",
-                "SurfaceWireframe3D",
-                "SurfaceContour",
-                "SurfaceContourWireframe",
-                "BoxWhisker",
-                "Funnel",
-                "ParetoLine",
-                "Sunburst",
-                "Treemap",
-                "Waterfall",
-                "Histogram",
-                "Map"
-              ],
+              "$ref": "#/$defs/value.enum:ChartType",
               "description": "Chart.Type."
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.Name.",
               "readOnly": true
             },
             "anchor": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.ChartObject.UpperLeftRow, UpperLeftColumn, LowerRightRow and LowerRightColumn, as A1 writes the area.",
               "readOnly": true
             },
             "title.text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.Title.Text."
             },
             "title.isAutoText": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Chart.Title.IsAutoText.",
               "readOnly": true
             },
             "showLegend": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Chart.ShowLegend."
             },
             "legend.position": {
-              "type": "string",
-              "enum": [
-                "Bottom",
-                "Corner",
-                "Top",
-                "Right",
-                "Left",
-                "NotDocked"
-              ],
+              "$ref": "#/$defs/value.enum:LegendPositionType",
               "description": "Chart.Legend.Position."
             },
             "categoryAxis.title.text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.CategoryAxis.Title.Text."
             },
             "valueAxis.title.text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.ValueAxis.Title.Text."
             },
             "nSeries.categoryData": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Chart.NSeries.CategoryData, such as =Sales!$B$1:$E$1."
             },
             "chartArea.border.isVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Chart.ChartArea.Border.IsVisible."
             },
             "plotArea.area.formatting": {
-              "type": "string",
-              "enum": [
-                "Automatic",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:FormattingType",
               "description": "Chart.PlotArea.Area.Formatting."
             },
             "valueAxis.majorGridLines.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Chart.ValueAxis.MajorGridLines.Color."
             },
             "valueAxis.axisLine.isVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Chart.ValueAxis.AxisLine.IsVisible."
             },
             "valueAxis.majorTickMark": {
-              "type": "string",
-              "enum": [
-                "Cross",
-                "Inside",
-                "None",
-                "Outside"
-              ],
+              "$ref": "#/$defs/value.enum:TickMarkType",
               "description": "Chart.ValueAxis.MajorTickMark."
             },
             "categoryAxis.majorTickMark": {
-              "type": "string",
-              "enum": [
-                "Cross",
-                "Inside",
-                "None",
-                "Outside"
-              ],
+              "$ref": "#/$defs/value.enum:TickMarkType",
               "description": "Chart.CategoryAxis.MajorTickMark."
             },
             "gapWidth": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Chart.GapWidth, in percent."
             },
             "valueAxis.minValue": {
-              "type": [
-                "number",
-                "string",
-                "boolean",
-                "null"
-              ],
+              "$ref": "#/$defs/value.cell-value",
               "description": "Chart.ValueAxis.MinValue; null where the engine gives none."
             },
             "valueAxis.isAutomaticMinValue": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Chart.ValueAxis.IsAutomaticMinValue."
             }
           }
@@ -2725,81 +1970,55 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Series.Name, a text or a reference such as =Sales!$A$2."
             },
             "values": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Series.Values, such as =Sales!$B$2:$E$2."
             },
             "xValues": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Series.XValues."
             },
             "area.formatting": {
-              "type": "string",
-              "enum": [
-                "Automatic",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:FormattingType",
               "description": "Series.Area.Formatting."
             },
             "area.foregroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Series.Area.ForegroundColor."
             },
             "border.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Series.Border.Color."
             },
             "border.isVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Series.Border.IsVisible."
             },
             "marker.area.formatting": {
-              "type": "string",
-              "enum": [
-                "Automatic",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:FormattingType",
               "description": "Series.Marker.Area.Formatting."
             },
             "marker.area.foregroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Series.Marker.Area.ForegroundColor."
             },
             "marker.border.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Series.Marker.Border.Color."
             },
             "dataLabels.showValue": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Series.DataLabels.ShowValue."
             },
             "dataLabels.numberFormat": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Series.DataLabels.NumberFormat."
             },
             "dataLabels.numberFormatLinked": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Series.DataLabels.NumberFormatLinked.",
               "readOnly": true
             }
@@ -2816,20 +2035,11 @@
           "x-listedWhenNamed": true,
           "properties": {
             "area.formatting": {
-              "type": "string",
-              "enum": [
-                "Automatic",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:FormattingType",
               "description": "ChartPoint.Area.Formatting."
             },
             "area.foregroundColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ChartPoint.Area.ForegroundColor."
             }
           }
@@ -2844,65 +2054,56 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.Name.",
               "readOnly": true
             },
             "dataSource": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "PivotTable.DataSource.",
               "readOnly": true
             },
             "tableRange1": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.TableRange1, as A1 writes the area.",
               "readOnly": true
             },
             "rowFields": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "PivotTable.RowFields, each field's Name.",
               "readOnly": true
             },
             "columnFields": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
+              "$ref": "#/$defs/value.list:text",
               "description": "PivotTable.ColumnFields, each field's Name.",
               "readOnly": true
             },
             "grandTotalName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.GrandTotalName."
             },
             "rowHeaderCaption": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.RowHeaderCaption."
             },
             "columnHeaderCaption": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.ColumnHeaderCaption."
             },
             "dataFieldHeaderName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotTable.DataFieldHeaderName."
             },
             "autofitColumnWidthOnUpdate": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "PivotTable.AutofitColumnWidthOnUpdate."
             },
             "isAutoFormat": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "PivotTable.IsAutoFormat."
             },
             "preserveCellFormattingOnUpdate": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "PivotTable.PreserveCellFormattingOnUpdate."
             }
           }
@@ -2917,34 +2118,20 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotField.Name.",
               "readOnly": true
             },
             "function": {
-              "type": "string",
-              "enum": [
-                "Sum",
-                "Count",
-                "Average",
-                "Max",
-                "Min",
-                "Product",
-                "CountNums",
-                "StdDev",
-                "StdDevp",
-                "Var",
-                "Varp",
-                "DistinctCount"
-              ],
+              "$ref": "#/$defs/value.enum:ConsolidationFunction",
               "description": "PivotField.Function."
             },
             "numberFormat": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotField.NumberFormat."
             },
             "displayName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "PivotField.DisplayName."
             }
           }
@@ -2972,24 +2159,15 @@
               "additionalProperties": false,
               "properties": {
                 "index": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The new sheet's position, the engine's, from 0."
                 },
                 "sheetType": {
-                  "type": "string",
-                  "enum": [
-                    "VB",
-                    "Worksheet",
-                    "Chart",
-                    "BIFF4Macro",
-                    "InternationalMacro",
-                    "Other",
-                    "Dialog"
-                  ],
+                  "$ref": "#/$defs/value.enum:SheetType",
                   "description": "The engine's SheetType."
                 },
                 "sheetName": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The new sheet's name."
                 }
               },
@@ -3029,7 +2207,7 @@
               "additionalProperties": false,
               "properties": {
                 "text": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The name's text, such as Total or Sales!Local."
                 }
               },
@@ -3067,8 +2245,7 @@
               "additionalProperties": false,
               "properties": {
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The area to merge, such as A1:C1."
                 }
               },
@@ -3106,8 +2283,7 @@
               "additionalProperties": false,
               "properties": {
                 "cellName": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The cell, such as B2."
                 }
               },
@@ -3145,20 +2321,19 @@
               "additionalProperties": false,
               "properties": {
                 "cellName": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The area's top left cell, such as B2."
                 },
                 "totalRows": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many rows the area has."
                 },
                 "totalColumns": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many columns the area has."
                 },
                 "address": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The address the link opens, such as https://example.com or Sheet2!A1."
                 }
               },
@@ -3199,8 +2374,7 @@
               "additionalProperties": false,
               "properties": {
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The area it validates, such as A2:A20."
                 }
               },
@@ -3267,50 +2441,19 @@
               "additionalProperties": false,
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "CellValue",
-                    "Expression",
-                    "Top10",
-                    "UniqueValues",
-                    "DuplicateValues",
-                    "ContainsText",
-                    "NotContainsText",
-                    "BeginsWith",
-                    "EndsWith",
-                    "ContainsBlanks",
-                    "NotContainsBlanks",
-                    "ContainsErrors",
-                    "NotContainsErrors",
-                    "TimePeriod",
-                    "AboveAverage",
-                    "ColorScale",
-                    "DataBar",
-                    "IconSet"
-                  ],
+                  "$ref": "#/$defs/value.enum:FormatConditionType",
                   "description": "The engine's FormatConditionType."
                 },
                 "operatorType": {
-                  "type": "string",
-                  "enum": [
-                    "Between",
-                    "Equal",
-                    "GreaterThan",
-                    "GreaterOrEqual",
-                    "LessThan",
-                    "LessOrEqual",
-                    "None",
-                    "NotBetween",
-                    "NotEqual"
-                  ],
+                  "$ref": "#/$defs/value.enum:OperatorType",
                   "description": "The engine's OperatorType; with it the four-parameter overload is called."
                 },
                 "formula1": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "With operatorType: the first formula, such as =100; null when not given."
                 },
                 "formula2": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "With operatorType: the second formula, for Between and NotBetween; null when not given."
                 }
               },
@@ -3348,17 +2491,15 @@
               "additionalProperties": false,
               "properties": {
                 "startCell": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The table's top left cell, such as A1."
                 },
                 "endCell": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The table's bottom right cell, such as F20."
                 },
                 "hasHeaders": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the first row is the header row."
                 }
               },
@@ -3398,13 +2539,11 @@
               "additionalProperties": false,
               "properties": {
                 "upperLeftCell": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The cell the picture's top left corner is in, such as H2."
                 },
                 "image": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.image",
                   "description": "The image file."
                 }
               },
@@ -3443,26 +2582,19 @@
               "additionalProperties": false,
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "Line",
-                    "Column",
-                    "Stacked",
-                    "WinLoss"
-                  ],
+                  "$ref": "#/$defs/value.enum:SparklineType",
                   "description": "The engine's SparklineType."
                 },
                 "dataRange": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The data, such as Sales!B2:E5."
                 },
                 "isVertical": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether each sparkline takes a column of the data rather than a row."
                 },
                 "locationRange": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The cells the sparklines are drawn in, such as F2:F5."
                 }
               },
@@ -3503,95 +2635,11 @@
               "additionalProperties": false,
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "Area",
-                    "AreaStacked",
-                    "Area100PercentStacked",
-                    "Area3D",
-                    "Area3DStacked",
-                    "Area3D100PercentStacked",
-                    "Bar",
-                    "BarStacked",
-                    "Bar100PercentStacked",
-                    "Bar3DClustered",
-                    "Bar3DStacked",
-                    "Bar3D100PercentStacked",
-                    "Bubble",
-                    "Bubble3D",
-                    "Column",
-                    "ColumnStacked",
-                    "Column100PercentStacked",
-                    "Column3D",
-                    "Column3DClustered",
-                    "Column3DStacked",
-                    "Column3D100PercentStacked",
-                    "Cone",
-                    "ConeStacked",
-                    "Cone100PercentStacked",
-                    "ConicalBar",
-                    "ConicalBarStacked",
-                    "ConicalBar100PercentStacked",
-                    "ConicalColumn3D",
-                    "Cylinder",
-                    "CylinderStacked",
-                    "Cylinder100PercentStacked",
-                    "CylindricalBar",
-                    "CylindricalBarStacked",
-                    "CylindricalBar100PercentStacked",
-                    "CylindricalColumn3D",
-                    "Doughnut",
-                    "DoughnutExploded",
-                    "Line",
-                    "LineStacked",
-                    "Line100PercentStacked",
-                    "LineWithDataMarkers",
-                    "LineStackedWithDataMarkers",
-                    "Line100PercentStackedWithDataMarkers",
-                    "Line3D",
-                    "Pie",
-                    "Pie3D",
-                    "PiePie",
-                    "PieExploded",
-                    "Pie3DExploded",
-                    "PieBar",
-                    "Pyramid",
-                    "PyramidStacked",
-                    "Pyramid100PercentStacked",
-                    "PyramidBar",
-                    "PyramidBarStacked",
-                    "PyramidBar100PercentStacked",
-                    "PyramidColumn3D",
-                    "Radar",
-                    "RadarWithDataMarkers",
-                    "RadarFilled",
-                    "Scatter",
-                    "ScatterConnectedByCurvesWithDataMarker",
-                    "ScatterConnectedByCurvesWithoutDataMarker",
-                    "ScatterConnectedByLinesWithDataMarker",
-                    "ScatterConnectedByLinesWithoutDataMarker",
-                    "StockHighLowClose",
-                    "StockOpenHighLowClose",
-                    "StockVolumeHighLowClose",
-                    "StockVolumeOpenHighLowClose",
-                    "Surface3D",
-                    "SurfaceWireframe3D",
-                    "SurfaceContour",
-                    "SurfaceContourWireframe",
-                    "BoxWhisker",
-                    "Funnel",
-                    "ParetoLine",
-                    "Sunburst",
-                    "Treemap",
-                    "Waterfall",
-                    "Histogram",
-                    "Map"
-                  ],
+                  "$ref": "#/$defs/value.enum:ChartType",
                   "description": "The engine's ChartType."
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The cells the chart covers, such as H2:O18."
                 }
               },
@@ -3630,11 +2678,11 @@
               "additionalProperties": false,
               "properties": {
                 "area": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The values, such as Sales!B2:E2."
                 },
                 "isVertical": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether each series is a column of the area rather than a row."
                 }
               },
@@ -3673,16 +2721,15 @@
               "additionalProperties": false,
               "properties": {
                 "sourceData": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The source data, such as =Sales!A1:F6."
                 },
                 "destCellName": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The pivot table's top left cell, such as H2."
                 },
                 "tableName": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The pivot table's name."
                 }
               },
@@ -3717,23 +2764,23 @@
               "additionalProperties": false,
               "properties": {
                 "placeHolder": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text to find."
                 },
                 "newValue": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text to put in its place."
                 },
                 "caseSensitive": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "ReplaceOptions.CaseSensitive."
                 },
                 "matchEntireCellContents": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "ReplaceOptions.MatchEntireCellContents."
                 },
                 "regexKey": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "ReplaceOptions.RegexKey: whether placeHolder is a regular expression."
                 }
               },
@@ -3763,21 +2810,11 @@
               "additionalProperties": false,
               "properties": {
                 "protectionType": {
-                  "type": "string",
-                  "enum": [
-                    "All",
-                    "Contents",
-                    "Objects",
-                    "Scenarios",
-                    "Structure",
-                    "Windows",
-                    "None"
-                  ],
+                  "$ref": "#/$defs/value.enum:ProtectionType",
                   "description": "The engine's ProtectionType."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -3806,8 +2843,7 @@
               "additionalProperties": false,
               "properties": {
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -3833,24 +2869,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "row": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The row the new rows are inserted before, its number as A1 writes it."
                 },
                 "totalRows": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many rows."
                 },
                 "updateReference": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "UpdateReference of the options: whether references to the moved cells are updated."
                 }
               },
@@ -3881,24 +2915,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "row": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The first row deleted, its number as A1 writes it."
                 },
                 "totalRows": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many rows."
                 },
                 "updateReference": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "UpdateReference of the options: whether references to the moved cells are updated."
                 }
               },
@@ -3929,24 +2961,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "column": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The column the new columns are inserted before, its letters as A1 writes them."
                 },
                 "totalColumns": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many columns."
                 },
                 "updateReference": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "UpdateReference of the options: whether references to the moved cells are updated."
                 }
               },
@@ -3977,24 +3007,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "column": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The first column deleted, its letters as A1 writes them."
                 },
                 "totalColumns": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many columns."
                 },
                 "updateReference": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "UpdateReference of the options: whether references to the moved cells are updated."
                 }
               },
@@ -4025,21 +3053,18 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "startRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The first row, its number as A1 writes it."
                 },
                 "endRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The last row."
                 }
               },
@@ -4070,21 +3095,18 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "firstColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The first column, its letters as A1 writes them."
                 },
                 "lastColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The last column."
                 }
               },
@@ -4115,25 +3137,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "firstRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The first row, its number as A1 writes it."
                 },
                 "lastRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The last row."
                 },
                 "isHidden": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the grouped rows are hidden."
                 }
               },
@@ -4165,21 +3184,18 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "firstRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The first row, its number as A1 writes it."
                 },
                 "lastRow": {
-                  "type": "integer",
-                  "minimum": 1,
+                  "$ref": "#/$defs/value.row-number",
                   "description": "The last row."
                 }
               },
@@ -4210,25 +3226,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "firstColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The first column, its letters as A1 writes them."
                 },
                 "lastColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The last column."
                 },
                 "isHidden": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the grouped columns are hidden."
                 }
               },
@@ -4260,21 +3273,18 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "firstColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The first column, its letters as A1 writes them."
                 },
                 "lastColumn": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.column-name",
                   "description": "The last column."
                 }
               },
@@ -4305,36 +3315,18 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range to sort.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
                 },
                 "hasHeaders": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "DataSorter.HasHeaders: whether the range's first row is a header row."
                 },
                 "keys": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "column",
-                      "order"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "column": {
-                        "type": "string"
-                      },
-                      "order": {
-                        "type": "string"
-                      }
-                    }
-                  },
+                  "$ref": "#/$defs/value.sort-keys",
                   "description": "The keys, the first deciding first."
                 }
               },
@@ -4365,22 +3357,18 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
                 },
                 "hasHeaders": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the range's first row is a header row."
                 },
                 "columnOffsets": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  },
+                  "$ref": "#/$defs/value.list:integer",
                   "description": "The columns compared, each its offset from the range's first column, from 0."
                 }
               },
@@ -4411,8 +3399,7 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
@@ -4444,8 +3431,7 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
@@ -4477,8 +3463,7 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
@@ -4510,49 +3495,29 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range copied to.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
                 },
                 "sourceRange": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range copied, in file when it is given, else in this workbook.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
                 },
                 "pasteType": {
-                  "type": "string",
-                  "enum": [
-                    "All",
-                    "Default",
-                    "AllExceptBorders",
-                    "DefaultExceptBorders",
-                    "ColumnWidths",
-                    "RowHeights",
-                    "Comments",
-                    "Formats",
-                    "Formulas",
-                    "FormulasAndNumberFormats",
-                    "Validation",
-                    "Values",
-                    "ValuesAndFormats",
-                    "ValuesAndNumberFormats"
-                  ],
+                  "$ref": "#/$defs/value.enum:PasteType",
                   "description": "PasteOptions.PasteType."
                 },
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file",
                   "description": "The workbook the source range is in."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password of that workbook."
                 }
               },
@@ -4583,29 +3548,25 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "sourceSheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The sheet copied, in file when it is given, else in this workbook.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file",
                   "description": "The workbook the source sheet is in."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password of that workbook."
                 }
               },
@@ -4635,24 +3596,22 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "cellName": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.cell-name",
                   "description": "The cell, such as B2."
                 },
                 "freezedRows": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many rows are frozen."
                 },
                 "freezedColumns": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many columns are frozen."
                 }
               },
@@ -4684,8 +3643,7 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
@@ -4717,8 +3675,7 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
@@ -4750,29 +3707,18 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "All",
-                    "Contents",
-                    "Objects",
-                    "Scenarios",
-                    "Structure",
-                    "Windows",
-                    "None"
-                  ],
+                  "$ref": "#/$defs/value.enum:ProtectionType",
                   "description": "The engine's ProtectionType."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -4802,16 +3748,14 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -4840,16 +3784,14 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The area, such as A2:A20."
                 }
               },
@@ -4879,16 +3821,14 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The area, such as B2:B20."
                 }
               },
@@ -4918,16 +3858,14 @@
               "additionalProperties": false,
               "properties": {
                 "sheet": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The worksheet.",
                   "x-addresses": [
                     "sheet/<name>"
                   ]
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The cells whose sparklines are cleared, such as F2:F5."
                 }
               },
@@ -4957,19 +3895,18 @@
               "additionalProperties": false,
               "properties": {
                 "chart": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The chart.",
                   "x-addresses": [
                     "sheet/<name>/chart/<id>"
                   ]
                 },
                 "area": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The data, such as A1:E5 or Sales!A1:E5."
                 },
                 "isVertical": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether each series is a column of the area rather than a row."
                 }
               },
@@ -5000,30 +3937,22 @@
               "additionalProperties": false,
               "properties": {
                 "pivot": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The pivot table.",
                   "x-addresses": [
                     "sheet/<name>/pivot/<index>"
                   ]
                 },
                 "fieldType": {
-                  "type": "string",
-                  "enum": [
-                    "Undefined",
-                    "Row",
-                    "Column",
-                    "Page",
-                    "Data"
-                  ],
+                  "$ref": "#/$defs/value.enum:PivotFieldType",
                   "description": "The engine's PivotFieldType: the area the field is added to."
                 },
                 "fieldName": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The source field's name, the header of its column; or valuesField."
                 },
                 "valuesField": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "true: the pivot table's ValuesField, the field that holds the value fields, such as to put them in columns; or fieldName."
                 }
               },
@@ -5053,8 +3982,7 @@
               "additionalProperties": false,
               "properties": {
                 "pivot": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The pivot table.",
                   "x-addresses": [
                     "sheet/<name>/pivot/<index>"
@@ -5086,8 +4014,7 @@
               "additionalProperties": false,
               "properties": {
                 "pivot": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The pivot table.",
                   "x-addresses": [
                     "sheet/<name>/pivot/<index>"
@@ -5119,20 +4046,18 @@
               "additionalProperties": false,
               "properties": {
                 "table": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The table.",
                   "x-addresses": [
                     "sheet/<name>/table/<index>"
                   ]
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The table's new area, such as A1:F21."
                 },
                 "hasHeaders": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the area's first row is the header row."
                 }
               },
@@ -5163,16 +4088,14 @@
               "additionalProperties": false,
               "properties": {
                 "conditionalFormatting": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The conditional formatting.",
                   "x-addresses": [
                     "sheet/<name>/conditionalFormatting/<index>"
                   ]
                 },
                 "area": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.area",
                   "description": "The area its rules apply to, such as B2:B20."
                 }
               },
@@ -5222,86 +4145,18 @@
               "additionalProperties": false,
               "properties": {
                 "range": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The range whose cells the style applies to; a whole column such as C:C or row such as 5:5 sets that column's or row's style.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
                 },
                 "style": {
-                  "type": "object",
-                  "minProperties": 1,
-                  "propertyNames": {
-                    "enum": [
-                      "font.name",
-                      "font.doubleSize",
-                      "font.isBold",
-                      "font.isItalic",
-                      "font.underline",
-                      "font.isStrikeout",
-                      "font.color",
-                      "foregroundColor",
-                      "backgroundColor",
-                      "pattern",
-                      "custom",
-                      "number",
-                      "horizontalAlignment",
-                      "verticalAlignment",
-                      "isTextWrapped",
-                      "indentLevel",
-                      "isLocked",
-                      "quotePrefix",
-                      "borders.top.lineStyle",
-                      "borders.top.color",
-                      "borders.bottom.lineStyle",
-                      "borders.bottom.color",
-                      "borders.left.lineStyle",
-                      "borders.left.color",
-                      "borders.right.lineStyle",
-                      "borders.right.color"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.style-settings",
                   "description": "The members of the new style, by the names of a cell's style rows."
                 },
                 "flag": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "Alignments",
-                      "All",
-                      "Borders",
-                      "BottomBorder",
-                      "CellShading",
-                      "DiagonalDownBorder",
-                      "DiagonalUpBorder",
-                      "Font",
-                      "FontBold",
-                      "FontColor",
-                      "FontItalic",
-                      "FontName",
-                      "FontScript",
-                      "FontSize",
-                      "FontStrike",
-                      "FontUnderline",
-                      "HideFormula",
-                      "HorizontalAlignment",
-                      "Indent",
-                      "LeftBorder",
-                      "Locked",
-                      "NumberFormat",
-                      "QuotePrefix",
-                      "RightBorder",
-                      "Rotation",
-                      "ShrinkToFit",
-                      "TextDirection",
-                      "TopBorder",
-                      "VerticalAlignment",
-                      "WrapText"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.style-flag",
                   "description": "The StyleFlag properties set to true."
                 }
               },
@@ -5332,23 +4187,22 @@
               "additionalProperties": false,
               "properties": {
                 "cell": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The area's top left cell, whose formula is sharedFormula.",
                   "x-addresses": [
                     "sheet/<name>/cell/<cell>"
                   ]
                 },
                 "sharedFormula": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The formula of the top left cell, such as =A1+B1."
                 },
                 "rowNumber": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many rows the area has."
                 },
                 "columnNumber": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "How many columns the area has."
                 }
               },
@@ -5380,19 +4234,18 @@
               "additionalProperties": false,
               "properties": {
                 "cell": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The cell the formula is in.",
                   "x-addresses": [
                     "sheet/<name>/cell/<cell>"
                   ]
                 },
                 "arrayFormula": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The formula, such as =SORT(A2:A20)."
                 },
                 "calculateValue": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the engine calculates the result now; without, the spilled cells hold no value until the calculate action."
                 }
               },
@@ -5404,6 +4257,844 @@
               "description": "The engine call's parameters, by name."
             }
           }
+        },
+        "value.address": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An object's address, as read gives it in at."
+        },
+        "value.area": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An area such as B2:D10, B5, 5:5 or C:C."
+        },
+        "value.boolean": {
+          "type": "boolean",
+          "description": "true or false."
+        },
+        "value.cell-name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A cell name such as B5."
+        },
+        "value.cell-value": {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ],
+          "description": "A number, a string, true or false, or null for none. Written, its JSON type is the type the cell gets: a string calls PutValue(string), a number PutValue(double), true or false PutValue(bool), null PutValue(null). A date is a number with a date format."
+        },
+        "value.color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "A color as #RRGGBB; null where the engine gives an empty color."
+        },
+        "value.column-name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A column name such as the B of B5."
+        },
+        "value.enum:BackgroundType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Solid",
+            "Gray50",
+            "Gray75",
+            "Gray25",
+            "HorizontalStripe",
+            "VerticalStripe",
+            "ReverseDiagonalStripe",
+            "DiagonalStripe",
+            "DiagonalCrosshatch",
+            "ThickDiagonalCrosshatch",
+            "ThinHorizontalStripe",
+            "ThinVerticalStripe",
+            "ThinReverseDiagonalStripe",
+            "ThinDiagonalStripe",
+            "ThinHorizontalCrosshatch",
+            "ThinDiagonalCrosshatch",
+            "Gray12",
+            "Gray6"
+          ],
+          "description": "A member name of the engine's BackgroundType."
+        },
+        "value.enum:CellBorderType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Thin",
+            "Medium",
+            "Dashed",
+            "Dotted",
+            "Thick",
+            "Double",
+            "Hair",
+            "MediumDashed",
+            "DashDot",
+            "MediumDashDot",
+            "DashDotDot",
+            "MediumDashDotDot",
+            "SlantedDashDot"
+          ],
+          "description": "A member name of the engine's CellBorderType."
+        },
+        "value.enum:CellValueType": {
+          "type": "string",
+          "enum": [
+            "IsUnknown",
+            "IsNull",
+            "IsNumeric",
+            "IsDateTime",
+            "IsString",
+            "IsBool",
+            "IsError"
+          ],
+          "description": "A member name of the engine's CellValueType."
+        },
+        "value.enum:ChartType": {
+          "type": "string",
+          "enum": [
+            "Area",
+            "AreaStacked",
+            "Area100PercentStacked",
+            "Area3D",
+            "Area3DStacked",
+            "Area3D100PercentStacked",
+            "Bar",
+            "BarStacked",
+            "Bar100PercentStacked",
+            "Bar3DClustered",
+            "Bar3DStacked",
+            "Bar3D100PercentStacked",
+            "Bubble",
+            "Bubble3D",
+            "Column",
+            "ColumnStacked",
+            "Column100PercentStacked",
+            "Column3D",
+            "Column3DClustered",
+            "Column3DStacked",
+            "Column3D100PercentStacked",
+            "Cone",
+            "ConeStacked",
+            "Cone100PercentStacked",
+            "ConicalBar",
+            "ConicalBarStacked",
+            "ConicalBar100PercentStacked",
+            "ConicalColumn3D",
+            "Cylinder",
+            "CylinderStacked",
+            "Cylinder100PercentStacked",
+            "CylindricalBar",
+            "CylindricalBarStacked",
+            "CylindricalBar100PercentStacked",
+            "CylindricalColumn3D",
+            "Doughnut",
+            "DoughnutExploded",
+            "Line",
+            "LineStacked",
+            "Line100PercentStacked",
+            "LineWithDataMarkers",
+            "LineStackedWithDataMarkers",
+            "Line100PercentStackedWithDataMarkers",
+            "Line3D",
+            "Pie",
+            "Pie3D",
+            "PiePie",
+            "PieExploded",
+            "Pie3DExploded",
+            "PieBar",
+            "Pyramid",
+            "PyramidStacked",
+            "Pyramid100PercentStacked",
+            "PyramidBar",
+            "PyramidBarStacked",
+            "PyramidBar100PercentStacked",
+            "PyramidColumn3D",
+            "Radar",
+            "RadarWithDataMarkers",
+            "RadarFilled",
+            "Scatter",
+            "ScatterConnectedByCurvesWithDataMarker",
+            "ScatterConnectedByCurvesWithoutDataMarker",
+            "ScatterConnectedByLinesWithDataMarker",
+            "ScatterConnectedByLinesWithoutDataMarker",
+            "StockHighLowClose",
+            "StockOpenHighLowClose",
+            "StockVolumeHighLowClose",
+            "StockVolumeOpenHighLowClose",
+            "Surface3D",
+            "SurfaceWireframe3D",
+            "SurfaceContour",
+            "SurfaceContourWireframe",
+            "BoxWhisker",
+            "Funnel",
+            "ParetoLine",
+            "Sunburst",
+            "Treemap",
+            "Waterfall",
+            "Histogram",
+            "Map"
+          ],
+          "description": "A member name of the engine's ChartType."
+        },
+        "value.enum:ConsolidationFunction": {
+          "type": "string",
+          "enum": [
+            "Sum",
+            "Count",
+            "Average",
+            "Max",
+            "Min",
+            "Product",
+            "CountNums",
+            "StdDev",
+            "StdDevp",
+            "Var",
+            "Varp",
+            "DistinctCount"
+          ],
+          "description": "A member name of the engine's ConsolidationFunction."
+        },
+        "value.enum:FontUnderlineType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Single",
+            "Double",
+            "Accounting",
+            "DoubleAccounting",
+            "Dash",
+            "DashDotDotHeavy",
+            "DashDotHeavy",
+            "DashedHeavy",
+            "DashLong",
+            "DashLongHeavy",
+            "DotDash",
+            "DotDotDash",
+            "Dotted",
+            "DottedHeavy",
+            "Heavy",
+            "Wave",
+            "WavyDouble",
+            "WavyHeavy",
+            "Words"
+          ],
+          "description": "A member name of the engine's FontUnderlineType."
+        },
+        "value.enum:FormatConditionType": {
+          "type": "string",
+          "enum": [
+            "CellValue",
+            "Expression",
+            "Top10",
+            "UniqueValues",
+            "DuplicateValues",
+            "ContainsText",
+            "NotContainsText",
+            "BeginsWith",
+            "EndsWith",
+            "ContainsBlanks",
+            "NotContainsBlanks",
+            "ContainsErrors",
+            "NotContainsErrors",
+            "TimePeriod",
+            "AboveAverage",
+            "ColorScale",
+            "DataBar",
+            "IconSet"
+          ],
+          "description": "A member name of the engine's FormatConditionType."
+        },
+        "value.enum:FormattingType": {
+          "type": "string",
+          "enum": [
+            "Automatic",
+            "None",
+            "Custom"
+          ],
+          "description": "A member name of the engine's FormattingType."
+        },
+        "value.enum:IconSetType": {
+          "type": "string",
+          "enum": [
+            "Arrows3",
+            "ArrowsGray3",
+            "Flags3",
+            "Signs3",
+            "Symbols3",
+            "Symbols32",
+            "TrafficLights31",
+            "TrafficLights32",
+            "Arrows4",
+            "ArrowsGray4",
+            "Rating4",
+            "RedToBlack4",
+            "TrafficLights4",
+            "Arrows5",
+            "ArrowsGray5",
+            "Quarters5",
+            "Rating5",
+            "Stars3",
+            "Boxes5",
+            "Triangles3",
+            "None",
+            "CustomSet",
+            "Smilies3",
+            "ColorSmilies3"
+          ],
+          "description": "A member name of the engine's IconSetType."
+        },
+        "value.enum:LegendPositionType": {
+          "type": "string",
+          "enum": [
+            "Bottom",
+            "Corner",
+            "Top",
+            "Right",
+            "Left",
+            "NotDocked"
+          ],
+          "description": "A member name of the engine's LegendPositionType."
+        },
+        "value.enum:OperatorType": {
+          "type": "string",
+          "enum": [
+            "Between",
+            "Equal",
+            "GreaterThan",
+            "GreaterOrEqual",
+            "LessThan",
+            "LessOrEqual",
+            "None",
+            "NotBetween",
+            "NotEqual"
+          ],
+          "description": "A member name of the engine's OperatorType."
+        },
+        "value.enum:PageOrientationType": {
+          "type": "string",
+          "enum": [
+            "Landscape",
+            "Portrait"
+          ],
+          "description": "A member name of the engine's PageOrientationType."
+        },
+        "value.enum:PaperSizeType": {
+          "type": "string",
+          "enum": [
+            "Custom",
+            "PaperLetter",
+            "PaperLetterSmall",
+            "PaperTabloid",
+            "PaperLedger",
+            "PaperLegal",
+            "PaperStatement",
+            "PaperExecutive",
+            "PaperA3",
+            "PaperA4",
+            "PaperA4Small",
+            "PaperA5",
+            "PaperB4",
+            "PaperB5",
+            "PaperFolio",
+            "PaperQuarto",
+            "Paper10x14",
+            "Paper11x17",
+            "PaperNote",
+            "PaperEnvelope9",
+            "PaperEnvelope10",
+            "PaperEnvelope11",
+            "PaperEnvelope12",
+            "PaperEnvelope14",
+            "PaperCSheet",
+            "PaperDSheet",
+            "PaperESheet",
+            "PaperEnvelopeDL",
+            "PaperEnvelopeC5",
+            "PaperEnvelopeC3",
+            "PaperEnvelopeC4",
+            "PaperEnvelopeC6",
+            "PaperEnvelopeC65",
+            "PaperEnvelopeB4",
+            "PaperEnvelopeB5",
+            "PaperEnvelopeB6",
+            "PaperEnvelopeItaly",
+            "PaperEnvelopeMonarch",
+            "PaperEnvelopePersonal",
+            "PaperFanfoldUS",
+            "PaperFanfoldStdGerman",
+            "PaperFanfoldLegalGerman",
+            "PaperISOB4",
+            "PaperJapanesePostcard",
+            "Paper9x11",
+            "Paper10x11",
+            "Paper15x11",
+            "PaperEnvelopeInvite",
+            "PaperLetterExtra",
+            "PaperLegalExtra",
+            "PaperTabloidExtra",
+            "PaperA4Extra",
+            "PaperLetterTransverse",
+            "PaperA4Transverse",
+            "PaperLetterExtraTransverse",
+            "PaperSuperA",
+            "PaperSuperB",
+            "PaperLetterPlus",
+            "PaperA4Plus",
+            "PaperA5Transverse",
+            "PaperJISB5Transverse",
+            "PaperA3Extra",
+            "PaperA5Extra",
+            "PaperISOB5Extra",
+            "PaperA2",
+            "PaperA3Transverse",
+            "PaperA3ExtraTransverse",
+            "PaperJapaneseDoublePostcard",
+            "PaperA6",
+            "PaperJapaneseEnvelopeKaku2",
+            "PaperJapaneseEnvelopeKaku3",
+            "PaperJapaneseEnvelopeChou3",
+            "PaperJapaneseEnvelopeChou4",
+            "PaperLetterRotated",
+            "PaperA3Rotated",
+            "PaperA4Rotated",
+            "PaperA5Rotated",
+            "PaperJISB4Rotated",
+            "PaperJISB5Rotated",
+            "PaperJapanesePostcardRotated",
+            "PaperJapaneseDoublePostcardRotated",
+            "PaperA6Rotated",
+            "PaperJapaneseEnvelopeKaku2Rotated",
+            "PaperJapaneseEnvelopeKaku3Rotated",
+            "PaperJapaneseEnvelopeChou3Rotated",
+            "PaperJapaneseEnvelopeChou4Rotated",
+            "PaperJISB6",
+            "PaperJISB6Rotated",
+            "Paper12x11",
+            "PaperJapaneseEnvelopeYou4",
+            "PaperJapaneseEnvelopeYou4Rotated",
+            "PaperPRC16K",
+            "PaperPRC32K",
+            "PaperPRCBig32K",
+            "PaperPRCEnvelope1",
+            "PaperPRCEnvelope2",
+            "PaperPRCEnvelope3",
+            "PaperPRCEnvelope4",
+            "PaperPRCEnvelope5",
+            "PaperPRCEnvelope6",
+            "PaperPRCEnvelope7",
+            "PaperPRCEnvelope8",
+            "PaperPRCEnvelope9",
+            "PaperPRCEnvelope10",
+            "PaperPRC16KRotated",
+            "PaperPRC32KRotated",
+            "PaperPRCBig32KRotated",
+            "PaperPRCEnvelope1Rotated",
+            "PaperPRCEnvelope2Rotated",
+            "PaperPRCEnvelope3Rotated",
+            "PaperPRCEnvelope4Rotated",
+            "PaperPRCEnvelope5Rotated",
+            "PaperPRCEnvelope6Rotated",
+            "PaperPRCEnvelope7Rotated",
+            "PaperPRCEnvelope8Rotated",
+            "PaperPRCEnvelope9Rotated",
+            "PaperPRCEnvelope10Rotated",
+            "PaperB3",
+            "PaperBusinessCard",
+            "PaperThermal"
+          ],
+          "description": "A member name of the engine's PaperSizeType."
+        },
+        "value.enum:PasteType": {
+          "type": "string",
+          "enum": [
+            "All",
+            "Default",
+            "AllExceptBorders",
+            "DefaultExceptBorders",
+            "ColumnWidths",
+            "RowHeights",
+            "Comments",
+            "Formats",
+            "Formulas",
+            "FormulasAndNumberFormats",
+            "Validation",
+            "Values",
+            "ValuesAndFormats",
+            "ValuesAndNumberFormats"
+          ],
+          "description": "A member name of the engine's PasteType."
+        },
+        "value.enum:PivotFieldType": {
+          "type": "string",
+          "enum": [
+            "Undefined",
+            "Row",
+            "Column",
+            "Page",
+            "Data"
+          ],
+          "description": "A member name of the engine's PivotFieldType."
+        },
+        "value.enum:PrintCommentsType": {
+          "type": "string",
+          "enum": [
+            "PrintInPlace",
+            "PrintNoComments",
+            "PrintSheetEnd",
+            "PrintWithThreadedComments"
+          ],
+          "description": "A member name of the engine's PrintCommentsType."
+        },
+        "value.enum:ProtectionType": {
+          "type": "string",
+          "enum": [
+            "All",
+            "Contents",
+            "Objects",
+            "Scenarios",
+            "Structure",
+            "Windows",
+            "None"
+          ],
+          "description": "A member name of the engine's ProtectionType."
+        },
+        "value.enum:SheetType": {
+          "type": "string",
+          "enum": [
+            "VB",
+            "Worksheet",
+            "Chart",
+            "BIFF4Macro",
+            "InternationalMacro",
+            "Other",
+            "Dialog"
+          ],
+          "description": "A member name of the engine's SheetType."
+        },
+        "value.enum:SparklineType": {
+          "type": "string",
+          "enum": [
+            "Line",
+            "Column",
+            "Stacked",
+            "WinLoss"
+          ],
+          "description": "A member name of the engine's SparklineType."
+        },
+        "value.enum:TableStyleType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "TableStyleLight1",
+            "TableStyleLight2",
+            "TableStyleLight3",
+            "TableStyleLight4",
+            "TableStyleLight5",
+            "TableStyleLight6",
+            "TableStyleLight7",
+            "TableStyleLight8",
+            "TableStyleLight9",
+            "TableStyleLight10",
+            "TableStyleLight11",
+            "TableStyleLight12",
+            "TableStyleLight13",
+            "TableStyleLight14",
+            "TableStyleLight15",
+            "TableStyleLight16",
+            "TableStyleLight17",
+            "TableStyleLight18",
+            "TableStyleLight19",
+            "TableStyleLight20",
+            "TableStyleLight21",
+            "TableStyleMedium1",
+            "TableStyleMedium2",
+            "TableStyleMedium3",
+            "TableStyleMedium4",
+            "TableStyleMedium5",
+            "TableStyleMedium6",
+            "TableStyleMedium7",
+            "TableStyleMedium8",
+            "TableStyleMedium9",
+            "TableStyleMedium10",
+            "TableStyleMedium11",
+            "TableStyleMedium12",
+            "TableStyleMedium13",
+            "TableStyleMedium14",
+            "TableStyleMedium15",
+            "TableStyleMedium16",
+            "TableStyleMedium17",
+            "TableStyleMedium18",
+            "TableStyleMedium19",
+            "TableStyleMedium20",
+            "TableStyleMedium21",
+            "TableStyleMedium22",
+            "TableStyleMedium23",
+            "TableStyleMedium24",
+            "TableStyleMedium25",
+            "TableStyleMedium26",
+            "TableStyleMedium27",
+            "TableStyleMedium28",
+            "TableStyleDark1",
+            "TableStyleDark2",
+            "TableStyleDark3",
+            "TableStyleDark4",
+            "TableStyleDark5",
+            "TableStyleDark6",
+            "TableStyleDark7",
+            "TableStyleDark8",
+            "TableStyleDark9",
+            "TableStyleDark10",
+            "TableStyleDark11",
+            "Custom"
+          ],
+          "description": "A member name of the engine's TableStyleType."
+        },
+        "value.enum:TargetModeType": {
+          "type": "string",
+          "enum": [
+            "External",
+            "FilePath",
+            "Email",
+            "CellReference"
+          ],
+          "description": "A member name of the engine's TargetModeType."
+        },
+        "value.enum:TextAlignmentType": {
+          "type": "string",
+          "enum": [
+            "Left",
+            "Right",
+            "Top",
+            "Bottom",
+            "Distributed",
+            "JustifiedLow",
+            "ThaiDistributed",
+            "Fill",
+            "CenterAcross",
+            "General",
+            "Center",
+            "Justify"
+          ],
+          "description": "A member name of the engine's TextAlignmentType."
+        },
+        "value.enum:TickMarkType": {
+          "type": "string",
+          "enum": [
+            "Cross",
+            "Inside",
+            "None",
+            "Outside"
+          ],
+          "description": "A member name of the engine's TickMarkType."
+        },
+        "value.enum:ValidationType": {
+          "type": "string",
+          "enum": [
+            "AnyValue",
+            "WholeNumber",
+            "Decimal",
+            "List",
+            "Date",
+            "Time",
+            "TextLength",
+            "Custom"
+          ],
+          "description": "A member name of the engine's ValidationType."
+        },
+        "value.enum:VisibilityType": {
+          "type": "string",
+          "enum": [
+            "Visible",
+            "Hidden",
+            "VeryHidden"
+          ],
+          "description": "A member name of the engine's VisibilityType."
+        },
+        "value.file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local file to read, relative to the directory the command runs in."
+        },
+        "value.freezed-panes": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The frozen panes: cellName, the cell as A1 writes it, and freezedRows and freezedColumns; null when the panes are not frozen."
+        },
+        "value.image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in."
+        },
+        "value.integer": {
+          "type": "integer",
+          "description": "A whole number."
+        },
+        "value.list:integer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.integer"
+          },
+          "description": "A list; each item: A whole number."
+        },
+        "value.list:text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.text"
+          },
+          "description": "A list; each item: A string, as the engine gives it."
+        },
+        "value.number": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.optional:color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.color"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A color as #RRGGBB; null where the engine gives an empty color. null where the engine gives none."
+        },
+        "value.range-value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "string",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "description": "One list per row of the range, each with one value per column: a number, a string, true or false, or null. Written, the lists have the range's numbers of rows and columns."
+        },
+        "value.row-number": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "A row number as A1 writes it, from 1, such as the 6 of B6."
+        },
+        "value.secret-variable": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of an environment variable that holds the secret."
+        },
+        "value.sort-keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "column",
+              "order"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "column": {
+                "type": "string"
+              },
+              "order": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "A list of keys, each {\"column\": the column's letters as A1 writes them, \"order\": a member name of the engine's SortOrder}."
+        },
+        "value.style-flag": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "Alignments",
+              "All",
+              "Borders",
+              "BottomBorder",
+              "CellShading",
+              "DiagonalDownBorder",
+              "DiagonalUpBorder",
+              "Font",
+              "FontBold",
+              "FontColor",
+              "FontItalic",
+              "FontName",
+              "FontScript",
+              "FontSize",
+              "FontStrike",
+              "FontUnderline",
+              "HideFormula",
+              "HorizontalAlignment",
+              "Indent",
+              "LeftBorder",
+              "Locked",
+              "NumberFormat",
+              "QuotePrefix",
+              "RightBorder",
+              "Rotation",
+              "ShrinkToFit",
+              "TextDirection",
+              "TopBorder",
+              "VerticalAlignment",
+              "WrapText"
+            ]
+          },
+          "description": "The names of the engine's StyleFlag properties to set to true, each saying which members of the style ApplyStyle applies; CellShading applies Pattern, ForegroundColor and BackgroundColor together, NumberFormat applies Number and Custom together."
+        },
+        "value.style-settings": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "font.name",
+              "font.doubleSize",
+              "font.isBold",
+              "font.isItalic",
+              "font.underline",
+              "font.isStrikeout",
+              "font.color",
+              "foregroundColor",
+              "backgroundColor",
+              "pattern",
+              "custom",
+              "number",
+              "horizontalAlignment",
+              "verticalAlignment",
+              "isTextWrapped",
+              "indentLevel",
+              "isLocked",
+              "quotePrefix",
+              "borders.top.lineStyle",
+              "borders.top.color",
+              "borders.bottom.lineStyle",
+              "borders.bottom.color",
+              "borders.left.lineStyle",
+              "borders.left.color",
+              "borders.right.lineStyle",
+              "borders.right.color"
+            ]
+          },
+          "description": "An object whose keys are rows of a cell's style (see the style kind), each in that row's form."
+        },
+        "value.text": {
+          "type": "string",
+          "description": "A string, as the engine gives it."
         }
       }
     },

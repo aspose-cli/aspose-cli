@@ -1486,59 +1486,47 @@
           ],
           "properties": {
             "builtInDocumentProperties.title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.BuiltInDocumentProperties.Title."
             },
             "builtInDocumentProperties.author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.BuiltInDocumentProperties.Author."
             },
             "builtInDocumentProperties.subject": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.BuiltInDocumentProperties.Subject."
             },
             "builtInDocumentProperties.keywords": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Document.BuiltInDocumentProperties.Keywords."
             },
             "builtInDocumentProperties.words": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Document.BuiltInDocumentProperties.Words: the count the file holds, which the update_word_count action recounts.",
               "readOnly": true
             },
             "protectionType": {
-              "type": "string",
-              "enum": [
-                "AllowOnlyRevisions",
-                "AllowOnlyComments",
-                "AllowOnlyFormFields",
-                "ReadOnly",
-                "NoProtection"
-              ],
+              "$ref": "#/$defs/value.enum:ProtectionType",
               "description": "Document.ProtectionType; the protect and unprotect actions change it.",
               "readOnly": true
             },
             "watermark.type": {
-              "type": "string",
-              "enum": [
-                "Text",
-                "Image",
-                "None"
-              ],
+              "$ref": "#/$defs/value.enum:WatermarkType",
               "description": "Document.Watermark.Type; the watermark actions change it.",
               "readOnly": true
             },
             "trackRevisions": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.TrackRevisions: whether Microsoft Word tracks the changes made to the document."
             },
             "hasRevisions": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.HasRevisions.",
               "readOnly": true
             },
             "hasMacros": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Document.HasMacros.",
               "readOnly": true
             }
@@ -1554,167 +1542,68 @@
           "x-move": false,
           "properties": {
             "pageSetup.pageWidth": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.PageWidth, in points."
             },
             "pageSetup.pageHeight": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.PageHeight, in points."
             },
             "pageSetup.orientation": {
-              "type": "string",
-              "enum": [
-                "Portrait",
-                "Landscape"
-              ],
+              "$ref": "#/$defs/value.enum:Orientation",
               "description": "Section.PageSetup.Orientation; the engine swaps the width and height when it changes."
             },
             "pageSetup.topMargin": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.TopMargin, in points."
             },
             "pageSetup.rightMargin": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.RightMargin, in points."
             },
             "pageSetup.bottomMargin": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.BottomMargin, in points."
             },
             "pageSetup.leftMargin": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.LeftMargin, in points."
             },
             "pageSetup.headerDistance": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.HeaderDistance, in points."
             },
             "pageSetup.footerDistance": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Section.PageSetup.FooterDistance, in points."
             },
             "pageSetup.textColumns.count": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Section.PageSetup.TextColumns.Count; the set_column_count action changes it.",
               "readOnly": true
             },
             "pageSetup.differentFirstPageHeaderFooter": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Section.PageSetup.DifferentFirstPageHeaderFooter."
             },
             "pageSetup.oddAndEvenPagesHeaderFooter": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Section.PageSetup.OddAndEvenPagesHeaderFooter."
             },
             "pageSetup.restartPageNumbering": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Section.PageSetup.RestartPageNumbering."
             },
             "pageSetup.pageStartingNumber": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Section.PageSetup.PageStartingNumber."
             },
             "pageSetup.pageNumberStyle": {
-              "type": "string",
-              "enum": [
-                "Arabic",
-                "UppercaseRoman",
-                "LowercaseRoman",
-                "UppercaseLetter",
-                "LowercaseLetter",
-                "Ordinal",
-                "Number",
-                "OrdinalText",
-                "Hex",
-                "ChicagoManual",
-                "Kanji",
-                "KanjiDigit",
-                "AiueoHalfWidth",
-                "IrohaHalfWidth",
-                "ArabicFullWidth",
-                "ArabicHalfWidth",
-                "KanjiTraditional",
-                "KanjiTraditional2",
-                "NumberInCircle",
-                "DecimalFullWidth",
-                "Aiueo",
-                "Iroha",
-                "LeadingZero",
-                "Bullet",
-                "Ganada",
-                "Chosung",
-                "GB1",
-                "GB2",
-                "GB3",
-                "GB4",
-                "Zodiac1",
-                "Zodiac2",
-                "Zodiac3",
-                "TradChinNum1",
-                "TradChinNum2",
-                "TradChinNum3",
-                "TradChinNum4",
-                "SimpChinNum1",
-                "SimpChinNum2",
-                "SimpChinNum3",
-                "SimpChinNum4",
-                "HanjaRead",
-                "HanjaReadDigit",
-                "Hangul",
-                "Hanja",
-                "Hebrew1",
-                "Arabic1",
-                "Hebrew2",
-                "Arabic2",
-                "HindiLetter1",
-                "HindiLetter2",
-                "HindiArabic",
-                "HindiCardinalText",
-                "ThaiLetter",
-                "ThaiArabic",
-                "ThaiCardinalText",
-                "VietCardinalText",
-                "NumberInDash",
-                "LowercaseRussian",
-                "UppercaseRussian",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:NumberStyle",
               "description": "Section.PageSetup.PageNumberStyle."
             },
             "pageSetup.sectionStart": {
-              "type": "string",
-              "enum": [
-                "Continuous",
-                "NewColumn",
-                "NewPage",
-                "EvenPage",
-                "OddPage"
-              ],
+              "$ref": "#/$defs/value.enum:SectionStart",
               "description": "Section.PageSetup.SectionStart."
             }
           }
@@ -1729,20 +1618,12 @@
           "x-move": false,
           "properties": {
             "headerFooterType": {
-              "type": "string",
-              "enum": [
-                "HeaderEven",
-                "HeaderPrimary",
-                "FooterEven",
-                "FooterPrimary",
-                "HeaderFirst",
-                "FooterFirst"
-              ],
+              "$ref": "#/$defs/value.enum:HeaderFooterType",
               "description": "HeaderFooter.HeaderFooterType.",
               "readOnly": true
             },
             "isLinkedToPrevious": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "HeaderFooter.IsLinkedToPrevious: the engine gives true for one that holds no paragraph.",
               "readOnly": true
             }
@@ -1768,7 +1649,7 @@
           "x-move": false,
           "properties": {
             "pageCount": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Document.PageCount: the engine lays the document out to count its pages.",
               "readOnly": true
             }
@@ -1790,7 +1671,7 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Range.Text: the text with the engine's control characters, such as \\r ending a paragraph, \\a ending a cell, \\u0013 \\u0014 \\u0015 around a field's code and result.",
               "readOnly": true
             }
@@ -1813,156 +1694,102 @@
           "x-listedWhenNamed": true,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Paragraph.GetText(): the paragraph's text with the engine's control characters, its deleted revisions and field codes included.",
               "readOnly": true
             },
             "paragraphFormat.styleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Paragraph.ParagraphFormat.StyleName."
             },
             "paragraphFormat.alignment": {
-              "type": "string",
-              "enum": [
-                "Left",
-                "Center",
-                "Right",
-                "Justify",
-                "Distributed",
-                "ArabicMediumKashida",
-                "ArabicHighKashida",
-                "ArabicLowKashida",
-                "ThaiDistributed",
-                "MathElementCenterAsGroup"
-              ],
+              "$ref": "#/$defs/value.enum:ParagraphAlignment",
               "description": "Paragraph.ParagraphFormat.Alignment."
             },
             "paragraphFormat.leftIndent": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.LeftIndent, in points."
             },
             "paragraphFormat.rightIndent": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.RightIndent, in points."
             },
             "paragraphFormat.firstLineIndent": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.FirstLineIndent, in points."
             },
             "paragraphFormat.spaceBefore": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.SpaceBefore, in points."
             },
             "paragraphFormat.spaceAfter": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.SpaceAfter, in points."
             },
             "paragraphFormat.lineSpacing": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Paragraph.ParagraphFormat.LineSpacing, in points; with the Multiple rule 12 is single spacing."
             },
             "paragraphFormat.lineSpacingRule": {
-              "type": "string",
-              "enum": [
-                "AtLeast",
-                "Exactly",
-                "Multiple"
-              ],
+              "$ref": "#/$defs/value.enum:LineSpacingRule",
               "description": "Paragraph.ParagraphFormat.LineSpacingRule."
             },
             "paragraphFormat.keepWithNext": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.ParagraphFormat.KeepWithNext."
             },
             "paragraphFormat.keepTogether": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.ParagraphFormat.KeepTogether."
             },
             "paragraphFormat.pageBreakBefore": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.ParagraphFormat.PageBreakBefore."
             },
             "paragraphFormat.outlineLevel": {
-              "type": "string",
-              "enum": [
-                "Level1",
-                "Level2",
-                "Level3",
-                "Level4",
-                "Level5",
-                "Level6",
-                "Level7",
-                "Level8",
-                "Level9",
-                "BodyText"
-              ],
+              "$ref": "#/$defs/value.enum:OutlineLevel",
               "description": "Paragraph.ParagraphFormat.OutlineLevel."
             },
             "listFormat.list": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:integer",
               "description": "Paragraph.ListFormat.List, by its ListId; null when the paragraph is no list item. Set to a list's ListId, found with ListCollection.GetListByListId; the remove_list_numbers action removes it."
             },
             "listFormat.listLevelNumber": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "Paragraph.ListFormat.ListLevelNumber, from 0."
             },
             "listFormat.isListItem": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.ListFormat.IsListItem.",
               "readOnly": true
             },
             "listLabel.labelString": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Paragraph.ListLabel.LabelString: as the engine last numbered it, which the update_list_labels action renumbers.",
               "readOnly": true
             },
             "isInsertRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.IsInsertRevision.",
               "readOnly": true
             },
             "isDeleteRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.IsDeleteRevision.",
               "readOnly": true
             },
             "isFormatRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.IsFormatRevision.",
               "readOnly": true
             },
             "isMoveFromRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.IsMoveFromRevision.",
               "readOnly": true
             },
             "isMoveToRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Paragraph.IsMoveToRevision.",
               "readOnly": true
             }
@@ -1984,24 +1811,19 @@
           "x-move": false,
           "properties": {
             "styleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Table.StyleName."
             },
             "alignment": {
-              "type": "string",
-              "enum": [
-                "Left",
-                "Center",
-                "Right"
-              ],
+              "$ref": "#/$defs/value.enum:TableAlignment",
               "description": "Table.Alignment."
             },
             "title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Table.Title."
             },
             "description": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Table.Description."
             }
           }
@@ -2025,59 +1847,33 @@
           "x-move": false,
           "properties": {
             "sdtType": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Bibliography",
-                "Citation",
-                "Equation",
-                "DropDownList",
-                "ComboBox",
-                "Date",
-                "BuildingBlockGallery",
-                "DocPartObj",
-                "Group",
-                "Picture",
-                "RichText",
-                "PlainText",
-                "Checkbox",
-                "RepeatingSection",
-                "RepeatingSectionItem",
-                "EntityPicker"
-              ],
+              "$ref": "#/$defs/value.enum:SdtType",
               "description": "StructuredDocumentTag.SdtType.",
               "readOnly": true
             },
             "level": {
-              "type": "string",
-              "enum": [
-                "Unknown",
-                "Inline",
-                "Block",
-                "Row",
-                "Cell"
-              ],
+              "$ref": "#/$defs/value.enum:MarkupLevel",
               "description": "StructuredDocumentTag.Level.",
               "readOnly": true
             },
             "title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "StructuredDocumentTag.Title."
             },
             "tag": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "StructuredDocumentTag.Tag."
             },
             "isShowingPlaceholderText": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "StructuredDocumentTag.IsShowingPlaceholderText."
             },
             "lockContents": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "StructuredDocumentTag.LockContents."
             },
             "lockContentControl": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "StructuredDocumentTag.LockContentControl."
             }
           }
@@ -2094,106 +1890,75 @@
           "x-listedWhenNamed": true,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Text."
             },
             "font.name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Font.Name; setting it sets the ASCII, other and East Asian names alike, the engine's setter."
             },
             "font.nameAscii": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Font.NameAscii."
             },
             "font.nameOther": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Font.NameOther."
             },
             "font.nameFarEast": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Font.NameFarEast."
             },
             "font.size": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Run.Font.Size, in points."
             },
             "font.bold": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.Font.Bold."
             },
             "font.italic": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.Font.Italic."
             },
             "font.underline": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Single",
-                "Words",
-                "Double",
-                "Dotted",
-                "Thick",
-                "Dash",
-                "DotDash",
-                "DotDotDash",
-                "Wavy",
-                "DottedHeavy",
-                "DashHeavy",
-                "DotDashHeavy",
-                "DotDotDashHeavy",
-                "WavyHeavy",
-                "DashLong",
-                "WavyDouble",
-                "DashLongHeavy"
-              ],
+              "$ref": "#/$defs/value.enum:Underline",
               "description": "Run.Font.Underline."
             },
             "font.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Run.Font.Color; null for the automatic color, Color.Empty."
             },
             "font.highlightColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Run.Font.HighlightColor; null for none, Color.Empty."
             },
             "font.styleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Run.Font.StyleName: the character style."
             },
             "isInsertRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.IsInsertRevision.",
               "readOnly": true
             },
             "isDeleteRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.IsDeleteRevision.",
               "readOnly": true
             },
             "isFormatRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.IsFormatRevision.",
               "readOnly": true
             },
             "isMoveFromRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.IsMoveFromRevision.",
               "readOnly": true
             },
             "isMoveToRevision": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Run.IsMoveToRevision.",
               "readOnly": true
             }
@@ -2210,124 +1975,25 @@
           "x-listedWhenNamed": true,
           "properties": {
             "type": {
-              "type": "string",
-              "enum": [
-                "FieldNone",
-                "FieldCannotParse",
-                "FieldRefNoKeyword",
-                "FieldRef",
-                "FieldIndexEntry",
-                "FieldFootnoteRef",
-                "FieldSet",
-                "FieldIf",
-                "FieldIndex",
-                "FieldTOCEntry",
-                "FieldStyleRef",
-                "FieldRefDoc",
-                "FieldSequence",
-                "FieldTOC",
-                "FieldInfo",
-                "FieldTitle",
-                "FieldSubject",
-                "FieldAuthor",
-                "FieldKeyword",
-                "FieldComments",
-                "FieldLastSavedBy",
-                "FieldCreateDate",
-                "FieldSaveDate",
-                "FieldPrintDate",
-                "FieldRevisionNum",
-                "FieldEditTime",
-                "FieldNumPages",
-                "FieldNumWords",
-                "FieldNumChars",
-                "FieldFileName",
-                "FieldTemplate",
-                "FieldDate",
-                "FieldTime",
-                "FieldPage",
-                "FieldFormula",
-                "FieldQuote",
-                "FieldInclude",
-                "FieldPageRef",
-                "FieldAsk",
-                "FieldFillIn",
-                "FieldData",
-                "FieldNext",
-                "FieldNextIf",
-                "FieldSkipIf",
-                "FieldMergeRec",
-                "FieldDDE",
-                "FieldDDEAuto",
-                "FieldGlossary",
-                "FieldPrint",
-                "FieldEquation",
-                "FieldGoToButton",
-                "FieldMacroButton",
-                "FieldAutoNumOutline",
-                "FieldAutoNumLegal",
-                "FieldAutoNum",
-                "FieldImport",
-                "FieldLink",
-                "FieldSymbol",
-                "FieldEmbed",
-                "FieldMergeField",
-                "FieldUserName",
-                "FieldUserInitials",
-                "FieldUserAddress",
-                "FieldBarcode",
-                "FieldDocVariable",
-                "FieldSection",
-                "FieldSectionPages",
-                "FieldIncludePicture",
-                "FieldIncludeText",
-                "FieldFileSize",
-                "FieldFormTextInput",
-                "FieldFormCheckBox",
-                "FieldNoteRef",
-                "FieldTOA",
-                "FieldTOAEntry",
-                "FieldMergeSeq",
-                "FieldPrivate",
-                "FieldDatabase",
-                "FieldAutoText",
-                "FieldCompare",
-                "FieldAddin",
-                "FieldFormDropDown",
-                "FieldAdvance",
-                "FieldDocProperty",
-                "FieldOcx",
-                "FieldHyperlink",
-                "FieldAutoTextList",
-                "FieldListNum",
-                "FieldHtmlActiveX",
-                "FieldBidiOutline",
-                "FieldAddressBlock",
-                "FieldGreetingLine",
-                "FieldShape",
-                "FieldCitation",
-                "FieldDisplayBarcode",
-                "FieldMergeBarcode",
-                "FieldBibliography"
-              ],
+              "$ref": "#/$defs/value.enum:FieldType",
               "description": "Field.Type.",
               "readOnly": true
             },
             "fieldCode": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Field.GetFieldCode().",
               "readOnly": true
             },
             "result": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Field.Result: as the engine last updated it; the update_fields and update_field actions update it."
             },
             "address": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FieldHyperlink.Address. Only on FieldHyperlink."
             },
             "headingLevelRange": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "FieldToc.HeadingLevelRange, such as 1-3. Only on FieldToc."
             }
           }
@@ -2343,299 +2009,33 @@
           "x-listedWhenNamed": true,
           "properties": {
             "shapeType": {
-              "type": "string",
-              "enum": [
-                "NonPrimitive",
-                "Rectangle",
-                "RoundRectangle",
-                "Ellipse",
-                "Diamond",
-                "Triangle",
-                "RightTriangle",
-                "Parallelogram",
-                "Trapezoid",
-                "Hexagon",
-                "Octagon",
-                "Plus",
-                "Star",
-                "Arrow",
-                "ThickArrow",
-                "HomePlate",
-                "Cube",
-                "Balloon",
-                "Seal",
-                "Arc",
-                "Line",
-                "Plaque",
-                "Can",
-                "Donut",
-                "TextSimple",
-                "TextOctagon",
-                "TextHexagon",
-                "TextCurve",
-                "TextWave",
-                "TextRing",
-                "TextOnCurve",
-                "TextOnRing",
-                "StraightConnector1",
-                "BentConnector2",
-                "BentConnector3",
-                "BentConnector4",
-                "BentConnector5",
-                "CurvedConnector2",
-                "CurvedConnector3",
-                "CurvedConnector4",
-                "CurvedConnector5",
-                "Callout1",
-                "Callout2",
-                "Callout3",
-                "AccentCallout1",
-                "AccentCallout2",
-                "AccentCallout3",
-                "BorderCallout1",
-                "BorderCallout2",
-                "BorderCallout3",
-                "AccentBorderCallout1",
-                "AccentBorderCallout2",
-                "AccentBorderCallout3",
-                "Ribbon",
-                "Ribbon2",
-                "Chevron",
-                "Pentagon",
-                "NoSmoking",
-                "Seal8",
-                "Seal16",
-                "Seal32",
-                "WedgeRectCallout",
-                "WedgeRRectCallout",
-                "WedgeEllipseCallout",
-                "Wave",
-                "FoldedCorner",
-                "LeftArrow",
-                "DownArrow",
-                "UpArrow",
-                "LeftRightArrow",
-                "UpDownArrow",
-                "IrregularSeal1",
-                "IrregularSeal2",
-                "LightningBolt",
-                "Heart",
-                "Image",
-                "QuadArrow",
-                "LeftArrowCallout",
-                "RightArrowCallout",
-                "UpArrowCallout",
-                "DownArrowCallout",
-                "LeftRightArrowCallout",
-                "UpDownArrowCallout",
-                "QuadArrowCallout",
-                "Bevel",
-                "LeftBracket",
-                "RightBracket",
-                "LeftBrace",
-                "RightBrace",
-                "LeftUpArrow",
-                "BentUpArrow",
-                "BentArrow",
-                "Seal24",
-                "StripedRightArrow",
-                "NotchedRightArrow",
-                "BlockArc",
-                "SmileyFace",
-                "VerticalScroll",
-                "HorizontalScroll",
-                "CircularArrow",
-                "CustomShape",
-                "UturnArrow",
-                "CurvedRightArrow",
-                "CurvedLeftArrow",
-                "CurvedUpArrow",
-                "CurvedDownArrow",
-                "CloudCallout",
-                "EllipseRibbon",
-                "EllipseRibbon2",
-                "FlowChartProcess",
-                "FlowChartDecision",
-                "FlowChartInputOutput",
-                "FlowChartPredefinedProcess",
-                "FlowChartInternalStorage",
-                "FlowChartDocument",
-                "FlowChartMultidocument",
-                "FlowChartTerminator",
-                "FlowChartPreparation",
-                "FlowChartManualInput",
-                "FlowChartManualOperation",
-                "FlowChartConnector",
-                "FlowChartPunchedCard",
-                "FlowChartPunchedTape",
-                "FlowChartSummingJunction",
-                "FlowChartOr",
-                "FlowChartCollate",
-                "FlowChartSort",
-                "FlowChartExtract",
-                "FlowChartMerge",
-                "FlowChartOfflineStorage",
-                "FlowChartOnlineStorage",
-                "FlowChartMagneticTape",
-                "FlowChartMagneticDisk",
-                "FlowChartMagneticDrum",
-                "FlowChartDisplay",
-                "FlowChartDelay",
-                "TextPlainText",
-                "TextStop",
-                "TextTriangle",
-                "TextTriangleInverted",
-                "TextChevron",
-                "TextChevronInverted",
-                "TextRingInside",
-                "TextRingOutside",
-                "TextArchUpCurve",
-                "TextArchDownCurve",
-                "TextCircleCurve",
-                "TextButtonCurve",
-                "TextArchUpPour",
-                "TextArchDownPour",
-                "TextCirclePour",
-                "TextButtonPour",
-                "TextCurveUp",
-                "TextCurveDown",
-                "TextCascadeUp",
-                "TextCascadeDown",
-                "TextWave1",
-                "TextWave2",
-                "TextWave3",
-                "TextWave4",
-                "TextInflate",
-                "TextDeflate",
-                "TextInflateBottom",
-                "TextDeflateBottom",
-                "TextInflateTop",
-                "TextDeflateTop",
-                "TextDeflateInflate",
-                "TextDeflateInflateDeflate",
-                "TextFadeRight",
-                "TextFadeLeft",
-                "TextFadeUp",
-                "TextFadeDown",
-                "TextSlantUp",
-                "TextSlantDown",
-                "TextCanUp",
-                "TextCanDown",
-                "FlowChartAlternateProcess",
-                "FlowChartOffpageConnector",
-                "Callout90",
-                "AccentCallout90",
-                "BorderCallout90",
-                "AccentBorderCallout90",
-                "LeftRightUpArrow",
-                "Sun",
-                "Moon",
-                "BracketPair",
-                "BracePair",
-                "Seal4",
-                "DoubleWave",
-                "ActionButtonBlank",
-                "ActionButtonHome",
-                "ActionButtonHelp",
-                "ActionButtonInformation",
-                "ActionButtonForwardNext",
-                "ActionButtonBackPrevious",
-                "ActionButtonEnd",
-                "ActionButtonBeginning",
-                "ActionButtonReturn",
-                "ActionButtonDocument",
-                "ActionButtonSound",
-                "ActionButtonMovie",
-                "OleControl",
-                "TextBox",
-                "SingleCornerSnipped",
-                "TopCornersSnipped",
-                "DiagonalCornersSnipped",
-                "TopCornersOneRoundedOneSnipped",
-                "SingleCornerRounded",
-                "TopCornersRounded",
-                "DiagonalCornersRounded",
-                "Heptagon",
-                "Cloud",
-                "Seal6",
-                "Seal7",
-                "Seal10",
-                "Seal12",
-                "SwooshArrow",
-                "Teardrop",
-                "SquareTabs",
-                "PlaqueTabs",
-                "Pie",
-                "WedgePie",
-                "InverseLine",
-                "MathPlus",
-                "MathMinus",
-                "MathMultiply",
-                "MathDivide",
-                "MathEqual",
-                "MathNotEqual",
-                "NonIsoscelesTrapezoid",
-                "LeftRightCircularArrow",
-                "LeftRightRibbon",
-                "LeftCircularArrow",
-                "Frame",
-                "HalfFrame",
-                "Funnel",
-                "Gear6",
-                "Gear9",
-                "Decagon",
-                "Dodecagon",
-                "DiagonalStripe",
-                "Corner",
-                "CornerTabs",
-                "Chord",
-                "ChartPlus",
-                "ChartStar",
-                "ChartX",
-                "OleObject",
-                "MinValue",
-                "Group"
-              ],
+              "$ref": "#/$defs/value.enum:ShapeType",
               "description": "Shape.ShapeType.",
               "readOnly": true
             },
             "width": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Shape.Width, in points."
             },
             "height": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Shape.Height, in points."
             },
             "wrapType": {
-              "type": "string",
-              "enum": [
-                "Inline",
-                "TopBottom",
-                "Square",
-                "None",
-                "Tight",
-                "Through"
-              ],
+              "$ref": "#/$defs/value.enum:WrapType",
               "description": "Shape.WrapType."
             },
             "aspectRatioLocked": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Shape.AspectRatioLocked."
             },
             "hasImage": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Shape.HasImage.",
               "readOnly": true
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Shape.Name."
             }
           }
@@ -2652,27 +2052,19 @@
           "x-listedWhenNamed": true,
           "properties": {
             "rowFormat.headingFormat": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Row.RowFormat.HeadingFormat."
             },
             "rowFormat.allowBreakAcrossPages": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Row.RowFormat.AllowBreakAcrossPages."
             },
             "rowFormat.height": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Row.RowFormat.Height, in points."
             },
             "rowFormat.heightRule": {
-              "type": "string",
-              "enum": [
-                "AtLeast",
-                "Exactly",
-                "Auto"
-              ],
+              "$ref": "#/$defs/value.enum:HeightRule",
               "description": "Row.RowFormat.HeightRule."
             }
           }
@@ -2689,45 +2081,23 @@
           "x-listedWhenNamed": true,
           "properties": {
             "cellFormat.width": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "Cell.CellFormat.Width, in points."
             },
             "cellFormat.verticalAlignment": {
-              "type": "string",
-              "enum": [
-                "Top",
-                "Center",
-                "Bottom"
-              ],
+              "$ref": "#/$defs/value.enum:CellVerticalAlignment",
               "description": "Cell.CellFormat.VerticalAlignment."
             },
             "cellFormat.horizontalMerge": {
-              "type": "string",
-              "enum": [
-                "None",
-                "First",
-                "Previous"
-              ],
+              "$ref": "#/$defs/value.enum:CellMerge",
               "description": "Cell.CellFormat.HorizontalMerge."
             },
             "cellFormat.verticalMerge": {
-              "type": "string",
-              "enum": [
-                "None",
-                "First",
-                "Previous"
-              ],
+              "$ref": "#/$defs/value.enum:CellMerge",
               "description": "Cell.CellFormat.VerticalMerge."
             },
             "cellFormat.shading.backgroundPatternColor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "Cell.CellFormat.Shading.BackgroundPatternColor; null for none, Color.Empty."
             }
           }
@@ -2742,20 +2112,19 @@
           "x-move": false,
           "properties": {
             "author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Comment.Author."
             },
             "initial": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Comment.Initial."
             },
             "dateTime": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+              "$ref": "#/$defs/value.date-time",
               "description": "Comment.DateTime."
             },
             "done": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "Comment.Done."
             }
           }
@@ -2770,16 +2139,12 @@
           "x-move": false,
           "properties": {
             "footnoteType": {
-              "type": "string",
-              "enum": [
-                "Footnote",
-                "Endnote"
-              ],
+              "$ref": "#/$defs/value.enum:FootnoteType",
               "description": "Footnote.FootnoteType.",
               "readOnly": true
             },
             "referenceMark": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Footnote.ReferenceMark: empty for the automatic number."
             }
           }
@@ -2795,11 +2160,11 @@
           "x-listedWhenNamed": true,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Bookmark.Name."
             },
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Bookmark.Text: the text between its start and end; set, it replaces that text."
             }
           }
@@ -2815,121 +2180,60 @@
           "x-listedWhenNamed": true,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Name."
             },
             "type": {
-              "type": "string",
-              "enum": [
-                "Paragraph",
-                "Character",
-                "Table",
-                "List"
-              ],
+              "$ref": "#/$defs/value.enum:StyleType",
               "description": "Style.Type.",
               "readOnly": true
             },
             "baseStyleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.BaseStyleName: empty for none."
             },
             "nextParagraphStyleName": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.NextParagraphStyleName."
             },
             "font.name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Font.Name; setting it sets the ASCII, other and East Asian names alike, the engine's setter."
             },
             "font.nameAscii": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Font.NameAscii."
             },
             "font.nameOther": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Font.NameOther."
             },
             "font.nameFarEast": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Style.Font.NameFarEast."
             },
             "font.size": {
-              "anyOf": [
-                {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:number",
               "description": "Style.Font.Size, in points."
             },
             "font.bold": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:boolean",
               "description": "Style.Font.Bold."
             },
             "font.italic": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:boolean",
               "description": "Style.Font.Italic."
             },
             "font.color": {
-              "anyOf": [
-                {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:color",
               "description": "Style.Font.Color; null for the automatic color, Color.Empty."
             },
             "paragraphFormat.spaceBefore": {
-              "anyOf": [
-                {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:number",
               "description": "Style.ParagraphFormat.SpaceBefore, in points."
             },
             "paragraphFormat.spaceAfter": {
-              "anyOf": [
-                {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:number",
               "description": "Style.ParagraphFormat.SpaceAfter, in points."
             }
           }
@@ -2944,12 +2248,12 @@
           "x-move": false,
           "properties": {
             "listId": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "List.ListId.",
               "readOnly": true
             },
             "isMultiLevel": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "List.IsMultiLevel.",
               "readOnly": true
             }
@@ -2966,79 +2270,15 @@
           "x-listedWhenNamed": true,
           "properties": {
             "numberStyle": {
-              "type": "string",
-              "enum": [
-                "Arabic",
-                "UppercaseRoman",
-                "LowercaseRoman",
-                "UppercaseLetter",
-                "LowercaseLetter",
-                "Ordinal",
-                "Number",
-                "OrdinalText",
-                "Hex",
-                "ChicagoManual",
-                "Kanji",
-                "KanjiDigit",
-                "AiueoHalfWidth",
-                "IrohaHalfWidth",
-                "ArabicFullWidth",
-                "ArabicHalfWidth",
-                "KanjiTraditional",
-                "KanjiTraditional2",
-                "NumberInCircle",
-                "DecimalFullWidth",
-                "Aiueo",
-                "Iroha",
-                "LeadingZero",
-                "Bullet",
-                "Ganada",
-                "Chosung",
-                "GB1",
-                "GB2",
-                "GB3",
-                "GB4",
-                "Zodiac1",
-                "Zodiac2",
-                "Zodiac3",
-                "TradChinNum1",
-                "TradChinNum2",
-                "TradChinNum3",
-                "TradChinNum4",
-                "SimpChinNum1",
-                "SimpChinNum2",
-                "SimpChinNum3",
-                "SimpChinNum4",
-                "HanjaRead",
-                "HanjaReadDigit",
-                "Hangul",
-                "Hanja",
-                "Hebrew1",
-                "Arabic1",
-                "Hebrew2",
-                "Arabic2",
-                "HindiLetter1",
-                "HindiLetter2",
-                "HindiArabic",
-                "HindiCardinalText",
-                "ThaiLetter",
-                "ThaiArabic",
-                "ThaiCardinalText",
-                "VietCardinalText",
-                "NumberInDash",
-                "LowercaseRussian",
-                "UppercaseRussian",
-                "None",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:NumberStyle",
               "description": "ListLevel.NumberStyle."
             },
             "numberFormat": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ListLevel.NumberFormat: the characters \\u0000 to \\u0008 stand for the numbers of levels 0 to 8."
             },
             "startAt": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ListLevel.StartAt."
             }
           }
@@ -3054,30 +2294,22 @@
           "x-listedWhenNamed": true,
           "properties": {
             "revisionType": {
-              "type": "string",
-              "enum": [
-                "Insertion",
-                "Deletion",
-                "FormatChange",
-                "StyleDefinitionChange",
-                "Moving"
-              ],
+              "$ref": "#/$defs/value.enum:RevisionType",
               "description": "Revision.RevisionType.",
               "readOnly": true
             },
             "author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Revision.Author.",
               "readOnly": true
             },
             "dateTime": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+              "$ref": "#/$defs/value.date-time",
               "description": "Revision.DateTime.",
               "readOnly": true
             },
             "parentNode.text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Revision.ParentNode.GetText(): the text of the node the revision is on.",
               "readOnly": true
             }
@@ -3093,32 +2325,17 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "DocumentProperty.Name.",
               "readOnly": true
             },
             "type": {
-              "type": "string",
-              "enum": [
-                "Boolean",
-                "DateTime",
-                "Double",
-                "Number",
-                "String",
-                "StringArray",
-                "ObjectArray",
-                "ByteArray",
-                "Other"
-              ],
+              "$ref": "#/$defs/value.enum:PropertyType",
               "description": "DocumentProperty.Type.",
               "readOnly": true
             },
             "value": {
-              "type": [
-                "string",
-                "boolean",
-                "number"
-              ],
+              "$ref": "#/$defs/value.property-value",
               "description": "DocumentProperty.Value."
             }
           }
@@ -3146,15 +2363,7 @@
               "additionalProperties": false,
               "properties": {
                 "headerFooterType": {
-                  "type": "string",
-                  "enum": [
-                    "HeaderEven",
-                    "HeaderPrimary",
-                    "FooterEven",
-                    "FooterPrimary",
-                    "HeaderFirst",
-                    "FooterFirst"
-                  ],
+                  "$ref": "#/$defs/value.enum:HeaderFooterType",
                   "description": "The engine's HeaderFooterType."
                 }
               },
@@ -3191,8 +2400,7 @@
               "additionalProperties": false,
               "properties": {
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of in that the new object goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -3252,8 +2460,7 @@
               "additionalProperties": false,
               "properties": {
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of in that the new object goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -3314,12 +2521,11 @@
               "additionalProperties": false,
               "properties": {
                 "text": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The run's text."
                 },
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of in that the new object goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "{paragraph}/run/<index>",
@@ -3372,11 +2578,11 @@
               "additionalProperties": false,
               "properties": {
                 "fieldCode": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The field's code, such as PAGE, TOC \\o \"1-3\" \\h or HYPERLINK \"https://example.com\"."
                 },
                 "fieldValue": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The field's result as the document shows it until the field is updated."
                 }
               },
@@ -3414,8 +2620,7 @@
               "additionalProperties": false,
               "properties": {
                 "image": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.image",
                   "description": "The image file the picture shows."
                 }
               },
@@ -3452,8 +2657,7 @@
               "additionalProperties": false,
               "properties": {
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of in that the new object goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "{table}/row/<index>",
@@ -3501,8 +2705,7 @@
               "additionalProperties": false,
               "properties": {
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of in that the new object goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "{row}/cell/<index>",
@@ -3551,8 +2754,7 @@
               "additionalProperties": false,
               "properties": {
                 "paragraph": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The paragraph the comment is anchored at the end of.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -3565,16 +2767,15 @@
                   ]
                 },
                 "author": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "Comment.Author."
                 },
                 "initial": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "Comment.Initial."
                 },
                 "dateTime": {
-                  "type": "string",
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+                  "$ref": "#/$defs/value.date-time",
                   "description": "Comment.DateTime."
                 }
               },
@@ -3615,8 +2816,7 @@
               "additionalProperties": false,
               "properties": {
                 "paragraph": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The paragraph whose end the reference mark goes at.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -3629,11 +2829,7 @@
                   ]
                 },
                 "footnoteType": {
-                  "type": "string",
-                  "enum": [
-                    "Footnote",
-                    "Endnote"
-                  ],
+                  "$ref": "#/$defs/value.enum:FootnoteType",
                   "description": "The engine's FootnoteType."
                 }
               },
@@ -3672,8 +2868,7 @@
               "additionalProperties": false,
               "properties": {
                 "paragraph": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The paragraph the bookmark spans.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -3686,7 +2881,7 @@
                   ]
                 },
                 "name": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The bookmark's name."
                 }
               },
@@ -3725,17 +2920,11 @@
               "additionalProperties": false,
               "properties": {
                 "styleType": {
-                  "type": "string",
-                  "enum": [
-                    "Paragraph",
-                    "Character",
-                    "Table",
-                    "List"
-                  ],
+                  "$ref": "#/$defs/value.enum:StyleType",
                   "description": "The engine's StyleType."
                 },
                 "name": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The style's name."
                 }
               },
@@ -3774,31 +2963,7 @@
               "additionalProperties": false,
               "properties": {
                 "listTemplate": {
-                  "type": "string",
-                  "enum": [
-                    "BulletDefault",
-                    "BulletDisk",
-                    "BulletCircle",
-                    "BulletSquare",
-                    "BulletDiamonds",
-                    "BulletArrowHead",
-                    "BulletTick",
-                    "NumberDefault",
-                    "NumberArabicDot",
-                    "NumberArabicParenthesis",
-                    "NumberUppercaseRomanDot",
-                    "NumberUppercaseLetterDot",
-                    "NumberLowercaseLetterParenthesis",
-                    "NumberLowercaseLetterDot",
-                    "NumberLowercaseRomanDot",
-                    "OutlineNumbers",
-                    "OutlineLegal",
-                    "OutlineBullets",
-                    "OutlineHeadingsArticleSection",
-                    "OutlineHeadingsLegal",
-                    "OutlineHeadingsNumbers",
-                    "OutlineHeadingsChapter"
-                  ],
+                  "$ref": "#/$defs/value.enum:ListTemplate",
                   "description": "The engine's ListTemplate."
                 }
               },
@@ -3836,15 +3001,11 @@
               "additionalProperties": false,
               "properties": {
                 "name": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The property's name."
                 },
                 "value": {
-                  "type": [
-                    "string",
-                    "boolean",
-                    "number"
-                  ],
+                  "$ref": "#/$defs/value.property-value",
                   "description": "The property's value."
                 }
               },
@@ -3878,16 +3039,15 @@
               "additionalProperties": false,
               "properties": {
                 "pattern": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text to find."
                 },
                 "replacement": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text it is replaced with."
                 },
                 "node": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The object whose Node.Range the call replaces in. Default: Document.Range, the whole document.",
                   "x-addresses": [
                     "section/<index>",
@@ -3926,31 +3086,31 @@
                   ]
                 },
                 "matchCase": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.MatchCase."
                 },
                 "findWholeWordsOnly": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.FindWholeWordsOnly."
                 },
                 "ignoreDeleted": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreDeleted."
                 },
                 "ignoreInserted": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreInserted."
                 },
                 "ignoreFields": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFields."
                 },
                 "ignoreFieldCodes": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFieldCodes."
                 },
                 "ignoreFootnotes": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFootnotes."
                 }
               },
@@ -3980,20 +3140,19 @@
               "additionalProperties": false,
               "properties": {
                 "pattern": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The .NET regular expression."
                 },
                 "replacement": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text each match is replaced with."
                 },
                 "useSubstitutions": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.UseSubstitutions."
                 },
                 "node": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The object whose Node.Range the call replaces in. Default: Document.Range, the whole document.",
                   "x-addresses": [
                     "section/<index>",
@@ -4032,31 +3191,31 @@
                   ]
                 },
                 "matchCase": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.MatchCase."
                 },
                 "findWholeWordsOnly": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.FindWholeWordsOnly."
                 },
                 "ignoreDeleted": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreDeleted."
                 },
                 "ignoreInserted": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreInserted."
                 },
                 "ignoreFields": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFields."
                 },
                 "ignoreFieldCodes": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFieldCodes."
                 },
                 "ignoreFootnotes": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "FindReplaceOptions.IgnoreFootnotes."
                 }
               },
@@ -4166,8 +3325,7 @@
               "additionalProperties": false,
               "properties": {
                 "field": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The field.",
                   "x-addresses": [
                     "{paragraph}/field/<index>"
@@ -4199,8 +3357,7 @@
               "additionalProperties": false,
               "properties": {
                 "field": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The TOC field.",
                   "x-addresses": [
                     "{paragraph}/field/<index>"
@@ -4232,12 +3389,11 @@
               "additionalProperties": false,
               "properties": {
                 "author": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The author of the revisions."
                 },
                 "dateTime": {
-                  "type": "string",
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+                  "$ref": "#/$defs/value.date-time",
                   "description": "The date and time of the revisions."
                 }
               },
@@ -4326,8 +3482,7 @@
               "additionalProperties": false,
               "properties": {
                 "revision": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The revision.",
                   "x-addresses": [
                     "revision/<index>"
@@ -4359,8 +3514,7 @@
               "additionalProperties": false,
               "properties": {
                 "revision": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The revision.",
                   "x-addresses": [
                     "revision/<index>"
@@ -4392,19 +3546,11 @@
               "additionalProperties": false,
               "properties": {
                 "protectionType": {
-                  "type": "string",
-                  "enum": [
-                    "AllowOnlyRevisions",
-                    "AllowOnlyComments",
-                    "AllowOnlyFormFields",
-                    "ReadOnly",
-                    "NoProtection"
-                  ],
+                  "$ref": "#/$defs/value.enum:ProtectionType",
                   "description": "The engine's ProtectionType."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -4432,8 +3578,7 @@
               "additionalProperties": false,
               "properties": {
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password."
                 }
               },
@@ -4459,38 +3604,27 @@
               "additionalProperties": false,
               "properties": {
                 "text": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The watermark's text."
                 },
                 "fontFamily": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "TextWatermarkOptions.FontFamily."
                 },
                 "fontSize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.single",
                   "description": "TextWatermarkOptions.FontSize, in points; 0 sizes it to the page."
                 },
                 "color": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "$ref": "#/$defs/value.color",
                   "description": "TextWatermarkOptions.Color."
                 },
                 "isSemitrasparent": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "TextWatermarkOptions.IsSemitrasparent, as the engine spells it."
                 },
                 "layout": {
-                  "type": "string",
-                  "enum": [
-                    "Horizontal",
-                    "Diagonal"
-                  ],
+                  "$ref": "#/$defs/value.enum:WatermarkLayout",
                   "description": "TextWatermarkOptions.Layout."
                 }
               },
@@ -4519,19 +3653,15 @@
               "additionalProperties": false,
               "properties": {
                 "image": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.image",
                   "description": "The image file the watermark shows."
                 },
                 "scale": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.number",
                   "description": "ImageWatermarkOptions.Scale; 0 sizes it to the page."
                 },
                 "isWashout": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "ImageWatermarkOptions.IsWashout."
                 }
               },
@@ -4580,22 +3710,15 @@
               "additionalProperties": false,
               "properties": {
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file",
                   "description": "The document to append, in a format edit reads."
                 },
                 "importFormatMode": {
-                  "type": "string",
-                  "enum": [
-                    "UseDestinationStyles",
-                    "KeepSourceFormatting",
-                    "KeepDifferentStyles"
-                  ],
+                  "$ref": "#/$defs/value.enum:ImportFormatMode",
                   "description": "The engine's ImportFormatMode."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password of that document."
                 }
               },
@@ -4625,37 +3748,15 @@
               "additionalProperties": false,
               "properties": {
                 "fieldNames": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
+                  "$ref": "#/$defs/value.list:text",
                   "description": "The names of the data's columns, which MERGEFIELD fields name."
                 },
                 "rows": {
-                  "type": "array",
-                  "items": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
+                  "$ref": "#/$defs/value.list:list:text",
                   "description": "The data: one list of strings per record, in the order of fieldNames."
                 },
                 "cleanupOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "None",
-                      "RemoveEmptyParagraphs",
-                      "RemoveUnusedRegions",
-                      "RemoveUnusedFields",
-                      "RemoveContainingFields",
-                      "RemoveStaticFields",
-                      "RemoveEmptyTableRows",
-                      "RemoveEmptyTables"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.list:enum:MailMergeCleanupOptions",
                   "description": "MailMerge.CleanupOptions, the members of the engine's MailMergeCleanupOptions to combine."
                 }
               },
@@ -4685,41 +3786,19 @@
               "additionalProperties": false,
               "properties": {
                 "tableName": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The region's name, DataTable.TableName."
                 },
                 "fieldNames": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
+                  "$ref": "#/$defs/value.list:text",
                   "description": "The names of the data's columns, which MERGEFIELD fields name."
                 },
                 "rows": {
-                  "type": "array",
-                  "items": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
+                  "$ref": "#/$defs/value.list:list:text",
                   "description": "The data: one list of strings per record, in the order of fieldNames."
                 },
                 "cleanupOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "None",
-                      "RemoveEmptyParagraphs",
-                      "RemoveUnusedRegions",
-                      "RemoveUnusedFields",
-                      "RemoveContainingFields",
-                      "RemoveStaticFields",
-                      "RemoveEmptyTableRows",
-                      "RemoveEmptyTables"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.list:enum:MailMergeCleanupOptions",
                   "description": "MailMerge.CleanupOptions, the members of the engine's MailMergeCleanupOptions to combine."
                 }
               },
@@ -4750,8 +3829,7 @@
               "additionalProperties": false,
               "properties": {
                 "node": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The node to clone.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -4777,8 +3855,7 @@
                   ]
                 },
                 "parent": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The node the clone goes into.",
                   "x-addresses": [
                     "section/<index>/body",
@@ -4817,8 +3894,7 @@
                   ]
                 },
                 "before": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The child of parent the clone goes before; not given, it goes last (InsertBefore's refChild is null).",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -4855,7 +3931,7 @@
                   ]
                 },
                 "isCloneChildren": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the clone holds copies of the node's children, as Node.Clone takes it."
                 }
               },
@@ -4886,8 +3962,7 @@
               "additionalProperties": false,
               "properties": {
                 "sdt": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The content control.",
                   "x-addresses": [
                     "section/<index>/body/sdt/<index>",
@@ -4928,8 +4003,7 @@
               "additionalProperties": false,
               "properties": {
                 "paragraph": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The paragraph.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -4967,8 +4041,7 @@
               "additionalProperties": false,
               "properties": {
                 "paragraph": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The paragraph at whose end the break goes.",
                   "x-addresses": [
                     "section/<index>/body/paragraph/<index>",
@@ -4981,18 +4054,7 @@
                   ]
                 },
                 "breakType": {
-                  "type": "string",
-                  "enum": [
-                    "ParagraphBreak",
-                    "PageBreak",
-                    "ColumnBreak",
-                    "SectionBreakContinuous",
-                    "SectionBreakNewColumn",
-                    "SectionBreakNewPage",
-                    "SectionBreakEvenPage",
-                    "SectionBreakOddPage",
-                    "LineBreak"
-                  ],
+                  "$ref": "#/$defs/value.enum:BreakType",
                   "description": "The engine's BreakType."
                 }
               },
@@ -5022,15 +4084,14 @@
               "additionalProperties": false,
               "properties": {
                 "section": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.address",
                   "description": "The section.",
                   "x-addresses": [
                     "section/<index>"
                   ]
                 },
                 "count": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The number of text columns."
                 }
               },
@@ -5041,6 +4102,881 @@
               "description": "The engine call's parameters, by name."
             }
           }
+        },
+        "value.address": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An object's address, as read gives it in at."
+        },
+        "value.boolean": {
+          "type": "boolean",
+          "description": "true or false."
+        },
+        "value.color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "A color as #RRGGBB; null where the engine gives an empty color."
+        },
+        "value.date-time": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "description": "A date and time written yyyy-MM-ddTHH:mm:ss, such as 2026-03-01T09:30:00, without a time zone."
+        },
+        "value.enum:BreakType": {
+          "type": "string",
+          "enum": [
+            "ParagraphBreak",
+            "PageBreak",
+            "ColumnBreak",
+            "SectionBreakContinuous",
+            "SectionBreakNewColumn",
+            "SectionBreakNewPage",
+            "SectionBreakEvenPage",
+            "SectionBreakOddPage",
+            "LineBreak"
+          ],
+          "description": "A member name of the engine's BreakType."
+        },
+        "value.enum:CellMerge": {
+          "type": "string",
+          "enum": [
+            "None",
+            "First",
+            "Previous"
+          ],
+          "description": "A member name of the engine's CellMerge."
+        },
+        "value.enum:CellVerticalAlignment": {
+          "type": "string",
+          "enum": [
+            "Top",
+            "Center",
+            "Bottom"
+          ],
+          "description": "A member name of the engine's CellVerticalAlignment."
+        },
+        "value.enum:FieldType": {
+          "type": "string",
+          "enum": [
+            "FieldNone",
+            "FieldCannotParse",
+            "FieldRefNoKeyword",
+            "FieldRef",
+            "FieldIndexEntry",
+            "FieldFootnoteRef",
+            "FieldSet",
+            "FieldIf",
+            "FieldIndex",
+            "FieldTOCEntry",
+            "FieldStyleRef",
+            "FieldRefDoc",
+            "FieldSequence",
+            "FieldTOC",
+            "FieldInfo",
+            "FieldTitle",
+            "FieldSubject",
+            "FieldAuthor",
+            "FieldKeyword",
+            "FieldComments",
+            "FieldLastSavedBy",
+            "FieldCreateDate",
+            "FieldSaveDate",
+            "FieldPrintDate",
+            "FieldRevisionNum",
+            "FieldEditTime",
+            "FieldNumPages",
+            "FieldNumWords",
+            "FieldNumChars",
+            "FieldFileName",
+            "FieldTemplate",
+            "FieldDate",
+            "FieldTime",
+            "FieldPage",
+            "FieldFormula",
+            "FieldQuote",
+            "FieldInclude",
+            "FieldPageRef",
+            "FieldAsk",
+            "FieldFillIn",
+            "FieldData",
+            "FieldNext",
+            "FieldNextIf",
+            "FieldSkipIf",
+            "FieldMergeRec",
+            "FieldDDE",
+            "FieldDDEAuto",
+            "FieldGlossary",
+            "FieldPrint",
+            "FieldEquation",
+            "FieldGoToButton",
+            "FieldMacroButton",
+            "FieldAutoNumOutline",
+            "FieldAutoNumLegal",
+            "FieldAutoNum",
+            "FieldImport",
+            "FieldLink",
+            "FieldSymbol",
+            "FieldEmbed",
+            "FieldMergeField",
+            "FieldUserName",
+            "FieldUserInitials",
+            "FieldUserAddress",
+            "FieldBarcode",
+            "FieldDocVariable",
+            "FieldSection",
+            "FieldSectionPages",
+            "FieldIncludePicture",
+            "FieldIncludeText",
+            "FieldFileSize",
+            "FieldFormTextInput",
+            "FieldFormCheckBox",
+            "FieldNoteRef",
+            "FieldTOA",
+            "FieldTOAEntry",
+            "FieldMergeSeq",
+            "FieldPrivate",
+            "FieldDatabase",
+            "FieldAutoText",
+            "FieldCompare",
+            "FieldAddin",
+            "FieldFormDropDown",
+            "FieldAdvance",
+            "FieldDocProperty",
+            "FieldOcx",
+            "FieldHyperlink",
+            "FieldAutoTextList",
+            "FieldListNum",
+            "FieldHtmlActiveX",
+            "FieldBidiOutline",
+            "FieldAddressBlock",
+            "FieldGreetingLine",
+            "FieldShape",
+            "FieldCitation",
+            "FieldDisplayBarcode",
+            "FieldMergeBarcode",
+            "FieldBibliography"
+          ],
+          "description": "A member name of the engine's FieldType."
+        },
+        "value.enum:FootnoteType": {
+          "type": "string",
+          "enum": [
+            "Footnote",
+            "Endnote"
+          ],
+          "description": "A member name of the engine's FootnoteType."
+        },
+        "value.enum:HeaderFooterType": {
+          "type": "string",
+          "enum": [
+            "HeaderEven",
+            "HeaderPrimary",
+            "FooterEven",
+            "FooterPrimary",
+            "HeaderFirst",
+            "FooterFirst"
+          ],
+          "description": "A member name of the engine's HeaderFooterType."
+        },
+        "value.enum:HeightRule": {
+          "type": "string",
+          "enum": [
+            "AtLeast",
+            "Exactly",
+            "Auto"
+          ],
+          "description": "A member name of the engine's HeightRule."
+        },
+        "value.enum:ImportFormatMode": {
+          "type": "string",
+          "enum": [
+            "UseDestinationStyles",
+            "KeepSourceFormatting",
+            "KeepDifferentStyles"
+          ],
+          "description": "A member name of the engine's ImportFormatMode."
+        },
+        "value.enum:LineSpacingRule": {
+          "type": "string",
+          "enum": [
+            "AtLeast",
+            "Exactly",
+            "Multiple"
+          ],
+          "description": "A member name of the engine's LineSpacingRule."
+        },
+        "value.enum:ListTemplate": {
+          "type": "string",
+          "enum": [
+            "BulletDefault",
+            "BulletDisk",
+            "BulletCircle",
+            "BulletSquare",
+            "BulletDiamonds",
+            "BulletArrowHead",
+            "BulletTick",
+            "NumberDefault",
+            "NumberArabicDot",
+            "NumberArabicParenthesis",
+            "NumberUppercaseRomanDot",
+            "NumberUppercaseLetterDot",
+            "NumberLowercaseLetterParenthesis",
+            "NumberLowercaseLetterDot",
+            "NumberLowercaseRomanDot",
+            "OutlineNumbers",
+            "OutlineLegal",
+            "OutlineBullets",
+            "OutlineHeadingsArticleSection",
+            "OutlineHeadingsLegal",
+            "OutlineHeadingsNumbers",
+            "OutlineHeadingsChapter"
+          ],
+          "description": "A member name of the engine's ListTemplate."
+        },
+        "value.enum:MailMergeCleanupOptions": {
+          "type": "string",
+          "enum": [
+            "None",
+            "RemoveEmptyParagraphs",
+            "RemoveUnusedRegions",
+            "RemoveUnusedFields",
+            "RemoveContainingFields",
+            "RemoveStaticFields",
+            "RemoveEmptyTableRows",
+            "RemoveEmptyTables"
+          ],
+          "description": "A member name of the engine's MailMergeCleanupOptions."
+        },
+        "value.enum:MarkupLevel": {
+          "type": "string",
+          "enum": [
+            "Unknown",
+            "Inline",
+            "Block",
+            "Row",
+            "Cell"
+          ],
+          "description": "A member name of the engine's MarkupLevel."
+        },
+        "value.enum:NumberStyle": {
+          "type": "string",
+          "enum": [
+            "Arabic",
+            "UppercaseRoman",
+            "LowercaseRoman",
+            "UppercaseLetter",
+            "LowercaseLetter",
+            "Ordinal",
+            "Number",
+            "OrdinalText",
+            "Hex",
+            "ChicagoManual",
+            "Kanji",
+            "KanjiDigit",
+            "AiueoHalfWidth",
+            "IrohaHalfWidth",
+            "ArabicFullWidth",
+            "ArabicHalfWidth",
+            "KanjiTraditional",
+            "KanjiTraditional2",
+            "NumberInCircle",
+            "DecimalFullWidth",
+            "Aiueo",
+            "Iroha",
+            "LeadingZero",
+            "Bullet",
+            "Ganada",
+            "Chosung",
+            "GB1",
+            "GB2",
+            "GB3",
+            "GB4",
+            "Zodiac1",
+            "Zodiac2",
+            "Zodiac3",
+            "TradChinNum1",
+            "TradChinNum2",
+            "TradChinNum3",
+            "TradChinNum4",
+            "SimpChinNum1",
+            "SimpChinNum2",
+            "SimpChinNum3",
+            "SimpChinNum4",
+            "HanjaRead",
+            "HanjaReadDigit",
+            "Hangul",
+            "Hanja",
+            "Hebrew1",
+            "Arabic1",
+            "Hebrew2",
+            "Arabic2",
+            "HindiLetter1",
+            "HindiLetter2",
+            "HindiArabic",
+            "HindiCardinalText",
+            "ThaiLetter",
+            "ThaiArabic",
+            "ThaiCardinalText",
+            "VietCardinalText",
+            "NumberInDash",
+            "LowercaseRussian",
+            "UppercaseRussian",
+            "None",
+            "Custom"
+          ],
+          "description": "A member name of the engine's NumberStyle."
+        },
+        "value.enum:Orientation": {
+          "type": "string",
+          "enum": [
+            "Portrait",
+            "Landscape"
+          ],
+          "description": "A member name of the engine's Orientation."
+        },
+        "value.enum:OutlineLevel": {
+          "type": "string",
+          "enum": [
+            "Level1",
+            "Level2",
+            "Level3",
+            "Level4",
+            "Level5",
+            "Level6",
+            "Level7",
+            "Level8",
+            "Level9",
+            "BodyText"
+          ],
+          "description": "A member name of the engine's OutlineLevel."
+        },
+        "value.enum:ParagraphAlignment": {
+          "type": "string",
+          "enum": [
+            "Left",
+            "Center",
+            "Right",
+            "Justify",
+            "Distributed",
+            "ArabicMediumKashida",
+            "ArabicHighKashida",
+            "ArabicLowKashida",
+            "ThaiDistributed",
+            "MathElementCenterAsGroup"
+          ],
+          "description": "A member name of the engine's ParagraphAlignment."
+        },
+        "value.enum:PropertyType": {
+          "type": "string",
+          "enum": [
+            "Boolean",
+            "DateTime",
+            "Double",
+            "Number",
+            "String",
+            "StringArray",
+            "ObjectArray",
+            "ByteArray",
+            "Other"
+          ],
+          "description": "A member name of the engine's PropertyType."
+        },
+        "value.enum:ProtectionType": {
+          "type": "string",
+          "enum": [
+            "AllowOnlyRevisions",
+            "AllowOnlyComments",
+            "AllowOnlyFormFields",
+            "ReadOnly",
+            "NoProtection"
+          ],
+          "description": "A member name of the engine's ProtectionType."
+        },
+        "value.enum:RevisionType": {
+          "type": "string",
+          "enum": [
+            "Insertion",
+            "Deletion",
+            "FormatChange",
+            "StyleDefinitionChange",
+            "Moving"
+          ],
+          "description": "A member name of the engine's RevisionType."
+        },
+        "value.enum:SdtType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Bibliography",
+            "Citation",
+            "Equation",
+            "DropDownList",
+            "ComboBox",
+            "Date",
+            "BuildingBlockGallery",
+            "DocPartObj",
+            "Group",
+            "Picture",
+            "RichText",
+            "PlainText",
+            "Checkbox",
+            "RepeatingSection",
+            "RepeatingSectionItem",
+            "EntityPicker"
+          ],
+          "description": "A member name of the engine's SdtType."
+        },
+        "value.enum:SectionStart": {
+          "type": "string",
+          "enum": [
+            "Continuous",
+            "NewColumn",
+            "NewPage",
+            "EvenPage",
+            "OddPage"
+          ],
+          "description": "A member name of the engine's SectionStart."
+        },
+        "value.enum:ShapeType": {
+          "type": "string",
+          "enum": [
+            "NonPrimitive",
+            "Rectangle",
+            "RoundRectangle",
+            "Ellipse",
+            "Diamond",
+            "Triangle",
+            "RightTriangle",
+            "Parallelogram",
+            "Trapezoid",
+            "Hexagon",
+            "Octagon",
+            "Plus",
+            "Star",
+            "Arrow",
+            "ThickArrow",
+            "HomePlate",
+            "Cube",
+            "Balloon",
+            "Seal",
+            "Arc",
+            "Line",
+            "Plaque",
+            "Can",
+            "Donut",
+            "TextSimple",
+            "TextOctagon",
+            "TextHexagon",
+            "TextCurve",
+            "TextWave",
+            "TextRing",
+            "TextOnCurve",
+            "TextOnRing",
+            "StraightConnector1",
+            "BentConnector2",
+            "BentConnector3",
+            "BentConnector4",
+            "BentConnector5",
+            "CurvedConnector2",
+            "CurvedConnector3",
+            "CurvedConnector4",
+            "CurvedConnector5",
+            "Callout1",
+            "Callout2",
+            "Callout3",
+            "AccentCallout1",
+            "AccentCallout2",
+            "AccentCallout3",
+            "BorderCallout1",
+            "BorderCallout2",
+            "BorderCallout3",
+            "AccentBorderCallout1",
+            "AccentBorderCallout2",
+            "AccentBorderCallout3",
+            "Ribbon",
+            "Ribbon2",
+            "Chevron",
+            "Pentagon",
+            "NoSmoking",
+            "Seal8",
+            "Seal16",
+            "Seal32",
+            "WedgeRectCallout",
+            "WedgeRRectCallout",
+            "WedgeEllipseCallout",
+            "Wave",
+            "FoldedCorner",
+            "LeftArrow",
+            "DownArrow",
+            "UpArrow",
+            "LeftRightArrow",
+            "UpDownArrow",
+            "IrregularSeal1",
+            "IrregularSeal2",
+            "LightningBolt",
+            "Heart",
+            "Image",
+            "QuadArrow",
+            "LeftArrowCallout",
+            "RightArrowCallout",
+            "UpArrowCallout",
+            "DownArrowCallout",
+            "LeftRightArrowCallout",
+            "UpDownArrowCallout",
+            "QuadArrowCallout",
+            "Bevel",
+            "LeftBracket",
+            "RightBracket",
+            "LeftBrace",
+            "RightBrace",
+            "LeftUpArrow",
+            "BentUpArrow",
+            "BentArrow",
+            "Seal24",
+            "StripedRightArrow",
+            "NotchedRightArrow",
+            "BlockArc",
+            "SmileyFace",
+            "VerticalScroll",
+            "HorizontalScroll",
+            "CircularArrow",
+            "CustomShape",
+            "UturnArrow",
+            "CurvedRightArrow",
+            "CurvedLeftArrow",
+            "CurvedUpArrow",
+            "CurvedDownArrow",
+            "CloudCallout",
+            "EllipseRibbon",
+            "EllipseRibbon2",
+            "FlowChartProcess",
+            "FlowChartDecision",
+            "FlowChartInputOutput",
+            "FlowChartPredefinedProcess",
+            "FlowChartInternalStorage",
+            "FlowChartDocument",
+            "FlowChartMultidocument",
+            "FlowChartTerminator",
+            "FlowChartPreparation",
+            "FlowChartManualInput",
+            "FlowChartManualOperation",
+            "FlowChartConnector",
+            "FlowChartPunchedCard",
+            "FlowChartPunchedTape",
+            "FlowChartSummingJunction",
+            "FlowChartOr",
+            "FlowChartCollate",
+            "FlowChartSort",
+            "FlowChartExtract",
+            "FlowChartMerge",
+            "FlowChartOfflineStorage",
+            "FlowChartOnlineStorage",
+            "FlowChartMagneticTape",
+            "FlowChartMagneticDisk",
+            "FlowChartMagneticDrum",
+            "FlowChartDisplay",
+            "FlowChartDelay",
+            "TextPlainText",
+            "TextStop",
+            "TextTriangle",
+            "TextTriangleInverted",
+            "TextChevron",
+            "TextChevronInverted",
+            "TextRingInside",
+            "TextRingOutside",
+            "TextArchUpCurve",
+            "TextArchDownCurve",
+            "TextCircleCurve",
+            "TextButtonCurve",
+            "TextArchUpPour",
+            "TextArchDownPour",
+            "TextCirclePour",
+            "TextButtonPour",
+            "TextCurveUp",
+            "TextCurveDown",
+            "TextCascadeUp",
+            "TextCascadeDown",
+            "TextWave1",
+            "TextWave2",
+            "TextWave3",
+            "TextWave4",
+            "TextInflate",
+            "TextDeflate",
+            "TextInflateBottom",
+            "TextDeflateBottom",
+            "TextInflateTop",
+            "TextDeflateTop",
+            "TextDeflateInflate",
+            "TextDeflateInflateDeflate",
+            "TextFadeRight",
+            "TextFadeLeft",
+            "TextFadeUp",
+            "TextFadeDown",
+            "TextSlantUp",
+            "TextSlantDown",
+            "TextCanUp",
+            "TextCanDown",
+            "FlowChartAlternateProcess",
+            "FlowChartOffpageConnector",
+            "Callout90",
+            "AccentCallout90",
+            "BorderCallout90",
+            "AccentBorderCallout90",
+            "LeftRightUpArrow",
+            "Sun",
+            "Moon",
+            "BracketPair",
+            "BracePair",
+            "Seal4",
+            "DoubleWave",
+            "ActionButtonBlank",
+            "ActionButtonHome",
+            "ActionButtonHelp",
+            "ActionButtonInformation",
+            "ActionButtonForwardNext",
+            "ActionButtonBackPrevious",
+            "ActionButtonEnd",
+            "ActionButtonBeginning",
+            "ActionButtonReturn",
+            "ActionButtonDocument",
+            "ActionButtonSound",
+            "ActionButtonMovie",
+            "OleControl",
+            "TextBox",
+            "SingleCornerSnipped",
+            "TopCornersSnipped",
+            "DiagonalCornersSnipped",
+            "TopCornersOneRoundedOneSnipped",
+            "SingleCornerRounded",
+            "TopCornersRounded",
+            "DiagonalCornersRounded",
+            "Heptagon",
+            "Cloud",
+            "Seal6",
+            "Seal7",
+            "Seal10",
+            "Seal12",
+            "SwooshArrow",
+            "Teardrop",
+            "SquareTabs",
+            "PlaqueTabs",
+            "Pie",
+            "WedgePie",
+            "InverseLine",
+            "MathPlus",
+            "MathMinus",
+            "MathMultiply",
+            "MathDivide",
+            "MathEqual",
+            "MathNotEqual",
+            "NonIsoscelesTrapezoid",
+            "LeftRightCircularArrow",
+            "LeftRightRibbon",
+            "LeftCircularArrow",
+            "Frame",
+            "HalfFrame",
+            "Funnel",
+            "Gear6",
+            "Gear9",
+            "Decagon",
+            "Dodecagon",
+            "DiagonalStripe",
+            "Corner",
+            "CornerTabs",
+            "Chord",
+            "ChartPlus",
+            "ChartStar",
+            "ChartX",
+            "OleObject",
+            "MinValue",
+            "Group"
+          ],
+          "description": "A member name of the engine's ShapeType."
+        },
+        "value.enum:StyleType": {
+          "type": "string",
+          "enum": [
+            "Paragraph",
+            "Character",
+            "Table",
+            "List"
+          ],
+          "description": "A member name of the engine's StyleType."
+        },
+        "value.enum:TableAlignment": {
+          "type": "string",
+          "enum": [
+            "Left",
+            "Center",
+            "Right"
+          ],
+          "description": "A member name of the engine's TableAlignment."
+        },
+        "value.enum:Underline": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Single",
+            "Words",
+            "Double",
+            "Dotted",
+            "Thick",
+            "Dash",
+            "DotDash",
+            "DotDotDash",
+            "Wavy",
+            "DottedHeavy",
+            "DashHeavy",
+            "DotDashHeavy",
+            "DotDotDashHeavy",
+            "WavyHeavy",
+            "DashLong",
+            "WavyDouble",
+            "DashLongHeavy"
+          ],
+          "description": "A member name of the engine's Underline."
+        },
+        "value.enum:WatermarkLayout": {
+          "type": "string",
+          "enum": [
+            "Horizontal",
+            "Diagonal"
+          ],
+          "description": "A member name of the engine's WatermarkLayout."
+        },
+        "value.enum:WatermarkType": {
+          "type": "string",
+          "enum": [
+            "Text",
+            "Image",
+            "None"
+          ],
+          "description": "A member name of the engine's WatermarkType."
+        },
+        "value.enum:WrapType": {
+          "type": "string",
+          "enum": [
+            "Inline",
+            "TopBottom",
+            "Square",
+            "None",
+            "Tight",
+            "Through"
+          ],
+          "description": "A member name of the engine's WrapType."
+        },
+        "value.file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local file to read, relative to the directory the command runs in."
+        },
+        "value.image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in."
+        },
+        "value.integer": {
+          "type": "integer",
+          "description": "A whole number."
+        },
+        "value.list:enum:MailMergeCleanupOptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.enum:MailMergeCleanupOptions"
+          },
+          "description": "A list; each item: A member name of the engine's MailMergeCleanupOptions."
+        },
+        "value.list:list:text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.list:text"
+          },
+          "description": "A list; each item: A list; each item: A string, as the engine gives it."
+        },
+        "value.list:text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.text"
+          },
+          "description": "A list; each item: A string, as the engine gives it."
+        },
+        "value.number": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.optional:boolean": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "true or false. null where the engine gives none."
+        },
+        "value.optional:color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.color"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A color as #RRGGBB; null where the engine gives an empty color. null where the engine gives none."
+        },
+        "value.optional:integer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A whole number. null where the engine gives none."
+        },
+        "value.optional:number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A number; null where the engine gives NaN. null where the engine gives none."
+        },
+        "value.property-value": {
+          "type": [
+            "string",
+            "boolean",
+            "number"
+          ],
+          "description": "A string, true or false, or a number; a date the engine holds is read as yyyy-MM-ddTHH:mm:ss."
+        },
+        "value.secret-variable": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of an environment variable that holds the secret."
+        },
+        "value.single": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.text": {
+          "type": "string",
+          "description": "A string, as the engine gives it."
         }
       }
     },

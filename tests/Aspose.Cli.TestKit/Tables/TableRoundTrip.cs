@@ -77,7 +77,7 @@ public static class TableRoundTrip
             "color" => ["#12AB34", "#345678"],
             "character" => ["*", "+"],
             "chart-value" => [42.5, 43.5],
-            _ when kind.Name.StartsWith("enum:", StringComparison.Ordinal) => [.. kind.Schema()["enum"]!.AsArray()
+            _ when kind.Name.StartsWith("enum:", StringComparison.Ordinal) => [.. Inline(kind)["enum"]!.AsArray()
                 .Select(static member => member!.GetValue<string>())
                 .Where(member => member != "NotDefined" && member != current?.GetValue<string>())
                 .Take(1)
@@ -86,5 +86,8 @@ public static class TableRoundTrip
         };
         return candidates.FirstOrDefault(candidate => !JsonNode.DeepEquals(candidate, current))?.DeepClone()
             ?? throw new InvalidOperationException($"The value kind '{kind.Name}' has no sample other than the current value.");
+
+        // A kind's schema with each kind it holds written in place.
+        static JsonObject Inline(ValueKind kind) => kind.Schema(Inline);
     }
 }

@@ -198,7 +198,7 @@ internal static partial class ContractRules
             }
             // A boolean holds no secret, such as a table row that says whether a password protects the object.
             if (name.Contains("assword", StringComparison.Ordinal) && !name.EndsWith("PasswordEnv", StringComparison.Ordinal) && name != "passwordEnv"
-                && property.Schema["type"]?.GetValue<string>() != "boolean")
+                && PublishedSchema.Resolve(subject.SchemaId, property.Schema).Node["type"]?.GetValue<string>() != "boolean")
             {
                 yield return (NameAspect.Secrets, $"{property.Path}: a secret is named *PasswordEnv");
             }

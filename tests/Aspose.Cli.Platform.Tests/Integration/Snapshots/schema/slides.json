@@ -1087,63 +1087,38 @@
           ],
           "properties": {
             "slideWidth": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "Presentation.SlideSize.Size.Width.",
               "readOnly": true
             },
             "slideHeight": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "Presentation.SlideSize.Size.Height.",
               "readOnly": true
             },
             "slideSizeType": {
-              "type": "string",
-              "enum": [
-                "OnScreen",
-                "LetterPaper",
-                "A4Paper",
-                "Slide35mm",
-                "Overhead",
-                "Banner",
-                "Custom",
-                "Ledger",
-                "A3Paper",
-                "B4IsoPaper",
-                "B5IsoPaper",
-                "B4JisPaper",
-                "B5JisPaper",
-                "HagakiCard",
-                "OnScreen16x9",
-                "OnScreen16x10",
-                "Widescreen"
-              ],
+              "$ref": "#/$defs/value.enum:SlideSizeType",
               "description": "Presentation.SlideSize.Type.",
               "readOnly": true
             },
             "title": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Presentation.DocumentProperties.Title."
             },
             "author": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Presentation.DocumentProperties.Author."
             },
             "subject": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Presentation.DocumentProperties.Subject."
             },
             "keywords": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Presentation.DocumentProperties.Keywords."
             },
             "company": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "Presentation.DocumentProperties.Company."
             }
           }
@@ -1158,27 +1133,17 @@
           "x-move": false,
           "properties": {
             "sectionId": {
-              "type": "string",
-              "format": "uuid",
+              "$ref": "#/$defs/value.guid",
               "description": "ISection.SectionId.",
               "readOnly": true
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ISection.Name.",
               "readOnly": true
             },
             "startSlide": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:unsigned-integer",
               "description": "ISection.StartedFromSlide, as the slide's SlideId.",
               "readOnly": true
             }
@@ -1194,14 +1159,12 @@
           "x-move": false,
           "properties": {
             "slideId": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295,
+              "$ref": "#/$defs/value.unsigned-integer",
               "description": "IMasterSlide.SlideId.",
               "readOnly": true
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IMasterSlide.Name.",
               "readOnly": true
             }
@@ -1217,57 +1180,17 @@
           "x-move": false,
           "properties": {
             "slideId": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295,
+              "$ref": "#/$defs/value.unsigned-integer",
               "description": "ILayoutSlide.SlideId.",
               "readOnly": true
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ILayoutSlide.Name.",
               "readOnly": true
             },
             "layoutType": {
-              "type": "string",
-              "enum": [
-                "Title",
-                "Text",
-                "TwoColumnText",
-                "Table",
-                "TextAndChart",
-                "ChartAndText",
-                "Diagram",
-                "Chart",
-                "TextAndClipArt",
-                "ClipArtAndText",
-                "TitleOnly",
-                "Blank",
-                "TextAndObject",
-                "ObjectAndText",
-                "Object",
-                "TitleAndObject",
-                "TextAndMedia",
-                "MediaAndText",
-                "ObjectOverText",
-                "TextOverObject",
-                "TextAndTwoObjects",
-                "TwoObjectsAndText",
-                "TwoObjectsOverText",
-                "FourObjects",
-                "VerticalText",
-                "ClipArtAndVerticalText",
-                "VerticalTitleAndText",
-                "VerticalTitleAndTextOverChart",
-                "TwoObjects",
-                "ObjectAndTwoObject",
-                "TwoObjectsAndObject",
-                "SectionHeader",
-                "TwoTextAndTwoObjects",
-                "TitleObjectAndCaption",
-                "PictureAndCaption",
-                "Custom"
-              ],
+              "$ref": "#/$defs/value.enum:SlideLayoutType",
               "description": "ILayoutSlide.LayoutType.",
               "readOnly": true
             }
@@ -1283,17 +1206,17 @@
           "x-move": false,
           "properties": {
             "contentType": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPPImage.ContentType.",
               "readOnly": true
             },
             "width": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "IPPImage.Width, in pixels.",
               "readOnly": true
             },
             "height": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "IPPImage.Height, in pixels.",
               "readOnly": true
             }
@@ -1309,150 +1232,61 @@
           "x-move": true,
           "properties": {
             "slideId": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295,
+              "$ref": "#/$defs/value.unsigned-integer",
               "description": "ISlide.SlideId.",
               "readOnly": true
             },
             "index": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ISlideCollection.IndexOf(slide): the slide's position, from 0.",
               "readOnly": true
             },
             "hidden": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ISlide.Hidden."
             },
             "layout": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295,
+              "$ref": "#/$defs/value.unsigned-integer",
               "description": "ISlide.LayoutSlide, as the layout's SlideId."
             },
             "background.type": {
-              "type": "string",
-              "enum": [
-                "Themed",
-                "OwnBackground",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:BackgroundType",
               "description": "ISlide.Background.Type."
             },
             "background.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IFillFormat.FillType."
             },
             "background.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IFillFormat.SolidFillColor.Color."
             },
             "background.pictureFillMode": {
-              "type": "string",
-              "enum": [
-                "Tile",
-                "Stretch"
-              ],
+              "$ref": "#/$defs/value.enum:PictureFillMode",
               "description": "ISlide.Background.FillFormat.PictureFillFormat.PictureFillMode."
             },
             "background.picture": {
-              "type": [
-                "integer",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.picture",
               "description": "ISlide.Background.FillFormat.PictureFillFormat.Picture.Image; set with IImageCollection.AddImage(bytes) first."
             },
             "transition.type": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Blinds",
-                "Checker",
-                "Circle",
-                "Comb",
-                "Cover",
-                "Cut",
-                "Diamond",
-                "Dissolve",
-                "Fade",
-                "Newsflash",
-                "Plus",
-                "Pull",
-                "Push",
-                "Random",
-                "RandomBar",
-                "Split",
-                "Strips",
-                "Wedge",
-                "Wheel",
-                "Wipe",
-                "Zoom",
-                "Vortex",
-                "Switch",
-                "Flip",
-                "Ripple",
-                "Honeycomb",
-                "Cube",
-                "Box",
-                "Rotate",
-                "Orbit",
-                "Doors",
-                "Window",
-                "Ferris",
-                "Gallery",
-                "Conveyor",
-                "Pan",
-                "Glitter",
-                "Warp",
-                "Flythrough",
-                "Flash",
-                "Shred",
-                "Reveal",
-                "WheelReverse",
-                "FallOver",
-                "Drape",
-                "Curtains",
-                "Wind",
-                "Prestige",
-                "Fracture",
-                "Crush",
-                "PeelOff",
-                "PageCurlDouble",
-                "PageCurlSingle",
-                "Airplane",
-                "Origami",
-                "Morph"
-              ],
+              "$ref": "#/$defs/value.enum:TransitionType",
               "description": "ISlide.SlideShowTransition.Type."
             },
             "transition.duration": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ISlide.SlideShowTransition.Duration, in milliseconds."
             },
             "footerVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ISlide.HeaderFooterManager.IsFooterVisible; set with SetFooterVisibility(bool)."
             },
             "slideNumberVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ISlide.HeaderFooterManager.IsSlideNumberVisible; set with SetSlideNumberVisibility(bool)."
             },
             "dateTimeVisible": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ISlide.HeaderFooterManager.IsDateTimeVisible; set with SetDateTimeVisibility(bool)."
             }
           }
@@ -1467,7 +1301,7 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "INotesSlide.NotesTextFrame.Text."
             }
           }
@@ -1483,457 +1317,104 @@
           "x-move": false,
           "properties": {
             "shapeId": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295,
+              "$ref": "#/$defs/value.unsigned-integer",
               "description": "IShape.OfficeInteropShapeId.",
               "readOnly": true
             },
             "type": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "The engine interface of the shape, such as IAutoShape or IPictureFrame.",
               "readOnly": true
             },
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IShape.Name."
             },
             "x": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IShape.X."
             },
             "y": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IShape.Y."
             },
             "width": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IShape.Width."
             },
             "height": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IShape.Height."
             },
             "alternativeText": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IShape.AlternativeText."
             },
             "placeholder.type": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "Title",
-                    "Body",
-                    "CenteredTitle",
-                    "Subtitle",
-                    "DateAndTime",
-                    "SlideNumber",
-                    "Footer",
-                    "Header",
-                    "Object",
-                    "Chart",
-                    "Table",
-                    "ClipArt",
-                    "Diagram",
-                    "Media",
-                    "SlideImage",
-                    "Picture"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:enum:PlaceholderType",
               "description": "IShape.Placeholder.Type.",
               "readOnly": true
             },
             "placeholder.index": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "$ref": "#/$defs/value.optional:unsigned-integer",
               "description": "IShape.Placeholder.Index.",
               "readOnly": true
             },
             "fill.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IFillFormat.FillType."
             },
             "fill.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IFillFormat.SolidFillColor.Color."
             },
             "line.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "ILineFillFormat.FillType. Only on IGeometryShape and IGraphicalObject."
             },
             "line.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ILineFillFormat.SolidFillColor.Color. Only on IGeometryShape and IGraphicalObject."
             },
             "shapeType": {
-              "type": "string",
-              "enum": [
-                "Custom",
-                "Line",
-                "LineInverse",
-                "Triangle",
-                "RightTriangle",
-                "Rectangle",
-                "Diamond",
-                "Parallelogram",
-                "Trapezoid",
-                "NonIsoscelesTrapezoid",
-                "Pentagon",
-                "Hexagon",
-                "Heptagon",
-                "Octagon",
-                "Decagon",
-                "Dodecagon",
-                "FourPointedStar",
-                "FivePointedStar",
-                "SixPointedStar",
-                "SevenPointedStar",
-                "EightPointedStar",
-                "TenPointedStar",
-                "TwelvePointedStar",
-                "SixteenPointedStar",
-                "TwentyFourPointedStar",
-                "ThirtyTwoPointedStar",
-                "RoundCornerRectangle",
-                "OneRoundCornerRectangle",
-                "TwoSamesideRoundCornerRectangle",
-                "TwoDiagonalRoundCornerRectangle",
-                "OneSnipOneRoundCornerRectangle",
-                "OneSnipCornerRectangle",
-                "TwoSamesideSnipCornerRectangle",
-                "TwoDiagonalSnipCornerRectangle",
-                "Plaque",
-                "Ellipse",
-                "Teardrop",
-                "HomePlate",
-                "Chevron",
-                "PieWedge",
-                "Pie",
-                "BlockArc",
-                "Donut",
-                "NoSmoking",
-                "RightArrow",
-                "LeftArrow",
-                "UpArrow",
-                "DownArrow",
-                "StripedRightArrow",
-                "NotchedRightArrow",
-                "BentUpArrow",
-                "LeftRightArrow",
-                "UpDownArrow",
-                "LeftUpArrow",
-                "LeftRightUpArrow",
-                "QuadArrow",
-                "CalloutLeftArrow",
-                "CalloutRightArrow",
-                "CalloutUpArrow",
-                "CalloutDownArrow",
-                "CalloutLeftRightArrow",
-                "CalloutUpDownArrow",
-                "CalloutQuadArrow",
-                "BentArrow",
-                "UTurnArrow",
-                "CircularArrow",
-                "LeftCircularArrow",
-                "LeftRightCircularArrow",
-                "CurvedRightArrow",
-                "CurvedLeftArrow",
-                "CurvedUpArrow",
-                "CurvedDownArrow",
-                "SwooshArrow",
-                "Cube",
-                "Can",
-                "LightningBolt",
-                "Heart",
-                "Sun",
-                "Moon",
-                "SmileyFace",
-                "IrregularSeal1",
-                "IrregularSeal2",
-                "FoldedCorner",
-                "Bevel",
-                "Frame",
-                "HalfFrame",
-                "Corner",
-                "DiagonalStripe",
-                "Chord",
-                "CurvedArc",
-                "LeftBracket",
-                "RightBracket",
-                "LeftBrace",
-                "RightBrace",
-                "BracketPair",
-                "BracePair",
-                "StraightConnector1",
-                "BentConnector2",
-                "BentConnector3",
-                "BentConnector4",
-                "BentConnector5",
-                "CurvedConnector2",
-                "CurvedConnector3",
-                "CurvedConnector4",
-                "CurvedConnector5",
-                "Callout1",
-                "Callout2",
-                "Callout3",
-                "Callout1WithAccent",
-                "Callout2WithAccent",
-                "Callout3WithAccent",
-                "Callout1WithBorder",
-                "Callout2WithBorder",
-                "Callout3WithBorder",
-                "Callout1WithBorderAndAccent",
-                "Callout2WithBorderAndAccent",
-                "Callout3WithBorderAndAccent",
-                "CalloutWedgeRectangle",
-                "CalloutWedgeRoundRectangle",
-                "CalloutWedgeEllipse",
-                "CalloutCloud",
-                "Cloud",
-                "Ribbon",
-                "Ribbon2",
-                "EllipseRibbon",
-                "EllipseRibbon2",
-                "LeftRightRibbon",
-                "VerticalScroll",
-                "HorizontalScroll",
-                "Wave",
-                "DoubleWave",
-                "Plus",
-                "ProcessFlow",
-                "DecisionFlow",
-                "InputOutputFlow",
-                "PredefinedProcessFlow",
-                "InternalStorageFlow",
-                "DocumentFlow",
-                "MultiDocumentFlow",
-                "TerminatorFlow",
-                "PreparationFlow",
-                "ManualInputFlow",
-                "ManualOperationFlow",
-                "ConnectorFlow",
-                "PunchedCardFlow",
-                "PunchedTapeFlow",
-                "SummingJunctionFlow",
-                "OrFlow",
-                "CollateFlow",
-                "SortFlow",
-                "ExtractFlow",
-                "MergeFlow",
-                "OfflineStorageFlow",
-                "OnlineStorageFlow",
-                "MagneticTapeFlow",
-                "MagneticDiskFlow",
-                "MagneticDrumFlow",
-                "DisplayFlow",
-                "DelayFlow",
-                "AlternateProcessFlow",
-                "OffPageConnectorFlow",
-                "BlankButton",
-                "HomeButton",
-                "HelpButton",
-                "InformationButton",
-                "ForwardOrNextButton",
-                "BackOrPreviousButton",
-                "EndButton",
-                "BeginningButton",
-                "ReturnButton",
-                "DocumentButton",
-                "SoundButton",
-                "MovieButton",
-                "Gear6",
-                "Gear9",
-                "Funnel",
-                "PlusMath",
-                "MinusMath",
-                "MultiplyMath",
-                "DivideMath",
-                "EqualMath",
-                "NotEqualMath",
-                "CornerTabs",
-                "SquareTabs",
-                "PlaqueTabs",
-                "ChartX",
-                "ChartStar",
-                "ChartPlus",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:ShapeType",
               "description": "IAutoShape.ShapeType. Only on IAutoShape.",
               "readOnly": true
             },
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IAutoShape.TextFrame.Text. Only on IAutoShape."
             },
             "picture": {
-              "type": [
-                "integer",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.picture",
               "description": "IPictureFrame.PictureFormat.Picture.Image, as its position among the presentation's images. Only on IPictureFrame.",
               "readOnly": true
             },
             "rowCount": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ITable.Rows.Count. Only on ITable.",
               "readOnly": true
             },
             "columnCount": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ITable.Columns.Count. Only on ITable.",
               "readOnly": true
             },
             "firstRow": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ITable.FirstRow. Only on ITable."
             },
             "chartType": {
-              "type": "string",
-              "enum": [
-                "ClusteredColumn",
-                "StackedColumn",
-                "PercentsStackedColumn",
-                "ClusteredColumn3D",
-                "StackedColumn3D",
-                "PercentsStackedColumn3D",
-                "Column3D",
-                "ClusteredCylinder",
-                "StackedCylinder",
-                "PercentsStackedCylinder",
-                "Cylinder3D",
-                "ClusteredCone",
-                "StackedCone",
-                "PercentsStackedCone",
-                "Cone3D",
-                "ClusteredPyramid",
-                "StackedPyramid",
-                "PercentsStackedPyramid",
-                "Pyramid3D",
-                "Line",
-                "StackedLine",
-                "PercentsStackedLine",
-                "LineWithMarkers",
-                "StackedLineWithMarkers",
-                "PercentsStackedLineWithMarkers",
-                "Line3D",
-                "Pie",
-                "Pie3D",
-                "PieOfPie",
-                "ExplodedPie",
-                "ExplodedPie3D",
-                "BarOfPie",
-                "PercentsStackedBar",
-                "ClusteredBar3D",
-                "ClusteredBar",
-                "StackedBar",
-                "StackedBar3D",
-                "PercentsStackedBar3D",
-                "ClusteredHorizontalCylinder",
-                "StackedHorizontalCylinder",
-                "PercentsStackedHorizontalCylinder",
-                "ClusteredHorizontalCone",
-                "StackedHorizontalCone",
-                "PercentsStackedHorizontalCone",
-                "ClusteredHorizontalPyramid",
-                "StackedHorizontalPyramid",
-                "PercentsStackedHorizontalPyramid",
-                "Area",
-                "StackedArea",
-                "PercentsStackedArea",
-                "Area3D",
-                "StackedArea3D",
-                "PercentsStackedArea3D",
-                "ScatterWithMarkers",
-                "ScatterWithSmoothLinesAndMarkers",
-                "ScatterWithSmoothLines",
-                "ScatterWithStraightLinesAndMarkers",
-                "ScatterWithStraightLines",
-                "HighLowClose",
-                "OpenHighLowClose",
-                "VolumeHighLowClose",
-                "VolumeOpenHighLowClose",
-                "Surface3D",
-                "WireframeSurface3D",
-                "Contour",
-                "WireframeContour",
-                "Doughnut",
-                "ExplodedDoughnut",
-                "Bubble",
-                "BubbleWith3D",
-                "Radar",
-                "RadarWithMarkers",
-                "FilledRadar",
-                "SeriesOfMixedTypes",
-                "Treemap",
-                "Sunburst",
-                "Histogram",
-                "ParetoLine",
-                "BoxAndWhisker",
-                "Waterfall",
-                "Funnel",
-                "Map"
-              ],
+              "$ref": "#/$defs/value.enum:ChartType",
               "description": "IChart.Type. Only on IChart.",
               "readOnly": true
             },
             "hasTitle": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IChart.HasTitle. Only on IChart."
             },
             "hasLegend": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IChart.HasLegend. Only on IChart."
             }
           }
@@ -1952,110 +1433,40 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IParagraph.Text."
             },
             "depth": {
-              "type": "integer",
-              "minimum": -32768,
-              "maximum": 32767,
+              "$ref": "#/$defs/value.short-integer",
               "description": "IParagraph.ParagraphFormat.Depth."
             },
             "bullet.type": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Symbol",
-                "Numbered",
-                "Picture",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:BulletType",
               "description": "IParagraph.ParagraphFormat.Bullet.Type."
             },
             "bullet.char": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 1,
+              "$ref": "#/$defs/value.character",
               "description": "IParagraph.ParagraphFormat.Bullet.Char."
             },
             "bullet.numberedStyle": {
-              "type": "string",
-              "enum": [
-                "BulletAlphaLCPeriod",
-                "BulletAlphaUCPeriod",
-                "BulletArabicParenRight",
-                "BulletArabicPeriod",
-                "BulletRomanLCParenBoth",
-                "BulletRomanLCParenRight",
-                "BulletRomanLCPeriod",
-                "BulletRomanUCPeriod",
-                "BulletAlphaLCParenBoth",
-                "BulletAlphaLCParenRight",
-                "BulletAlphaUCParenBoth",
-                "BulletAlphaUCParenRight",
-                "BulletArabicParenBoth",
-                "BulletArabicPlain",
-                "BulletRomanUCParenBoth",
-                "BulletRomanUCParenRight",
-                "BulletSimpChinPlain",
-                "BulletSimpChinPeriod",
-                "BulletCircleNumDBPlain",
-                "BulletCircleNumWDWhitePlain",
-                "BulletCircleNumWDBlackPlain",
-                "BulletTradChinPlain",
-                "BulletTradChinPeriod",
-                "BulletArabicAlphaDash",
-                "BulletArabicAbjadDash",
-                "BulletHebrewAlphaDash",
-                "BulletKanjiKoreanPlain",
-                "BulletKanjiKoreanPeriod",
-                "BulletArabicDBPlain",
-                "BulletArabicDBPeriod",
-                "BulletThaiAlphaPeriod",
-                "BulletThaiAlphaParenRight",
-                "BulletThaiAlphaParenBoth",
-                "BulletThaiNumPeriod",
-                "BulletThaiNumParenRight",
-                "BulletThaiNumParenBoth",
-                "BulletHindiAlphaPeriod",
-                "BulletHindiNumPeriod",
-                "BulletKanjiSimpChinDBPeriod",
-                "BulletHindiNumParenRight",
-                "BulletHindiAlpha1Period",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:NumberedBulletStyle",
               "description": "IParagraph.ParagraphFormat.Bullet.NumberedBulletStyle."
             },
             "marginLeft": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IParagraph.ParagraphFormat.MarginLeft."
             },
             "indent": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IParagraph.ParagraphFormat.Indent."
             },
             "effective.depth": {
-              "type": "integer",
-              "minimum": -32768,
-              "maximum": 32767,
+              "$ref": "#/$defs/value.short-integer",
               "description": "IParagraph.ParagraphFormat.GetEffective().Depth.",
               "readOnly": true
             },
             "effective.bullet.type": {
-              "type": "string",
-              "enum": [
-                "None",
-                "Symbol",
-                "Numbered",
-                "Picture",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:BulletType",
               "description": "IParagraph.ParagraphFormat.GetEffective().Bullet.Type.",
               "readOnly": true
             }
@@ -2075,82 +1486,54 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortion.Text."
             },
             "latinFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.LatinFont.FontName; set as new FontData(name)."
             },
             "eastAsianFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.EastAsianFont.FontName; set as new FontData(name)."
             },
             "complexScriptFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.ComplexScriptFont.FontName; set as new FontData(name)."
             },
             "fontHeight": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IPortionFormat.FontHeight."
             },
             "fontBold": {
-              "type": "string",
-              "enum": [
-                "False",
-                "True",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:NullableBool",
               "description": "IPortionFormat.FontBold."
             },
             "fill.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IFillFormat.FillType."
             },
             "fill.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IFillFormat.SolidFillColor.Color."
             },
             "effective.fontHeight": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IPortion.PortionFormat.GetEffective().FontHeight.",
               "readOnly": true
             },
             "effective.latinFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortion.PortionFormat.GetEffective().LatinFont.FontName.",
               "readOnly": true
             },
             "effective.fontBold": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IPortion.PortionFormat.GetEffective().FontBold.",
               "readOnly": true
             },
             "effective.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IPortion.PortionFormat.GetEffective().FillFormat.SolidFillColor; null unless the effective FillType is Solid, for which alone the engine gives it.",
               "readOnly": true
             }
@@ -2167,10 +1550,7 @@
           "x-move": false,
           "properties": {
             "height": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "IRow.Height, in points.",
               "readOnly": true
             }
@@ -2187,10 +1567,7 @@
           "x-move": false,
           "properties": {
             "width": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "IColumn.Width, in points.",
               "readOnly": true
             }
@@ -2207,122 +1584,57 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "ICell.TextFrame.Text."
             },
             "rowSpan": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ICell.RowSpan.",
               "readOnly": true
             },
             "colSpan": {
-              "type": "integer",
+              "$ref": "#/$defs/value.integer",
               "description": "ICell.ColSpan.",
               "readOnly": true
             },
             "fill.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IFillFormat.FillType."
             },
             "fill.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IFillFormat.SolidFillColor.Color."
             },
             "borderTop.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "ILineFillFormat.FillType."
             },
             "borderTop.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ILineFillFormat.SolidFillColor.Color."
             },
             "borderBottom.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "ILineFillFormat.FillType."
             },
             "borderBottom.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ILineFillFormat.SolidFillColor.Color."
             },
             "borderLeft.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "ILineFillFormat.FillType."
             },
             "borderLeft.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ILineFillFormat.SolidFillColor.Color."
             },
             "borderRight.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "ILineFillFormat.FillType."
             },
             "borderRight.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "ILineFillFormat.SolidFillColor.Color."
             }
           }
@@ -2338,25 +1650,15 @@
           "x-move": false,
           "properties": {
             "text": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IChartTitle.TextFrameForOverriding.Text, null without one; set with AddTextFrameForOverriding(text)."
             },
             "overlay": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IChartTitle.Overlay."
             },
             "textVerticalType": {
-              "type": "string",
-              "enum": [
-                "Horizontal",
-                "Vertical",
-                "Vertical270",
-                "WordArtVertical",
-                "EastAsianVertical",
-                "MongolianVertical",
-                "WordArtVerticalRightToLeft",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:TextVerticalType",
               "description": "IChartTitle.TextFormat.TextBlockFormat.TextVerticalType."
             }
           }
@@ -2372,18 +1674,11 @@
           "x-move": false,
           "properties": {
             "position": {
-              "type": "string",
-              "enum": [
-                "Bottom",
-                "Left",
-                "Right",
-                "Top",
-                "TopRight"
-              ],
+              "$ref": "#/$defs/value.enum:LegendPositionType",
               "description": "ILegend.Position."
             },
             "overlay": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "ILegend.Overlay."
             }
           }
@@ -2405,52 +1700,31 @@
           "x-move": false,
           "properties": {
             "latinFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.LatinFont.FontName; set as new FontData(name)."
             },
             "eastAsianFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.EastAsianFont.FontName; set as new FontData(name)."
             },
             "complexScriptFont": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IPortionFormat.ComplexScriptFont.FontName; set as new FontData(name)."
             },
             "fontHeight": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.length",
               "description": "IPortionFormat.FontHeight."
             },
             "fontBold": {
-              "type": "string",
-              "enum": [
-                "False",
-                "True",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:NullableBool",
               "description": "IPortionFormat.FontBold."
             },
             "fill.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IFillFormat.FillType."
             },
             "fill.color": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "$ref": "#/$defs/value.color",
               "description": "IFillFormat.SolidFillColor.Color."
             }
           }
@@ -2466,55 +1740,27 @@
           "x-move": false,
           "properties": {
             "isAutomaticMinValue": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IAxis.IsAutomaticMinValue."
             },
             "minValue": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.number",
               "description": "IAxis.MinValue."
             },
             "categoryAxisType": {
-              "type": "string",
-              "enum": [
-                "Text",
-                "Date"
-              ],
+              "$ref": "#/$defs/value.enum:CategoryAxisType",
               "description": "IAxis.CategoryAxisType."
             },
             "rotationAngle": {
-              "type": [
-                "number",
-                "null"
-              ],
+              "$ref": "#/$defs/value.single",
               "description": "IAxis.TextFormat.TextBlockFormat.RotationAngle, in degrees."
             },
             "minorGridLines.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IAxis.MinorGridLinesFormat.Line.FillFormat.FillType."
             },
             "majorGridLines.fillType": {
-              "type": "string",
-              "enum": [
-                "NoFill",
-                "Solid",
-                "Gradient",
-                "Pattern",
-                "Picture",
-                "Group",
-                "NotDefined"
-              ],
+              "$ref": "#/$defs/value.enum:FillType",
               "description": "IAxis.MajorGridLinesFormat.Line.FillFormat.FillType."
             }
           }
@@ -2530,34 +1776,17 @@
           "x-move": false,
           "properties": {
             "name": {
-              "type": "string",
+              "$ref": "#/$defs/value.text",
               "description": "IChartSeries.Name, as IStringChartValue.ToString() gives it.",
               "readOnly": true
             },
             "name.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartSeries.Name.DataSourceType, and AsCells[0] when it is Worksheet.",
               "readOnly": true
             },
             "isColorVaried": {
-              "type": "boolean",
+              "$ref": "#/$defs/value.boolean",
               "description": "IChartSeries.ParentSeriesGroup.IsColorVaried."
             }
           }
@@ -2573,152 +1802,47 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataPoint.Value.Data."
             },
             "value.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartDataPoint.Value.DataSourceType, and AsCell when it is Worksheet.",
               "readOnly": true
             },
             "xValue": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataPoint.XValue.Data."
             },
             "xValue.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartDataPoint.XValue.DataSourceType, and AsCell when it is Worksheet.",
               "readOnly": true
             },
             "yValue": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataPoint.YValue.Data."
             },
             "yValue.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartDataPoint.YValue.DataSourceType, and AsCell when it is Worksheet.",
               "readOnly": true
             },
             "bubbleSize": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataPoint.BubbleSize.Data."
             },
             "bubbleSize.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartDataPoint.BubbleSize.DataSourceType, and AsCell when it is Worksheet.",
               "readOnly": true
             },
             "sizeValue": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataPoint.SizeValue.Data."
             },
             "sizeValue.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartDataPoint.SizeValue.DataSourceType, and AsCell when it is Worksheet.",
               "readOnly": true
             }
@@ -2735,32 +1859,11 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartCategory.Value."
             },
             "value.source": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "worksheet": {
-                  "type": "integer"
-                },
-                "row": {
-                  "type": "integer"
-                },
-                "column": {
-                  "type": "integer"
-                }
-              },
+              "$ref": "#/$defs/value.chart-source",
               "description": "IChartCategory.UseCell: Worksheet with AsCell, or Literal.",
               "readOnly": true
             }
@@ -2777,11 +1880,7 @@
           "x-move": false,
           "properties": {
             "value": {
-              "type": [
-                "number",
-                "string",
-                "null"
-              ],
+              "$ref": "#/$defs/value.chart-value",
               "description": "IChartDataCell.Value."
             }
           }
@@ -2809,13 +1908,11 @@
               "additionalProperties": false,
               "properties": {
                 "name": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The new section's name."
                 },
                 "startedFromSlide": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295,
+                  "$ref": "#/$defs/value.unsigned-integer",
                   "description": "The SlideId of the slide the section starts at."
                 }
               },
@@ -2854,13 +1951,11 @@
               "additionalProperties": false,
               "properties": {
                 "index": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The new slide's position, the engine's, from 0; the slide count adds it at the end."
                 },
                 "layout": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295,
+                  "$ref": "#/$defs/value.unsigned-integer",
                   "description": "The SlideId of the layout the new slide takes."
                 }
               },
@@ -2928,226 +2023,23 @@
               "additionalProperties": false,
               "properties": {
                 "shapeType": {
-                  "type": "string",
-                  "enum": [
-                    "Custom",
-                    "Line",
-                    "LineInverse",
-                    "Triangle",
-                    "RightTriangle",
-                    "Rectangle",
-                    "Diamond",
-                    "Parallelogram",
-                    "Trapezoid",
-                    "NonIsoscelesTrapezoid",
-                    "Pentagon",
-                    "Hexagon",
-                    "Heptagon",
-                    "Octagon",
-                    "Decagon",
-                    "Dodecagon",
-                    "FourPointedStar",
-                    "FivePointedStar",
-                    "SixPointedStar",
-                    "SevenPointedStar",
-                    "EightPointedStar",
-                    "TenPointedStar",
-                    "TwelvePointedStar",
-                    "SixteenPointedStar",
-                    "TwentyFourPointedStar",
-                    "ThirtyTwoPointedStar",
-                    "RoundCornerRectangle",
-                    "OneRoundCornerRectangle",
-                    "TwoSamesideRoundCornerRectangle",
-                    "TwoDiagonalRoundCornerRectangle",
-                    "OneSnipOneRoundCornerRectangle",
-                    "OneSnipCornerRectangle",
-                    "TwoSamesideSnipCornerRectangle",
-                    "TwoDiagonalSnipCornerRectangle",
-                    "Plaque",
-                    "Ellipse",
-                    "Teardrop",
-                    "HomePlate",
-                    "Chevron",
-                    "PieWedge",
-                    "Pie",
-                    "BlockArc",
-                    "Donut",
-                    "NoSmoking",
-                    "RightArrow",
-                    "LeftArrow",
-                    "UpArrow",
-                    "DownArrow",
-                    "StripedRightArrow",
-                    "NotchedRightArrow",
-                    "BentUpArrow",
-                    "LeftRightArrow",
-                    "UpDownArrow",
-                    "LeftUpArrow",
-                    "LeftRightUpArrow",
-                    "QuadArrow",
-                    "CalloutLeftArrow",
-                    "CalloutRightArrow",
-                    "CalloutUpArrow",
-                    "CalloutDownArrow",
-                    "CalloutLeftRightArrow",
-                    "CalloutUpDownArrow",
-                    "CalloutQuadArrow",
-                    "BentArrow",
-                    "UTurnArrow",
-                    "CircularArrow",
-                    "LeftCircularArrow",
-                    "LeftRightCircularArrow",
-                    "CurvedRightArrow",
-                    "CurvedLeftArrow",
-                    "CurvedUpArrow",
-                    "CurvedDownArrow",
-                    "SwooshArrow",
-                    "Cube",
-                    "Can",
-                    "LightningBolt",
-                    "Heart",
-                    "Sun",
-                    "Moon",
-                    "SmileyFace",
-                    "IrregularSeal1",
-                    "IrregularSeal2",
-                    "FoldedCorner",
-                    "Bevel",
-                    "Frame",
-                    "HalfFrame",
-                    "Corner",
-                    "DiagonalStripe",
-                    "Chord",
-                    "CurvedArc",
-                    "LeftBracket",
-                    "RightBracket",
-                    "LeftBrace",
-                    "RightBrace",
-                    "BracketPair",
-                    "BracePair",
-                    "StraightConnector1",
-                    "BentConnector2",
-                    "BentConnector3",
-                    "BentConnector4",
-                    "BentConnector5",
-                    "CurvedConnector2",
-                    "CurvedConnector3",
-                    "CurvedConnector4",
-                    "CurvedConnector5",
-                    "Callout1",
-                    "Callout2",
-                    "Callout3",
-                    "Callout1WithAccent",
-                    "Callout2WithAccent",
-                    "Callout3WithAccent",
-                    "Callout1WithBorder",
-                    "Callout2WithBorder",
-                    "Callout3WithBorder",
-                    "Callout1WithBorderAndAccent",
-                    "Callout2WithBorderAndAccent",
-                    "Callout3WithBorderAndAccent",
-                    "CalloutWedgeRectangle",
-                    "CalloutWedgeRoundRectangle",
-                    "CalloutWedgeEllipse",
-                    "CalloutCloud",
-                    "Cloud",
-                    "Ribbon",
-                    "Ribbon2",
-                    "EllipseRibbon",
-                    "EllipseRibbon2",
-                    "LeftRightRibbon",
-                    "VerticalScroll",
-                    "HorizontalScroll",
-                    "Wave",
-                    "DoubleWave",
-                    "Plus",
-                    "ProcessFlow",
-                    "DecisionFlow",
-                    "InputOutputFlow",
-                    "PredefinedProcessFlow",
-                    "InternalStorageFlow",
-                    "DocumentFlow",
-                    "MultiDocumentFlow",
-                    "TerminatorFlow",
-                    "PreparationFlow",
-                    "ManualInputFlow",
-                    "ManualOperationFlow",
-                    "ConnectorFlow",
-                    "PunchedCardFlow",
-                    "PunchedTapeFlow",
-                    "SummingJunctionFlow",
-                    "OrFlow",
-                    "CollateFlow",
-                    "SortFlow",
-                    "ExtractFlow",
-                    "MergeFlow",
-                    "OfflineStorageFlow",
-                    "OnlineStorageFlow",
-                    "MagneticTapeFlow",
-                    "MagneticDiskFlow",
-                    "MagneticDrumFlow",
-                    "DisplayFlow",
-                    "DelayFlow",
-                    "AlternateProcessFlow",
-                    "OffPageConnectorFlow",
-                    "BlankButton",
-                    "HomeButton",
-                    "HelpButton",
-                    "InformationButton",
-                    "ForwardOrNextButton",
-                    "BackOrPreviousButton",
-                    "EndButton",
-                    "BeginningButton",
-                    "ReturnButton",
-                    "DocumentButton",
-                    "SoundButton",
-                    "MovieButton",
-                    "Gear6",
-                    "Gear9",
-                    "Funnel",
-                    "PlusMath",
-                    "MinusMath",
-                    "MultiplyMath",
-                    "DivideMath",
-                    "EqualMath",
-                    "NotEqualMath",
-                    "CornerTabs",
-                    "SquareTabs",
-                    "PlaqueTabs",
-                    "ChartX",
-                    "ChartStar",
-                    "ChartPlus",
-                    "NotDefined"
-                  ],
+                  "$ref": "#/$defs/value.enum:ShapeType",
                   "description": "The engine's ShapeType of the new shape."
                 },
                 "x": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The left edge, in points."
                 },
                 "y": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The top edge, in points."
                 },
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The width, in points."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The height, in points."
                 }
               },
@@ -3189,231 +2081,27 @@
               "additionalProperties": false,
               "properties": {
                 "image": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.image",
                   "description": "The image file the picture shows."
                 },
                 "shapeType": {
-                  "type": "string",
-                  "enum": [
-                    "Custom",
-                    "Line",
-                    "LineInverse",
-                    "Triangle",
-                    "RightTriangle",
-                    "Rectangle",
-                    "Diamond",
-                    "Parallelogram",
-                    "Trapezoid",
-                    "NonIsoscelesTrapezoid",
-                    "Pentagon",
-                    "Hexagon",
-                    "Heptagon",
-                    "Octagon",
-                    "Decagon",
-                    "Dodecagon",
-                    "FourPointedStar",
-                    "FivePointedStar",
-                    "SixPointedStar",
-                    "SevenPointedStar",
-                    "EightPointedStar",
-                    "TenPointedStar",
-                    "TwelvePointedStar",
-                    "SixteenPointedStar",
-                    "TwentyFourPointedStar",
-                    "ThirtyTwoPointedStar",
-                    "RoundCornerRectangle",
-                    "OneRoundCornerRectangle",
-                    "TwoSamesideRoundCornerRectangle",
-                    "TwoDiagonalRoundCornerRectangle",
-                    "OneSnipOneRoundCornerRectangle",
-                    "OneSnipCornerRectangle",
-                    "TwoSamesideSnipCornerRectangle",
-                    "TwoDiagonalSnipCornerRectangle",
-                    "Plaque",
-                    "Ellipse",
-                    "Teardrop",
-                    "HomePlate",
-                    "Chevron",
-                    "PieWedge",
-                    "Pie",
-                    "BlockArc",
-                    "Donut",
-                    "NoSmoking",
-                    "RightArrow",
-                    "LeftArrow",
-                    "UpArrow",
-                    "DownArrow",
-                    "StripedRightArrow",
-                    "NotchedRightArrow",
-                    "BentUpArrow",
-                    "LeftRightArrow",
-                    "UpDownArrow",
-                    "LeftUpArrow",
-                    "LeftRightUpArrow",
-                    "QuadArrow",
-                    "CalloutLeftArrow",
-                    "CalloutRightArrow",
-                    "CalloutUpArrow",
-                    "CalloutDownArrow",
-                    "CalloutLeftRightArrow",
-                    "CalloutUpDownArrow",
-                    "CalloutQuadArrow",
-                    "BentArrow",
-                    "UTurnArrow",
-                    "CircularArrow",
-                    "LeftCircularArrow",
-                    "LeftRightCircularArrow",
-                    "CurvedRightArrow",
-                    "CurvedLeftArrow",
-                    "CurvedUpArrow",
-                    "CurvedDownArrow",
-                    "SwooshArrow",
-                    "Cube",
-                    "Can",
-                    "LightningBolt",
-                    "Heart",
-                    "Sun",
-                    "Moon",
-                    "SmileyFace",
-                    "IrregularSeal1",
-                    "IrregularSeal2",
-                    "FoldedCorner",
-                    "Bevel",
-                    "Frame",
-                    "HalfFrame",
-                    "Corner",
-                    "DiagonalStripe",
-                    "Chord",
-                    "CurvedArc",
-                    "LeftBracket",
-                    "RightBracket",
-                    "LeftBrace",
-                    "RightBrace",
-                    "BracketPair",
-                    "BracePair",
-                    "StraightConnector1",
-                    "BentConnector2",
-                    "BentConnector3",
-                    "BentConnector4",
-                    "BentConnector5",
-                    "CurvedConnector2",
-                    "CurvedConnector3",
-                    "CurvedConnector4",
-                    "CurvedConnector5",
-                    "Callout1",
-                    "Callout2",
-                    "Callout3",
-                    "Callout1WithAccent",
-                    "Callout2WithAccent",
-                    "Callout3WithAccent",
-                    "Callout1WithBorder",
-                    "Callout2WithBorder",
-                    "Callout3WithBorder",
-                    "Callout1WithBorderAndAccent",
-                    "Callout2WithBorderAndAccent",
-                    "Callout3WithBorderAndAccent",
-                    "CalloutWedgeRectangle",
-                    "CalloutWedgeRoundRectangle",
-                    "CalloutWedgeEllipse",
-                    "CalloutCloud",
-                    "Cloud",
-                    "Ribbon",
-                    "Ribbon2",
-                    "EllipseRibbon",
-                    "EllipseRibbon2",
-                    "LeftRightRibbon",
-                    "VerticalScroll",
-                    "HorizontalScroll",
-                    "Wave",
-                    "DoubleWave",
-                    "Plus",
-                    "ProcessFlow",
-                    "DecisionFlow",
-                    "InputOutputFlow",
-                    "PredefinedProcessFlow",
-                    "InternalStorageFlow",
-                    "DocumentFlow",
-                    "MultiDocumentFlow",
-                    "TerminatorFlow",
-                    "PreparationFlow",
-                    "ManualInputFlow",
-                    "ManualOperationFlow",
-                    "ConnectorFlow",
-                    "PunchedCardFlow",
-                    "PunchedTapeFlow",
-                    "SummingJunctionFlow",
-                    "OrFlow",
-                    "CollateFlow",
-                    "SortFlow",
-                    "ExtractFlow",
-                    "MergeFlow",
-                    "OfflineStorageFlow",
-                    "OnlineStorageFlow",
-                    "MagneticTapeFlow",
-                    "MagneticDiskFlow",
-                    "MagneticDrumFlow",
-                    "DisplayFlow",
-                    "DelayFlow",
-                    "AlternateProcessFlow",
-                    "OffPageConnectorFlow",
-                    "BlankButton",
-                    "HomeButton",
-                    "HelpButton",
-                    "InformationButton",
-                    "ForwardOrNextButton",
-                    "BackOrPreviousButton",
-                    "EndButton",
-                    "BeginningButton",
-                    "ReturnButton",
-                    "DocumentButton",
-                    "SoundButton",
-                    "MovieButton",
-                    "Gear6",
-                    "Gear9",
-                    "Funnel",
-                    "PlusMath",
-                    "MinusMath",
-                    "MultiplyMath",
-                    "DivideMath",
-                    "EqualMath",
-                    "NotEqualMath",
-                    "CornerTabs",
-                    "SquareTabs",
-                    "PlaqueTabs",
-                    "ChartX",
-                    "ChartStar",
-                    "ChartPlus",
-                    "NotDefined"
-                  ],
+                  "$ref": "#/$defs/value.enum:ShapeType",
                   "description": "The engine's ShapeType of the frame, such as Rectangle."
                 },
                 "x": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The left edge, in points."
                 },
                 "y": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The top edge, in points."
                 },
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The width, in points."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The height, in points."
                 }
               },
@@ -3456,37 +2144,19 @@
               "additionalProperties": false,
               "properties": {
                 "x": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The left edge, in points."
                 },
                 "y": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The top edge, in points."
                 },
                 "columnWidths": {
-                  "type": "array",
-                  "items": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.list:number",
                   "description": "Each column's width, in points; their count is the table's column count."
                 },
                 "rowHeights": {
-                  "type": "array",
-                  "items": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
+                  "$ref": "#/$defs/value.list:number",
                   "description": "Each row's height, in points; their count is the table's row count."
                 }
               },
@@ -3527,123 +2197,27 @@
               "additionalProperties": false,
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "ClusteredColumn",
-                    "StackedColumn",
-                    "PercentsStackedColumn",
-                    "ClusteredColumn3D",
-                    "StackedColumn3D",
-                    "PercentsStackedColumn3D",
-                    "Column3D",
-                    "ClusteredCylinder",
-                    "StackedCylinder",
-                    "PercentsStackedCylinder",
-                    "Cylinder3D",
-                    "ClusteredCone",
-                    "StackedCone",
-                    "PercentsStackedCone",
-                    "Cone3D",
-                    "ClusteredPyramid",
-                    "StackedPyramid",
-                    "PercentsStackedPyramid",
-                    "Pyramid3D",
-                    "Line",
-                    "StackedLine",
-                    "PercentsStackedLine",
-                    "LineWithMarkers",
-                    "StackedLineWithMarkers",
-                    "PercentsStackedLineWithMarkers",
-                    "Line3D",
-                    "Pie",
-                    "Pie3D",
-                    "PieOfPie",
-                    "ExplodedPie",
-                    "ExplodedPie3D",
-                    "BarOfPie",
-                    "PercentsStackedBar",
-                    "ClusteredBar3D",
-                    "ClusteredBar",
-                    "StackedBar",
-                    "StackedBar3D",
-                    "PercentsStackedBar3D",
-                    "ClusteredHorizontalCylinder",
-                    "StackedHorizontalCylinder",
-                    "PercentsStackedHorizontalCylinder",
-                    "ClusteredHorizontalCone",
-                    "StackedHorizontalCone",
-                    "PercentsStackedHorizontalCone",
-                    "ClusteredHorizontalPyramid",
-                    "StackedHorizontalPyramid",
-                    "PercentsStackedHorizontalPyramid",
-                    "Area",
-                    "StackedArea",
-                    "PercentsStackedArea",
-                    "Area3D",
-                    "StackedArea3D",
-                    "PercentsStackedArea3D",
-                    "ScatterWithMarkers",
-                    "ScatterWithSmoothLinesAndMarkers",
-                    "ScatterWithSmoothLines",
-                    "ScatterWithStraightLinesAndMarkers",
-                    "ScatterWithStraightLines",
-                    "HighLowClose",
-                    "OpenHighLowClose",
-                    "VolumeHighLowClose",
-                    "VolumeOpenHighLowClose",
-                    "Surface3D",
-                    "WireframeSurface3D",
-                    "Contour",
-                    "WireframeContour",
-                    "Doughnut",
-                    "ExplodedDoughnut",
-                    "Bubble",
-                    "BubbleWith3D",
-                    "Radar",
-                    "RadarWithMarkers",
-                    "FilledRadar",
-                    "SeriesOfMixedTypes",
-                    "Treemap",
-                    "Sunburst",
-                    "Histogram",
-                    "ParetoLine",
-                    "BoxAndWhisker",
-                    "Waterfall",
-                    "Funnel",
-                    "Map"
-                  ],
+                  "$ref": "#/$defs/value.enum:ChartType",
                   "description": "The engine's ChartType of the new chart."
                 },
                 "x": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The left edge, in points."
                 },
                 "y": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The top edge, in points."
                 },
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The width, in points."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The height, in points."
                 },
                 "initWithSample": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "Whether the chart starts with the engine's sample data; not given, the five-parameter call is made, which starts with it."
                 }
               },
@@ -3685,7 +2259,7 @@
               "additionalProperties": false,
               "properties": {
                 "index": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The new paragraph's position, the engine's, from 0."
                 }
               },
@@ -3723,7 +2297,7 @@
               "additionalProperties": false,
               "properties": {
                 "index": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The new run's position, the engine's, from 0."
                 }
               },
@@ -3761,112 +2335,11 @@
               "additionalProperties": false,
               "properties": {
                 "cellWithSeriesName": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The workbook cell that holds the series' name."
                 },
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "ClusteredColumn",
-                    "StackedColumn",
-                    "PercentsStackedColumn",
-                    "ClusteredColumn3D",
-                    "StackedColumn3D",
-                    "PercentsStackedColumn3D",
-                    "Column3D",
-                    "ClusteredCylinder",
-                    "StackedCylinder",
-                    "PercentsStackedCylinder",
-                    "Cylinder3D",
-                    "ClusteredCone",
-                    "StackedCone",
-                    "PercentsStackedCone",
-                    "Cone3D",
-                    "ClusteredPyramid",
-                    "StackedPyramid",
-                    "PercentsStackedPyramid",
-                    "Pyramid3D",
-                    "Line",
-                    "StackedLine",
-                    "PercentsStackedLine",
-                    "LineWithMarkers",
-                    "StackedLineWithMarkers",
-                    "PercentsStackedLineWithMarkers",
-                    "Line3D",
-                    "Pie",
-                    "Pie3D",
-                    "PieOfPie",
-                    "ExplodedPie",
-                    "ExplodedPie3D",
-                    "BarOfPie",
-                    "PercentsStackedBar",
-                    "ClusteredBar3D",
-                    "ClusteredBar",
-                    "StackedBar",
-                    "StackedBar3D",
-                    "PercentsStackedBar3D",
-                    "ClusteredHorizontalCylinder",
-                    "StackedHorizontalCylinder",
-                    "PercentsStackedHorizontalCylinder",
-                    "ClusteredHorizontalCone",
-                    "StackedHorizontalCone",
-                    "PercentsStackedHorizontalCone",
-                    "ClusteredHorizontalPyramid",
-                    "StackedHorizontalPyramid",
-                    "PercentsStackedHorizontalPyramid",
-                    "Area",
-                    "StackedArea",
-                    "PercentsStackedArea",
-                    "Area3D",
-                    "StackedArea3D",
-                    "PercentsStackedArea3D",
-                    "ScatterWithMarkers",
-                    "ScatterWithSmoothLinesAndMarkers",
-                    "ScatterWithSmoothLines",
-                    "ScatterWithStraightLinesAndMarkers",
-                    "ScatterWithStraightLines",
-                    "HighLowClose",
-                    "OpenHighLowClose",
-                    "VolumeHighLowClose",
-                    "VolumeOpenHighLowClose",
-                    "Surface3D",
-                    "WireframeSurface3D",
-                    "Contour",
-                    "WireframeContour",
-                    "Doughnut",
-                    "ExplodedDoughnut",
-                    "Bubble",
-                    "BubbleWith3D",
-                    "Radar",
-                    "RadarWithMarkers",
-                    "FilledRadar",
-                    "SeriesOfMixedTypes",
-                    "Treemap",
-                    "Sunburst",
-                    "Histogram",
-                    "ParetoLine",
-                    "BoxAndWhisker",
-                    "Waterfall",
-                    "Funnel",
-                    "Map"
-                  ],
+                  "$ref": "#/$defs/value.enum:ChartType",
                   "description": "The engine's ChartType of the series."
                 }
               },
@@ -3905,131 +2378,27 @@
               "additionalProperties": false,
               "properties": {
                 "method": {
-                  "type": "string",
-                  "enum": [
-                    "AddDataPointForBarSeries",
-                    "AddDataPointForLineSeries",
-                    "AddDataPointForPieSeries",
-                    "AddDataPointForDoughnutSeries",
-                    "AddDataPointForAreaSeries",
-                    "AddDataPointForScatterSeries",
-                    "AddDataPointForBubbleSeries",
-                    "AddDataPointForRadarSeries",
-                    "AddDataPointForSurfaceSeries",
-                    "AddDataPointForStockSeries",
-                    "AddDataPointForHistogramSeries",
-                    "AddDataPointForTreemapSeries",
-                    "AddDataPointForSunburstSeries",
-                    "AddDataPointForWaterfallSeries",
-                    "AddDataPointForBoxAndWhiskerSeries",
-                    "AddDataPointForFunnelSeries",
-                    "AddDataPointForMapSeries"
-                  ],
+                  "$ref": "#/$defs/value.point-method",
                   "description": "The method: AddDataPointForScatterSeries takes xValue and yValue; AddDataPointForBubbleSeries xValue, yValue and bubbleSize; AddDataPointForTreemapSeries and AddDataPointForSunburstSeries sizeValue; every other one value."
                 },
                 "value": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The cell of the point's value."
                 },
                 "xValue": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The cell of the point's x value."
                 },
                 "yValue": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The cell of the point's y value."
                 },
                 "bubbleSize": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The cell of the point's bubble size."
                 },
                 "sizeValue": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The cell of the point's size value."
                 }
               },
@@ -4067,24 +2436,7 @@
               "additionalProperties": false,
               "properties": {
                 "chartDataCell": {
-                  "type": "object",
-                  "required": [
-                    "worksheet",
-                    "row",
-                    "column"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "worksheet": {
-                      "type": "integer"
-                    },
-                    "row": {
-                      "type": "integer"
-                    },
-                    "column": {
-                      "type": "integer"
-                    }
-                  },
+                  "$ref": "#/$defs/value.chart-cell",
                   "description": "The workbook cell that holds the category."
                 }
               },
@@ -4117,13 +2469,11 @@
               "additionalProperties": false,
               "properties": {
                 "sourceSlide": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295,
+                  "$ref": "#/$defs/value.unsigned-integer",
                   "description": "The SlideId of the slide to copy."
                 },
                 "index": {
-                  "type": "integer",
+                  "$ref": "#/$defs/value.integer",
                   "description": "The copy's position, the engine's, from 0; the slide count adds it at the end."
                 }
               },
@@ -4153,29 +2503,23 @@
               "additionalProperties": false,
               "properties": {
                 "file": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.file",
                   "description": "The presentation the slide is copied from."
                 },
                 "sourceSlide": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295,
+                  "$ref": "#/$defs/value.unsigned-integer",
                   "description": "The SlideId of the slide in that presentation."
                 },
                 "passwordEnv": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "#/$defs/value.secret-variable",
                   "description": "The environment variable that holds the password of that presentation."
                 },
                 "master": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4294967295,
+                  "$ref": "#/$defs/value.unsigned-integer",
                   "description": "The SlideId of the master of this presentation the copy takes."
                 },
                 "allowCloneMissingLayout": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "With master: whether the engine may copy a layout the master lacks."
                 }
               },
@@ -4205,49 +2549,19 @@
               "additionalProperties": false,
               "properties": {
                 "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The slide width, in points; with height."
                 },
                 "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
+                  "$ref": "#/$defs/value.length",
                   "description": "The slide height, in points; with width."
                 },
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "OnScreen",
-                    "LetterPaper",
-                    "A4Paper",
-                    "Slide35mm",
-                    "Overhead",
-                    "Banner",
-                    "Custom",
-                    "Ledger",
-                    "A3Paper",
-                    "B4IsoPaper",
-                    "B5IsoPaper",
-                    "B4JisPaper",
-                    "B5JisPaper",
-                    "HagakiCard",
-                    "OnScreen16x9",
-                    "OnScreen16x10",
-                    "Widescreen"
-                  ],
+                  "$ref": "#/$defs/value.enum:SlideSizeType",
                   "description": "The engine's SlideSizeType; instead of width and height."
                 },
                 "scaleType": {
-                  "type": "string",
-                  "enum": [
-                    "DoNotScale",
-                    "EnsureFit",
-                    "Maximize"
-                  ],
+                  "$ref": "#/$defs/value.enum:SlideSizeScaleType",
                   "description": "How the engine scales the content: DoNotScale, EnsureFit or Maximize."
                 }
               },
@@ -4276,23 +2590,23 @@
               "additionalProperties": false,
               "properties": {
                 "oldText": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text to find."
                 },
                 "newText": {
-                  "type": "string",
+                  "$ref": "#/$defs/value.text",
                   "description": "The text to put in its place."
                 },
                 "caseSensitive": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "TextSearchOptions.CaseSensitive; false when not given."
                 },
                 "wholeWordsOnly": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "TextSearchOptions.WholeWordsOnly; false when not given."
                 },
                 "includeNotes": {
-                  "type": "boolean",
+                  "$ref": "#/$defs/value.boolean",
                   "description": "TextSearchOptions.IncludeNotes; false when not given."
                 }
               },
@@ -4303,6 +2617,768 @@
               "description": "The engine call's parameters, by name."
             }
           }
+        },
+        "value.boolean": {
+          "type": "boolean",
+          "description": "true or false."
+        },
+        "value.character": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1,
+          "description": "A string of one character."
+        },
+        "value.chart-cell": {
+          "type": "object",
+          "required": [
+            "worksheet",
+            "row",
+            "column"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "worksheet": {
+              "type": "integer"
+            },
+            "row": {
+              "type": "integer"
+            },
+            "column": {
+              "type": "integer"
+            }
+          },
+          "description": "A cell of the chart's workbook: worksheet, row and column, the engine's indexes from 0."
+        },
+        "value.chart-source": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "worksheet": {
+              "type": "integer"
+            },
+            "row": {
+              "type": "integer"
+            },
+            "column": {
+              "type": "integer"
+            }
+          },
+          "description": "Where the value comes from: type is the engine's DataSourceType (Worksheet, StringLiterals, DoubleLiterals); worksheet, row and column, the engine's indexes from 0, name the cell of the chart's workbook when it is one."
+        },
+        "value.chart-value": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "description": "A number or a string, as the engine gives it; null where it gives none."
+        },
+        "value.color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "A color as #RRGGBB; null where the engine gives an empty color."
+        },
+        "value.enum:BackgroundType": {
+          "type": "string",
+          "enum": [
+            "Themed",
+            "OwnBackground",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's BackgroundType."
+        },
+        "value.enum:BulletType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Symbol",
+            "Numbered",
+            "Picture",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's BulletType."
+        },
+        "value.enum:CategoryAxisType": {
+          "type": "string",
+          "enum": [
+            "Text",
+            "Date"
+          ],
+          "description": "A member name of the engine's CategoryAxisType."
+        },
+        "value.enum:ChartType": {
+          "type": "string",
+          "enum": [
+            "ClusteredColumn",
+            "StackedColumn",
+            "PercentsStackedColumn",
+            "ClusteredColumn3D",
+            "StackedColumn3D",
+            "PercentsStackedColumn3D",
+            "Column3D",
+            "ClusteredCylinder",
+            "StackedCylinder",
+            "PercentsStackedCylinder",
+            "Cylinder3D",
+            "ClusteredCone",
+            "StackedCone",
+            "PercentsStackedCone",
+            "Cone3D",
+            "ClusteredPyramid",
+            "StackedPyramid",
+            "PercentsStackedPyramid",
+            "Pyramid3D",
+            "Line",
+            "StackedLine",
+            "PercentsStackedLine",
+            "LineWithMarkers",
+            "StackedLineWithMarkers",
+            "PercentsStackedLineWithMarkers",
+            "Line3D",
+            "Pie",
+            "Pie3D",
+            "PieOfPie",
+            "ExplodedPie",
+            "ExplodedPie3D",
+            "BarOfPie",
+            "PercentsStackedBar",
+            "ClusteredBar3D",
+            "ClusteredBar",
+            "StackedBar",
+            "StackedBar3D",
+            "PercentsStackedBar3D",
+            "ClusteredHorizontalCylinder",
+            "StackedHorizontalCylinder",
+            "PercentsStackedHorizontalCylinder",
+            "ClusteredHorizontalCone",
+            "StackedHorizontalCone",
+            "PercentsStackedHorizontalCone",
+            "ClusteredHorizontalPyramid",
+            "StackedHorizontalPyramid",
+            "PercentsStackedHorizontalPyramid",
+            "Area",
+            "StackedArea",
+            "PercentsStackedArea",
+            "Area3D",
+            "StackedArea3D",
+            "PercentsStackedArea3D",
+            "ScatterWithMarkers",
+            "ScatterWithSmoothLinesAndMarkers",
+            "ScatterWithSmoothLines",
+            "ScatterWithStraightLinesAndMarkers",
+            "ScatterWithStraightLines",
+            "HighLowClose",
+            "OpenHighLowClose",
+            "VolumeHighLowClose",
+            "VolumeOpenHighLowClose",
+            "Surface3D",
+            "WireframeSurface3D",
+            "Contour",
+            "WireframeContour",
+            "Doughnut",
+            "ExplodedDoughnut",
+            "Bubble",
+            "BubbleWith3D",
+            "Radar",
+            "RadarWithMarkers",
+            "FilledRadar",
+            "SeriesOfMixedTypes",
+            "Treemap",
+            "Sunburst",
+            "Histogram",
+            "ParetoLine",
+            "BoxAndWhisker",
+            "Waterfall",
+            "Funnel",
+            "Map"
+          ],
+          "description": "A member name of the engine's ChartType."
+        },
+        "value.enum:FillType": {
+          "type": "string",
+          "enum": [
+            "NoFill",
+            "Solid",
+            "Gradient",
+            "Pattern",
+            "Picture",
+            "Group",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's FillType."
+        },
+        "value.enum:LegendPositionType": {
+          "type": "string",
+          "enum": [
+            "Bottom",
+            "Left",
+            "Right",
+            "Top",
+            "TopRight"
+          ],
+          "description": "A member name of the engine's LegendPositionType."
+        },
+        "value.enum:NullableBool": {
+          "type": "string",
+          "enum": [
+            "False",
+            "True",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's NullableBool."
+        },
+        "value.enum:NumberedBulletStyle": {
+          "type": "string",
+          "enum": [
+            "BulletAlphaLCPeriod",
+            "BulletAlphaUCPeriod",
+            "BulletArabicParenRight",
+            "BulletArabicPeriod",
+            "BulletRomanLCParenBoth",
+            "BulletRomanLCParenRight",
+            "BulletRomanLCPeriod",
+            "BulletRomanUCPeriod",
+            "BulletAlphaLCParenBoth",
+            "BulletAlphaLCParenRight",
+            "BulletAlphaUCParenBoth",
+            "BulletAlphaUCParenRight",
+            "BulletArabicParenBoth",
+            "BulletArabicPlain",
+            "BulletRomanUCParenBoth",
+            "BulletRomanUCParenRight",
+            "BulletSimpChinPlain",
+            "BulletSimpChinPeriod",
+            "BulletCircleNumDBPlain",
+            "BulletCircleNumWDWhitePlain",
+            "BulletCircleNumWDBlackPlain",
+            "BulletTradChinPlain",
+            "BulletTradChinPeriod",
+            "BulletArabicAlphaDash",
+            "BulletArabicAbjadDash",
+            "BulletHebrewAlphaDash",
+            "BulletKanjiKoreanPlain",
+            "BulletKanjiKoreanPeriod",
+            "BulletArabicDBPlain",
+            "BulletArabicDBPeriod",
+            "BulletThaiAlphaPeriod",
+            "BulletThaiAlphaParenRight",
+            "BulletThaiAlphaParenBoth",
+            "BulletThaiNumPeriod",
+            "BulletThaiNumParenRight",
+            "BulletThaiNumParenBoth",
+            "BulletHindiAlphaPeriod",
+            "BulletHindiNumPeriod",
+            "BulletKanjiSimpChinDBPeriod",
+            "BulletHindiNumParenRight",
+            "BulletHindiAlpha1Period",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's NumberedBulletStyle."
+        },
+        "value.enum:PictureFillMode": {
+          "type": "string",
+          "enum": [
+            "Tile",
+            "Stretch"
+          ],
+          "description": "A member name of the engine's PictureFillMode."
+        },
+        "value.enum:PlaceholderType": {
+          "type": "string",
+          "enum": [
+            "Title",
+            "Body",
+            "CenteredTitle",
+            "Subtitle",
+            "DateAndTime",
+            "SlideNumber",
+            "Footer",
+            "Header",
+            "Object",
+            "Chart",
+            "Table",
+            "ClipArt",
+            "Diagram",
+            "Media",
+            "SlideImage",
+            "Picture"
+          ],
+          "description": "A member name of the engine's PlaceholderType."
+        },
+        "value.enum:ShapeType": {
+          "type": "string",
+          "enum": [
+            "Custom",
+            "Line",
+            "LineInverse",
+            "Triangle",
+            "RightTriangle",
+            "Rectangle",
+            "Diamond",
+            "Parallelogram",
+            "Trapezoid",
+            "NonIsoscelesTrapezoid",
+            "Pentagon",
+            "Hexagon",
+            "Heptagon",
+            "Octagon",
+            "Decagon",
+            "Dodecagon",
+            "FourPointedStar",
+            "FivePointedStar",
+            "SixPointedStar",
+            "SevenPointedStar",
+            "EightPointedStar",
+            "TenPointedStar",
+            "TwelvePointedStar",
+            "SixteenPointedStar",
+            "TwentyFourPointedStar",
+            "ThirtyTwoPointedStar",
+            "RoundCornerRectangle",
+            "OneRoundCornerRectangle",
+            "TwoSamesideRoundCornerRectangle",
+            "TwoDiagonalRoundCornerRectangle",
+            "OneSnipOneRoundCornerRectangle",
+            "OneSnipCornerRectangle",
+            "TwoSamesideSnipCornerRectangle",
+            "TwoDiagonalSnipCornerRectangle",
+            "Plaque",
+            "Ellipse",
+            "Teardrop",
+            "HomePlate",
+            "Chevron",
+            "PieWedge",
+            "Pie",
+            "BlockArc",
+            "Donut",
+            "NoSmoking",
+            "RightArrow",
+            "LeftArrow",
+            "UpArrow",
+            "DownArrow",
+            "StripedRightArrow",
+            "NotchedRightArrow",
+            "BentUpArrow",
+            "LeftRightArrow",
+            "UpDownArrow",
+            "LeftUpArrow",
+            "LeftRightUpArrow",
+            "QuadArrow",
+            "CalloutLeftArrow",
+            "CalloutRightArrow",
+            "CalloutUpArrow",
+            "CalloutDownArrow",
+            "CalloutLeftRightArrow",
+            "CalloutUpDownArrow",
+            "CalloutQuadArrow",
+            "BentArrow",
+            "UTurnArrow",
+            "CircularArrow",
+            "LeftCircularArrow",
+            "LeftRightCircularArrow",
+            "CurvedRightArrow",
+            "CurvedLeftArrow",
+            "CurvedUpArrow",
+            "CurvedDownArrow",
+            "SwooshArrow",
+            "Cube",
+            "Can",
+            "LightningBolt",
+            "Heart",
+            "Sun",
+            "Moon",
+            "SmileyFace",
+            "IrregularSeal1",
+            "IrregularSeal2",
+            "FoldedCorner",
+            "Bevel",
+            "Frame",
+            "HalfFrame",
+            "Corner",
+            "DiagonalStripe",
+            "Chord",
+            "CurvedArc",
+            "LeftBracket",
+            "RightBracket",
+            "LeftBrace",
+            "RightBrace",
+            "BracketPair",
+            "BracePair",
+            "StraightConnector1",
+            "BentConnector2",
+            "BentConnector3",
+            "BentConnector4",
+            "BentConnector5",
+            "CurvedConnector2",
+            "CurvedConnector3",
+            "CurvedConnector4",
+            "CurvedConnector5",
+            "Callout1",
+            "Callout2",
+            "Callout3",
+            "Callout1WithAccent",
+            "Callout2WithAccent",
+            "Callout3WithAccent",
+            "Callout1WithBorder",
+            "Callout2WithBorder",
+            "Callout3WithBorder",
+            "Callout1WithBorderAndAccent",
+            "Callout2WithBorderAndAccent",
+            "Callout3WithBorderAndAccent",
+            "CalloutWedgeRectangle",
+            "CalloutWedgeRoundRectangle",
+            "CalloutWedgeEllipse",
+            "CalloutCloud",
+            "Cloud",
+            "Ribbon",
+            "Ribbon2",
+            "EllipseRibbon",
+            "EllipseRibbon2",
+            "LeftRightRibbon",
+            "VerticalScroll",
+            "HorizontalScroll",
+            "Wave",
+            "DoubleWave",
+            "Plus",
+            "ProcessFlow",
+            "DecisionFlow",
+            "InputOutputFlow",
+            "PredefinedProcessFlow",
+            "InternalStorageFlow",
+            "DocumentFlow",
+            "MultiDocumentFlow",
+            "TerminatorFlow",
+            "PreparationFlow",
+            "ManualInputFlow",
+            "ManualOperationFlow",
+            "ConnectorFlow",
+            "PunchedCardFlow",
+            "PunchedTapeFlow",
+            "SummingJunctionFlow",
+            "OrFlow",
+            "CollateFlow",
+            "SortFlow",
+            "ExtractFlow",
+            "MergeFlow",
+            "OfflineStorageFlow",
+            "OnlineStorageFlow",
+            "MagneticTapeFlow",
+            "MagneticDiskFlow",
+            "MagneticDrumFlow",
+            "DisplayFlow",
+            "DelayFlow",
+            "AlternateProcessFlow",
+            "OffPageConnectorFlow",
+            "BlankButton",
+            "HomeButton",
+            "HelpButton",
+            "InformationButton",
+            "ForwardOrNextButton",
+            "BackOrPreviousButton",
+            "EndButton",
+            "BeginningButton",
+            "ReturnButton",
+            "DocumentButton",
+            "SoundButton",
+            "MovieButton",
+            "Gear6",
+            "Gear9",
+            "Funnel",
+            "PlusMath",
+            "MinusMath",
+            "MultiplyMath",
+            "DivideMath",
+            "EqualMath",
+            "NotEqualMath",
+            "CornerTabs",
+            "SquareTabs",
+            "PlaqueTabs",
+            "ChartX",
+            "ChartStar",
+            "ChartPlus",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's ShapeType."
+        },
+        "value.enum:SlideLayoutType": {
+          "type": "string",
+          "enum": [
+            "Title",
+            "Text",
+            "TwoColumnText",
+            "Table",
+            "TextAndChart",
+            "ChartAndText",
+            "Diagram",
+            "Chart",
+            "TextAndClipArt",
+            "ClipArtAndText",
+            "TitleOnly",
+            "Blank",
+            "TextAndObject",
+            "ObjectAndText",
+            "Object",
+            "TitleAndObject",
+            "TextAndMedia",
+            "MediaAndText",
+            "ObjectOverText",
+            "TextOverObject",
+            "TextAndTwoObjects",
+            "TwoObjectsAndText",
+            "TwoObjectsOverText",
+            "FourObjects",
+            "VerticalText",
+            "ClipArtAndVerticalText",
+            "VerticalTitleAndText",
+            "VerticalTitleAndTextOverChart",
+            "TwoObjects",
+            "ObjectAndTwoObject",
+            "TwoObjectsAndObject",
+            "SectionHeader",
+            "TwoTextAndTwoObjects",
+            "TitleObjectAndCaption",
+            "PictureAndCaption",
+            "Custom"
+          ],
+          "description": "A member name of the engine's SlideLayoutType."
+        },
+        "value.enum:SlideSizeScaleType": {
+          "type": "string",
+          "enum": [
+            "DoNotScale",
+            "EnsureFit",
+            "Maximize"
+          ],
+          "description": "A member name of the engine's SlideSizeScaleType."
+        },
+        "value.enum:SlideSizeType": {
+          "type": "string",
+          "enum": [
+            "OnScreen",
+            "LetterPaper",
+            "A4Paper",
+            "Slide35mm",
+            "Overhead",
+            "Banner",
+            "Custom",
+            "Ledger",
+            "A3Paper",
+            "B4IsoPaper",
+            "B5IsoPaper",
+            "B4JisPaper",
+            "B5JisPaper",
+            "HagakiCard",
+            "OnScreen16x9",
+            "OnScreen16x10",
+            "Widescreen"
+          ],
+          "description": "A member name of the engine's SlideSizeType."
+        },
+        "value.enum:TextVerticalType": {
+          "type": "string",
+          "enum": [
+            "Horizontal",
+            "Vertical",
+            "Vertical270",
+            "WordArtVertical",
+            "EastAsianVertical",
+            "MongolianVertical",
+            "WordArtVerticalRightToLeft",
+            "NotDefined"
+          ],
+          "description": "A member name of the engine's TextVerticalType."
+        },
+        "value.enum:TransitionType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Blinds",
+            "Checker",
+            "Circle",
+            "Comb",
+            "Cover",
+            "Cut",
+            "Diamond",
+            "Dissolve",
+            "Fade",
+            "Newsflash",
+            "Plus",
+            "Pull",
+            "Push",
+            "Random",
+            "RandomBar",
+            "Split",
+            "Strips",
+            "Wedge",
+            "Wheel",
+            "Wipe",
+            "Zoom",
+            "Vortex",
+            "Switch",
+            "Flip",
+            "Ripple",
+            "Honeycomb",
+            "Cube",
+            "Box",
+            "Rotate",
+            "Orbit",
+            "Doors",
+            "Window",
+            "Ferris",
+            "Gallery",
+            "Conveyor",
+            "Pan",
+            "Glitter",
+            "Warp",
+            "Flythrough",
+            "Flash",
+            "Shred",
+            "Reveal",
+            "WheelReverse",
+            "FallOver",
+            "Drape",
+            "Curtains",
+            "Wind",
+            "Prestige",
+            "Fracture",
+            "Crush",
+            "PeelOff",
+            "PageCurlDouble",
+            "PageCurlSingle",
+            "Airplane",
+            "Origami",
+            "Morph"
+          ],
+          "description": "A member name of the engine's TransitionType."
+        },
+        "value.file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local file to read, relative to the directory the command runs in."
+        },
+        "value.guid": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A GUID such as 9f1c2c1e-0d6b-4a52-9d0c-8f0a3b1f7e11."
+        },
+        "value.image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in."
+        },
+        "value.integer": {
+          "type": "integer",
+          "description": "A whole number."
+        },
+        "value.length": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A length in points; null where the engine gives NaN."
+        },
+        "value.list:number": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value.number"
+          },
+          "description": "A list; each item: A number; null where the engine gives NaN."
+        },
+        "value.number": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.optional:enum:PlaceholderType": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.enum:PlaceholderType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A member name of the engine's PlaceholderType. null where the engine gives none."
+        },
+        "value.optional:unsigned-integer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value.unsigned-integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A whole number from 0. null where the engine gives none."
+        },
+        "value.picture": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "description": "Read: the picture's position among the presentation's images (image/<index>), from 0, or null. Set: the path of an image file, which the presentation adds to its images."
+        },
+        "value.point-method": {
+          "type": "string",
+          "enum": [
+            "AddDataPointForBarSeries",
+            "AddDataPointForLineSeries",
+            "AddDataPointForPieSeries",
+            "AddDataPointForDoughnutSeries",
+            "AddDataPointForAreaSeries",
+            "AddDataPointForScatterSeries",
+            "AddDataPointForBubbleSeries",
+            "AddDataPointForRadarSeries",
+            "AddDataPointForSurfaceSeries",
+            "AddDataPointForStockSeries",
+            "AddDataPointForHistogramSeries",
+            "AddDataPointForTreemapSeries",
+            "AddDataPointForSunburstSeries",
+            "AddDataPointForWaterfallSeries",
+            "AddDataPointForBoxAndWhiskerSeries",
+            "AddDataPointForFunnelSeries",
+            "AddDataPointForMapSeries"
+          ],
+          "description": "The IChartDataPointCollection method the add calls; each series type takes exactly one."
+        },
+        "value.secret-variable": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of an environment variable that holds the secret."
+        },
+        "value.short-integer": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "A whole number from -32768 to 32767."
+        },
+        "value.single": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "A number; null where the engine gives NaN."
+        },
+        "value.text": {
+          "type": "string",
+          "description": "A string, as the engine gives it."
+        },
+        "value.unsigned-integer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "A whole number from 0."
         }
       }
     },

@@ -31,8 +31,8 @@ public abstract class ValueKind
     /// <summary>What the edit reads for a value of the kind before it opens the document: nothing, a file's path, an image's bytes or a secret.</summary>
     public TableInput Input { get; }
 
-    /// <summary>A new JSON Schema fragment for a value of the kind.</summary>
-    internal abstract JsonObject Schema();
+    /// <summary>A new JSON Schema fragment for a value of the kind; <paramref name="refer"/> gives the schema of another kind it holds, such as a list's items.</summary>
+    internal abstract JsonObject Schema(Func<ValueKind, JsonObject> refer);
 
     internal abstract JsonNode? EncodeObject(object? value);
 
@@ -42,11 +42,11 @@ public abstract class ValueKind
 /// <summary>A value kind whose engine values are <typeparamref name="T"/>.</summary>
 public sealed class ValueKind<T> : ValueKind
 {
-    private readonly Func<JsonObject> _schema;
+    private readonly Func<Func<ValueKind, JsonObject>, JsonObject> _schema;
     private readonly Func<T, JsonNode?> _encode;
     private readonly Func<JsonElement, T> _decode;
 
-    internal ValueKind(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None)
+    internal ValueKind(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None)
         : base(name, description, input)
     {
         _schema = schema ?? throw new ArgumentNullException(nameof(schema));
@@ -61,7 +61,7 @@ public sealed class ValueKind<T> : ValueKind
     /// <exception cref="TableValueException">The value is not of this kind.</exception>
     public T Decode(JsonElement value) => _decode(value);
 
-    internal override JsonObject Schema() => _schema();
+    internal override JsonObject Schema(Func<ValueKind, JsonObject> refer) => _schema(refer);
 
     internal override JsonNode? EncodeObject(object? value) => _encode((T)value!);
 
@@ -96,49 +96,49 @@ public static class ValueKinds
     /// <summary>Text, written as the engine gives it: never trimmed, line breaks kept.</summary>
     public static ValueKind<string?> Text { get; } = new(
         "text", "A string, as the engine gives it.",
-        static () => new JsonObject { ["type"] = "string" },
+        static _ => new JsonObject { ["type"] = "string" },
         static value => value is null ? null : JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.String ? value.GetString()! : throw Expected("a string", value));
 
     /// <summary>A whole number in the range of a 32-bit integer.</summary>
     public static ValueKind<int> Integer { get; } = new(
         "integer", "A whole number.",
-        static () => new JsonObject { ["type"] = "integer" },
+        static _ => new JsonObject { ["type"] = "integer" },
         static value => JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : throw Expected("a whole number", value));
 
     /// <summary>A whole number in the range of a 16-bit integer, such as a paragraph's depth.</summary>
     public static ValueKind<short> ShortInteger { get; } = new(
         "short-integer", "A whole number from -32768 to 32767.",
-        static () => new JsonObject { ["type"] = "integer", ["minimum"] = short.MinValue, ["maximum"] = short.MaxValue },
+        static _ => new JsonObject { ["type"] = "integer", ["minimum"] = short.MinValue, ["maximum"] = short.MaxValue },
         static value => JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetInt16(out short number) ? number : throw Expected("a whole number from -32768 to 32767", value));
 
     /// <summary>One character, such as a bullet's.</summary>
     public static ValueKind<char> Character { get; } = new(
         "character", "A string of one character.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1, ["maxLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1, ["maxLength"] = 1 },
         static value => JsonValue.Create(value.ToString()),
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: 1 } text ? text[0] : throw Expected("one character", value));
 
     /// <summary>An unsigned whole number, such as an engine id.</summary>
     public static ValueKind<uint> UnsignedInteger { get; } = new(
         "unsigned-integer", "A whole number from 0.",
-        static () => new JsonObject { ["type"] = "integer", ["minimum"] = 0, ["maximum"] = uint.MaxValue },
+        static _ => new JsonObject { ["type"] = "integer", ["minimum"] = 0, ["maximum"] = uint.MaxValue },
         static value => JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetUInt32(out uint number) ? number : throw Expected("a whole number from 0", value));
 
     /// <summary>A number; an engine value that is not a number (NaN) is written as null.</summary>
     public static ValueKind<double> Number { get; } = new(
         "number", "A number; null where the engine gives NaN.",
-        static () => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
         static value => double.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number ? Double(value) : throw Expected("a number", value));
 
     /// <summary>A length in points; an engine value that is not a number (NaN) is written as null.</summary>
     public static ValueKind<float> Length { get; } = new(
         "length", "A length in points; null where the engine gives NaN.",
-        static () => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
         static value => float.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float number) && float.IsFinite(number)
             ? number
@@ -147,7 +147,7 @@ public static class ValueKinds
     /// <summary>A number of the engine's single-precision type, such as a duration in seconds.</summary>
     public static ValueKind<float> Single { get; } = new(
         "single", "A number; null where the engine gives NaN.",
-        static () => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
         static value => float.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float number) && float.IsFinite(number)
             ? number
@@ -156,7 +156,7 @@ public static class ValueKinds
     /// <summary>true or false.</summary>
     public static ValueKind<bool> Boolean { get; } = new(
         "boolean", "true or false.",
-        static () => new JsonObject { ["type"] = "boolean" },
+        static _ => new JsonObject { ["type"] = "boolean" },
         static value => JsonValue.Create(value),
         static value => value.ValueKind switch
         {
@@ -168,7 +168,7 @@ public static class ValueKinds
     /// <summary>A color as <c>#RRGGBB</c>, upper case; an empty engine color is written as null.</summary>
     public static ValueKind<Color> Color { get; } = new(
         "color", "A color as #RRGGBB; null where the engine gives an empty color.",
-        static () => new JsonObject { ["type"] = new JsonArray("string", "null"), ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
+        static _ => new JsonObject { ["type"] = new JsonArray("string", "null"), ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
         static value => value.IsEmpty ? null : JsonValue.Create($"#{value.R:X2}{value.G:X2}{value.B:X2}"),
         static value => value.ValueKind == JsonValueKind.String
             && value.GetString() is { Length: 7 } text && text[0] == '#'
@@ -179,7 +179,7 @@ public static class ValueKinds
     /// <summary>A GUID written in the <c>D</c> form.</summary>
     public static ValueKind<Guid> Guid { get; } = new(
         "guid", "A GUID such as 9f1c2c1e-0d6b-4a52-9d0c-8f0a3b1f7e11.",
-        static () => new JsonObject { ["type"] = "string", ["format"] = "uuid" },
+        static _ => new JsonObject { ["type"] = "string", ["format"] = "uuid" },
         static value => JsonValue.Create(value.ToString("D")),
         static value => value.ValueKind == JsonValueKind.String && System.Guid.TryParseExact(value.GetString(), "D", out Guid parsed)
             ? parsed
@@ -191,7 +191,7 @@ public static class ValueKinds
     /// </summary>
     public static ValueKind<string> File { get; } = new(
         "file", "The path of a local file to read, relative to the directory the command runs in.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("a file path", value),
         TableInput.File);
@@ -203,7 +203,7 @@ public static class ValueKinds
     /// </summary>
     public static ValueKind<object> FileBytes { get; } = new(
         "file-bytes", "The path of a local file whose content the operation takes, relative to the directory the command runs in.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => value is string path ? JsonValue.Create(path) : null,
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("a file path", value),
         TableInput.FileBytes);
@@ -214,7 +214,7 @@ public static class ValueKinds
     /// </summary>
     public static ValueKind<object> Image { get; } = new(
         "image", "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => value is string path ? JsonValue.Create(path) : null,
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("an image file path", value),
         TableInput.Image);
@@ -222,7 +222,7 @@ public static class ValueKinds
     /// <summary>The name of an environment variable whose value is a secret, such as a password; the edit reads it, and never writes it.</summary>
     public static ValueKind<object> SecretVariable { get; } = new(
         "secret-variable", "The name of an environment variable that holds the secret.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static _ => null,
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { } name && IsVariableName(name) ? name : throw Expected("an environment variable name", value),
         TableInput.Secret);
@@ -238,7 +238,7 @@ public static class ValueKinds
         string description = TableAddress.Describe(part);
         return new(
             name, $"{char.ToUpperInvariant(description[0])}{description[1..]}.",
-            static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+            static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
             static value => JsonValue.Create(value),
             value => value.ValueKind == JsonValueKind.String && value.GetString() is { } text && TableAddress.Matches(part, text)
                 ? text
@@ -248,7 +248,7 @@ public static class ValueKinds
     /// <summary>The address of an object, as read gives it in <c>at</c>; an address argument's value.</summary>
     internal static ValueKind<string> AddressText { get; } = new(
         "address", "An object's address, as read gives it in at.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => JsonValue.Create(value),
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text ? text : throw Expected("an address", value));
 
@@ -260,7 +260,7 @@ public static class ValueKinds
         return new(
             $"enum:{typeof(TEnum).Name}",
             $"A member name of the engine's {typeof(TEnum).Name}.",
-            () => new JsonObject { ["type"] = "string", ["enum"] = new JsonArray([.. names.Select(static name => (JsonNode)name)]) },
+            _ => new JsonObject { ["type"] = "string", ["enum"] = new JsonArray([.. names.Select(static name => (JsonNode)name)]) },
             static value => JsonValue.Create(System.Enum.GetName(value) ?? Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)),
             value => value.ValueKind == JsonValueKind.String && System.Enum.TryParse(value.GetString(), ignoreCase: false, out TEnum parsed)
                 && names.Contains(value.GetString(), StringComparer.Ordinal)
@@ -276,7 +276,7 @@ public static class ValueKinds
         return new(
             $"optional:{kind.Name}",
             $"{kind.Description} null where the engine gives none.",
-            () => new JsonObject { ["anyOf"] = new JsonArray(kind.Schema(), new JsonObject { ["type"] = "null" }) },
+            refer => new JsonObject { ["anyOf"] = new JsonArray(refer(kind), new JsonObject { ["type"] = "null" }) },
             value => value is { } present ? kind.Encode(present) : null,
             value => value.ValueKind == JsonValueKind.Null ? null : kind.Decode(value));
     }
@@ -288,7 +288,7 @@ public static class ValueKinds
         return new(
             $"list:{item.Name}",
             $"A list; each item: {item.Description}",
-            () => new JsonObject { ["type"] = "array", ["items"] = item.Schema() },
+            refer => new JsonObject { ["type"] = "array", ["items"] = refer(item) },
             values => new JsonArray([.. values.Select(item.Encode)]),
             value => value.ValueKind == JsonValueKind.Array
                 ? [.. value.EnumerateArray().Select(item.Decode)]
@@ -296,8 +296,11 @@ public static class ValueKinds
     }
 
     /// <summary>A product's own kind, such as a reference to a cell of a chart's workbook.</summary>
-    public static ValueKind<T> Create<T>(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None) =>
-        new(name, description, schema, encode, decode, input);
+    public static ValueKind<T> Create<T>(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        return new(name, description, _ => schema(), encode, decode, input);
+    }
 
     /// <summary>
     /// Whether <paramref name="name"/> names an environment variable the CLI reads: it is not empty
