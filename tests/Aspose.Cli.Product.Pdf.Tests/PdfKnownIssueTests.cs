@@ -346,6 +346,45 @@ public sealed class PdfKnownIssueTests
         KnownIssue.Reproduces("PDF-PAGE-COPY-FIELDS", fields.SequenceEqual(["ssn@0", "ssn1@2"]), string.Join(", ", fields));
     }
 
+    /// <summary>
+    /// The enumerator of an outline whose one item names itself as its next gives items without
+    /// end. The test takes at most a hundred of them, and waits at most a minute for them, so it
+    /// ends either way.
+    /// </summary>
+    [LicensedFact]
+    public void Outlines_EnumerateAnItemThatIsItsOwnNextWithoutEnd()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("self-next.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+            "<< /Type /Outlines /First 5 0 R /Last 5 0 R /Count 1 >>",
+            "<< /Title (One) /Parent 4 0 R /Next 5 0 R >>",
+        ]);
+        const int Cap = 100;
+        using var document = new Document(input);
+        Task<int> enumerated = Task.Run(() =>
+        {
+            int given = 0;
+            using IEnumerator<OutlineItemCollection> items = ((IEnumerable<OutlineItemCollection>)document.Outlines).GetEnumerator();
+            while (given < Cap && items.MoveNext())
+            {
+                given++;
+            }
+
+            return given;
+        });
+        bool ended = enumerated.Wait(TimeSpan.FromMinutes(1));
+
+        KnownIssue.Reproduces(
+            "PDF-OUTLINE-NEXT-CYCLE",
+            ended && enumerated.Result == Cap,
+            ended ? $"the enumerator of a one-item outline gave {enumerated.Result} item(s), stopped at {Cap}" : "MoveNext did not return within a minute");
+    }
+
     [LicensedFact]
     public void Destinations_ReadAnOmittedCoordinateAsZero()
     {

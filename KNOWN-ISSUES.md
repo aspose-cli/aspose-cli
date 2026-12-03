@@ -411,6 +411,21 @@ Destination getters read an omitted (null) coordinate as 0, and no public API wr
 (`XYZExplicitDestination` with `NaN` writes an invalid `NaN` token), so a destination that named a
 moved page cannot always be rebuilt exactly; the SDK has no page move.
 
+### PDF-OUTLINE-NEXT-CYCLE
+
+For an outline item whose `/Next` names the item itself, the enumerator of `Document.Outlines`
+gives the item again and again, a new object each time, without end; `Document.Outlines.Count`
+and `PdfFileEditor.Concatenate` of the document do not return.
+
+  ```csharp
+  // 4 0 obj << /Type /Outlines /First 5 0 R /Last 5 0 R /Count 1 >>
+  // 5 0 obj << /Title (One) /Parent 4 0 R /Next 5 0 R >>
+  foreach (OutlineItemCollection item in document.Outlines) { }   // never ends
+  ```
+
+The CLI counts, lists and searches bookmarks through that enumerator and has no time limit, so
+`pdf read`, `pdf search` and `pdf edit` of such a file do not end, nor does `pdf merge` of it.
+
 ### PDF-LINK-STALE-PAGE
 
 A link annotation keeps the destination it read first, page number included, so after a page
