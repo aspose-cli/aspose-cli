@@ -401,7 +401,7 @@ internal static partial class PdfTable
     /// The page labels the engine gives, by the page index each starts at; an index whose label it
     /// gives as null, as for a damaged entry of the number tree, has no label.
     /// </summary>
-    private static IEnumerable<PdfPageLabel> PageLabels(PageLabelCollection labels) =>
+    internal static IEnumerable<PdfPageLabel> PageLabels(PageLabelCollection labels) =>
         labels.GetPages().Where(index => labels.GetLabel(index) is not null).Select(index => new PdfPageLabel(labels, index));
 
     /// <summary>
