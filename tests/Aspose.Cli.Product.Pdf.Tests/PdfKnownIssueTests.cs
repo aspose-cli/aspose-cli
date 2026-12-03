@@ -134,6 +134,46 @@ public sealed class PdfKnownIssueTests
     }
 
     /// <summary>
+    /// The HTML importer reads an image the page names by a relative address itself and embeds it,
+    /// while the loader it asks for the image supplies no bytes; it resolves the address against
+    /// the load options' base path, not the page's base element.
+    /// </summary>
+    [LicensedFact]
+    public void HtmlImport_ReadsARelativeImageItselfPastTheLoaderAndThePagesBase()
+    {
+        using var fixture = new PdfEngineFixture();
+        using (var bitmap = new SkiaSharp.SKBitmap(20, 20))
+        {
+            bitmap.Erase(new SkiaSharp.SKColor(0, 200, 0));
+            using SkiaSharp.SKData png = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(fixture.File("brand.png"), png.ToArray());
+        }
+        File.WriteAllText(fixture.File("page.html"), "<html><head><base href=\"https://example.invalid/dir/\"></head><body><p>Text</p><img src=\"brand.png\"></body></html>");
+        var asked = new ConcurrentBag<string>();
+        int placements;
+        using (var page = File.OpenRead(fixture.File("page.html")))
+        using (var document = new Document(page, new HtmlLoadOptions(fixture.Temp.Path + Path.DirectorySeparatorChar)
+        {
+            CustomLoaderOfExternalResources = address =>
+            {
+                asked.Add(address);
+                return new LoadOptions.ResourceLoadingResult([]) { LoadingCancelled = false };
+            },
+        }))
+        {
+            var absorber = new ImagePlacementAbsorber();
+            absorber.Visit(document.Pages[1]);
+            placements = absorber.ImagePlacements.Count;
+        }
+
+        string requests = string.Join(" | ", asked);
+        KnownIssue.Reproduces(
+            "PDF-HTML-FILE-REQUEST",
+            placements == 1 && asked.Count == 1 && requests.StartsWith("file:", StringComparison.Ordinal) && requests.EndsWith("/brand.png", StringComparison.Ordinal),
+            $"{placements} image(s) embedded; the loader, which supplied none, was asked for [{requests}]");
+    }
+
+    /// <summary>
     /// Given the page's folder as a path, the HTML importer asks for a resource the page references
     /// by a file URI that holds the folder's '%' and '#' as they are: in a folder named in%41 it
     /// names the folder inA, and in one named a#b the folder above.
