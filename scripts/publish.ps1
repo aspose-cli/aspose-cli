@@ -67,7 +67,10 @@ $restoreArguments = @(
     '--locked-mode'
     '--nologo'
 )
-& dotnet @restoreArguments
+# dotnet takes its SDK from the global.json above the current directory, so it runs in the
+# repository root wherever this script is run from.
+Push-Location -LiteralPath $repoRoot
+try { & dotnet @restoreArguments } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) {
     throw "Locked restore failed with exit code $LASTEXITCODE. Run scripts/sync.ps1 after dependency changes."
 }
@@ -112,7 +115,8 @@ if ($customerPublish) {
         '-p:DebugSymbols=false'
     )
 }
-& dotnet @publishArguments
+Push-Location -LiteralPath $repoRoot
+try { & dotnet @publishArguments } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) {
     throw "Publish failed with exit code $LASTEXITCODE."
 }
