@@ -87,13 +87,10 @@ internal static partial class ContractRules
                 .Where(diagnostic => diagnostic.Owner == owner && !diagnostic.IsError && diagnostic.Code.EndsWith("_NO_MATCH", StringComparison.Ordinal))
                 .Select(static diagnostic => $"{diagnostic.Code}: an operation without effect warns OP_NO_EFFECT, never *_NO_MATCH"));
         }
-        // The rule lists no details, yet OP_NO_EFFECT states its id, op and reason in details: the
-        // warning may publish details, optional like the error's.
         yield return Check("C-R27", "warning envelope shape", () => EnvelopeShapeProblems(
             catalog, "v3/common/warning", definition: null, "the warning",
             required: ["code", "message"],
-            properties: ["code", "message", "location", "affectsCompleteness"],
-            optional: ["details"]));
+            properties: ["code", "message", "location", "affectsCompleteness"]));
     }
 
     private static IEnumerable<InvariantCase> R28(CliCatalog catalog)
@@ -187,17 +184,15 @@ internal static partial class ContractRules
 
     /// <summary>
     /// The differences between an envelope schema's object, the schema itself or one of its
-    /// definitions, and the rule's shape: exactly its required members and its members, and no other;
-    /// an <paramref name="optional"/> member may be published or not, but never required.
+    /// definitions, and the rule's shape: exactly its required members and its members, and no other.
     /// </summary>
     private static IEnumerable<string> EnvelopeShapeProblems(
-        CliCatalog catalog, string schemaId, string? definition, string what, string[] required, string[] properties, string[]? optional = null)
+        CliCatalog catalog, string schemaId, string? definition, string what, string[] required, string[] properties)
     {
-        optional ??= [];
         JsonNode schema = JsonNode.Parse(catalog.SchemaText(schemaId))!;
         JsonNode node = definition is null ? schema : schema["$defs"]?[definition] ?? new JsonObject();
         string[] declaredRequired = [.. (node["required"] as JsonArray ?? []).Select(static item => item!.GetValue<string>()).Order(StringComparer.Ordinal)];
-        string[] declaredProperties = [.. (node["properties"] as JsonObject ?? []).Select(static property => property.Key).Where(key => !optional.Contains(key)).Order(StringComparer.Ordinal)];
+        string[] declaredProperties = [.. (node["properties"] as JsonObject ?? []).Select(static property => property.Key).Order(StringComparer.Ordinal)];
         string[] expectedRequired = [.. required.Order(StringComparer.Ordinal)];
         string[] expectedProperties = [.. properties.Order(StringComparer.Ordinal)];
         if (!declaredRequired.SequenceEqual(expectedRequired))

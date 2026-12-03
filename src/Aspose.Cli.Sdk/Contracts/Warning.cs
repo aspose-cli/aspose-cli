@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Aspose.Cli.Sdk.Contracts;
@@ -35,9 +34,6 @@ public sealed record Warning
     /// </summary>
     [MinLength(1)]
     public string? Location { get; init; }
-
-    /// <summary>Structured context, with the keys an error's details use.</summary>
-    public JsonObject? Details { get; init; }
 
     /// <summary>
     /// Whether this condition leaves the output or its visual evidence incomplete, or different
