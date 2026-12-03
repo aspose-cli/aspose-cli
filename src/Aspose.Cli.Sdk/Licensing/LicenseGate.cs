@@ -35,18 +35,12 @@ public sealed class LicenseGate : ILicenseGate
         }
 
         string source = Resolution.SourceLabel!;
+        byte[] content = ReadContent(source);
         try
         {
-            byte[] content = ReadContent(source);
             using var stream = new MemoryStream(content, writable: false);
             _applyLicense(stream);
-            using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            string path = FilePaths.LockKey(Resolution.Path ?? string.Empty);
-            hash.AppendData(Encoding.UTF8.GetBytes(source + "\0" + path + "\0"));
-            hash.AppendData(content);
-            return (LicenseState.Licensed, Convert.ToHexStringLower(hash.GetHashAndReset()));
         }
-        catch (CliException) { throw; }
         catch (Exception exception)
         {
             throw CliErrors.LicenseInvalid(
@@ -54,6 +48,11 @@ public sealed class LicenseGate : ILicenseGate
                 $"it is not an Aspose license the SDK can verify, so it is damaged, edited or not a license ({exception.Message})",
                 exception);
         }
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        string path = FilePaths.LockKey(Resolution.Path ?? string.Empty);
+        hash.AppendData(Encoding.UTF8.GetBytes(source + "\0" + path + "\0"));
+        hash.AppendData(content);
+        return (LicenseState.Licensed, Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     private byte[] ReadContent(string source)
@@ -79,17 +78,24 @@ public sealed class LicenseGate : ILicenseGate
             return bytes;
         }
 
-        using FileStream input = File.OpenRead(Resolution.ContentPath ?? Resolution.Path!);
-        if (input.Length > LicenseInstaller.MaximumBytes)
+        try
         {
-            throw CliErrors.LicenseInvalid(source, "the license exceeds the one MiB limit");
+            using FileStream input = File.OpenRead(Resolution.ContentPath ?? Resolution.Path!);
+            if (input.Length > LicenseInstaller.MaximumBytes)
+            {
+                throw CliErrors.LicenseInvalid(source, "the license exceeds the one MiB limit");
+            }
+            byte[] content = new byte[checked((int)input.Length)];
+            input.ReadExactly(content);
+            if (input.ReadByte() != -1)
+            {
+                throw CliErrors.LicenseInvalid(source, "the license changed while it was being read");
+            }
+            return content;
         }
-        byte[] content = new byte[checked((int)input.Length)];
-        input.ReadExactly(content);
-        if (input.ReadByte() != -1)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CliErrors.LicenseInvalid(source, "the license changed while it was being read");
+            throw CliErrors.LicenseInvalid(source, $"the license file could not be read ({exception.Message})", exception);
         }
-        return content;
     }
 }
