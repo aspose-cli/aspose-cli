@@ -117,9 +117,10 @@ internal static partial class ContractRules
     /// <summary>
     /// One failing invocation of each kind a caller meets, per product with a fixture and for the
     /// platform: a missing or corrupt input, an unknown option or command, a missing argument, an
-    /// invalid option value, an unknown op or field and several invalid operations, a missing target,
-    /// an output or created file extension no format has, an input or raster over its
-    /// budget, an evaluation export of a later worksheet and an output in another product's format.
+    /// invalid option value, an unknown op or field, several invalid operations and an operation of
+    /// no shape, a missing target, an output or created file extension no format has, an input or
+    /// raster over its budget, an evaluation export of a later worksheet and an output in another
+    /// product's format.
     /// </summary>
     private static IEnumerable<DetailsSample> DetailsSamples(CliCatalog catalog)
     {
@@ -153,6 +154,7 @@ internal static partial class ContractRules
                 Invocation several = Invocation.For(edit, "--ops").Add("--ops", "several.ops.json");
                 several.Files["several.ops.json"] = new ScenarioFile { Text = """{"ops":[{"delete":"no-such-segment/1"},{"delete":"no-such-segment/2"}]}""" };
                 yield return new DetailsSample($"{id} several invalid operations", id, several);
+                yield return new DetailsSample($"{id} operation of no shape", id, Invocation.For(edit, "--ops").Add("--ops", """{"ops":[{}]}"""));
             }
 
             if (catalog.Commands.Where(command => command.Product == id)
