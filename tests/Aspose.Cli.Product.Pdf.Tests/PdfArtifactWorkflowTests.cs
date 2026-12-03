@@ -81,6 +81,30 @@ public sealed class PdfArtifactWorkflowTests
         Assert.Equal("attachment/1", Assert.Single(attachment.Objects).At);
     }
 
+    /// <summary>
+    /// The inventory counts the page labels read lists: a page index whose label the engine gives
+    /// as null, here the middle one of three, is counted as none.
+    /// </summary>
+    [Fact]
+    public void Read_CountsThePageLabelsItLists()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("labels.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /PageLabels << /Nums [0 << /S /D >> 1 42 2 << /S /r /P (x-) >>] >> >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+        ]);
+
+        PdfReadResult read = PdfRead.Run(fixture.Session, new Sdk.Tables.TableReadRequest { Input = input, Kinds = ["pageLabel"] });
+
+        Assert.Equal(["pageLabel/0", "pageLabel/2"], read.Objects.Select(static item => item.At));
+        Assert.Equal(2, read.Inventory.Read["pageLabels"]);
+    }
+
     [Fact]
     public void Render_ProducesOnlyTheSelectedPage()
     {
