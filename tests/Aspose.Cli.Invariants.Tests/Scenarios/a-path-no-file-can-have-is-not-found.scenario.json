@@ -1,0 +1,191 @@
+{
+  "name": "a path an operation gives that no file can have, such as one with a |, a ? or a device name in it, is not found in every product, as an input document is; one with a NUL character is no path; whatever the kind of the value, an image, a picture or a file",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" },
+    "doc.pdf": { "fixture": "pdf.pdf" },
+    "deck.pptx": { "fixture": "slides.pptx" },
+    "doc.docx": { "fixture": "words.docx" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"add\": \"picture\", \"in\": \"sheet/Sheet1\", \"args\": {\"upperLeftCell\": \"B2\", \"image\": \"a|b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"add\": \"picture\", \"in\": \"sheet/Sheet1\", \"args\": {\"upperLeftCell\": \"B2\", \"image\": \"a\\u0000b.png\"}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.image" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"add\": \"picture\", \"in\": \"sheet/Sheet1\", \"args\": {\"upperLeftCell\": \"B2\", \"image\": \"a?b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"add\": \"picture\", \"in\": \"sheet/Sheet1\", \"args\": {\"upperLeftCell\": \"B2\", \"image\": \"CON\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"stamp_image\", \"args\": {\"page\": \"page/1\", \"image\": \"a|b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"stamp_image\", \"args\": {\"page\": \"page/1\", \"image\": \"a\\u0000b.png\"}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.image" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"stamp_image\", \"args\": {\"page\": \"page/1\", \"image\": \"a?b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"stamp_image\", \"args\": {\"page\": \"page/1\", \"image\": \"CON\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"add\": \"pictureFrame\", \"in\": \"slide/256\", \"args\": {\"image\": \"a|b.png\", \"shapeType\": \"Rectangle\", \"x\": 10, \"y\": 10, \"width\": 100, \"height\": 100}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"add\": \"pictureFrame\", \"in\": \"slide/256\", \"args\": {\"image\": \"a\\u0000b.png\", \"shapeType\": \"Rectangle\", \"x\": 10, \"y\": 10, \"width\": 100, \"height\": 100}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.image" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"add\": \"pictureFrame\", \"in\": \"slide/256\", \"args\": {\"image\": \"a?b.png\", \"shapeType\": \"Rectangle\", \"x\": 10, \"y\": 10, \"width\": 100, \"height\": 100}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"add\": \"pictureFrame\", \"in\": \"slide/256\", \"args\": {\"image\": \"CON\", \"shapeType\": \"Rectangle\", \"x\": 10, \"y\": 10, \"width\": 100, \"height\": 100}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["words", "edit", "doc.docx", "--out", "out.docx", "--ops", "{\"ops\": [{\"add\": \"image\", \"in\": \"section/0/body/paragraph/0\", \"args\": {\"image\": \"a|b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["words", "edit", "doc.docx", "--out", "out.docx", "--ops", "{\"ops\": [{\"add\": \"image\", \"in\": \"section/0/body/paragraph/0\", \"args\": {\"image\": \"a\\u0000b.png\"}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.image" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["words", "edit", "doc.docx", "--out", "out.docx", "--ops", "{\"ops\": [{\"add\": \"image\", \"in\": \"section/0/body/paragraph/0\", \"args\": {\"image\": \"a?b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["words", "edit", "doc.docx", "--out", "out.docx", "--ops", "{\"ops\": [{\"add\": \"image\", \"in\": \"section/0/body/paragraph/0\", \"args\": {\"image\": \"CON\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"set\": \"slide/256\", \"props\": {\"background.picture\": \"a|b.png\"}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"import_pages\", \"args\": {\"file\": \"a|b.pdf\", \"pages\": [1]}}]}"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"set\": \"slide/256\", \"props\": {\"background.picture\": \"a\\u0000b.png\"}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "props.background.picture" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"import_pages\", \"args\": {\"file\": \"a\\u0000b.pdf\", \"pages\": [1]}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.file" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

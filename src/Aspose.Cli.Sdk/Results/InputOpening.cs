@@ -57,7 +57,13 @@ public static class InputOpening
             throw CliErrors.ExtensionNotRead(path, [.. read.SelectMany(static format => format.Extensions).Select(static extension => extension.ToLowerInvariant()).Distinct(StringComparer.Ordinal)]);
         }
 
-        InputSizeGuard.Ensure(resourceBudgets, path);
+        // A file that cannot be reached is the error InputFailures.FromAccess names, so a name no
+        // file can have, such as one with a | in it, is not found.
+        InputFailures.Read(path, () =>
+        {
+            InputSizeGuard.Ensure(resourceBudgets, path);
+            return path;
+        });
         T opened = open();
         try
         {

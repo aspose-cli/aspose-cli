@@ -409,6 +409,11 @@ public sealed class TableBatch
             try
             {
                 decoded = kind.DecodeObject(value);
+                // No file name holds a NUL character, so a path that holds one is no path at all.
+                if (kind.Input is TableInput.File or TableInput.Image or TableInput.FileBytes && decoded is string path && path.Contains('\0', StringComparison.Ordinal))
+                {
+                    throw ValueKinds.Expected(kind.Input == TableInput.Image ? "an image file path" : "a file path", value);
+                }
             }
             catch (TableValueException invalid)
             {
