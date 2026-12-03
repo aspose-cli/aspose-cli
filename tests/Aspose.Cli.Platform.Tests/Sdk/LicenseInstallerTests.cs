@@ -336,6 +336,42 @@ public sealed class LicenseInstallerTests
         AccessRules.AssertCurrentUserOnly(replaced);
     }
 
+    /// <summary>
+    /// A saved license written by another program into a folder that lets the current user only
+    /// modify what it holds cannot be given the current user as its owner, which its
+    /// replacement's current-user-only rules need. Installing over it reports that license as
+    /// unwritable, with the reason and the targets put back, and the license stays as it was.
+    /// </summary>
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void InstallMany_OverALicenseWhoseOwnerCannotBeSet_IsUnwritableForThatLicense()
+    {
+        Requires.Windows();
+        using var temp = new TempDirectory();
+        string directory = Directory.CreateDirectory(temp.File("licenses")).FullName;
+        using WindowsIdentity current = WindowsIdentity.GetCurrent();
+        var modifyOnly = new DirectorySecurity();
+        modifyOnly.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        modifyOnly.AddAccessRule(new FileSystemAccessRule(current.User!, FileSystemRights.Modify,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(directory).SetAccessControl(modifyOnly);
+        string saved = Path.Combine(directory, "alpha.lic");
+        File.WriteAllText(saved, "old alpha");
+        string source = temp.File("source.lic");
+        File.WriteAllText(source, "new license");
+
+        CliException error = Assert.Throws<CliException>(() =>
+            LicenseInstaller.InstallMany(TestBudgets.Create(), source, _ => [saved]));
+
+        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.Equal($"Output file could not be written: {saved} (its access could not be limited to the current user)", error.Message);
+        Assert.Equal(saved, error.Details!["path"]!.GetValue<string>());
+        Assert.Equal("replace", error.Details!["phase"]!.GetValue<string>());
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("old alpha", File.ReadAllText(saved));
+        Assert.Equal([saved], Directory.GetFileSystemEntries(directory));
+    }
+
     [Fact]
     public void InstallMany_CommitFailureRollsBackEveryPublishedTarget()
     {
