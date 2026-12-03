@@ -46,6 +46,41 @@ public sealed class PdfArtifactWorkflowTests
         Assert.True(ExceptionOrigin.FromEngine(images), images.ToString());
     }
 
+    /// <summary>
+    /// Read lists what the engine gives for a damaged entry: a field it enumerates as null and a
+    /// page label it gives as null are none, and an attachment it gives as a new object each
+    /// time is read at its position.
+    /// </summary>
+    [Fact]
+    public void Read_ListsWhatTheEngineGivesForADamagedEntry()
+    {
+        using var fixture = new PdfEngineFixture();
+        string Write(string name, string catalog, params string[] more)
+        {
+            string path = fixture.File(name);
+            PdfEngineFixture.WriteRawPdf(path,
+            [
+                $"<< /Type /Catalog /Pages 2 0 R {catalog} >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+                .. more,
+            ]);
+            return path;
+        }
+
+        string fields = Write("fields.pdf", "/AcroForm << /Fields [4 0 R] >>", "42");
+        string labels = Write("labels.pdf", "/PageLabels << /Nums [0 42] >>");
+        string names = Write("names.pdf", "/Names << /EmbeddedFiles << /Names [(a) 42] >> >>");
+
+        PdfReadResult field = PdfRead.Run(fixture.Session, new Sdk.Tables.TableReadRequest { Input = fields, Kinds = ["field"] });
+        CliException label = Assert.Throws<CliException>(() => PdfRead.Run(fixture.Session, new Sdk.Tables.TableReadRequest { Input = labels, At = "pageLabel/0" }));
+        PdfReadResult attachment = PdfRead.Run(fixture.Session, new Sdk.Tables.TableReadRequest { Input = names, Kinds = ["attachment"] });
+
+        Assert.Empty(field.Objects);
+        Assert.Equal(ErrorCodes.AddressNotFound, label.Code);
+        Assert.Equal("attachment/1", Assert.Single(attachment.Objects).At);
+    }
+
     [Fact]
     public void Render_ProducesOnlyTheSelectedPage()
     {

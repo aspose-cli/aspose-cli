@@ -141,13 +141,13 @@ internal static partial class PdfTable
     };
 
     /// <summary>An attachment: <c>attachment/1</c>.</summary>
-    internal static readonly ObjectKind<FileSpecification> AttachmentKind = new("attachment", "A file embedded in the document: Document.EmbeddedFiles[i], from 1, in the engine's order, which is the order of the keys of the document's name tree; adding or deleting one can change the positions of the others.")
+    internal static readonly ObjectKind<PdfAttachment> AttachmentKind = new("attachment", "A file embedded in the document: Document.EmbeddedFiles[i], from 1, in the engine's order, which is the order of the keys of the document's name tree; adding or deleting one can change the positions of the others.")
     {
-        Row.Text<FileSpecification>("name", "FileSpecification.Name", static f => f.Name),
-        Row.Text<FileSpecification>("unicodeName", "FileSpecification.UnicodeName", static f => f.UnicodeName),
-        Row.Text<FileSpecification>("description", "FileSpecification.Description", static f => f.Description, static (f, v) => f.Description = v),
-        Row.Text<FileSpecification>("mimeType", "FileSpecification.MIMEType", static f => f.MIMEType, static (f, v) => f.MIMEType = v),
-        Row.Of<FileSpecification, int?>("params.size", ValueKinds.Optional(ValueKinds.Integer), "FileSpecification.Params.Size: the size the file records, in bytes; null when it records none", static f => f.Params?.Size),
+        Row.Text<PdfAttachment>("name", "FileSpecification.Name", static a => a.File.Name),
+        Row.Text<PdfAttachment>("unicodeName", "FileSpecification.UnicodeName", static a => a.File.UnicodeName),
+        Row.Text<PdfAttachment>("description", "FileSpecification.Description", static a => a.File.Description, static (a, v) => a.File.Description = v),
+        Row.Text<PdfAttachment>("mimeType", "FileSpecification.MIMEType", static a => a.File.MIMEType, static (a, v) => a.File.MIMEType = v),
+        Row.Of<PdfAttachment, int?>("params.size", ValueKinds.Optional(ValueKinds.Integer), "FileSpecification.Params.Size: the size the file records, in bytes; null when it records none", static a => a.File.Params?.Size),
     };
 
     /// <summary>A page label range: <c>pageLabel/0</c>.</summary>
@@ -203,6 +203,13 @@ internal sealed record PdfPageLabel(PageLabelCollection Labels, int PageIndex)
         Labels.UpdateLabel(PageIndex, label);
     }
 }
+
+/// <summary>
+/// An attachment and its position, from 1, in the engine's enumeration, which is all the engine
+/// names it by: the engine gives a new object for an attachment each time, which for a damaged
+/// entry of the name tree equals none it gave before.
+/// </summary>
+internal sealed record PdfAttachment(FileSpecification File, int Position);
 
 /// <summary>An entry of the document information, by its key.</summary>
 internal sealed record PdfInfoEntry(DocumentInfo Info, string Key);
