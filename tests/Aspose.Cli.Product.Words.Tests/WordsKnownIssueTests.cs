@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Aspose.Cli.TestKit;
 using Aspose.Words;
 using Aspose.Words.Drawing;
@@ -38,6 +39,39 @@ public sealed class WordsKnownIssueTests
 
         static string Outcome(Exception? load) =>
             load is null ? "loaded" : $"{load.GetType().Name} <- {load.InnerException?.GetType().Name ?? "none"}";
+    }
+
+    [Fact]
+    public void HtmlLoad_ReadsThePageInTheStatedEncodingOverTheCharsetItDeclares()
+    {
+        WordsFixture.RequireLicense();
+        const string Text = "合同的付款条款与交付日期";
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        Encoding gb18030 = Encoding.GetEncoding("gb18030");
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        string declaresUtf8 = $"<html><head><meta charset=\"utf-8\"></head><body><p>{Text}</p></body></html>";
+        byte[] gb18030DeclaringUtf8 = gb18030.GetBytes(declaresUtf8);
+        byte[] utf8DeclaringUtf8 = utf8.GetBytes(declaresUtf8);
+        byte[] utf8WithByteOrderMark = [.. Encoding.UTF8.GetPreamble(), .. utf8.GetBytes($"<html><body><p>{Text}</p></body></html>")];
+
+        bool declarationAlone = ReadsRight(gb18030DeclaringUtf8, null);
+        bool overWrongDeclaration = ReadsRight(gb18030DeclaringUtf8, gb18030);
+        bool overRightDeclaration = ReadsRight(utf8DeclaringUtf8, gb18030);
+        bool underByteOrderMark = ReadsRight(utf8WithByteOrderMark, gb18030);
+
+        KnownIssue.Reproduces(
+            "WORDS-HTML-ENCODING-OVERRIDES",
+            !declarationAlone && overWrongDeclaration && !overRightDeclaration && underByteOrderMark,
+            $"GB18030 bytes declaring utf-8: {Outcome(declarationAlone)} with no Encoding, {Outcome(overWrongDeclaration)} with GB18030; "
+            + $"UTF-8 bytes declaring utf-8, with GB18030: {Outcome(overRightDeclaration)}; "
+            + $"UTF-8 with a byte order mark, with GB18030: {Outcome(underByteOrderMark)}");
+
+        // Loaded from a stream with LoadFormat set, as the CLI loads it.
+        static bool ReadsRight(byte[] page, Encoding? encoding) =>
+            new Document(new MemoryStream(page), new Aspose.Words.Loading.LoadOptions { LoadFormat = LoadFormat.Html, Encoding = encoding })
+                .GetText().Contains(Text, StringComparison.Ordinal);
+
+        static string Outcome(bool right) => right ? "read right" : "read wrong";
     }
 
     [Fact]

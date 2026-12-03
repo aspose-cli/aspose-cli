@@ -1096,6 +1096,21 @@ path as that path, as the engine reads a Markdown image itself, so it looks for 
 `ä¸­.png` in Markdown and MHTML alike, and for `<My Report/fig 100%25.png>` as
 `My Report/fig 100%25.png`, the file the engine reads.
 
+### WORDS-HTML-ENCODING-OVERRIDES
+
+Loading HTML, the engine reads the page in `LoadOptions.Encoding` whatever charset the page
+declares: a `<meta charset>`, a `<meta http-equiv="Content-Type">` and an XML declaration all give
+way to it, and only a byte order mark decides over it. The API reference
+(reference.aspose.com, `LoadOptions.Encoding`) says the encoding is used "if the encoding is not
+specified inside the document". With `Encoding` GB18030, a page whose bytes are GB18030 and that
+declares `<meta charset="utf-8">` is read right (with no `Encoding`, the engine follows the
+declaration and reads it wrong); a page whose bytes are UTF-8 and that declares the same is read
+wrong; and a UTF-8 page that starts with a byte order mark is read right. `HtmlLoadOptions` behaves
+the same. Loading MHTML, the engine does not use `Encoding`.
+
+The CLI sets `LoadOptions.Encoding` of an html input only when `words convert` gives `--encoding`,
+and the option's description says the page is read in it whatever charset the page declares.
+
 ## Memory on untrusted documents
 
 An SDK expands a document in memory while it loads it, before `--max-input-bytes` can count what
