@@ -1,0 +1,44 @@
+{
+  "name": "pdf sign reports a certificate file that is no PKCS #12 file as FILE_CORRUPT naming it, and a wrong password of a real one as PASSWORD_INVALID",
+  "files": {
+    "input.pdf": { "fixture": "pdf.pdf" },
+    "text.pfx": { "text": "not a certificate" },
+    "empty.pfx": { "text": "" },
+    "cert.pfx": { "fixture": "certificate.pfx" }
+  },
+  "steps": [
+    {
+      "args": ["pdf", "sign", "input.pdf", "--page", "1", "--certificate", "text.pfx", "--certificate-password-env", "SCENARIO_SET_SECRET", "--out", "signed.pdf"],
+      "env": { "SCENARIO_SET_SECRET": "scenario-secret" },
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_CORRUPT",
+        "json": [
+          { "path": "error.details.path", "contains": "text.pfx" },
+          { "path": "error.message", "contains": "Input is not a valid PKCS #12 file" }
+        ],
+        "files": { "unchanged": ["input.pdf", "text.pfx"], "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "sign", "input.pdf", "--page", "1", "--certificate", "empty.pfx", "--certificate-password-env", "SCENARIO_SET_SECRET", "--out", "signed.pdf"],
+      "env": { "SCENARIO_SET_SECRET": "scenario-secret" },
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_CORRUPT",
+        "json": [{ "path": "error.details.path", "contains": "empty.pfx" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "sign", "input.pdf", "--page", "1", "--certificate", "cert.pfx", "--certificate-password-env", "SCENARIO_SET_SECRET", "--out", "signed.pdf"],
+      "env": { "SCENARIO_SET_SECRET": "scenario-secret" },
+      "expect": {
+        "exitCode": 3,
+        "error": "PASSWORD_INVALID",
+        "json": [{ "path": "error.details.path", "contains": "cert.pfx" }],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}
