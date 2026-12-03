@@ -187,7 +187,7 @@ internal static class CellsValues
 
     private static object? Decode(JsonElement value) => value.ValueKind switch
     {
-        JsonValueKind.Number => value.GetDouble(),
+        JsonValueKind.Number => ValueKinds.Double(value),
         JsonValueKind.String => value.GetString(),
         JsonValueKind.True => true,
         JsonValueKind.False => false,

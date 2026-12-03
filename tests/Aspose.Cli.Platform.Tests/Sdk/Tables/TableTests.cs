@@ -294,6 +294,9 @@ public sealed class TableTests
         Assert.Equal(Color.FromArgb(255, 171, 205, 239), ValueKinds.Color.Decode(Json("\"#abcdef\"")));
         Assert.Null(ValueKinds.Color.Encode(Color.Empty));
         Assert.Null(ValueKinds.Length.Encode(float.NaN));
+        Assert.Equal(1.7976931348623157E+308, ValueKinds.Number.Decode(Json("1.7976931348623157e308")));
+        Assert.Throws<TableValueException>(() => ValueKinds.Number.Decode(Json("1e400")));
+        Assert.Throws<TableValueException>(() => ValueKinds.Number.Decode(Json("-1e400")));
         Assert.Equal("Friday", ValueKinds.Enum<DayOfWeek>().Encode(DayOfWeek.Friday)!.GetValue<string>());
         Assert.Throws<TableValueException>(() => ValueKinds.Enum<DayOfWeek>().Decode(Json("\"friday\"")));
         Assert.Throws<TableValueException>(() => ValueKinds.Enum<DayOfWeek>().Decode(Json("\"5\"")));

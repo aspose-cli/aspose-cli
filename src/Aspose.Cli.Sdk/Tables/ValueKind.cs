@@ -133,7 +133,7 @@ public static class ValueKinds
         "number", "A number; null where the engine gives NaN.",
         static () => new JsonObject { ["type"] = new JsonArray("number", "null") },
         static value => double.IsFinite(value) ? JsonValue.Create(value) : null,
-        static value => value.ValueKind == JsonValueKind.Number ? value.GetDouble() : throw Expected("a number", value));
+        static value => value.ValueKind == JsonValueKind.Number ? Double(value) : throw Expected("a number", value));
 
     /// <summary>A length in points; an engine value that is not a number (NaN) is written as null.</summary>
     public static ValueKind<float> Length { get; } = new(
@@ -304,6 +304,16 @@ public static class ValueKinds
     /// and holds neither = nor a NUL character.
     /// </summary>
     internal static bool IsVariableName(string name) => name.Length > 0 && name.IndexOfAny(['=', '\0']) < 0;
+
+    /// <summary>
+    /// The double a JSON number is read as. A number beyond a double's range, which would be read
+    /// as an infinity, is refused: the operation cannot carry it.
+    /// </summary>
+    /// <param name="number">A JSON number.</param>
+    public static double Double(JsonElement number) =>
+        number.GetDouble() is var value && double.IsFinite(value)
+            ? value
+            : throw Expected($"a number from {double.MinValue.ToString("R", CultureInfo.InvariantCulture)} to {double.MaxValue.ToString("R", CultureInfo.InvariantCulture)}", number);
 
     /// <summary>The refusal of a value that is not what <paramref name="expected"/> says.</summary>
     public static TableValueException Expected(string expected, JsonElement value) =>
