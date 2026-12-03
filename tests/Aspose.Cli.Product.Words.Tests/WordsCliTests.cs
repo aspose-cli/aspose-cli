@@ -60,6 +60,59 @@ public sealed class WordsCliTests : IDisposable
         Assert.Contains("--detect-hyperlinks", Error(refused)["message"]!.GetValue<string>(), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// An html input takes --encoding, LoadOptions.Encoding, and the engine reads the page in it
+    /// over the charset the page declares: these GB18030 bytes declare utf-8.
+    /// </summary>
+    [Fact]
+    public void ConvertHtml_ReadsThePageInTheEncodingStated()
+    {
+        const string Text = "合同的付款条款与交付日期";
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        File.WriteAllBytes(_workspace.File("page.html"),
+            Encoding.GetEncoding("gb18030").GetBytes($"<html><head><meta charset=\"utf-8\"></head><body><p>{Text}</p></body></html>"));
+
+        CliResult converted = _workspace.Run("words", "convert", "page.html", "--to", "docx", "--encoding", "gb18030");
+
+        Assert.True(converted.ExitCode == 0, converted.StdErr);
+        Assert.Contains(Text, new Document(_workspace.File("page.docx")).GetText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// --encoding of an html input adds LoadOptions.Encoding and nothing else: a file named html
+    /// whose content the engine reads as Markdown is refused with the option as it is without it.
+    /// </summary>
+    [Fact]
+    public void ConvertHtml_WhoseContentIsMarkdown_IsRefusedWithTheEncodingAsWithoutIt()
+    {
+        File.WriteAllText(_workspace.File("notes.html"),
+            "# 标题\n\n| a | b |\n|---|---|\n| 一 | 二 |\n\n[link](http://example.com) and `code` and *em*\n\n> quote\n\n```\nfenced\n```\n",
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+        CliResult without = _workspace.Run("words", "convert", "notes.html", "--to", "txt", "--out", "out.txt");
+        CliResult stated = _workspace.Run("words", "convert", "notes.html", "--to", "txt", "--out", "out.txt", "--encoding", "utf-8");
+
+        Assert.Equal("FILE_CORRUPT", Error(without)["code"]!.GetValue<string>());
+        Assert.Equal(without.ExitCode, stated.ExitCode);
+        Assert.Equal(Error(without)["code"]!.GetValue<string>(), Error(stated)["code"]!.GetValue<string>());
+        Assert.Equal(Error(without)["message"]!.GetValue<string>(), Error(stated)["message"]!.GetValue<string>());
+        Assert.False(File.Exists(_workspace.File("out.txt")));
+    }
+
+    [Theory]
+    [InlineData("page.mhtml")]
+    [InlineData("page.docx")]
+    public void ConvertEncoding_OfAnInputNoTxtMdOrHtml_IsRefused(string input)
+    {
+        File.WriteAllText(_workspace.File(input), "x");
+
+        CliResult refused = _workspace.Run("words", "convert", input, "--to", "pdf", "--encoding", "utf-8", "--out", "out.pdf");
+
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Equal("--encoding", Error(refused)["details"]!["option"]!.GetValue<string>());
+        Assert.False(File.Exists(_workspace.File("out.pdf")));
+    }
+
     [Theory]
     [InlineData("read")]
     [InlineData("search")]

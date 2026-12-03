@@ -16,7 +16,8 @@ namespace Aspose.Cli.Product.Words.Engine.Mapping;
 /// through its <see cref="IResourceLoadingCallback"/> supplied only from beneath the input's
 /// folder (SECURITY.md). The callback stays with the document, so saving, rendering and updating
 /// fields ask it too. read, search, edit and render open the formats edit writes; convert opens
-/// every format the engine reads, a text format with the options the caller stated.
+/// every format the engine reads, a text format with the options the caller stated and an HTML
+/// page with the encoding the caller stated, if any.
 /// </summary>
 internal sealed class WordsDocumentLoader
 {
@@ -38,21 +39,24 @@ internal sealed class WordsDocumentLoader
 
     /// <summary>Opens a user input in a format edit writes, with the password its options give.</summary>
     internal LoadedDocument Open(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null));
+        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
 
     /// <summary>Opens a user input such as a template, with the password <paramref name="password"/> gives.</summary>
     internal LoadedDocument Open(string path, PasswordSource password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null));
+        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null, html: null));
 
-    /// <summary>Opens a user input in any format the engine reads; a text format with <paramref name="text"/>.</summary>
-    internal LoadedDocument OpenAny(string path, Secret? password, WordsTextInput? text, EngineWarningLog warnings) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text));
+    /// <summary>
+    /// Opens a user input in any format the engine reads; a text format with <paramref name="text"/>,
+    /// an HTML page in <paramref name="html"/> when it is given.
+    /// </summary>
+    internal LoadedDocument OpenAny(string path, Secret? password, WordsTextInput? text, System.Text.Encoding? html, EngineWarningLog warnings) =>
+        InputOpening.OpenForConvert(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text, html));
 
     /// <summary>Opens an output this invocation just saved, to read it back; its size is bounded by publication.</summary>
     internal LoadedDocument Reopen(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.OpenPublished(() => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null));
+        InputOpening.OpenPublished(() => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
 
-    private LoadedDocument OpenCore(string path, PasswordSource password, EngineWarningLog warnings, bool editable, WordsTextInput? text)
+    private LoadedDocument OpenCore(string path, PasswordSource password, EngineWarningLog warnings, bool editable, WordsTextInput? text, System.Text.Encoding? html)
     {
         using FileStream input = Loading.Load(path, password, () => InputFiles.OpenRead(path));
         FileFormatInfo detected = Loading.Load(path, password, () =>
@@ -89,7 +93,11 @@ internal sealed class WordsDocumentLoader
         bool loaded = false;
         try
         {
-            LoadOptions options = WordsFormats.IsText(id) ? TextOptions(path, id, text!) : new LoadOptions();
+            // The encoding the caller stated for an html input, set only on a page the engine reads as
+            // html; null is the engine's default, as for every other input.
+            LoadOptions options = WordsFormats.IsText(id)
+                ? TextOptions(path, id, text!)
+                : new LoadOptions { Encoding = WordsFormats.IsHtml(id) ? html : null };
             options.LoadFormat = detected.LoadFormat;
             options.Password = password.Password?.Reveal();
             // A stream carries no name: relative links resolve against the file's folder, as a path load does.

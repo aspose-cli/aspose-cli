@@ -72,4 +72,7 @@ public static class WordsFormats
 
     /// <summary>Whether <paramref name="id"/> is Markdown, which MarkdownLoadOptions read and MarkdownSaveOptions write.</summary>
     internal static bool IsMarkdown(string id) => id == "md";
+
+    /// <summary>Whether <paramref name="id"/> is an HTML page, whose encoding convert reads as stated when it is given.</summary>
+    internal static bool IsHtml(string id) => id == "html";
 }
