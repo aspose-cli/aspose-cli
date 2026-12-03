@@ -110,7 +110,13 @@ internal static class ProcessFailureBoundary
         string[] args,
         Exception exception)
     {
-        ProcessFailureLog.Write("caught", exception);
+        // An error the CLI states, such as a usage error, is reported to the caller alone; the log
+        // holds the failures it reports as internal errors, as the command pipeline's does.
+        if (exception is not CliException)
+        {
+            ProcessFailureLog.Write("caught", exception);
+        }
+
         return RenderCaughtFailure(host, args, exception, Console.Error);
     }
 
