@@ -1,0 +1,68 @@
+{
+  "name": "an environment variable name the CLI does not read, one with = or a NUL character in it or an empty one, is a mistake of the option or the operation field that names it",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" },
+    "deck.pptx": { "fixture": "slides.pptx" },
+    "doc.docx": { "fixture": "words.docx" },
+    "doc.pdf": { "fixture": "pdf.pdf" },
+    "cert.pfx": { "fixture": "certificate.pfx" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "read", "book.xlsx", "--password-env", "A=B"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--password-env" }, { "path": "error.message", "equals": "Invalid use of --password-env: the name is invalid" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "read", "deck.pptx", "--password-env", ""],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--password-env" }, { "path": "error.message", "equals": "Invalid use of --password-env: the name is invalid" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["words", "convert", "doc.docx", "--to", "docx", "--out", "out.docx", "--encrypt-env", "A=B"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--encrypt-env" }, { "path": "error.message", "equals": "Invalid use of --encrypt-env: the name is invalid" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "sign", "doc.pdf", "--page", "1", "--certificate", "cert.pfx", "--certificate-password-env", "A=B"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--certificate-password-env" }, { "path": "error.message", "equals": "Invalid use of --certificate-password-env: the name is invalid" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"encrypt\", \"args\": {\"userPasswordEnv\": \"A=B\", \"ownerPasswordEnv\": \"SCENARIO_OWNER_SECRET\", \"permissions\": [], \"cryptoAlgorithm\": \"AESx256\"}}]}"],
+      "env": { "SCENARIO_OWNER_SECRET": "scenario-owner-secret" },
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.field", "equals": "args.userPasswordEnv" }, { "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"encrypt\", \"args\": {\"userPasswordEnv\": \"A\\u0000B\", \"ownerPasswordEnv\": \"SCENARIO_OWNER_SECRET\", \"permissions\": [], \"cryptoAlgorithm\": \"AESx256\"}}]}"],
+      "env": { "SCENARIO_OWNER_SECRET": "scenario-owner-secret" },
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.field", "equals": "args.userPasswordEnv" }, { "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

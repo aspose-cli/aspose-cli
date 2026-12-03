@@ -5,6 +5,7 @@ using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
+using Aspose.Cli.Sdk.Tables;
 
 namespace Aspose.Cli.Sdk.Extensibility.Commanding;
 
@@ -429,7 +430,8 @@ public sealed class PasswordOptions
 
     /// <summary>
     /// The problems of the password's options on the command line, which need no secret: more
-    /// than one source, an empty literal, or a required password that no option gives.
+    /// than one source, an empty literal, a variable name the CLI does not read, or a required
+    /// password that no option gives.
     /// </summary>
     /// <exception cref="CliException"><c>OPTION_INVALID</c> for the first of them.</exception>
     internal void Check(ParseResult parseResult)
@@ -451,6 +453,11 @@ public sealed class PasswordOptions
             throw CliErrors.OptionInvalid(
                 _prefix,
                 "the password is empty");
+        }
+
+        if (parseResult.GetValue(_fromEnvironment) is { } variable && !ValueKinds.IsVariableName(variable))
+        {
+            throw CliErrors.OptionInvalid(EnvironmentOption, "the name is invalid");
         }
 
         if (_required && sourceCount == 0)

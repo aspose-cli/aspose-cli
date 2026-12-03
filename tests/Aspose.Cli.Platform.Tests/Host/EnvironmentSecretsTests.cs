@@ -43,16 +43,4 @@ public sealed class EnvironmentSecretsTests
         cancellation.Cancel();
         Assert.ThrowsAny<OperationCanceledException>(() => secrets.Read("missing"));
     }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("bad=name")]
-    [InlineData("bad\0name")]
-    public void InvalidNames_FailBeforeReadingTheSource(string name)
-    {
-        var secrets = new EnvironmentSecrets(_ => throw new InvalidOperationException("Source must not run."),
-            new ResourceBudgetLedger());
-        CliException error = Assert.Throws<CliException>(() => secrets.Read(name));
-        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
-    }
 }
