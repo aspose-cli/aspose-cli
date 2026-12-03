@@ -237,13 +237,13 @@ internal static partial class ContractRules
             _recursiveOptions = commands.ToDictionary(
                 static command => command["words"]!.GetValue<string>(),
                 static command => new HashSet<string>(
-                    command["options"]!.AsArray().Where(static option => option!["recursive"]!.GetValue<bool>()).SelectMany(NamesOf),
+                    command["options"]!.AsArray().Where(static option => CliCatalog.Flag(option!, "recursive")).SelectMany(NamesOf),
                     StringComparer.Ordinal),
                 StringComparer.Ordinal);
             _globalValueOptions =
             [
                 .. catalog.Command(string.Empty).Options
-                    .Where(static option => option.Type is not ("boolean" or "Void"))
+                    .Where(static option => option.Type is not (null or "boolean"))
                     .Select(static option => option.Name),
             ];
             // The values of each repeatable option that lists them, over every command that takes it.
@@ -279,7 +279,7 @@ internal static partial class ContractRules
         }
 
         private static IEnumerable<string> NamesOf(JsonNode? option) =>
-            option!["aliases"]!.AsArray().Select(static alias => alias!.GetValue<string>()).Append(option["name"]!.GetValue<string>());
+            CommandTree.Strings(option!["aliases"]).Append(option["name"]!.GetValue<string>());
 
         /// <summary>The reading of one source project's C# files.</summary>
         public SourceFindings Of(string project) =>
@@ -626,7 +626,7 @@ internal static partial class ContractRules
                     continue;
                 }
                 if (tokens[index].StartsWith('-') && !tokens[index].Contains('=', StringComparison.Ordinal)
-                    && (command.Option(tokens[index]) ?? _catalog.Command(string.Empty).Option(tokens[index])) is { Type: not ("boolean" or "Void") } valued)
+                    && (command.Option(tokens[index]) ?? _catalog.Command(string.Empty).Option(tokens[index])) is { Type: not (null or "boolean") } valued)
                 {
                     // An option's value is no argument.
                     if (CheckValue(command, tokens, index, kinds) is { } wrong)

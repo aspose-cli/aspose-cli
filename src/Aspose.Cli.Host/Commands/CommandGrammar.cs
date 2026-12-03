@@ -62,49 +62,62 @@ internal static class CommandGrammar
     private static CommandOption Describe(Option option)
     {
         ParameterMetadata metadata = option.GetParameterMetadata();
-        bool secret = metadata.Secret;
+        string? type = TypeName(option.ValueType);
         return new CommandOption
         {
             Name = option.Name,
-            Aliases = option.Aliases.Order(StringComparer.Ordinal).ToArray(),
-            Type = TypeName(option.ValueType),
-            MinimumArity = option.Arity.MinimumNumberOfValues,
-            MaximumArity = option.Arity.MaximumNumberOfValues,
+            Aliases = option.Aliases.Count == 0 ? null : [.. option.Aliases.Order(StringComparer.Ordinal)],
+            Type = type,
+            MaximumArity = Limit(option.ValueType, option.Arity),
             Required = option.Required,
             Recursive = option.Recursive,
-            HasDefault = option.HasDefaultValue,
-            Default = option.HasDefaultValue && !secret
-                ? ReadDefault(option)
-                : null,
-            AllowedValues = OptionCompletions.Read(option),
-            Secret = secret,
-            ValueSource = metadata.ValueSource.ToContractName(),
+            Default = option.HasDefaultValue && !metadata.LiteralSecret ? ReadDefault(option) : null,
+            AllowedValues = Listed(type, OptionCompletions.Read(option)),
+            Secret = metadata.Secret,
+            ValueSource = ContractName(metadata.ValueSource),
             InputKind = ContractName(metadata.InputKind),
             Description = option.Description,
         };
     }
 
-    private static CommandArgument Describe(Argument argument) =>
-        new()
+    private static CommandArgument Describe(Argument argument)
+    {
+        ParameterMetadata metadata = argument.GetParameterMetadata();
+        string type = TypeName(argument.ValueType)!;
+        return new CommandArgument
         {
             Name = argument.Name,
-            Type = TypeName(argument.ValueType),
-            MinimumArity = argument.Arity.MinimumNumberOfValues,
-            MaximumArity = argument.Arity.MaximumNumberOfValues,
+            Type = type,
+            InputKind = ContractName(metadata.InputKind),
+            ValueSource = ContractName(metadata.ValueSource),
+            Secret = metadata.Secret,
+            MaximumArity = Limit(argument.ValueType, argument.Arity),
             Required = argument.Arity.MinimumNumberOfValues > 0,
-            HasDefault = argument.HasDefaultValue,
-            Default = argument.HasDefaultValue && !argument.GetParameterMetadata().Secret
-                ? ReadDefault(argument)
-                : null,
-            AllowedValues = OptionCompletions.Read(argument),
-            InputKind = ContractName(argument.GetParameterMetadata().InputKind),
-            ValueSource = argument.GetParameterMetadata().ValueSource.ToContractName(),
-            Secret = argument.GetParameterMetadata().Secret,
+            Default = argument.HasDefaultValue && !metadata.LiteralSecret ? ReadDefault(argument) : null,
+            AllowedValues = Listed(type, OptionCompletions.Read(argument)),
             Description = argument.Description,
         };
+    }
 
     /// <summary>The contract name of what a value names; none when it names nothing to read, so the document omits it.</summary>
     private static string? ContractName(InputKind kind) => kind == InputKind.None ? null : kind.ToContractName();
+
+    /// <summary>The contract name of where a value comes from; none for the command line, so the document omits it.</summary>
+    private static string? ContractName(ParameterValueSource source) =>
+        source == ParameterValueSource.CommandLine ? null : source.ToContractName();
+
+    /// <summary>
+    /// The most values a list takes in all, when it has a limit; none when the type says it: a
+    /// single value is one and a list without a limit takes any number.
+    /// </summary>
+    private static int? Limit(Type type, ArgumentArity arity) =>
+        type.IsArray && arity.MaximumNumberOfValues < ArgumentArity.ZeroOrMore.MaximumNumberOfValues
+            ? arity.MaximumNumberOfValues
+            : null;
+
+    /// <summary>The values a parameter accepts, when they are fewer than its type's; a boolean accepts both of its type's.</summary>
+    private static IReadOnlyList<string>? Listed(string? type, IReadOnlyList<string> values) =>
+        values.Count == 0 || type == "boolean" ? null : values;
 
     private static string? ReadDefault(object symbol)
     {
@@ -133,23 +146,18 @@ internal static class CommandGrammar
         }
     }
 
-    private static string TypeName(Type type)
+    /// <summary>A value type in the schema's words; none for an option that takes no value, such as <c>--help</c>.</summary>
+    private static string? TypeName(Type type)
     {
         Type effective = Nullable.GetUnderlyingType(type) ?? type;
-        if (effective.IsArray)
-        {
-            return TypeName(effective.GetElementType()!) + "[]";
-        }
-        return effective == typeof(string)
-            ? "string"
-            : effective == typeof(bool)
-                ? "boolean"
-                : effective == typeof(int)
-                    ? "integer"
-                    : effective == typeof(long)
-                        ? "long"
-                        : effective == typeof(double)
-                            ? "number"
-                            : effective.Name;
+        return effective == typeof(void) ? null
+            : effective.IsArray ? TypeName(effective.GetElementType()!) + "[]"
+            : Type.GetTypeCode(effective) switch
+            {
+                TypeCode.Boolean => "boolean",
+                TypeCode.Int32 or TypeCode.Int64 => "integer",
+                TypeCode.String => "string",
+                _ => throw new InvalidOperationException($"The command schema has no word for the value type '{effective}'."),
+            };
     }
 }

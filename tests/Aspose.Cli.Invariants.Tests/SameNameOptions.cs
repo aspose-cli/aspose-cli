@@ -193,15 +193,13 @@ internal sealed record DeclaredOption(string Command, JsonNode Option)
     public string Read(OptionAspect aspect) => aspect switch
     {
         OptionAspect.Arity =>
-            $"{Option["type"]!.GetValue<string>()} {Option["minimumArity"]!.GetValue<int>()}..{Option["maximumArity"]!.GetValue<int>()}",
+            $"{Option["type"]?.GetValue<string>() ?? "no value"}, at most {CliCatalog.MaximumArity(Option)}",
         OptionAspect.AllowedValues =>
-            "[" + string.Join(", ", Option["allowedValues"]!.AsArray().Select(static value => value!.GetValue<string>()).Order(StringComparer.Ordinal)) + "]",
-        OptionAspect.Default => Option["hasDefault"]?.GetValue<bool>() == true
-            ? "\"" + (Option["default"]?.GetValue<string>() ?? string.Empty) + "\""
-            : "none",
-        OptionAspect.Required => Option["required"]!.GetValue<bool>() ? "required" : "optional",
-        OptionAspect.Secret => Option["secret"]!.GetValue<bool>() ? "secret" : "not secret",
-        OptionAspect.ValueSource => Option["valueSource"]!.GetValue<string>(),
+            "[" + string.Join(", ", (Option["allowedValues"]?.AsArray() ?? []).Select(static value => value!.GetValue<string>()).Order(StringComparer.Ordinal)) + "]",
+        OptionAspect.Default => Option["default"] is { } value ? "\"" + value.GetValue<string>() + "\"" : "none",
+        OptionAspect.Required => CliCatalog.Flag(Option, "required") ? "required" : "optional",
+        OptionAspect.Secret => CliCatalog.Flag(Option, "secret") ? "secret" : "not secret",
+        OptionAspect.ValueSource => Option["valueSource"]?.GetValue<string>() ?? "command-line",
         _ => throw new ArgumentOutOfRangeException(nameof(aspect)),
     };
 }

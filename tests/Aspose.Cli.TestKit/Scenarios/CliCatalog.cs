@@ -216,20 +216,35 @@ public sealed class CliCatalog
 
     private static CliOption ReadOption(JsonNode option) => new(
         option["name"]!.GetValue<string>(),
-        option["type"]!.GetValue<string>(),
-        option["required"]!.GetValue<bool>(),
-        option["secret"]!.GetValue<bool>(),
-        option["valueSource"]!.GetValue<string>(),
+        option["type"]?.GetValue<string>(),
+        Flag(option, "required"),
+        Flag(option, "secret"),
+        option["valueSource"]?.GetValue<string>() ?? "command-line",
         Strings(option["allowedValues"]),
-        option["recursive"]!.GetValue<bool>(),
-        option["maximumArity"]?.GetValue<int>() ?? 1,
+        Flag(option, "recursive"),
+        MaximumArity(option),
         Strings(option["aliases"]),
         option["inputKind"]?.GetValue<string>());
 
     private static CliArgument ReadArgument(JsonNode argument) => new(
         argument["inputKind"]?.GetValue<string>(),
-        argument["maximumArity"]!.GetValue<int>(),
-        argument["required"]!.GetValue<bool>());
+        MaximumArity(argument),
+        Flag(argument, "required"));
+
+    /// <summary>
+    /// The most values an option or argument takes: what its document writes for a list with a
+    /// limit; otherwise none without a type, any number for a list and one for a single value.
+    /// </summary>
+    public static int MaximumArity(JsonNode parameter) =>
+        parameter["maximumArity"]?.GetValue<int>() ?? parameter["type"]?.GetValue<string>() switch
+        {
+            null => 0,
+            { } type when type.EndsWith("[]", StringComparison.Ordinal) => int.MaxValue,
+            _ => 1,
+        };
+
+    /// <summary>A flag of a command document, which writes only a true one.</summary>
+    public static bool Flag(JsonNode parameter, string name) => parameter[name]?.GetValue<bool>() == true;
 
     /// <summary>
     /// A product of the catalog; its read formats, which some command opens, are its load formats
@@ -287,7 +302,7 @@ public sealed record CliCommand(
 /// </summary>
 public sealed record CliOption(
     string Name,
-    string Type,
+    string? Type,
     bool Required,
     bool Secret,
     string ValueSource,

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Aspose.Cli.Sdk.Contracts;
 
 namespace Aspose.Cli.Host.Contracts;
@@ -22,47 +23,51 @@ public sealed record CommandDocument() : ResultEnvelope("command")
     public required IReadOnlyList<CommandArgument> Arguments { get; init; }
 }
 
-/// <summary>One option accepted by a command.</summary>
+/// <summary>
+/// One option accepted by a command. A field is written only when it says what neither the other
+/// fields nor its absence say: an absent list is empty, an absent flag is false, and an absent
+/// value source is the command line.
+/// </summary>
 public sealed record CommandOption
 {
     /// <summary>The option's name, e.g. <c>--output-format</c>.</summary>
     public required string Name { get; init; }
 
     /// <summary>Other names the option answers to.</summary>
-    public required IReadOnlyList<string> Aliases { get; init; }
+    public IReadOnlyList<string>? Aliases { get; init; }
 
-    /// <summary>The option's value type, e.g. <c>string</c> or <c>boolean</c>.</summary>
-    public required string Type { get; init; }
+    /// <summary>
+    /// The value's type: <c>boolean</c>, <c>integer</c>, <c>string</c> or <c>string[]</c>, which
+    /// takes one value each time the option is repeated; a boolean given without a value is true.
+    /// Omitted when the option takes no value, such as <c>--help</c>.
+    /// </summary>
+    public string? Type { get; init; }
 
-    /// <summary>Fewest values the option takes.</summary>
-    [Minimum(0)]
-    public required int MinimumArity { get; init; }
-
-    /// <summary>Most values the option takes.</summary>
-    [Minimum(0)]
-    public required int MaximumArity { get; init; }
+    /// <summary>Most values a <c>string[]</c> takes in all, when it has a limit.</summary>
+    [Minimum(2)]
+    public int? MaximumArity { get; init; }
 
     /// <summary>Whether the command needs the option.</summary>
-    public required bool Required { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Required { get; init; }
 
     /// <summary>Whether the option applies to the command's subcommands too.</summary>
-    public required bool Recursive { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Recursive { get; init; }
 
-    /// <summary>Whether the option has a default value.</summary>
-    public required bool HasDefault { get; init; }
-
-    /// <summary>The default value as text, when there is one.</summary>
+    /// <summary>The value the option has when it is not given, as text; omitted when it has none.</summary>
     public string? Default { get; init; }
 
-    /// <summary>The only values the option accepts; empty when it accepts any.</summary>
-    public required IReadOnlyList<string> AllowedValues { get; init; }
+    /// <summary>The only values the option accepts, when they are fewer than its type's.</summary>
+    public IReadOnlyList<string>? AllowedValues { get; init; }
 
     /// <summary>Whether the value is a secret that is never echoed.</summary>
-    public required bool Secret { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Secret { get; init; }
 
-    /// <summary>Where the value comes from: the command line, the environment variable it names, or standard input.</summary>
-    [AllowedValues("command-line", "environment-variable-name", "stdin")]
-    public required string ValueSource { get; init; }
+    /// <summary>Where the value comes from when not from the command line: the environment variable it names, or standard input.</summary>
+    [AllowedValues("environment-variable-name", "stdin")]
+    public string? ValueSource { get; init; }
 
     /// <summary>What the value names: a file or a JSON source; omitted when it names nothing to read.</summary>
     [AllowedValues("file", "json-source")]
@@ -72,45 +77,40 @@ public sealed record CommandOption
     public string? Description { get; init; }
 }
 
-/// <summary>One positional argument accepted by a command.</summary>
+/// <summary>One positional argument accepted by a command, whose fields are written as an option's are.</summary>
 public sealed record CommandArgument
 {
     /// <summary>The argument's name in help.</summary>
     public required string Name { get; init; }
 
-    /// <summary>The argument's value type, e.g. <c>string</c>.</summary>
+    /// <summary>The value's type: <c>string</c>, or <c>string[]</c>, which takes one or more values.</summary>
     public required string Type { get; init; }
 
     /// <summary>What the value names: a file or a JSON source; omitted when it names nothing to read.</summary>
     [AllowedValues("file", "json-source")]
     public string? InputKind { get; init; }
 
-    /// <summary>Where the value comes from: the command line, the environment variable it names, or standard input.</summary>
-    [AllowedValues("command-line", "environment-variable-name", "stdin")]
-    public required string ValueSource { get; init; }
+    /// <summary>Where the value comes from when not from the command line: the environment variable it names, or standard input.</summary>
+    [AllowedValues("environment-variable-name", "stdin")]
+    public string? ValueSource { get; init; }
 
     /// <summary>Whether the value is a secret that is never echoed.</summary>
-    public required bool Secret { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Secret { get; init; }
 
-    /// <summary>Fewest values the argument takes.</summary>
-    [Minimum(0)]
-    public required int MinimumArity { get; init; }
-
-    /// <summary>Most values the argument takes.</summary>
-    [Minimum(0)]
-    public required int MaximumArity { get; init; }
+    /// <summary>Most values a <c>string[]</c> takes in all, when it has a limit.</summary>
+    [Minimum(2)]
+    public int? MaximumArity { get; init; }
 
     /// <summary>Whether the command needs the argument.</summary>
-    public required bool Required { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Required { get; init; }
 
-    /// <summary>Whether the argument has a default value.</summary>
-    public required bool HasDefault { get; init; }
-
-    /// <summary>The default value as text, when there is one.</summary>
+    /// <summary>The value the argument has when it is not given, as text; omitted when it has none.</summary>
     public string? Default { get; init; }
 
-    /// <summary>The only values the argument accepts; empty when it accepts any.</summary>
-    public required IReadOnlyList<string> AllowedValues { get; init; }
+    /// <summary>The only values the argument accepts, when they are fewer than its type's.</summary>
+    public IReadOnlyList<string>? AllowedValues { get; init; }
 
     /// <summary>The argument's help description.</summary>
     public string? Description { get; init; }
