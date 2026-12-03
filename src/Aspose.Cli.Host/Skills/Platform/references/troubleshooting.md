@@ -47,9 +47,10 @@ with a `code`, a `message` and, when there are any, `details`.
 **The command line.**
 
 - A command line that does not parse (an unknown command or option, a missing
-  argument) is `USAGE_ERROR`. One that parses but gives a value the command
-  refuses is `OPTION_INVALID`. Both name the option in `details.option`, or
-  the positional argument in `details.argument`.
+  argument) is `USAGE_ERROR`. One that parses but that the command refuses is
+  `OPTION_INVALID`, or `USAGE_ERROR` when a problem is of another kind, such as
+  too few inputs. The message lists every problem found, and `details.option`,
+  or `details.argument` for a positional argument, names the first one's.
 - A token starting with `--` is never a file argument; pass such a file name
   after `--`.
 - `-` names standard input only: `--out -` is refused. An `--out` that

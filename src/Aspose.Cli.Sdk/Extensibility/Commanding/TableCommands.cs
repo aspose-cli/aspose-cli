@@ -157,25 +157,25 @@ public static class TableCommands
             [at, from, kinds, maxObjects],
             (parse, standard) =>
             {
-                int max = parse.GetInRange(maxObjects);
+                int max = standard.Check(() => parse.GetInRange(maxObjects));
                 DocumentTable loaded = table();
                 string[] listed = parse.GetValue(kinds) ?? [];
                 string[] names = [.. loaded.Kinds.Select(static kind => kind.Name)];
                 if (listed.FirstOrDefault(kind => !names.Contains(kind, StringComparer.Ordinal)) is { } unknown)
                 {
-                    throw CliErrors.OptionInvalid(KindOption, $"'{unknown}' is no kind of the object table", Mistake.Of(unknown, names));
+                    standard.Refuse(CliErrors.OptionInvalid(KindOption, $"'{unknown}' is no kind of the object table", Mistake.Of(unknown, names)));
                 }
 
                 string? subtree = parse.GetValue(at);
                 string? start = parse.GetValue(from);
                 if (subtree is not null)
                 {
-                    TableRead.CheckAddress(loaded, subtree, AtOption);
+                    standard.Check(() => TableRead.CheckAddress(loaded, subtree, AtOption));
                 }
 
                 if (start is not null)
                 {
-                    TableRead.CheckAddress(loaded, start, TableRead.FromOption);
+                    standard.Check(() => TableRead.CheckAddress(loaded, start, TableRead.FromOption));
                 }
 
                 return new TableReadRequest
@@ -214,7 +214,7 @@ public static class TableCommands
             search.Options,
             (parse, standard) =>
             {
-                SearchQuery query = search.Read(parse);
+                SearchQuery query = search.Read(parse, standard);
                 return new TableSearchRequest { Input = standard.Input, Password = standard.InputPassword, Query = query };
             })
         {

@@ -1,6 +1,7 @@
 using System.CommandLine;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Tables;
 
 namespace Aspose.Cli.Product.Cells.Commands;
@@ -35,26 +36,25 @@ internal static class RenderCommand
             {
                 string[] named = parse.GetValue(sheets) ?? [];
                 string? drawn = parse.GetValue(area);
-                if (drawn is not null)
+                if (drawn is not null && named.Length != 1)
                 {
-                    if (named.Length != 1)
-                    {
-                        throw CliErrors.OptionInvalid(CellsOptionNames.Area, $"an area is of the one sheet --sheet names, and --sheet named {named.Length}");
-                    }
-
-                    if (!Key.IsWrittenAs(KeyPart.Area, drawn))
-                    {
-                        throw CliErrors.OptionInvalid(CellsOptionNames.Area, $"'{drawn}' is not an area such as A1:G20");
-                    }
+                    standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Area, $"an area is of the one sheet --sheet names, and --sheet named {named.Length}"));
                 }
 
+                if (drawn is not null && !Key.IsWrittenAs(KeyPart.Area, drawn))
+                {
+                    standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Area, $"'{drawn}' is not an area such as A1:G20"));
+                }
+
+                ResolvedOutput output = standard.Output;
+                int resolution = standard.Check(() => dpi.Read(parse, output.Format));
                 return new CellsRenderRequest
                 {
                     Input = standard.Input,
-                    Output = standard.Output,
+                    Output = output,
                     Sheets = named.Length == 0 ? null : named,
                     Area = drawn,
-                    Dpi = dpi.Read(parse, standard.Output.Format),
+                    Dpi = resolution,
                     Password = standard.InputPassword,
                 };
             })

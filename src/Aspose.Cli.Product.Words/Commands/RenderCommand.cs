@@ -1,4 +1,5 @@
 using Aspose.Cli.Sdk.Extensibility;
+using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Product.Words.Commands;
 
@@ -22,12 +23,13 @@ internal static class RenderCommand
             [.. pages.Options, .. dpi.Options],
             (parse, standard) =>
             {
-                PageRange? selection = pages.Read(parse);
-                int resolution = dpi.Read(parse, standard.Output.Format);
+                PageRange? selection = standard.Check(() => pages.Read(parse));
+                ResolvedOutput output = standard.Output;
+                int resolution = standard.Check(() => dpi.Read(parse, output.Format));
                 return new WordsRenderRequest
                 {
                     Input = standard.Input,
-                    Output = standard.Output,
+                    Output = output,
                     Pages = selection,
                     Dpi = resolution,
                     Password = standard.InputPassword,

@@ -85,19 +85,23 @@ public sealed class ProductMenuTests : IDisposable
     }
 
     [Fact]
-    public void Command_ReportsAMissingInputThenABadFontDirectoryBeforeBindingReadsAnything()
+    public void Command_ReportsItsCommandLineProblemsTogetherBeforeAMissingInput()
     {
         Command product = Menu().Build().CreateCommand(_hosts.Run);
 
-        CliException missing = RunFailing(product, "inspect", "missing.test", "--font-dir", "nope", "--fail");
-        CliException fonts = RunFailing(product, "inspect", "doc.test", "--font-dir", "nope", "--fail");
+        CliException together = RunFailing(product, "inspect", "missing.test", "--font-dir", "nope", "--fail");
+        CliException fonts = RunFailing(product, "inspect", "missing.test", "--font-dir", "nope");
+        CliException missing = RunFailing(product, "inspect", "missing.test");
 
-        Assert.Equal(ErrorCodes.FileNotFound, missing.Code);
+        Assert.Equal(ErrorCodes.UsageError, together.Code);
+        Assert.Equal("--font-dir", together.Details!["option"]!.GetValue<string>());
+        Assert.Contains("--font-dir", together.Message, StringComparison.Ordinal);
+        Assert.Contains("--fail was given.", together.Message, StringComparison.Ordinal);
         Assert.Equal(ErrorCodes.OptionInvalid, fonts.Code);
         Assert.Equal("--font-dir", fonts.Details!["option"]!.GetValue<string>());
-        Assert.Empty(Log);
-        Assert.Equal(ErrorCodes.UsageError, RunFailing(product, "inspect", "doc.test", "--fail").Code);
-        Assert.Equal(["bind"], Log);
+        Assert.Equal(ErrorCodes.FileNotFound, missing.Code);
+        // The binding checked its command line each time; nothing was read and no handler ran.
+        Assert.Equal(["bind", "bind", "bind"], Log);
     }
 
     [Fact]

@@ -68,22 +68,22 @@ internal static class ConvertCommand
                 bool oneSheet = CellsFormats.OneSheet.Contains(format, StringComparer.Ordinal);
                 if (oneSheet && named.Length > 1)
                 {
-                    throw CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"a {format} output holds one sheet, and --sheet named {named.Length}");
+                    standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"a {format} output holds one sheet, and --sheet named {named.Length}"));
                 }
 
                 if (!CellsFormats.SheetSelected.Contains(format, StringComparer.Ordinal) && named.Length > 0)
                 {
-                    throw CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"a {format} output holds the whole workbook; --sheet applies to {string.Join(", ", CellsFormats.SheetSelected)}");
+                    standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"a {format} output holds the whole workbook; --sheet applies to {string.Join(", ", CellsFormats.SheetSelected)}"));
                 }
 
                 string? strategy = parse.GetValue(formatStrategy);
                 if (!oneSheet && strategy is not null)
                 {
-                    throw CliErrors.OptionInvalid(CellsOptionNames.FormatStrategy, $"a {format} output writes no text table; --format-strategy applies to csv, tsv and md");
+                    standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.FormatStrategy, $"a {format} output writes no text table; --format-strategy applies to csv, tsv and md"));
                 }
 
-                bool byteOrderMark = bom.Read(parse, CellsFormats.Delimited.Contains(format, StringComparer.Ordinal) ? null : $"'{format}' output is not csv or tsv text");
-                CellsTextInput? textInput = TextInput(standard.Input, parse, separator, encoding, convertNumbers, convertDates, culture);
+                bool byteOrderMark = standard.Check(() => bom.Read(parse, CellsFormats.Delimited.Contains(format, StringComparer.Ordinal) ? null : $"'{format}' output is not csv or tsv text"));
+                CellsTextInput? textInput = TextInput(standard, parse, separator, encoding, convertNumbers, convertDates, culture);
                 return new CellsConvertRequest
                 {
                     Input = standard.Input,
@@ -113,12 +113,14 @@ internal static class ConvertCommand
 
     /// <summary>
     /// How a text input is read: every option stated for a .csv, .tsv or .txt input, none for a
-    /// workbook. A .tsv input is tab-separated; any other text input names its separator.
+    /// workbook. A .tsv input is tab-separated; any other text input names its separator. Each
+    /// problem is kept (<see cref="StandardInvocation.Refuse"/>), so all of them are reported.
     /// </summary>
     private static CellsTextInput? TextInput(
-        string input, ParseResult parse, Option<string?> separator, Option<string?> encoding,
+        StandardInvocation standard, ParseResult parse, Option<string?> separator, Option<string?> encoding,
         Option<bool?> convertNumbers, Option<bool?> convertDates, Option<string?> culture)
     {
+        string input = standard.Input;
         string? separatorText = parse.GetValue(separator);
         string? encodingName = parse.GetValue(encoding);
         bool? numbers = parse.GetValue(convertNumbers);
@@ -132,46 +134,64 @@ internal static class ConvertCommand
                 (CellsOptionNames.ConvertNumbers, numbers is not null), (CellsOptionNames.ConvertDates, dates is not null),
                 (CellsOptionNames.Culture, cultureName is not null),
             ];
-            return given.FirstOrDefault(static option => option.Given) is { Option: { } stated }
-                ? throw CliErrors.OptionInvalid(stated, $"it applies to a csv or tsv text input, and {Path.GetFileName(input)} is none")
-                : null;
+            foreach ((string stated, _) in given.Where(static option => option.Given))
+            {
+                standard.Refuse(CliErrors.OptionInvalid(stated, $"it applies to a csv or tsv text input, and {Path.GetFileName(input)} is none"));
+            }
+
+            return null;
         }
 
         bool fixedSeparator = CellsFormats.FixedSeparators.TryGetValue(text.Id, out char own);
         if (fixedSeparator && separatorText is not null)
         {
-            throw CliErrors.OptionInvalid(CellsOptionNames.Separator, $"a {text.Id} input has its own separator");
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Separator, $"a {text.Id} input has its own separator"));
         }
 
-        char character = fixedSeparator ? own
-            : separatorText is { Length: 1 } one ? one[0]
-            : throw CliErrors.OptionInvalid(CellsOptionNames.Separator, separatorText is null ? $"a {text.Id} input needs --separator, one character" : $"'{separatorText}' is not one character");
-        Encoding textEncoding = encodingName is null
-            ? throw CliErrors.OptionInvalid(CellsOptionNames.Encoding, $"a {text.Id} input needs --encoding")
-            : Named(encodingName);
-        bool numbersValue = numbers ?? throw CliErrors.OptionInvalid(CellsOptionNames.ConvertNumbers, $"a {text.Id} input needs --convert-numbers true or false");
-        bool datesValue = dates ?? throw CliErrors.OptionInvalid(CellsOptionNames.ConvertDates, $"a {text.Id} input needs --convert-dates true or false");
-        if ((numbersValue || datesValue) != (cultureName is not null))
+        if (!fixedSeparator && separatorText is not { Length: 1 })
         {
-            throw CliErrors.OptionInvalid(CellsOptionNames.Culture, cultureName is null
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Separator, separatorText is null ? $"a {text.Id} input needs --separator, one character" : $"'{separatorText}' is not one character"));
+        }
+
+        if (encodingName is null)
+        {
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Encoding, $"a {text.Id} input needs --encoding"));
+        }
+
+        if (numbers is null)
+        {
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.ConvertNumbers, $"a {text.Id} input needs --convert-numbers true or false"));
+        }
+
+        if (dates is null)
+        {
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.ConvertDates, $"a {text.Id} input needs --convert-dates true or false"));
+        }
+
+        // Whether --culture belongs is known once both conversions are stated.
+        if (numbers is { } convertsNumbers && dates is { } convertsDates && (convertsNumbers || convertsDates) != (cultureName is not null))
+        {
+            standard.Refuse(CliErrors.OptionInvalid(CellsOptionNames.Culture, cultureName is null
                 ? "converting numbers or dates needs --culture, the culture they are written in"
-                : "it applies when --convert-numbers or --convert-dates is true");
+                : "it applies when --convert-numbers or --convert-dates is true"));
         }
 
-        CultureInfo? textCulture = null;
-        if (cultureName is not null)
+        Encoding? textEncoding = encodingName is null ? null : standard.Check(() => Named(encodingName));
+        CultureInfo? textCulture = cultureName is null ? null : standard.Check(() => Culture(cultureName));
+        return new CellsTextInput(
+            text.Id, fixedSeparator ? own : separatorText?.FirstOrDefault() ?? default, textEncoding!, numbers ?? false, dates ?? false, textCulture);
+    }
+
+    private static CultureInfo Culture(string name)
+    {
+        try
         {
-            try
-            {
-                textCulture = CultureInfo.GetCultureInfo(cultureName, predefinedOnly: true);
-            }
-            catch (CultureNotFoundException)
-            {
-                throw CliErrors.OptionInvalid(CellsOptionNames.Culture, $"'{cultureName}' is no culture name");
-            }
+            return CultureInfo.GetCultureInfo(name, predefinedOnly: true);
         }
-
-        return new CellsTextInput(text.Id, character, textEncoding, numbersValue, datesValue, textCulture);
+        catch (CultureNotFoundException)
+        {
+            throw CliErrors.OptionInvalid(CellsOptionNames.Culture, $"'{name}' is no culture name");
+        }
     }
 
     private static Encoding Named(string name)

@@ -38,21 +38,22 @@ public partial class StandardInvocation
 
     /// <summary>
     /// The password for the command's output, or null when none was given. A password for a
-    /// format that cannot carry one is refused, naming the option the caller passed, before the
-    /// secret is read and before any input is loaded. An edit writes its input's format, which
-    /// the edit judges once the input is open (<see cref="Tables.TableEdit"/>).
+    /// format that cannot carry one is refused with the command line's other problems, naming the
+    /// option the caller passed, before any secret is read (<see cref="Checked"/>). An edit
+    /// writes its input's format, which the edit judges once the input is open
+    /// (<see cref="Tables.TableEdit"/>).
     /// </summary>
-    /// <exception cref="CliException"><c>OPTION_INVALID</c> for an unprotectable format or a bad source.</exception>
-    public Secret? EncryptPassword()
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unprotectable format or a bad source.</exception>
+    public Secret? EncryptPassword() => Secret(Declared(_options.Encrypt, "output password"));
+
+    // Refuses a password --encrypt gives for an output whose format cannot carry one.
+    private void EnsureProtectable()
     {
-        PasswordOptions encrypt = Declared(_options.Encrypt, "output password");
-        if (encrypt.SelectedOption(_parse) is { } option
+        if (_options.Encrypt?.SelectedOption(_parse) is { } option
             && WrittenFormats().FirstOrDefault(static format => !format.Protectable) is { } unprotectable)
         {
             throw CliErrors.Unprotectable(option, unprotectable.Id, [.. _options.Protects.Select(static format => format.Id)]);
         }
-
-        return encrypt.Resolve(_parse, Inputs, ReadEnvironment);
     }
 
     /// <summary>

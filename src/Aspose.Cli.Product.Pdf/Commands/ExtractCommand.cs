@@ -34,34 +34,31 @@ internal static class ExtractCommand
             [what, formFormat, .. pages.Options, .. bom.Options],
             (parse, standard) =>
             {
-                // Every usage check runs before the input is resolved or read.
                 string kind = parse.GetRequiredValue(what);
                 string? pageText = pages.Read(parse);
-                bool byteOrderMark = bom.Read(parse, kind == PdfExtractKinds.Tables ? null : $"--what {kind} writes no CSV tables");
+                bool byteOrderMark = standard.Check(() => bom.Read(parse, kind == PdfExtractKinds.Tables ? null : $"--what {kind} writes no CSV tables"));
 
                 FormatDescriptor? format = parse.GetValue(formFormat) is { } id
                     ? PdfFormats.FormData.Single(candidate => candidate.Id == id)
                     : null;
-                if (kind == PdfExtractKinds.Forms)
+                if (kind == PdfExtractKinds.Forms && format is null)
                 {
-                    if (format is null)
-                    {
-                        throw CliErrors.OptionInvalid("--form-format", "is required with --what forms", Mistake.Of(string.Empty, PdfFormats.FormData.Select(static candidate => candidate.Id)));
-                    }
+                    standard.Refuse(CliErrors.OptionInvalid("--form-format", "is required with --what forms", Mistake.Of(string.Empty, PdfFormats.FormData.Select(static candidate => candidate.Id))));
                 }
-                else if (format is not null)
+
+                if (kind != PdfExtractKinds.Forms && format is not null)
                 {
-                    throw CliErrors.OptionInvalid(
+                    standard.Refuse(CliErrors.OptionInvalid(
                         "--form-format",
-                        "it chooses the format of form data and is valid only with --what forms");
+                        "it chooses the format of form data and is valid only with --what forms"));
                 }
 
                 if (kind is PdfExtractKinds.Attachments or PdfExtractKinds.Forms && pageText is not null)
                 {
-                    throw CliErrors.OptionInvalid(pages.Name, $"{kind} belong to the document rather than individual pages");
+                    standard.Refuse(CliErrors.OptionInvalid(pages.Name, $"{kind} belong to the document rather than individual pages"));
                 }
 
-                PageRange? range = pages.ReadRange(parse);
+                PageRange? range = standard.Check(() => pages.ReadRange(parse));
                 ResolvedDirectory directory = standard.DirectoryOutput;
                 return new PdfExtractRequest
                 {

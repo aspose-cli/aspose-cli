@@ -22,12 +22,13 @@ internal static class ExtractCommand
             [what, .. slides.Options],
             (parse, standard) =>
             {
+                PageRange? range = standard.Check(() => slides.ReadRange(parse));
                 return new SlidesExtractRequest
                 {
                     Input = standard.Input,
                     What = parse.GetRequiredValue(what),
                     Output = standard.DirectoryOutput,
-                    Slides = slides.ReadRange(parse),
+                    Slides = range,
                     Password = standard.InputPassword,
                 };
             })

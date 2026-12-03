@@ -212,7 +212,20 @@ public sealed class DependencyRulesTests
 
         Assert.Equal(1, Occurrences(source, "new JsonOutputWriter("));
         Assert.Equal(1, Occurrences(source, "CompositionRoot.CreateBudgets("));
-        Assert.Equal(1, Occurrences(source, "ProductInputAdmission.Admit("));
+    }
+
+    [Fact]
+    public void StandardInvocation_AdmitsTheFilesACommandNamesInOnePlace()
+    {
+        string source = File.ReadAllText(Path.Combine(
+            RepositoryPaths.Root,
+            "src",
+            "Aspose.Cli.Sdk",
+            "Extensibility",
+            "Commanding",
+            "StandardOptions.cs"));
+
+        Assert.Equal(1, Occurrences(source, ".AdmitFile("));
     }
 
     private static int Occurrences(string source, string value) =>

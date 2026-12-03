@@ -72,27 +72,26 @@ public sealed class SplitOptions
     /// <summary>The options, for a product command's option list.</summary>
     public IReadOnlyList<Option> Options { get; }
 
-    /// <summary>Returns the validated plan.</summary>
-    /// <exception cref="CliException">
-    /// <c>OPTION_INVALID</c> for a page option without <c>--by pages</c>, <c>--groups</c> with
-    /// <c>--every</c> or <c>--pages</c>, an <c>--every</c> below 1, or a value that is not a selection.
-    /// </exception>
-    public SplitPlan Read(ParseResult parse)
+    /// <summary>
+    /// Returns the plan, keeping each problem with the command line's others
+    /// (<see cref="StandardInvocation.Refuse"/>): a page option without <c>--by pages</c>,
+    /// <c>--groups</c> with <c>--every</c> or <c>--pages</c>, an <c>--every</c> below 1, or a
+    /// value that is not a selection.
+    /// </summary>
+    public SplitPlan Read(ParseResult parse, StandardInvocation standard)
     {
         ArgumentNullException.ThrowIfNull(parse);
+        ArgumentNullException.ThrowIfNull(standard);
         SplitBy by = _divisions.First(division => SplitPlan.Spell(division) == parse.GetRequiredValue(_by));
         int? every = _every is null ? null : parse.GetValue(_every);
         string[]? groupTexts = _groups is null ? null : parse.GetValue(_groups);
         string? pageText = _pages?.Read(parse);
         if (by != SplitBy.Pages)
         {
-            string? stray = every is not null ? EveryOption
-                : groupTexts is { Length: > 0 } ? GroupsOption
-                : pageText is not null ? _pages!.Name
-                : null;
-            if (stray is not null)
+            string?[] strays = [every is not null ? EveryOption : null, groupTexts is { Length: > 0 } ? GroupsOption : null, pageText is not null ? _pages!.Name : null];
+            foreach (string stray in strays.OfType<string>())
             {
-                throw CliErrors.OptionInvalid(stray, $"applies only with {ByOption} pages, not {ByOption} {SplitPlan.Spell(by)}");
+                standard.Refuse(CliErrors.OptionInvalid(stray, $"applies only with {ByOption} pages, not {ByOption} {SplitPlan.Spell(by)}"));
             }
 
             return new SplitPlan(by, null, null, null);
@@ -100,22 +99,22 @@ public sealed class SplitOptions
 
         if (every is < 1)
         {
-            throw CliErrors.OptionInvalid(EveryOption, "must be at least 1");
+            standard.Refuse(CliErrors.OptionInvalid(EveryOption, "must be at least 1"));
         }
 
         if (groupTexts is { Length: > 0 })
         {
             if (every is not null || pageText is not null)
             {
-                throw CliErrors.OptionInvalid(
+                standard.Refuse(CliErrors.OptionInvalid(
                     GroupsOption,
-                    $"cannot be combined with {(every is not null ? EveryOption : _pages!.Name)}");
+                    $"cannot be combined with {(every is not null ? EveryOption : _pages!.Name)}"));
             }
 
-            return new SplitPlan(by, null, [.. groupTexts.Select(static text => PageRange.ParseOption(GroupsOption, text))], null);
+            return new SplitPlan(by, null, [.. groupTexts.Select(text => standard.Check(() => PageRange.ParseOption(GroupsOption, text))!)], null);
         }
 
-        return new SplitPlan(by, every, null, _pages!.ReadRange(parse));
+        return new SplitPlan(by, every, null, standard.Check(() => _pages!.ReadRange(parse)));
     }
 
     private static string Describe(SplitBy division, bool groups) => division switch

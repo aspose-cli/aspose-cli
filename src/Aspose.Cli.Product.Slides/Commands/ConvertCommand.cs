@@ -23,8 +23,8 @@ internal static class ConvertCommand
             [.. slides.Options],
             (parse, standard) =>
             {
+                PageRange? range = standard.Check(() => slides.ReadRange(parse));
                 ResolvedOutput output = standard.Output;
-                PageRange? range = slides.ReadRange(parse);
                 Secret? encryptPassword = standard.EncryptPassword();
                 return new SlidesConvertRequest
                 {

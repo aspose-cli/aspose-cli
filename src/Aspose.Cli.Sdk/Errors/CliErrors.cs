@@ -104,6 +104,26 @@ public static partial class CliErrors
             details);
     }
 
+    /// <summary>
+    /// The problems a command found in its command line, each stated in the message in the order
+    /// found, as the parser's problems are: <c>OPTION_INVALID</c> when every one is, else
+    /// <c>USAGE_ERROR</c>, with the first one's details. A single problem is reported as it is.
+    /// </summary>
+    /// <param name="problems">The problems, each a usage error.</param>
+    internal static CliException CommandLine(IReadOnlyList<CliException> problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+        if (problems.Count == 1)
+        {
+            return problems[0];
+        }
+
+        return CliException.Create(
+            problems.All(static problem => problem.Code == ErrorCodes.OptionInvalid) ? ErrorCodes.OptionInvalid : ErrorCodes.UsageError,
+            string.Join(" ", problems.Select(static problem => Sentence(problem.Message))),
+            problems[0].Details?.DeepClone().AsObject());
+    }
+
     /// <summary>A problem as a sentence that ends with a period.</summary>
     private static string Sentence(string problem)
     {

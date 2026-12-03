@@ -20,7 +20,7 @@ internal static class SplitCommand
             (parse, standard) => new PdfSplitRequest
             {
                 Input = standard.Input,
-                Plan = split.Read(parse),
+                Plan = split.Read(parse, standard),
                 Output = standard.DirectoryOutput,
                 Password = standard.InputPassword,
                 EncryptPassword = standard.EncryptPassword(),

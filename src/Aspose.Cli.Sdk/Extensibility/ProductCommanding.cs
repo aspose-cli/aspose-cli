@@ -17,8 +17,8 @@ public sealed record ProductCommandScope(
     Func<string, string?> ReadEnvironment);
 
 /// <summary>
-/// The host's command pipeline, which owns output rendering, errors, cancellation and admission: it
-/// runs the body of one product command in a scope for that product and returns the exit code.
+/// The host's command pipeline, which owns output rendering, errors and cancellation: it runs the
+/// body of one product command in a scope for that product and returns the exit code.
 /// </summary>
 /// <param name="parse">The parsed command line.</param>
 /// <param name="run">The command body.</param>

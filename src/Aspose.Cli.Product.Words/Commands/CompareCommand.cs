@@ -46,7 +46,7 @@ internal static class CompareCommand
                 string text = parse.GetRequiredValue(dateTime);
                 if (!DateTime.TryParseExact(text, DateTimeForm, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime when))
                 {
-                    throw CliErrors.OptionInvalid("--date-time", $"'{text}' is not a date and time written {DateTimeForm}");
+                    standard.Refuse(CliErrors.OptionInvalid("--date-time", $"'{text}' is not a date and time written {DateTimeForm}"));
                 }
 
                 return new WordsCompareRequest

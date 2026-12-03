@@ -44,15 +44,15 @@ internal static class ConvertCommand
             [.. pages.Options, encoding, numbering, whitespaces, hyperlinks, leading],
             (parse, standard) =>
             {
+                PageRange? range = standard.Check(() => pages.ReadRange(parse));
+                WordsTextInput? textInput = TextInput(standard, parse, encoding, numbering, whitespaces, hyperlinks, leading);
                 ResolvedOutput output = standard.Output;
                 string format = output.Format.Id;
                 if (pages.Read(parse) is not null && !pages.AppliesTo(format))
                 {
-                    throw CliErrors.OptionInvalid(pages.Name, $"'{format}' output holds the whole document; it applies only with {fixedPageTargets}");
+                    standard.Refuse(CliErrors.OptionInvalid(pages.Name, $"'{format}' output holds the whole document; it applies only with {fixedPageTargets}"));
                 }
 
-                PageRange? range = pages.ReadRange(parse);
-                WordsTextInput? textInput = TextInput(standard.Input, parse, encoding, numbering, whitespaces, hyperlinks, leading);
                 return new WordsConvertRequest
                 {
                     Input = standard.Input,
@@ -78,11 +78,15 @@ internal static class ConvertCommand
         };
     }
 
-    /// <summary>How a txt or md input is read: every option stated, by the input's extension; null for any other input.</summary>
+    /// <summary>
+    /// How a txt or md input is read: every option stated, by the input's extension; null for any
+    /// other input. Each problem is kept (<see cref="StandardInvocation.Refuse"/>), so all of them
+    /// are reported.
+    /// </summary>
     private static WordsTextInput? TextInput(
-        string input, ParseResult parse, Option<string?> encoding, Option<bool?> numbering, Option<bool?> whitespaces, Option<bool?> hyperlinks, Option<string?> leading)
+        StandardInvocation standard, ParseResult parse, Option<string?> encoding, Option<bool?> numbering, Option<bool?> whitespaces, Option<bool?> hyperlinks, Option<string?> leading)
     {
-        string? format = WordsFormats.Definitions.NamedBy(input).FirstOrDefault(static candidate => WordsFormats.IsText(candidate.Id))?.Id;
+        string? format = WordsFormats.Definitions.NamedBy(standard.Input).FirstOrDefault(static candidate => WordsFormats.IsText(candidate.Id))?.Id;
         bool txt = format is not null && WordsFormats.IsPlainText(format);
         (string Name, bool Given)[] options =
         [
@@ -97,12 +101,12 @@ internal static class ConvertCommand
             bool applies = txt || (format is not null && WordsFormats.IsMarkdown(format) && name == Encoding);
             if (given && !applies)
             {
-                throw CliErrors.OptionInvalid(name, format is null ? "the input is no txt or md text" : $"a {format} input does not take it");
+                standard.Refuse(CliErrors.OptionInvalid(name, format is null ? "the input is no txt or md text" : $"a {format} input does not take it"));
             }
 
             if (!given && applies)
             {
-                throw CliErrors.OptionInvalid(name, $"a {format} input is read with it stated: the engine would otherwise detect it");
+                standard.Refuse(CliErrors.OptionInvalid(name, $"a {format} input is read with it stated: the engine would otherwise detect it"));
             }
         }
 
@@ -111,20 +115,22 @@ internal static class ConvertCommand
             return null;
         }
 
-        string encodingName = parse.GetValue(encoding)!;
+        System.Text.Encoding? text = parse.GetValue(encoding) is { } encodingName ? standard.Check(() => Named(encodingName)) : null;
+        return txt
+            ? new WordsTextInput(text!, parse.GetValue(numbering), parse.GetValue(whitespaces), parse.GetValue(hyperlinks), parse.GetValue(leading))
+            : new WordsTextInput(text!);
+    }
+
+    private static System.Text.Encoding Named(string name)
+    {
         System.Text.Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        System.Text.Encoding text;
         try
         {
-            text = System.Text.Encoding.GetEncoding(encodingName);
+            return System.Text.Encoding.GetEncoding(name);
         }
         catch (ArgumentException)
         {
-            throw CliErrors.OptionInvalid(Encoding, $"'{encodingName}' is no encoding name .NET knows, such as utf-8, gb18030 or windows-1252");
+            throw CliErrors.OptionInvalid(Encoding, $"'{name}' is no encoding name .NET knows, such as utf-8, gb18030 or windows-1252");
         }
-
-        return txt
-            ? new WordsTextInput(text, parse.GetValue(numbering), parse.GetValue(whitespaces), parse.GetValue(hyperlinks), parse.GetValue(leading))
-            : new WordsTextInput(text);
     }
 }

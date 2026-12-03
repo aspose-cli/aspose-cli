@@ -2,6 +2,8 @@ using System.CommandLine;
 using Aspose.Cli.Sdk.Addressing;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
+using Aspose.Cli.Sdk.IO.Paths;
+using Aspose.Cli.Sdk.Tests;
 using Xunit;
 
 namespace Aspose.Cli.Platform.Tests.Sdk;
@@ -27,8 +29,16 @@ public sealed class SplitOptionsTests
     private static string[] Groups(SplitPlan plan, int pageCount) =>
         [.. plan.PageGroups(pageCount).Select(static group => string.Join(",", group))];
 
-    private static SplitPlan Read(SplitOptions split, Command command, params string[] arguments) =>
-        split.Read(command.Parse(arguments));
+    // The problems Read keeps are reported once the command line has passed its checks.
+    private static SplitPlan Read(SplitOptions split, Command command, params string[] arguments)
+    {
+        ParseResult parse = command.Parse(arguments);
+        StandardInvocation standard = new StandardOptions(new CommandTraits()).Bind(
+            parse, new PathResolver(Directory.GetCurrentDirectory()), TestBudgets.Create().Inputs, static _ => null);
+        SplitPlan plan = split.Read(parse, standard);
+        standard.Checked();
+        return plan;
+    }
 
     [Fact]
     public void Options_OfferOnlyWhatTheDivisionsTake()
@@ -136,6 +146,20 @@ public sealed class SplitOptionsTests
 
         Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
         Assert.Equal(option, error.Details!["option"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Read_KeepsEveryProblemToReportThemTogether()
+    {
+        (SplitOptions split, Command command) = Create([SplitBy.Pages, SplitBy.Bookmarks], groups: true);
+
+        CliException error = Assert.Throws<CliException>(
+            () => Read(split, command, "--by", "bookmarks", "--every", "2", "--groups", "1-2", "--pages", "1"));
+
+        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal("--every", error.Details!["option"]!.GetValue<string>());
+        Assert.Contains("Invalid use of --groups", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Invalid use of --pages", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

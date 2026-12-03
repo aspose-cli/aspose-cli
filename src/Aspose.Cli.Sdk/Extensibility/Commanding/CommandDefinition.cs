@@ -12,14 +12,18 @@ namespace Aspose.Cli.Sdk.Extensibility.Commanding;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The SDK runs every menu command in one fixed order, so the first error a caller sees does not
-/// depend on the product: the host admits the declared input files and activates the product;
-/// at most one option may read standard input (<c>OPTION_INVALID</c> otherwise); the input documents are resolved (a missing one is <c>FILE_NOT_FOUND</c>); then
-/// <c>--font-dir</c> is validated before any secret or standard input is read; then <c>bind</c> runs, the
-/// product's usage checks first and then the inputs and secrets it reads; then the font scope is
-/// entered; then the product guard runs around the handler; then the write pipeline discloses
-/// evaluation output. A password error about one of two input documents is restated with that
-/// document's own option. The font scope ends after the result is complete.
+/// The SDK runs every menu command in one fixed order, so the error a caller sees does not
+/// depend on the product (<see cref="StandardInvocation"/>). First the command line: the
+/// template checks that at most one option reads standard input, that each file named is a path
+/// and that <c>--font-dir</c> names directories; then <c>bind</c> runs the product's own checks,
+/// each kept through <see cref="StandardInvocation.Check{T}(Func{T})"/> or
+/// <see cref="StandardInvocation.Refuse"/>; then the password options are checked. The problems
+/// found are reported together, in that order, at the first secret or file <c>bind</c> reads, or
+/// once it returns. With none, the passwords are read, then the files named are admitted (a
+/// missing one is <c>FILE_NOT_FOUND</c>); then the font scope is entered, the product guard runs
+/// around the handler and the write pipeline discloses evaluation output. A password error about
+/// one of two input documents is restated with that document's own option. The font scope ends
+/// after the result is complete.
 /// </para>
 /// <para>How a product command is written:</para>
 /// <list type="bullet">
@@ -114,7 +118,6 @@ public sealed class CommandDefinition<TRequest, TResult>
         Func<TSession, TRequest, TResult> handler)
         where TSession : class
     {
-        StandardInputSources.EnsureOne(parse);
         var invocation = new StandardInvocation(
             options,
             parse,
@@ -123,12 +126,15 @@ public sealed class CommandDefinition<TRequest, TResult>
             scope.ReadEnvironment);
         try
         {
-            invocation.ResolveDocuments();
-            FontSearchProfile? fonts = invocation.UsesFonts ? invocation.FontDirectories : null;
-            TRequest request = _bind(parse, invocation);
+            invocation.CheckCommandLine();
+            FontSearchProfile? fonts = invocation.UsesFonts ? invocation.Check(() => invocation.FontDirectories) : null;
+            // The binding is one more check: a usage problem it throws before it reads a secret or a
+            // file is reported with the others.
+            TRequest? request = invocation.Check(() => _bind(parse, invocation));
+            invocation.Checked();
             using IDisposable? fontScope = fonts is null ? null : scope.Binding.UseFonts(fonts);
             TSession session = ((ProductBinding<TSession>)scope.Binding).Session;
-            TResult result = context.Guarded(handler, session, request, scope.Binding.Publishing);
+            TResult result = context.Guarded(handler, session, request!, scope.Binding.Publishing);
 
             // The write pipeline discloses evaluation output for every product command alike.
             return scope.Binding.Publishing.Disclose(result);

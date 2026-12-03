@@ -377,9 +377,9 @@ public sealed class PasswordOptions
     /// <summary>
     /// A password the caller must give, such as a signing certificate's, by exactly one of
     /// <c><paramref name="prefix"/>-env</c> and <c><paramref name="prefix"/>-stdin</c>; neither
-    /// option is required alone, and there is no literal form. Declare <see cref="Options"/>
-    /// among the command's parameters and read the password with
-    /// <see cref="StandardInvocation.Password"/>.
+    /// option is required alone, and there is no literal form. Declare it in
+    /// <see cref="CommandTraits.Passwords"/>, its <see cref="Options"/> among the command's
+    /// parameters, and read the password with <see cref="StandardInvocation.Password"/>.
     /// </summary>
     /// <param name="prefix">The option prefix, such as <c>--certificate-password</c>.</param>
     /// <param name="subject">What the password protects, as its help names it.</param>
@@ -428,23 +428,17 @@ public sealed class PasswordOptions
     }
 
     /// <summary>
-    /// Resolves the selected secret without serializing it. Standard input holds only the
-    /// password when its stdin option is given (<see cref="StandardInputSources"/>).
+    /// The problems of the password's options on the command line, which need no secret: more
+    /// than one source, an empty literal, or a required password that no option gives.
     /// </summary>
-    internal Secret? Resolve(
-        ParseResult parseResult,
-        InputSource inputs,
-        Func<string, string?> readEnvironment)
+    /// <exception cref="CliException"><c>OPTION_INVALID</c> for the first of them.</exception>
+    internal void Check(ParseResult parseResult)
     {
         ArgumentNullException.ThrowIfNull(parseResult);
-        ArgumentNullException.ThrowIfNull(inputs);
-        ArgumentNullException.ThrowIfNull(readEnvironment);
         string? literal = _literal is null ? null : parseResult.GetValue(_literal);
-        string? environmentName = parseResult.GetValue(_fromEnvironment);
-        bool fromStandardInput = parseResult.GetValue(_fromStandardInput);
         int sourceCount = (literal is null ? 0 : 1)
-            + (environmentName is null ? 0 : 1)
-            + (fromStandardInput ? 1 : 0);
+            + (parseResult.GetValue(_fromEnvironment) is null ? 0 : 1)
+            + (parseResult.GetValue(_fromStandardInput) ? 1 : 0);
         if (sourceCount > 1)
         {
             throw CliErrors.OptionInvalid(
@@ -452,13 +446,38 @@ public sealed class PasswordOptions
                 "more than one password source was given");
         }
 
+        if (literal is { Length: 0 })
+        {
+            throw CliErrors.OptionInvalid(
+                _prefix,
+                "the password is empty");
+        }
+
+        if (_required && sourceCount == 0)
+        {
+            throw Missing();
+        }
+    }
+
+    /// <summary>
+    /// Resolves the selected secret without serializing it, once its options passed
+    /// <see cref="Check"/>. Standard input holds only the password when its stdin option is given
+    /// (<see cref="StandardInputSources"/>).
+    /// </summary>
+    internal Secret? Resolve(
+        ParseResult parseResult,
+        InputSource inputs,
+        Func<string, string?> readEnvironment)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(readEnvironment);
+        Check(parseResult);
+        string? literal = _literal is null ? null : parseResult.GetValue(_literal);
+        string? environmentName = parseResult.GetValue(_fromEnvironment);
+        bool fromStandardInput = parseResult.GetValue(_fromStandardInput);
         if (literal is not null)
         {
-            return literal.Length > 0
-                ? new Secret(literal)
-                : throw CliErrors.OptionInvalid(
-                    _prefix,
-                    "the password is empty");
+            return new Secret(literal);
         }
 
         if (environmentName is not null)
