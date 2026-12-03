@@ -86,8 +86,8 @@ public sealed class LicenseManagementTests
 
     /// <summary>
     /// `license remove` of a saved license another program holds open without sharing it: the
-    /// system refused the removal, so the directory the saved licenses share is unwritable and
-    /// holds what it held before.
+    /// system refused to read it, so that license is unwritable and the directory holds what it
+    /// held before.
     /// </summary>
     [Theory]
     [InlineData("license.lic")]
@@ -109,7 +109,9 @@ public sealed class LicenseManagementTests
         Assert.True(result.ExitCode == 5, result.StdErr);
         JsonNode error = JsonNode.Parse(result.StdErr)!["error"]!;
         Assert.Equal("OUTPUT_UNWRITABLE", error["code"]!.GetValue<string>());
-        Assert.Equal(workspace.ConfigDirectory, error["details"]!["path"]!.GetValue<string>());
+        Assert.Equal(saved, error["details"]!["path"]!.GetValue<string>());
+        Assert.Equal($"Output file could not be written: {saved} (another application has the file open)",
+            error["message"]!.GetValue<string>());
         Assert.Equal("a saved license", File.ReadAllText(saved));
         Assert.Equal([saved], Directory.GetFiles(workspace.ConfigDirectory, "*", SearchOption.AllDirectories));
         Assert.Empty(Directory.GetDirectories(workspace.ConfigDirectory, ".aspose-publication-*", SearchOption.AllDirectories));

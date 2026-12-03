@@ -66,7 +66,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
         ThrowIfDisposed();
         string target = OutputPathValidator.NormalizeFile(targetPath);
         FilePublicationSnapshot expected = inputPrecondition?.Targets(target) is true
-            ? inputPrecondition.Snapshot : FilePublicationSnapshot.Capture(target);
+            ? inputPrecondition.Snapshot : CaptureTarget(target);
         return _staging.StagePrepared(target, overwrite, expected, write,
             inputPrecondition, verify);
     }
@@ -138,7 +138,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
     {
         ThrowIfDisposed();
         string target = Path.GetFullPath(targetPath);
-        FilePublicationSnapshot current = FilePublicationSnapshot.Capture(target);
+        FilePublicationSnapshot current = CaptureTarget(target);
         if (!expectedTarget.VersionEquals(current))
         {
             throw PublicationErrors.OutputConflict(target, expectedTarget, current);
@@ -151,7 +151,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
         FilePublicationSnapshot expectedTarget)
     {
         string target = Path.GetFullPath(targetPath);
-        FilePublicationSnapshot current = FilePublicationSnapshot.Capture(target);
+        FilePublicationSnapshot current = CaptureTarget(target);
         if (!expectedTarget.Exists
             || !expectedTarget.VersionEquals(current))
         {
@@ -159,6 +159,27 @@ public sealed class AtomicOutputSetWriter : IDisposable
         }
 
         _staging.StageDeletionPrepared(target, expectedTarget);
+    }
+
+    /// <summary>
+    /// Reads an output target as it is before it is replaced or removed: the snapshot every
+    /// publication compares the target with. A target that cannot be opened for reading is
+    /// <c>OUTPUT_UNWRITABLE</c> for that target, with the reason the system gave.
+    /// </summary>
+    internal static FilePublicationSnapshot CaptureTarget(string target)
+    {
+        try
+        {
+            return FilePublicationSnapshot.Capture(target);
+        }
+        catch (IOException exception) when (FileAccessProbe.IsSharingViolation(exception))
+        {
+            throw CliErrors.OutputUnwritable(target, "another application has the file open", exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw CliErrors.OutputUnwritable(target, "access to the file is denied", exception);
+        }
     }
 
     /// <summary>
