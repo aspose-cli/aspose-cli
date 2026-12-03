@@ -352,6 +352,26 @@ working directory.
 The CLI blocks every http, https, ftp and file request the engine makes itself, and its loader
 supplies only the files beneath the HTML page's folder.
 
+### PDF-HTML-FILE-REQUEST
+
+The HTML importer reads an image a page names by a relative address itself, through a `file:`
+request of its own, before it asks `HtmlLoadOptions.CustomLoaderOfExternalResources` for the same
+`file:` URI, and embeds what it read though the loader supplies no bytes. It resolves the address
+against the base path the load options give and ignores the page's `<base href>`.
+
+  ```csharp
+  // brand.png beside page.html, whose <head> holds <base href="https://example.invalid/dir/">
+  var options = new HtmlLoadOptions(folder) { CustomLoaderOfExternalResources = uri =>
+      new LoadOptions.ResourceLoadingResult([]) { LoadingCancelled = false } };
+  var document = new Document("page.html", options);
+  // the loader is asked for file:///…/brand.png; page 1 holds the image
+  ```
+
+The CLI's network gate blocks the request, and does not list it when its loader then reads the
+file. An image the page's folder does not hold is named in both REMOTE_RESOURCES_BLOCKED warnings:
+among the requests the gate blocked, and among the resources the loader supplied nothing for, with
+its reason.
+
 ### PDF-HTML-BASE-PATH
 
 Importing an HTML page with `HtmlLoadOptions(basePath)` given the page's folder as a path, the
