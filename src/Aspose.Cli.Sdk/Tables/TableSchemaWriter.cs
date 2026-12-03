@@ -5,9 +5,10 @@ namespace Aspose.Cli.Sdk.Tables;
 
 /// <summary>
 /// The JSON Schema of a table's operation document, written from the table and nothing else:
-/// the five operation shapes, one definition per kind (its addresses and rows), per add and per
-/// action. Each kind, add (<c>add.&lt;name&gt;</c>) and action (<c>do.&lt;name&gt;</c>) also has a view of
-/// its own. The text is deterministic: declaration order, two-space indentation, <c>\n</c> line
+/// the five operation shapes, one definition per kind (its addresses and rows), per add, per
+/// action, and per value kind a row or argument refers to (<c>value.&lt;name&gt;</c>). Each kind, add
+/// (<c>add.&lt;name&gt;</c>) and action (<c>do.&lt;name&gt;</c>) also has a view of its own. The text is
+/// deterministic: declaration order, value kinds by name, two-space indentation, <c>\n</c> line
 /// endings and a trailing newline.
 /// </summary>
 public sealed class TableSchema
@@ -64,6 +65,9 @@ internal static class TableSchemaWriter
 {
     private const string Draft = "https://json-schema.org/draft/2020-12/schema";
 
+    /// <summary>The start of a value kind's definition name, which no object kind, add or action has.</summary>
+    private const string ValuePrefix = "value.";
+
     internal static JsonObject Write(string uri, DocumentTable table)
     {
         var definitions = new JsonObject
@@ -102,9 +106,10 @@ internal static class TableSchemaWriter
                 ["oneOf"] = new JsonArray([.. table.Actions.Select(action => (JsonNode)Ref($"do.{action.Name}"))]),
             },
         };
+        var values = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         foreach (ObjectKind kind in table.Kinds)
         {
-            definitions[kind.Name] = Kind(table, kind);
+            definitions[kind.Name] = Kind(table, kind, values);
         }
 
         // One definition per add name: the same add can be made under several kinds of parent.
@@ -118,7 +123,7 @@ internal static class TableSchemaWriter
                 ["in"] = With(Ref("address"), $"The address of the {Either(parents)} to add to."),
             };
             var required = new JsonArray("add", "in");
-            properties["args"] = With(Arguments(table, adder.Arguments), "The engine call's parameters, by name.");
+            properties["args"] = With(Arguments(table, adder.Arguments, values), "The engine call's parameters, by name.");
             if (adder.Arguments.Any(static argument => argument.Required))
             {
                 required.Add("args");
@@ -154,9 +159,14 @@ internal static class TableSchemaWriter
                 ["properties"] = new JsonObject
                 {
                     ["do"] = new JsonObject { ["const"] = action.Name, ["description"] = "The action's name." },
-                    ["args"] = With(Arguments(table, action.Arguments), "The engine call's parameters, by name."),
+                    ["args"] = With(Arguments(table, action.Arguments, values), "The engine call's parameters, by name."),
                 },
             };
+        }
+
+        foreach ((string key, JsonObject definition) in values)
+        {
+            definitions.Add(key, definition);
         }
 
         return new JsonObject
@@ -190,14 +200,14 @@ internal static class TableSchemaWriter
         node.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })
             .ReplaceLineEndings("\n") + "\n";
 
-    /// <summary>One self-contained view per kind, add and action: its definition and the definitions it refers to.</summary>
+    /// <summary>One self-contained view per kind, add and action: its definition and the definitions it refers to, at any depth.</summary>
     internal static IReadOnlyDictionary<string, string> Views(string uri, JsonObject document)
     {
         JsonObject definitions = document["$defs"]!.AsObject();
         var views = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach ((string name, JsonNode? definition) in definitions)
         {
-            if (name is "set" or "add" or "delete" or "move" or "do" or "address")
+            if (name is "set" or "add" or "delete" or "move" or "do" or "address" || name.StartsWith(ValuePrefix, StringComparison.Ordinal))
             {
                 continue;
             }
@@ -208,15 +218,20 @@ internal static class TableSchemaWriter
                 view[key] = value?.DeepClone();
             }
 
-            var referenced = new JsonObject();
-            foreach (string reference in References(definition))
+            var referenced = new HashSet<string>(StringComparer.Ordinal);
+            var pending = new Queue<string>(References(definition));
+            while (pending.TryDequeue(out string? reference))
             {
-                referenced[reference] = definitions[reference]!.DeepClone();
+                if (referenced.Add(reference))
+                {
+                    References(definitions[reference]!).ToList().ForEach(pending.Enqueue);
+                }
             }
 
             if (referenced.Count > 0)
             {
-                view["$defs"] = referenced;
+                view["$defs"] = new JsonObject(definitions.Where(pair => referenced.Contains(pair.Key))
+                    .Select(static pair => KeyValuePair.Create(pair.Key, pair.Value?.DeepClone())));
             }
 
             views[name] = Text(view);
@@ -234,13 +249,13 @@ internal static class TableSchemaWriter
         _ => [],
     };
 
-    private static JsonObject Kind(DocumentTable table, ObjectKind kind)
+    private static JsonObject Kind(DocumentTable table, ObjectKind kind, IDictionary<string, JsonObject> values)
     {
         var properties = new JsonObject();
         foreach (IGrouping<string, TableRow> rows in kind.Rows.GroupBy(static row => row.Name, StringComparer.Ordinal))
         {
             TableRow first = rows.First();
-            JsonObject schema = first.Kind.Schema();
+            JsonObject schema = Value(values, first.Kind);
             string only = rows.All(row => row.Target == kind.Type)
                 ? string.Empty
                 : $" Only on {string.Join(" and ", rows.Select(static row => row.Target.Name))}.";
@@ -372,12 +387,12 @@ internal static class TableSchemaWriter
     private static bool ListedWhenNamed(DocumentTable table, ObjectKind kind) =>
         table.Placements.Any(candidate => candidate.Kind == kind && candidate.ListedWhenNamed);
 
-    private static JsonObject Arguments(DocumentTable table, IReadOnlyList<Argument> arguments)
+    private static JsonObject Arguments(DocumentTable table, IReadOnlyList<Argument> arguments, IDictionary<string, JsonObject> values)
     {
         var properties = new JsonObject();
         foreach (Argument argument in arguments)
         {
-            JsonObject schema = argument.Kind.Schema();
+            JsonObject schema = Value(values, argument.Kind);
             schema["description"] = argument.Description;
             if (argument.Addresses is { } kinds)
             {
@@ -499,6 +514,25 @@ internal static class TableSchemaWriter
         names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} or {names[^1]}";
 
     private static JsonObject Ref(string name) => new() { ["$ref"] = $"#/$defs/{name}" };
+
+    /// <summary>
+    /// A reference to the definition of <paramref name="kind"/>, <c>value.&lt;name&gt;</c>, which is
+    /// added to <paramref name="values"/>: the kind's schema, whose other kinds are references
+    /// defined the same way, and its description. Two kinds of one name whose definitions differ
+    /// are a programming error.
+    /// </summary>
+    private static JsonObject Value(IDictionary<string, JsonObject> values, ValueKind kind)
+    {
+        string key = ValuePrefix + kind.Name;
+        JsonObject definition = kind.Schema(inner => Value(values, inner));
+        definition["description"] = kind.Description;
+        if (!values.TryAdd(key, definition) && !JsonNode.DeepEquals(values[key], definition))
+        {
+            throw new InvalidOperationException($"Two value kinds are named '{kind.Name}', with different definitions.");
+        }
+
+        return Ref(key);
+    }
 
     private static JsonObject With(JsonObject schema, string description)
     {

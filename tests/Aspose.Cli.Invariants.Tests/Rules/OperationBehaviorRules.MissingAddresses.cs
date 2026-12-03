@@ -85,7 +85,7 @@ internal static partial class ContractRules
                 {
                     continue;
                 }
-                JsonNode? value = SchemaValue(schema);
+                JsonNode? value = SchemaValue(PublishedSchema.Resolve(schemaId, (JsonObject)schema).Node);
                 yield return Check("C-R44", $"{product.Id} set {kind} at a missing address",
                     () => MissingAddress(product.Id, form, row, value, definitions), shard: product.Id, slow: !fast);
                 fast = false;

@@ -287,6 +287,38 @@ public sealed class TableTests
         Assert.Equal(schema.Document, TableSchema.Of("deck", DeckTable.Table).Document);
     }
 
+    /// <summary>
+    /// A value kind is defined once, its schema with its description, and each row and argument
+    /// refers to it with a description of its own; a view holds the definitions it refers to.
+    /// </summary>
+    [Fact]
+    public void Schema_DefinesEachValueKindOnce_AndEachRowRefersToIt()
+    {
+        TableSchema schema = TableSchema.Of("deck", DeckTable.Table);
+        JsonNode definitions = JsonNode.Parse(schema.Document)!["$defs"]!;
+
+        Assert.Equal("#/$defs/value.number", definitions["card"]!["properties"]!["width"]!["$ref"]!.GetValue<string>());
+        Assert.Equal("Card.Width.", definitions["card"]!["properties"]!["width"]!["description"]!.GetValue<string>());
+        Assert.Equal(ValueKinds.Number.Description, definitions["value.number"]!["description"]!.GetValue<string>());
+        Assert.Equal("#/$defs/value.integer", definitions["add.card"]!["properties"]!["args"]!["properties"]!["index"]!["$ref"]!.GetValue<string>());
+        Assert.Equal(ValueKinds.Number.Description, JsonNode.Parse(schema.Views["card"])!["$defs"]!["value.number"]!["description"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Schema_RefusesTwoValueKindsOfOneName()
+    {
+        ValueKind<string?> other = ValueKinds.Create<string?>("text", "Other text.", static () => new JsonObject { ["type"] = "string" }, ValueKinds.Text.Encode, ValueKinds.Text.Decode);
+        var table = new DocumentTable<Deck>(new ObjectKind<Deck>("deck", "The deck.")
+        {
+            Row.Text<Deck>("title", "Deck.Title", static d => d.Title),
+            Row.Of<Deck, string?>("subtitle", other, "Deck.Title", static d => d.Title),
+        });
+
+        InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => TableSchema.Of("deck", table).Document);
+
+        Assert.Contains("'text'", thrown.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ValueKinds_WriteOneFixedForm_AndRefuseAnyOther()
     {
