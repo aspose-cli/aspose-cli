@@ -76,61 +76,29 @@
       "options": [
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output presentation. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output presentation."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output presentation from the first line of stdin."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
@@ -139,102 +107,43 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path; defaults to a sibling using the target extension."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
         },
         {
           "name": "--slides",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Slides to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every slide."
         },
         {
           "name": "--to",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "gif",
             "html",
@@ -247,8 +156,6 @@
             "pptx",
             "xps"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Target presentation export format; 'slides render' writes slide images. Default: the --out extension's format. html5 writes .html or .htm."
         }
       ],
@@ -257,13 +164,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]
@@ -364,93 +265,40 @@
       "options": [
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output presentation. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output presentation."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output presentation from the first line of stdin."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--template",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "inputKind": "file",
           "description": "A presentation to save as the new one. Default: the engine's new, empty presentation."
         }
@@ -459,13 +307,7 @@
         {
           "name": "file",
           "type": "string",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation path to create."
         }
       ]
@@ -536,93 +378,41 @@
       "options": [
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output presentation. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output presentation."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output presentation from the first line of stdin."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
           "name": "--in-place",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Modify the input file itself atomically."
         },
         {
           "name": "--ops",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "inputKind": "json-source",
           "description": "The operation document, {\"ops\": [...]}: a path to it, '-' to read it from stdin, or the document itself when the value starts with { (inline). At most 10000 operations; each is a set, add, delete, move or do. The kinds, rows, adds and actions: aspose-cli schema v3/slides/ops/directory; one of them in full: aspose-cli schema v3/slides/ops/<name>."
         },
@@ -632,75 +422,31 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path. Default: the input path with '.out' inserted before the extension."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
@@ -711,13 +457,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]
@@ -798,109 +538,49 @@
       "options": [
         {
           "name": "--out-dir",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Safe extraction directory."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
         },
         {
           "name": "--slides",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Slides to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every slide."
         },
         {
           "name": "--what",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "media"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "What to extract: media, the pictures, audio and video the presentation embeds."
         }
       ],
@@ -909,13 +589,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]
@@ -4641,102 +4315,42 @@
       "options": [
         {
           "name": "--at",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The address of the object to read with everything below it, as read gives it in at. Default: the whole document."
         },
         {
           "name": "--from",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The address of the object the window starts at; a truncated read's window.next gives it."
         },
         {
           "name": "--kind",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
-          "maximumArity": 100000,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "List only objects of this kind, one the ops schema lists; repeat for several. Default: every kind."
         },
         {
           "name": "--max-objects",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "200",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The most objects one window lists. Range: 1-10000."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
@@ -4747,13 +4361,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]
@@ -4828,31 +4436,14 @@
       "options": [
         {
           "name": "--dpi",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "192",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Raster resolution; refused for vector output such as svg. Range: 36-1200."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
@@ -4861,124 +4452,54 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path. Default: the input path with the image extension. Several slides write <stem>.<slide>.<ext> beside it."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
         },
         {
           "name": "--slides",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Slides to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every slide; at most 20 per run."
         },
         {
           "name": "--to",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "jpeg",
             "png",
             "svg",
             "tiff"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Image format. Default: the --out extension's format, else png."
         },
         {
           "name": "--width",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Exact raster width in pixels; replaces --dpi and is refused for vector output such as svg. Range: 64-20000."
         }
       ],
@@ -4987,13 +4508,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]
@@ -5107,127 +4622,53 @@
       "options": [
         {
           "name": "--case-sensitive",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Match letter case exactly."
         },
         {
           "name": "--max-hits",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "100",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Maximum returned hits. Range: 1-10000."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the presentation. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the presentation."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the presentation from the first line of stdin."
         },
         {
           "name": "--pattern",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Text to find, or a regular expression with --regex."
         },
         {
           "name": "--regex",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Treat the pattern as a culture-invariant regular expression with a one-second budget."
         },
         {
           "name": "--skip",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "0",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Matches to pass over before the returned hits; a truncated search's window.next sets it."
         }
       ],
@@ -5236,13 +4677,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Presentation file path."
         }
       ]

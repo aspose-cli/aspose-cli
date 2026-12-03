@@ -54,11 +54,11 @@ public sealed partial class SchemaDeclarationTests
             foreach (JsonNode? option in command["options"]!.AsArray())
             {
                 string name = option!["name"]!.GetValue<string>();
-                if (option["type"]!.GetValue<string>() == "boolean")
+                if (option["type"]?.GetValue<string>() == "boolean")
                 {
                     continue;
                 }
-                string[] declared = [.. option["allowedValues"]!.AsArray().Select(static value => value!.GetValue<string>()).Order(StringComparer.Ordinal)];
+                string[] declared = [.. (option["allowedValues"]?.AsArray() ?? []).Select(static value => value!.GetValue<string>()).Order(StringComparer.Ordinal)];
                 if (!help.TryGetValue(name, out HelpValues? shown))
                 {
                     problems.Add($"{path} {name}: help does not show the option");

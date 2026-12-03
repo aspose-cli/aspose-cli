@@ -25,7 +25,7 @@ public sealed class RenderFormatTests
                 .Where(static command => command["words"]!.GetValue<string>().EndsWith(" render", StringComparison.Ordinal))
                 .SelectMany(static command => command["options"]!.AsArray()
                     .Where(static option => option!["name"]!.GetValue<string>() == "--to"
-                        && option["hasDefault"]?.GetValue<bool>() == true)
+                        && option["default"] is not null)
                     .Select(option => $"{command["words"]!.GetValue<string>()} --to (default {option!["default"]})")),
         ];
 

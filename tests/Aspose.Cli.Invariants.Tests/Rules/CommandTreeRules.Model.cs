@@ -36,15 +36,15 @@ internal sealed record TreeOption(JsonNode Node)
 
     public IReadOnlyList<string> Aliases => CommandTree.Strings(Node["aliases"]);
 
-    public string Type => Node["type"]!.GetValue<string>();
+    public string? Type => Node["type"]?.GetValue<string>();
 
-    public bool Required => Node["required"]!.GetValue<bool>();
+    public bool Required => CliCatalog.Flag(Node, "required");
 
-    public bool Recursive => Node["recursive"]!.GetValue<bool>();
+    public bool Recursive => CliCatalog.Flag(Node, "recursive");
 
     public IReadOnlyList<string> AllowedValues => CommandTree.Strings(Node["allowedValues"]);
 
-    public bool Secret => Node["secret"]!.GetValue<bool>();
+    public bool Secret => CliCatalog.Flag(Node, "secret");
 
     /// <summary>What the value names, <c>file</c> or <c>json-source</c>; null when it names nothing to read.</summary>
     public string? InputKind => Node["inputKind"]?.GetValue<string>();
@@ -62,7 +62,7 @@ internal sealed record TreeArgument(JsonNode Node)
     /// <summary>What the value names, <c>file</c> or <c>json-source</c>; null when it names nothing to read.</summary>
     public string? InputKind => Node["inputKind"]?.GetValue<string>();
 
-    public int MaximumArity => Node["maximumArity"]!.GetValue<int>();
+    public int MaximumArity => CliCatalog.MaximumArity(Node);
 
     public string Description => Node["description"]?.GetValue<string>() ?? string.Empty;
 }

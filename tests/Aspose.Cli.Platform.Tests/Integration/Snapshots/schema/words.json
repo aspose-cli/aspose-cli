@@ -92,245 +92,92 @@
       "options": [
         {
           "name": "--author",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The author of the redline's revisions, Document.Compare's author."
         },
         {
           "name": "--date-time",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The date and time of the redline's revisions, Document.Compare's dateTime, written yyyy-MM-ddTHH:mm:ss."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
           "name": "--granularity",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "CompareOptions.Granularity, a member name of the engine's Granularity, such as WordLevel or CharLevel. Default: the engine's."
         },
         {
           "name": "--ignore-case-changes",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreCaseChanges to true."
         },
         {
           "name": "--ignore-comments",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreComments to true."
         },
         {
           "name": "--ignore-fields",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreFields to true."
         },
         {
           "name": "--ignore-footnotes",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreFootnotes to true."
         },
         {
           "name": "--ignore-formatting",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreFormatting to true."
         },
         {
           "name": "--ignore-headers-and-footers",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreHeadersAndFooters to true."
         },
         {
           "name": "--ignore-tables",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreTables to true."
         },
         {
           "name": "--ignore-textboxes",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Set CompareOptions.IgnoreTextboxes to true."
         },
         {
           "name": "--left-password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the original document. Discouraged: visible in the process list; prefer --left-password-env."
         },
         {
           "name": "--left-password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the original document."
         },
         {
           "name": "--left-password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the original document from the first line of stdin."
@@ -341,75 +188,31 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The redline's path; its extension selects the format, such as .docx or .pdf."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--right-password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the changed document. Discouraged: visible in the process list; prefer --right-password-env."
         },
         {
           "name": "--right-password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the changed document."
         },
         {
           "name": "--right-password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the changed document from the first line of stdin."
@@ -420,26 +223,14 @@
           "name": "left",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Original document."
         },
         {
           "name": "right",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Changed document."
         }
       ]
@@ -512,140 +303,54 @@
       "options": [
         {
           "name": "--auto-numbering-detection",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "true or false: TxtLoadOptions.AutoNumberingDetection of a txt input. Required for such an input."
         },
         {
           "name": "--detect-hyperlinks",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "true or false: TxtLoadOptions.DetectHyperlinks of a txt input. Required for such an input."
         },
         {
           "name": "--detect-numbering-with-whitespaces",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "true or false: TxtLoadOptions.DetectNumberingWithWhitespaces of a txt input. Required for such an input."
         },
         {
           "name": "--encoding",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The text encoding of a txt or md input, such as utf-8, gb18030 or windows-1252 (LoadOptions.Encoding). Required for such an input."
         },
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output document. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output document."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output document from the first line of stdin."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
           "name": "--leading-spaces",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "TxtLoadOptions.LeadingSpacesOptions of a txt input, a member name of the engine's TxtLeadingSpacesOptions, such as ConvertToIndent, Preserve or Trim. Required for such an input."
         },
         {
@@ -654,102 +359,43 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path; defaults to a sibling using the target extension."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--pages",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Pages to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every page. Only with --to pdf, xps, openxps, ps, pcl or html-fixed."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
         },
         {
           "name": "--to",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "azw3",
             "doc",
@@ -776,8 +422,6 @@
             "wordml",
             "xps"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Target document format. Default: the --out extension's format. flatopc, wordml write .xml; openxps writes .oxps; html-fixed writes .html or .htm."
         }
       ],
@@ -786,13 +430,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]
@@ -893,79 +531,34 @@
       "options": [
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output document. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output document."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output document from the first line of stdin."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--template",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "inputKind": "file",
           "description": "A document to save as the new one. Default: the engine's new document, new Document()."
         }
@@ -974,13 +567,7 @@
         {
           "name": "file",
           "type": "string",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Path of the document to create, e.g. report.docx."
         }
       ]
@@ -1045,93 +632,41 @@
       "options": [
         {
           "name": "--encrypt",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the output document. Discouraged: visible in the process list; prefer --encrypt-env."
         },
         {
           "name": "--encrypt-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the output document."
         },
         {
           "name": "--encrypt-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the output document from the first line of stdin."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
           "name": "--in-place",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Modify the input file itself atomically."
         },
         {
           "name": "--ops",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "inputKind": "json-source",
           "description": "The operation document, {\"ops\": [...]}: a path to it, '-' to read it from stdin, or the document itself when the value starts with { (inline). At most 10000 operations; each is a set, add, delete, move or do. The kinds, rows, adds and actions: aspose-cli schema v3/words/ops/directory; one of them in full: aspose-cli schema v3/words/ops/<name>."
         },
@@ -1141,75 +676,31 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path. Default: the input path with '.out' inserted before the extension."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
@@ -1220,13 +711,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]
@@ -1307,95 +792,44 @@
       "options": [
         {
           "name": "--out-dir",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The directory the images go to."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
         },
         {
           "name": "--what",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "images"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "What to extract: images, the bytes of each image the document stores."
         }
       ],
@@ -1404,13 +838,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]
@@ -5624,102 +5052,42 @@
       "options": [
         {
           "name": "--at",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The address of the object to read with everything below it, as read gives it in at. Default: the whole document."
         },
         {
           "name": "--from",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The address of the object the window starts at; a truncated read's window.next gives it."
         },
         {
           "name": "--kind",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
-          "maximumArity": 100000,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "List only objects of this kind, one the ops schema lists; repeat for several. Default: every kind. Objects of the kinds paragraph, run, field, shape, row, cell, bookmark, style, listLevel, revision are listed only when --kind names them; window.notListedUnlessNamed names those a read left out."
         },
         {
           "name": "--max-objects",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "200",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "The most objects one window lists. Range: 1-10000."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
@@ -5730,13 +5098,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]
@@ -5811,31 +5173,14 @@
       "options": [
         {
           "name": "--dpi",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "192",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Raster resolution; refused for vector output such as svg. Range: 36-1200."
         },
         {
           "name": "--font-dir",
-          "aliases": [],
           "type": "string[]",
-          "minimumArity": 1,
           "maximumArity": 16,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Local font directory searched in addition to the system fonts; repeat for more."
         },
         {
@@ -5844,109 +5189,48 @@
             "-o"
           ],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Output path. Default: the input path with the image extension. Several pages write <stem>.<page>.<ext> beside it."
         },
         {
           "name": "--overwrite",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Replace the output file if it already exists."
         },
         {
           "name": "--pages",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Pages to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every page; at most 20 per run."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
         },
         {
           "name": "--to",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "jpeg",
             "png",
             "svg"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Image format. Default: the --out extension's format, else png."
         }
       ],
@@ -5955,13 +5239,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]
@@ -6070,127 +5348,53 @@
       "options": [
         {
           "name": "--case-sensitive",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Match letter case exactly."
         },
         {
           "name": "--max-hits",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "100",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Maximum returned hits. Range: 1-10000."
         },
         {
           "name": "--password",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
-          "valueSource": "command-line",
           "description": "Password for the document. Discouraged: visible in the process list; prefer --password-env."
         },
         {
           "name": "--password-env",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "secret": true,
           "valueSource": "environment-variable-name",
           "description": "Name of an environment variable holding the password for the document."
         },
         {
           "name": "--password-stdin",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
-          "allowedValues": [
-            "false",
-            "true"
-          ],
+          "default": "false",
           "secret": true,
           "valueSource": "stdin",
           "description": "Read the password for the document from the first line of stdin."
         },
         {
           "name": "--pattern",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Text to find, or a regular expression with --regex."
         },
         {
           "name": "--regex",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Treat the pattern as a culture-invariant regular expression with a one-second budget."
         },
         {
           "name": "--skip",
-          "aliases": [],
           "type": "integer",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "0",
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Matches to pass over before the returned hits; a truncated search's window.next sets it."
         }
       ],
@@ -6199,13 +5403,7 @@
           "name": "file",
           "type": "string",
           "inputKind": "file",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Document to open."
         }
       ]

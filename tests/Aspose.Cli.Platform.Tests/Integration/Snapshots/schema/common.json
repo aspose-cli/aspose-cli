@@ -176,77 +176,39 @@
           "aliases": [
             "-h"
           ],
-          "type": "Void",
-          "minimumArity": 0,
-          "maximumArity": 0,
-          "required": false,
           "recursive": true,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Show help and usage information"
         },
         {
           "name": "--license",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
           "recursive": true,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Path to an Aspose license file; overrides every other license source."
         },
         {
           "name": "--license-mode",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
           "recursive": true,
-          "hasDefault": false,
           "allowedValues": [
             "auto",
             "evaluation"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "evaluation reads no license source and runs this command in evaluation mode; by default the license sources are resolved in order. Cannot be combined with --license."
         },
         {
           "name": "--max-input-bytes",
-          "aliases": [],
-          "type": "long",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
+          "type": "integer",
           "recursive": true,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Maximum bytes admitted for one input before product runtime initialization. Default: 1073741824. Range: 1-4294967296."
         },
         {
           "name": "--output-format",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
           "recursive": true,
-          "hasDefault": false,
           "allowedValues": [
             "compact",
             "json"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "How results print: the contract envelope, indented or on one line. Default: json."
         },
         {
@@ -255,46 +217,18 @@
             "-v"
           ],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
           "recursive": true,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Emit structured JSONL diagnostics (timing, error codes) to stderr; stdout is untouched."
         },
         {
           "name": "--version",
-          "aliases": [],
-          "type": "Void",
-          "minimumArity": 0,
-          "maximumArity": 0,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Show version information"
         },
         {
           "name": "--workdir",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
           "recursive": true,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Base directory for relative paths. Default: the current directory."
         }
       ],
@@ -573,18 +507,11 @@
       },
       "$defs": {
         "commandArgument": {
-          "description": "One positional argument accepted by a command.",
+          "description": "One positional argument accepted by a command, whose fields are written as an option's are.",
           "type": "object",
           "required": [
             "name",
-            "type",
-            "valueSource",
-            "secret",
-            "minimumArity",
-            "maximumArity",
-            "required",
-            "hasDefault",
-            "allowedValues"
+            "type"
           ],
           "additionalProperties": false,
           "properties": {
@@ -593,7 +520,7 @@
               "type": "string"
             },
             "type": {
-              "description": "The argument's value type, e.g. string.",
+              "description": "The value's type: string, or string[], which takes one or more values.",
               "type": "string"
             },
             "inputKind": {
@@ -605,10 +532,9 @@
               ]
             },
             "valueSource": {
-              "description": "Where the value comes from: the command line, the environment variable it names, or standard input.",
+              "description": "Where the value comes from when not from the command line: the environment variable it names, or standard input.",
               "type": "string",
               "enum": [
-                "command-line",
                 "environment-variable-name",
                 "stdin"
               ]
@@ -617,30 +543,21 @@
               "description": "Whether the value is a secret that is never echoed.",
               "type": "boolean"
             },
-            "minimumArity": {
-              "description": "Fewest values the argument takes.",
-              "type": "integer",
-              "minimum": 0
-            },
             "maximumArity": {
-              "description": "Most values the argument takes.",
+              "description": "Most values a string[] takes in all, when it has a limit.",
               "type": "integer",
-              "minimum": 0
+              "minimum": 2
             },
             "required": {
               "description": "Whether the command needs the argument.",
               "type": "boolean"
             },
-            "hasDefault": {
-              "description": "Whether the argument has a default value.",
-              "type": "boolean"
-            },
             "default": {
-              "description": "The default value as text, when there is one.",
+              "description": "The value the argument has when it is not given, as text; omitted when it has none.",
               "type": "string"
             },
             "allowedValues": {
-              "description": "The only values the argument accepts; empty when it accepts any.",
+              "description": "The only values the argument accepts, when they are fewer than its type's.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -653,20 +570,10 @@
           }
         },
         "commandOption": {
-          "description": "One option accepted by a command.",
+          "description": "One option accepted by a command. A field is written only when it says what neither the other fields nor its absence say: an absent list is empty, an absent flag is false, and an absent value source is the command line.",
           "type": "object",
           "required": [
-            "name",
-            "aliases",
-            "type",
-            "minimumArity",
-            "maximumArity",
-            "required",
-            "recursive",
-            "hasDefault",
-            "allowedValues",
-            "secret",
-            "valueSource"
+            "name"
           ],
           "additionalProperties": false,
           "properties": {
@@ -682,18 +589,13 @@
               }
             },
             "type": {
-              "description": "The option's value type, e.g. string or boolean.",
+              "description": "The value's type: boolean, integer, string or string[], which takes one value each time the option is repeated; a boolean given without a value is true. Omitted when the option takes no value, such as --help.",
               "type": "string"
             },
-            "minimumArity": {
-              "description": "Fewest values the option takes.",
-              "type": "integer",
-              "minimum": 0
-            },
             "maximumArity": {
-              "description": "Most values the option takes.",
+              "description": "Most values a string[] takes in all, when it has a limit.",
               "type": "integer",
-              "minimum": 0
+              "minimum": 2
             },
             "required": {
               "description": "Whether the command needs the option.",
@@ -703,16 +605,12 @@
               "description": "Whether the option applies to the command's subcommands too.",
               "type": "boolean"
             },
-            "hasDefault": {
-              "description": "Whether the option has a default value.",
-              "type": "boolean"
-            },
             "default": {
-              "description": "The default value as text, when there is one.",
+              "description": "The value the option has when it is not given, as text; omitted when it has none.",
               "type": "string"
             },
             "allowedValues": {
-              "description": "The only values the option accepts; empty when it accepts any.",
+              "description": "The only values the option accepts, when they are fewer than its type's.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -723,10 +621,9 @@
               "type": "boolean"
             },
             "valueSource": {
-              "description": "Where the value comes from: the command line, the environment variable it names, or standard input.",
+              "description": "Where the value comes from when not from the command line: the environment variable it names, or standard input.",
               "type": "string",
               "enum": [
-                "command-line",
                 "environment-variable-name",
                 "stdin"
               ]
@@ -1438,21 +1335,13 @@
       "options": [
         {
           "name": "--product",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "cells",
             "pdf",
             "slides",
             "words"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Product whose font engine to list; every product's when omitted."
         }
       ],
@@ -1600,21 +1489,13 @@
       "options": [
         {
           "name": "--product",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "cells",
             "pdf",
             "slides",
             "words"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Install only for this product instead of detecting compatible products."
         }
       ],
@@ -1622,13 +1503,7 @@
         {
           "name": "file",
           "type": "string",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Path to an Aspose license file (.lic) to install as this user's default."
         }
       ]
@@ -1641,21 +1516,13 @@
       "options": [
         {
           "name": "--product",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "cells",
             "pdf",
             "slides",
             "words"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Remove only this product's saved user license."
         }
       ],
@@ -1769,21 +1636,13 @@
       "options": [
         {
           "name": "--product",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "cells",
             "pdf",
             "slides",
             "words"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Inspect only this product."
         }
       ],
@@ -2124,13 +1983,6 @@
         {
           "name": "id",
           "type": "string",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Id of the document to print: one the catalog lists, or a part of an object table's schema that its directory names; omit it for the catalog."
         }
       ]
@@ -2187,66 +2039,28 @@
       "options": [
         {
           "name": "--dir",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Project root used without --user. Default: current working directory."
         },
         {
           "name": "--host",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
           "allowedValues": [
             "claude-code",
             "codex",
             "opencode"
           ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Agent host whose standard skills directory should be used."
         },
         {
           "name": "--target",
-          "aliases": [],
           "type": "string",
-          "minimumArity": 1,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": false,
-          "allowedValues": [],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Advanced: explicit parent directory; the selected Skill folder is created there."
         },
         {
           "name": "--user",
-          "aliases": [],
           "type": "boolean",
-          "minimumArity": 0,
-          "maximumArity": 1,
-          "required": false,
-          "recursive": false,
-          "hasDefault": true,
           "default": "false",
-          "allowedValues": [
-            "false",
-            "true"
-          ],
-          "secret": false,
-          "valueSource": "command-line",
           "description": "Install for the current user instead of the project."
         }
       ],
@@ -2254,13 +2068,7 @@
         {
           "name": "skill",
           "type": "string",
-          "valueSource": "command-line",
-          "secret": false,
-          "minimumArity": 1,
-          "maximumArity": 1,
           "required": true,
-          "hasDefault": false,
-          "allowedValues": [],
           "description": "Bundled skill to install: aspose-cli-platform, aspose-cli-cells, aspose-cli-pdf, aspose-cli-slides, aspose-cli-words."
         }
       ]

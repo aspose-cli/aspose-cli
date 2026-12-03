@@ -100,18 +100,12 @@ internal sealed class DocumentationCommandValidator
                 {
                     return $"Unknown option '{name}' for '{path}'.";
                 }
-                if (!token.Contains('='))
+                // An option with a type other than boolean takes one value; a boolean takes one if it is true or false.
+                string? type = option["type"]?.GetValue<string>();
+                if (!token.Contains('=') && type is not null
+                    && (type != "boolean" || (index + 1 < tokens.Length && bool.TryParse(tokens[index + 1], out _))))
                 {
-                    int minimum = option["minimumArity"]!.GetValue<int>();
-                    if (minimum > 0)
-                    {
-                        index += minimum;
-                    }
-                    else if (option["type"]!.GetValue<string>() == "boolean"
-                        && index + 1 < tokens.Length && bool.TryParse(tokens[index + 1], out _))
-                    {
-                        index++;
-                    }
+                    index++;
                 }
                 continue;
             }
@@ -149,7 +143,7 @@ internal sealed class DocumentationCommandValidator
         {
             JsonNode? option = _commands[path]["options"]!.AsArray().FirstOrDefault(candidate =>
                 candidate is not null && Named(candidate, name)
-                && (!inherited || candidate["recursive"]!.GetValue<bool>()));
+                && (!inherited || CliCatalog.Flag(candidate, "recursive")));
             if (option is not null)
             {
                 return option;
@@ -162,7 +156,7 @@ internal sealed class DocumentationCommandValidator
 
     private static bool Named(JsonNode symbol, string name) =>
         symbol["name"]!.GetValue<string>() == name
-        || symbol["aliases"]!.AsArray().Any(alias => alias!.GetValue<string>() == name);
+        || (symbol["aliases"]?.AsArray() ?? []).Any(alias => alias!.GetValue<string>() == name);
 
     private static bool IsPlaceholder(string value) => value.StartsWith('<') || value.StartsWith('[');
 
