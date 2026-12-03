@@ -107,7 +107,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         // wherever it is published. A replacement takes the replaced file's rules, so the file it
         // replaces is given them first.
         bool currentUserOnly = CurrentUserFileAccess.IsCurrentUserOnly(entry.Staged);
-        if (currentUserOnly && entry.Original.Exists) { CurrentUserFileAccess.Restrict(entry.Target); }
+        if (currentUserOnly && entry.Original.Exists) { RestrictReplaced(entry.Target); }
         byte[]? originalAccess = entry.Original.Exists && !currentUserOnly
             ? FilePublicationInheritance.TryCaptureAccess(entry.Target)
             : null;
@@ -135,6 +135,25 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
 
         // Until the commit, the rollback recognizes the swap by evidence.
         entry.State = PublicationEntryState.Published;
+    }
+
+    /// <summary>
+    /// Gives a file a secret replaces current-user-only rules and the current user as its owner,
+    /// since an owner of another account could change the rules back and read the secret. Setting
+    /// the owner takes the right to take ownership, which rules that only let the file be modified
+    /// do not grant; a file the system refuses is <c>OUTPUT_UNWRITABLE</c> for it.
+    /// </summary>
+    private static void RestrictReplaced(string target)
+    {
+        try
+        {
+            CurrentUserFileAccess.Restrict(target);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw CliErrors.OutputUnwritable(
+                target, "its access could not be limited to the current user", exception, "replace");
+        }
     }
 
     private void PublishDeletion(PublicationEntry entry)
