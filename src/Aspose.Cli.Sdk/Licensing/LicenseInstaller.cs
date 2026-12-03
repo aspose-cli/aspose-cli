@@ -17,11 +17,12 @@ public static class LicenseInstaller
     /// <summary>
     /// Captures one source snapshot, lets the caller validate that exact
     /// snapshot and select compatible destinations, then publishes its bytes as
-    /// one recoverable output set that replaces existing targets. What the operating system
-    /// refuses before the commit and the publication does not report itself, such as reading a
-    /// saved license another program has open without sharing it, is <c>OUTPUT_UNWRITABLE</c>
-    /// for the directory the destinations share; the publication's own errors, the commit's
-    /// among them, pass unchanged.
+    /// one recoverable output set that replaces existing targets. A saved license that cannot be
+    /// read, such as one another program has open without sharing it, is
+    /// <c>OUTPUT_UNWRITABLE</c> for that license; what else the operating system refuses before
+    /// the commit and the publication does not report itself is <c>OUTPUT_UNWRITABLE</c> for
+    /// the directory the destinations share; the publication's own errors, the commit's among
+    /// them, pass unchanged.
     /// </summary>
     public static IReadOnlyList<string> InstallMany(
         ResourceBudgetLedger resourceBudgets,
@@ -118,11 +119,11 @@ public static class LicenseInstaller
 
     /// <summary>
     /// Removes existing licenses as one recoverable output set and
-    /// returns their paths. Missing files are a no-op. What the operating system refuses
-    /// before the commit and the publication does not report itself, such as reading a license
-    /// another program has open without sharing it, is <c>OUTPUT_UNWRITABLE</c> for the
-    /// directory the licenses share; the publication's own errors, the commit's among them,
-    /// pass unchanged.
+    /// returns their paths. Missing files are a no-op. A license that cannot be read, such as
+    /// one another program has open without sharing it, is <c>OUTPUT_UNWRITABLE</c> for that
+    /// license; what else the operating system refuses before the commit and the publication
+    /// does not report itself is <c>OUTPUT_UNWRITABLE</c> for the directory the licenses share;
+    /// the publication's own errors, the commit's among them, pass unchanged.
     /// </summary>
     public static IReadOnlyList<string> RemoveMany(
         ResourceBudgetLedger resourceBudgets,
@@ -157,7 +158,7 @@ public static class LicenseInstaller
             foreach (string destination in destinations)
             {
                 resourceBudgets.Cancellation.ThrowIfCancellationRequested();
-                FilePublicationSnapshot original = FilePublicationSnapshot.Capture(destination);
+                FilePublicationSnapshot original = AtomicOutputSetWriter.CaptureTarget(destination);
                 if (!original.Exists)
                 {
                     continue;

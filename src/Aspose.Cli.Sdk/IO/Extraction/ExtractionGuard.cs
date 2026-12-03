@@ -106,7 +106,7 @@ public sealed class ExtractionGuard : IDisposable
             string target = Path.Combine(_root, name);
             long reserved = Math.Max(0, sizeBytes);
             long limit = _budget.WriteLimit(reserved);
-            FilePublicationSnapshot original = FilePublicationSnapshot.Capture(target);
+            FilePublicationSnapshot original = AtomicOutputSetWriter.CaptureTarget(target);
             StagedOutput output = _transaction.StagePrepared(target, _overwrite, original, staged =>
             {
                 using var file = new FileStream(staged, FileMode.Truncate, FileAccess.ReadWrite, FileShare.None);
@@ -115,7 +115,7 @@ public sealed class ExtractionGuard : IDisposable
                 bounded.Flush();
                 ByteOrderMarks.Unless(KeepsByteOrderMark, file);
                 _budget.Reconcile(reserved, bounded.Length);
-                FilePublicationSnapshot current = FilePublicationSnapshot.Capture(target);
+                FilePublicationSnapshot current = AtomicOutputSetWriter.CaptureTarget(target);
                 if (!original.VersionEquals(current)) { throw PublicationErrors.OutputConflict(target, original, current); }
             });
             return output.Published;

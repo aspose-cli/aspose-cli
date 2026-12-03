@@ -48,7 +48,7 @@ public sealed class SafeFileWriter
         {
             staged = transaction.StageFileSet(output.Path, output.Overwrite, writeToTemp);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (IsOwnFileFailure(exception))
         {
             throw CliErrors.OutputUnwritable(output.Path, "the staged output could not be written", exception, "write");
         }
@@ -70,7 +70,7 @@ public sealed class SafeFileWriter
         {
             staged = transaction.Stage(target, overwrite, inputPrecondition, writeToTemp);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (IsOwnFileFailure(exception))
         {
             throw CliErrors.OutputUnwritable(target, "the staged output could not be written", exception, "write");
         }
@@ -81,6 +81,11 @@ public sealed class SafeFileWriter
             Published = staged.Published,
         };
     }
+
+    // A file failure the engine raised while it wrote is the engine's (ExceptionOrigin), which
+    // passes as it was thrown, as it does from every other command.
+    private static bool IsOwnFileFailure(Exception exception) =>
+        exception is IOException or UnauthorizedAccessException && !ExceptionOrigin.FromEngine(exception);
 
     internal void ConsumeOutput(long bytes, string phase) =>
         _resourceBudgets?.Consume(ResourceBudgetKinds.OutputBytes, bytes, "bytes", phase);

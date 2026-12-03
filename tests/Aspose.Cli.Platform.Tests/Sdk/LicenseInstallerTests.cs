@@ -218,9 +218,9 @@ public sealed class LicenseInstallerTests
 
     /// <summary>
     /// A saved license another program holds open without sharing it, or has locked the bytes
-    /// of, is one the system refuses to read. Installing over it and removing it report the
-    /// directory the licenses are published in as unwritable; every saved license stays as it
-    /// was and nothing is left beside them.
+    /// of, is one the system refuses to read. Installing over it and removing it report that
+    /// license as unwritable, because another application has it open; every saved license
+    /// stays as it was and nothing is left beside them.
     /// </summary>
     [Theory]
     [InlineData(false, false)]
@@ -251,7 +251,8 @@ public sealed class LicenseInstallerTests
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.Equal(directory, error.Details!["path"]!.GetValue<string>());
+        Assert.Equal($"Output file could not be written: {held} (another application has the file open)", error.Message);
+        Assert.Equal(held, error.Details!["path"]!.GetValue<string>());
         Assert.Equal("old alpha", File.ReadAllText(first));
         Assert.Equal("old beta", File.ReadAllText(held));
         Assert.Equal([first, held], Directory.GetFileSystemEntries(directory).Order());

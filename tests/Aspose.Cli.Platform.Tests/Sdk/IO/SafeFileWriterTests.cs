@@ -5,6 +5,8 @@ using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.TestKit;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -239,6 +241,81 @@ public sealed class SafeFileWriterTests : IDisposable
         Assert.Contains("(the staged output could not be written)", error.Message, StringComparison.Ordinal);
         Assert.Null(error.Details!["reason"]);
         Assert.DoesNotContain(privateReason, error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A file failure the engine raised while it wrote the staged output is the engine's: it
+    /// passes as it was thrown, as it does from every other command, and nothing is published.
+    /// A method of an assembly that is not the CLI's plays the engine.
+    /// </summary>
+    [Fact]
+    public void Write_PassesAFileFailureTheEngineRaised()
+    {
+        string target = _temp.File("out.txt");
+        TypeBuilder engine = AssemblyBuilder
+            .DefineDynamicAssembly(new AssemblyName("Sample.Engine"), AssemblyBuilderAccess.Run)
+            .DefineDynamicModule("Sample.Engine")
+            .DefineType("Engine", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        ILGenerator save = engine.DefineMethod(
+            "Save", MethodAttributes.Public | MethodAttributes.Static, typeof(void), [typeof(string)]).GetILGenerator();
+        save.Emit(OpCodes.Ldstr, "the engine's own file failure");
+        save.Emit(OpCodes.Newobj, typeof(IOException).GetConstructor([typeof(string)])!);
+        save.Emit(OpCodes.Throw);
+        Action<string> write = engine.CreateType().GetMethod("Save")!.CreateDelegate<Action<string>>();
+
+        IOException error = Assert.Throws<IOException>(() => _writer.Write(target, overwrite: false, write));
+
+        Assert.True(ExceptionOrigin.FromEngine(error));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_temp.Path));
+    }
+
+    /// <summary>
+    /// A target that cannot be read, because another application holds it open without sharing
+    /// it or its access rules deny the current user its data, is refused before anything is
+    /// staged: the error names the target and the reason, and the target stays as it was.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "another application has the file open")]
+    [InlineData(true, "access to the file is denied")]
+    [SupportedOSPlatform("windows")]
+    public void Write_OverATargetThatCannotBeRead_IsUnwritableForTheTarget(bool denied, string reason)
+    {
+        Requires.Windows();
+
+        string target = _temp.File("out.txt");
+        File.WriteAllText(target, "original");
+        var deny = new FileSystemAccessRule(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.ReadData, AccessControlType.Deny);
+        FileSecurity rules = new FileInfo(target).GetAccessControl(AccessControlSections.Access);
+        CliException error;
+        using (FileStream? holder = denied ? null : new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            if (denied)
+            {
+                rules.AddAccessRule(deny);
+                new FileInfo(target).SetAccessControl(rules);
+            }
+            try
+            {
+                error = Assert.Throws<CliException>(() =>
+                    _writer.Write(target, overwrite: true, temp => File.WriteAllText(temp, "replacement")));
+            }
+            finally
+            {
+                if (denied)
+                {
+                    rules.RemoveAccessRuleSpecific(deny);
+                    new FileInfo(target).SetAccessControl(rules);
+                }
+            }
+        }
+
+        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.Equal($"Output file could not be written: {target} ({reason})", error.Message);
+        Assert.Equal(target, error.Details!["path"]!.GetValue<string>());
+        Assert.Equal("prepare", error.Details!["phase"]!.GetValue<string>());
+        Assert.Equal("original", File.ReadAllText(target));
+        Assert.Equal([target], Directory.EnumerateFileSystemEntries(_temp.Path));
     }
 
     [Fact]

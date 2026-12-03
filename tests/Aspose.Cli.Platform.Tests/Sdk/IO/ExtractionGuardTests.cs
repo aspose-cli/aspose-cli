@@ -99,6 +99,33 @@ public sealed class ExtractionGuardTests
         }
     }
 
+    /// <summary>
+    /// A file in the directory that another application holds open without sharing it cannot be
+    /// read before it is replaced: the extraction names that file and the reason, and the file
+    /// stays as it was.
+    /// </summary>
+    [Fact]
+    public void Stage_OverAFileAnotherApplicationHolds_IsUnwritableForThatFile()
+    {
+        Requires.Windows();
+
+        using var temp = new TempDirectory();
+        string held = temp.File("image-001.png");
+        File.WriteAllText(held, "old");
+        CliException error;
+        using (var extraction = new ExtractionGuard(TestBudgets.Create(), temp.Path, overwrite: true))
+        using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            error = Assert.Throws<CliException>(() =>
+                extraction.Stage("image-001.png", sizeBytes: 3, output => output.Write("new"u8)));
+        }
+
+        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.Equal($"Output file could not be written: {held} (another application has the file open)", error.Message);
+        Assert.Equal("old", File.ReadAllText(held));
+        Assert.Equal([held], Directory.EnumerateFileSystemEntries(temp.Path));
+    }
+
     [Fact]
     public void Write_TargetIdentityChangesDuringProduction_PreservesExternalFile()
     {
