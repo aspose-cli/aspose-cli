@@ -3,8 +3,13 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
+using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.Sdk.Tables;
+using Aspose.Cli.Sdk.Text;
+using Aspose.Cli.TestKit;
 using Xunit;
+using Xunit.Sdk;
 
 namespace Aspose.Cli.Sdk.Tests.Tables;
 
@@ -132,6 +137,26 @@ public sealed class TableTests
 
         Assert.IsNotType<CliException>(thrown);
         Assert.Contains("TableSchema.Of", thrown.StackTrace, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// What the engine throws outside any operation, row or lookup the table names passes as it was
+    /// thrown, so the host names it as it names every command's (EngineFailureTranslator).
+    /// </summary>
+    [Fact]
+    public void ReadSearchAndEdit_PassWhatTheEngineThrewOutsideAnyStepTheTableNames()
+    {
+        using var directory = new TempDirectory();
+        string input = directory.File("sample.deck");
+        File.WriteAllText(input, "deck");
+        OutputPipeline outputs = TestBindings.Create("deck", static () => new object()).Publishing;
+        var documents = new UnopenableDocuments();
+
+        Assert.ThrowsAny<XunitException>(() => TableRead.Run(outputs, documents, new TableReadRequest { Input = input }));
+        Assert.ThrowsAny<XunitException>(() => TableRead.Search(outputs, documents,
+            new TableSearchRequest { Input = input, Query = new SearchQuery(TextSearch.Create("a", regex: false, caseSensitive: true), 10) }));
+        Assert.ThrowsAny<XunitException>(() => TableEdit.Run(outputs, documents,
+            new TableEditRequest { Input = input, Batch = Parse("""{"ops":[{"set":"deck","props":{"title":"T"}}]}"""), Output = new EditOutput(directory.File("out.deck")) }));
     }
 
     /// <summary>
@@ -308,6 +333,25 @@ public sealed class TableTests
         public IOpenedDocument<Deck> Open(string path, Secret? password, EngineWarningLog warnings) => new OpenedDeck();
 
         public IOpenedDocument<Deck> Reopen(string path, Secret? password, EngineWarningLog warnings) => new OpenedDeck();
+
+        public void Save(IOpenedDocument<Deck> document, string path, string format, Aspose.Cli.Sdk.IO.Output.OutputProtection protection, EngineWarningLog warnings) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>Documents the engine cannot open: xunit.assert plays the engine that fails.</summary>
+    private sealed class UnopenableDocuments : ITableDocuments<Deck>
+    {
+        public DocumentTable<Deck> Table => DeckTable.Table;
+
+        public IReadOnlyList<Aspose.Cli.Sdk.Formats.FormatDescriptor> Formats => [];
+
+        public IOpenedDocument<Deck> Open(string path, Secret? password, EngineWarningLog warnings)
+        {
+            Assert.Fail("The engine cannot open the deck.");
+            return null!;
+        }
+
+        public IOpenedDocument<Deck> Reopen(string path, Secret? password, EngineWarningLog warnings) => throw new NotSupportedException();
 
         public void Save(IOpenedDocument<Deck> document, string path, string format, Aspose.Cli.Sdk.IO.Output.OutputProtection protection, EngineWarningLog warnings) =>
             throw new NotSupportedException();

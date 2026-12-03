@@ -10,7 +10,10 @@ public static class EngineErrors
     /// its type and message in the message and in <c>details.engineException</c> and
     /// <c>details.engineMessage</c>.
     /// </summary>
-    /// <param name="doing">What was running, such as <c>PDF</c> or <c>Saving the edited document</c>.</param>
+    /// <param name="doing">
+    /// What was running: the step the CLI names, such as <c>ops[0] at sheet/Sheet1/cell/A1</c> or
+    /// <c>Saving the document</c>, or else the product, such as <c>PDF</c>.
+    /// </param>
     /// <param name="exception">The engine's exception.</param>
     /// <param name="details">Further details, such as the resources an import found nothing for.</param>
     public static CliException EngineFailed(string doing, Exception exception, JsonObject? details = null)
