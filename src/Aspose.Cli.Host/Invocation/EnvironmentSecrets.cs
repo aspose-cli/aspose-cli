@@ -11,13 +11,12 @@ internal sealed class EnvironmentSecrets(Func<string, string?> source, ResourceB
     private readonly Dictionary<string, string?> _values = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
 
-    /// <summary>Returns a named value once per invocation; missing and empty values remain distinct.</summary>
+    /// <summary>
+    /// Returns a named value once per invocation; missing and empty values remain distinct. The
+    /// option or operation field that names the variable has refused a name the CLI does not read.
+    /// </summary>
     public string? Read(string name)
     {
-        if (string.IsNullOrEmpty(name) || name.IndexOfAny(['\0', '=']) >= 0)
-        {
-            throw CliErrors.OptionInvalid("environment variable", "the name is invalid");
-        }
         lock (_gate)
         {
             _budgets.Cancellation.ThrowIfCancellationRequested();

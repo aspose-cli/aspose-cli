@@ -224,7 +224,7 @@ public static class ValueKinds
         "secret-variable", "The name of an environment variable that holds the secret.",
         static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static _ => null,
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } name ? name : throw Expected("an environment variable name", value),
+        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { } name && IsVariableName(name) ? name : throw Expected("an environment variable name", value),
         TableInput.Secret);
 
     /// <summary>
@@ -298,6 +298,12 @@ public static class ValueKinds
     /// <summary>A product's own kind, such as a reference to a cell of a chart's workbook.</summary>
     public static ValueKind<T> Create<T>(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None) =>
         new(name, description, schema, encode, decode, input);
+
+    /// <summary>
+    /// Whether <paramref name="name"/> names an environment variable the CLI reads: it is not empty
+    /// and holds neither = nor a NUL character.
+    /// </summary>
+    internal static bool IsVariableName(string name) => name.Length > 0 && name.IndexOfAny(['=', '\0']) < 0;
 
     /// <summary>The refusal of a value that is not what <paramref name="expected"/> says.</summary>
     public static TableValueException Expected(string expected, JsonElement value) =>
