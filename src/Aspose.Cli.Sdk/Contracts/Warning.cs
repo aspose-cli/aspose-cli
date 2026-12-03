@@ -35,11 +35,7 @@ public sealed record Warning
     [MinLength(1)]
     public string? Location { get; init; }
 
-    /// <summary>
-    /// Whether this condition leaves the output or its visual evidence incomplete, or different
-    /// from the input; an edit's verification reports it as an issue when it is about content the
-    /// edit lost.
-    /// </summary>
+    /// <summary>Whether this condition leaves the output incomplete, or different from the input.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool AffectsCompleteness { get; init; }
 }

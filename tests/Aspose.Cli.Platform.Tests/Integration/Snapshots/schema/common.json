@@ -2419,7 +2419,7 @@
           "minLength": 1
         },
         "affectsCompleteness": {
-          "description": "Whether this condition leaves the output or its visual evidence incomplete, or different from the input; an edit's verification reports it as an issue when it is about content the edit lost.",
+          "description": "Whether this condition leaves the output incomplete, or different from the input.",
           "type": "boolean"
         }
       }
