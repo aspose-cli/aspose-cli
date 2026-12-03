@@ -628,7 +628,7 @@
           ]
         },
         "outputs": {
-          "description": "The written files, in presentation order: images, then audio, then video.",
+          "description": "The written files, in presentation order: images, then audio, then video, each named media.image.N, media.audio.N or media.video.N, N its position from 0 in Presentation.Images, Presentation.Audios or Presentation.Videos.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/slidesExtractedOutput"
@@ -655,7 +655,7 @@
       },
       "$defs": {
         "slidesExtractedOutput": {
-          "description": "One extracted file and the media item it holds, by its index.",
+          "description": "One extracted file and the media item it holds, an image by its at.",
           "type": "object",
           "required": [
             "path",
@@ -681,10 +681,9 @@
               "description": "true when the produced file is encrypted and opens only with its password; omitted when its format cannot carry a password.",
               "type": "boolean"
             },
-            "index": {
-              "description": "The media item's 1-based position among all images, then audio, then video.",
-              "type": "integer",
-              "minimum": 1
+            "at": {
+              "description": "The image's address, image/N, as read gives it; absent for audio and video, which read does not address.",
+              "type": "string"
             }
           }
         }

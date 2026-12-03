@@ -57,11 +57,11 @@ public sealed class SlidesResultContractTests : IDisposable
         Assert.Equal("media", extracted["what"]!.GetValue<string>());
         Assert.Null(extracted["items"]);
         JsonNode item = extracted["outputs"]![0]!;
-        // Each file names the media item it holds beside its file fields.
+        // An image's file names it by its address beside its file fields.
         Assert.Equal(
-            new[] { "path", "format", "sizeBytes", "index" }.Order(StringComparer.Ordinal),
+            new[] { "path", "format", "sizeBytes", "at" }.Order(StringComparer.Ordinal),
             item.AsObject().Select(static pair => pair.Key).Order(StringComparer.Ordinal));
-        Assert.Equal(1, item["index"]!.GetValue<int>());
+        Assert.Equal("image/0", item["at"]!.GetValue<string>());
         string path = item["path"]!.GetValue<string>();
         Assert.Equal(Path.GetExtension(path).TrimStart('.'), item["format"]!.GetValue<string>());
         Assert.Equal(new FileInfo(path).Length, item["sizeBytes"]!.GetValue<long>());

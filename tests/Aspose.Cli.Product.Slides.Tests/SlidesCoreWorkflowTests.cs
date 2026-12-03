@@ -41,6 +41,9 @@ public sealed class SlidesCoreWorkflowTests
         {
             IPPImage image = deck.Images.AddImage(SlidesEngineFixture.Png(16));
             deck.Slides[0].Shapes.AddPictureFrame(ShapeType.Rectangle, 10, 10, 50, 50, image);
+            deck.Slides[0].Shapes.AddAudioFrameEmbedded(100, 10, 50, 50, deck.Audios.AddAudio(new byte[64]));
+            using var video = new MemoryStream(new byte[64]);
+            deck.Slides[0].Shapes.AddVideoFrame(200, 10, 50, 50, deck.Videos.AddVideo(video, LoadingStreamBehavior.ReadStreamAndRelease));
             deck.Save(media, SaveFormat.Pptx);
         }
 
@@ -52,9 +55,24 @@ public sealed class SlidesCoreWorkflowTests
                 Output = new ResolvedDirectory(fixture.File("media")),
                 What = SlidesExtractKinds.Media,
             });
-        SlidesExtractedOutput item = Assert.Single(extracted.Outputs);
-        Assert.Equal(1, item.Index);
-        Assert.True(File.Exists(item.Path));
+
+        // Each file is named by its item's position in the engine's collection of its kind, and an
+        // image by the address read gives it too. The engine stores pictures of its own for the
+        // audio and video frames.
+        int images;
+        using (var saved = new Presentation(media))
+        {
+            images = saved.Images.Count;
+        }
+
+        (string? At, string Name)[] expected =
+        [
+            .. Enumerable.Range(0, images).Select(static position => ((string?)$"image/{position}", $"media.image.{position}")),
+            (null, "media.audio.0"),
+            (null, "media.video.0"),
+        ];
+        Assert.Equal(expected, extracted.Outputs.Select(static item => (item.At, Path.GetFileNameWithoutExtension(item.Path))));
+        Assert.All(extracted.Outputs, static item => Assert.True(File.Exists(item.Path)));
     }
 
     /// <summary>
@@ -116,7 +134,7 @@ public sealed class SlidesCoreWorkflowTests
 
         Assert.Equal(2, all.Outputs.Count);
         SlidesExtractedOutput item = Assert.Single(selected.Outputs);
-        Assert.Equal(2, item.Index);
+        Assert.Equal("image/1", item.At);
         Assert.Equal(File.ReadAllBytes(all.Outputs[1].Path), File.ReadAllBytes(item.Path));
     }
 
