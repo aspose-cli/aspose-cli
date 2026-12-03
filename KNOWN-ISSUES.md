@@ -279,6 +279,25 @@ the collection it refuses the name with a `CellsException`.
   workbook.Worksheets.Insert(workbook.Worksheets.Count, SheetType.Worksheet, "Data");   // throws
   ```
 
+### CELLS-ROW-BEYOND-GRID
+
+`CellsHelper.RowNameToIndex` gives the index of a row number past the grid's last row, 1,048,576,
+without complaint, and `Cells.Rows[index]` gives a row of default values for an index past
+`WorkbookSettings.MaxRow`, which takes a height and which the save drops. `Cells[row, column]` and
+`Cells.CreateRange` refuse that row (`Invalid row index`), and `CellsHelper.ColumnNameToIndex` a
+column past XFD.
+
+  ```csharp
+  int index = CellsHelper.RowNameToIndex("1048577");   // 1048576, one past Settings.MaxRow
+  Row row = workbook.Worksheets[0].Cells.Rows[index];  // Index 1048576, Height 12.75
+  row.Height = 30;                                     // taken; the saved file holds no such row
+  workbook.Worksheets[0].Cells[index, 0];              // throws Invalid row index
+  ```
+
+The CLI addresses a row as `Cells.Rows[CellsHelper.RowNameToIndex(name)]`, so `read` gives
+`row/1048577` to `row/9999999` as a row of default values, and a `set` there exits 0 with the
+read-back of a default row.
+
 ### CELLS-RESOURCE-PATH-UTF8
 
 Asking `WorkbookSettings.ResourceProvider` for a linked picture, the engine gives the target the

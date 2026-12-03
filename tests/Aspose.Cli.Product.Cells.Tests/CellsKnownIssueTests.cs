@@ -875,6 +875,32 @@ public sealed class CellsKnownIssueTests
             $"the series color of a new sparkline group, set to #12AB34, reads #{read:X6}");
     }
 
+    /// <summary>
+    /// A row number past the grid's last row gives an index, and the row collection a row for it,
+    /// which takes a height the save drops, while the cell indexer refuses the same row.
+    /// </summary>
+    [LicensedFact]
+    public void RowCollection_GivesARowPastTheGridThatTheSaveDrops()
+    {
+        using var fixture = new CellsFixture();
+        using var workbook = new Workbook();
+        Aspose.Cells.Cells cells = workbook.Worksheets[0].Cells;
+        int index = CellsHelper.RowNameToIndex("1048577");
+        Row row = cells.Rows[index];
+        row.Height = 30;
+        Exception? cell = Record.Exception(() => cells[index, 0]);
+        using var saved = new MemoryStream();
+        workbook.Save(saved, SaveFormat.Xlsx);
+        saved.Position = 0;
+        using var reopened = new Workbook(saved);
+        int rows = reopened.Worksheets[0].Cells.Rows.Count;
+
+        KnownIssue.Reproduces(
+            "CELLS-ROW-BEYOND-GRID",
+            index == workbook.Settings.MaxRow + 1 && row.Index == index && cell is CellsException && rows == 0,
+            $"row number 1048577 is index {index} (MaxRow {workbook.Settings.MaxRow}), a row of index {row.Index}; the cell indexer: {cell?.Message}; the saved file holds {rows} row(s)");
+    }
+
     [LicensedFact]
     public void InsertingASheetBeforeTheLast_TakesTheNameOfAnotherSheet()
     {
