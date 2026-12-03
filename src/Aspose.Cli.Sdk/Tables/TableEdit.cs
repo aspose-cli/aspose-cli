@@ -49,7 +49,7 @@ public static class TableEdit
         ArgumentNullException.ThrowIfNull(outputs);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(request);
-        return TableErrors.Guard("Editing the document", () => RunCore(outputs, documents, request));
+        return RunCore(outputs, documents, request);
     }
 
     private static TableEditOutcome RunCore<TDocument>(OutputPipeline outputs, ITableDocuments<TDocument> documents, TableEditRequest request)

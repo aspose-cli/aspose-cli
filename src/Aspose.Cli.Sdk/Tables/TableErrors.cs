@@ -140,23 +140,6 @@ public static class TableErrors
             });
 
     /// <summary>
-    /// Runs a whole read, search or edit; what the engine throws outside any operation, row or
-    /// lookup that reports it more closely, such as while counting the inventory or listing
-    /// objects, is reported as the engine's. What the CLI's own code throws passes as it is.
-    /// </summary>
-    internal static T Guard<T>(string doing, Func<T> run)
-    {
-        try
-        {
-            return run();
-        }
-        catch (Exception exception) when (ExceptionOrigin.FromEngine(exception))
-        {
-            throw EngineDuring(doing, exception);
-        }
-    }
-
-    /// <summary>
     /// The <c>ENGINE_ERROR</c> of a row the engine threw on while it was read; what the CLI's own
     /// code threw is thrown again as it was, with its own stack.
     /// </summary>

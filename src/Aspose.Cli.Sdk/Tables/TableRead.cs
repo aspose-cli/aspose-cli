@@ -67,7 +67,7 @@ public static class TableRead
         ArgumentNullException.ThrowIfNull(outputs);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(request);
-        return TableErrors.Guard("Reading the document", () => RunCore(outputs, documents, request));
+        return RunCore(outputs, documents, request);
     }
 
     private static TableReadOutcome RunCore<TDocument>(OutputPipeline outputs, ITableDocuments<TDocument> documents, TableReadRequest request)
@@ -131,7 +131,7 @@ public static class TableRead
         ArgumentNullException.ThrowIfNull(outputs);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(request);
-        return TableErrors.Guard("Searching the document", () => SearchCore(outputs, documents, request));
+        return SearchCore(outputs, documents, request);
     }
 
     private static TableSearchOutcome SearchCore<TDocument>(OutputPipeline outputs, ITableDocuments<TDocument> documents, TableSearchRequest request)
