@@ -13,14 +13,18 @@ public sealed record SlidesExtractResult() : EngineResultEnvelope("extract-resul
     [AllowedValues(typeof(SlidesExtractKinds))]
     public required string What { get; init; }
 
-    /// <summary>The written files, in presentation order: images, then audio, then video.</summary>
+    /// <summary>
+    /// The written files, in presentation order: images, then audio, then video, each named
+    /// media.image.N, media.audio.N or media.video.N, N its position from 0 in Presentation.Images,
+    /// Presentation.Audios or Presentation.Videos.
+    /// </summary>
     public required IReadOnlyList<SlidesExtractedOutput> Outputs { get; init; }
 
     /// <summary>The warnings Aspose.Slides reported while it loaded the presentation, as it reported them; omitted when there were none.</summary>
     public IReadOnlyList<EngineWarning>? EngineWarnings { get; init; }
 }
 
-/// <summary>One extracted file and the media item it holds, by its <c>index</c>.</summary>
+/// <summary>One extracted file and the media item it holds, an image by its <c>at</c>.</summary>
 public sealed record SlidesExtractedOutput : OutputItem
 {
     /// <summary>Describes a file written for one media item.</summary>
@@ -30,7 +34,6 @@ public sealed record SlidesExtractedOutput : OutputItem
     {
     }
 
-    /// <summary>The media item's 1-based position among all images, then audio, then video.</summary>
-    [Minimum(1)]
-    public int? Index { get; init; }
+    /// <summary>The image's address, image/N, as read gives it; absent for audio and video, which read does not address.</summary>
+    public string? At { get; init; }
 }

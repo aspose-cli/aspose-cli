@@ -35,9 +35,10 @@ internal static class SlidesExtract
         };
     }
     /// <summary>
-    /// Extracts embedded media. With a slide selection only the media those slides show
-    /// (pictures, picture fills, backgrounds, audio and video) is extracted; indexes stay the
-    /// presentation-wide positions.
+    /// Extracts embedded media, each file named media.&lt;kind&gt;.N, N the item's position in the
+    /// engine's collection of its kind, and an image by its address, image/N, too. With a slide
+    /// selection only the media those slides show (pictures, picture fills, backgrounds, audio and
+    /// video) is extracted, by the same positions.
     /// </summary>
     private static void ExtractMedia(
         Presentation presentation,
@@ -46,35 +47,33 @@ internal static class SlidesExtract
         List<SlidesExtractedOutput> items)
     {
         HashSet<object>? shown = slides is null ? null : ShownMedia(presentation, slides);
-        int index = 0;
-        void Add(object media, string kind, string? contentType, Func<byte[]> read)
+        void Add(object media, string kind, int position, string? contentType, Func<byte[]> read, string? at = null)
         {
-            index++;
-            if (shown?.Contains(media) == false)
+            if (shown?.Contains(media) != false)
             {
-                return;
+                items.Add(new SlidesExtractedOutput(FileObjects.Companion(guard.StageAllBytes($"media.{kind}.{position}{ContentExtension(contentType, ".bin")}", read())))
+                {
+                    At = at,
+                });
             }
-
-            byte[] bytes = read();
-            items.Add(new SlidesExtractedOutput(FileObjects.Companion(guard.StageAllBytes($"media.{kind}.{index}{ContentExtension(contentType, ".bin")}", bytes)))
-            {
-                Index = index,
-            });
         }
 
-        foreach (IPPImage image in presentation.Images)
+        for (int position = 0; position < presentation.Images.Count; position++)
         {
-            Add(image, "image", image.ContentType, () => image.BinaryData);
+            IPPImage image = presentation.Images[position];
+            Add(image, "image", position, image.ContentType, () => image.BinaryData, $"image/{position}");
         }
 
-        foreach (IAudio audio in presentation.Audios)
+        for (int position = 0; position < presentation.Audios.Count; position++)
         {
-            Add(audio, "audio", audio.ContentType, () => audio.BinaryData);
+            IAudio audio = presentation.Audios[position];
+            Add(audio, "audio", position, audio.ContentType, () => audio.BinaryData);
         }
 
-        foreach (IVideo video in presentation.Videos)
+        for (int position = 0; position < presentation.Videos.Count; position++)
         {
-            Add(video, "video", video.ContentType, () => video.BinaryData);
+            IVideo video = presentation.Videos[position];
+            Add(video, "video", position, video.ContentType, () => video.BinaryData);
         }
     }
 
