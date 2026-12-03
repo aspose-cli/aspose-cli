@@ -1,0 +1,32 @@
+{
+  "name": "a command line the parser refuses is reported to the caller alone, and writes nothing to process-errors.log in the configuration directory",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" }
+  },
+  "steps": [
+    {
+      "args": ["frobnicate"],
+      "expect": { "exitCode": 2, "error": "USAGE_ERROR", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    },
+    {
+      "args": ["cells", "read", "book.xlsx", "--no-such-option"],
+      "expect": { "exitCode": 2, "error": "USAGE_ERROR", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    },
+    {
+      "args": ["cells"],
+      "expect": { "exitCode": 2, "error": "USAGE_ERROR", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    },
+    {
+      "args": ["cells", "read"],
+      "expect": { "exitCode": 2, "error": "USAGE_ERROR", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    },
+    {
+      "args": ["cells", "read", "book.xlsx", "--max-objects", "abc"],
+      "expect": { "exitCode": 2, "error": "OPTION_INVALID", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    },
+    {
+      "args": ["--version", "--no-such-option"],
+      "expect": { "exitCode": 2, "error": "USAGE_ERROR", "files": { "nothingWritten": true, "nothingInstalled": true } }
+    }
+  ]
+}
