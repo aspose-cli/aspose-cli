@@ -3,7 +3,9 @@ namespace Aspose.Cli.Host.Invocation;
 /// <summary>
 /// The one way the host turns Ctrl+C into cancellation: the first press cancels the work's
 /// token and keeps the process; a later press ends the process at once, as the user asked twice.
-/// A press while no work runs ends the process, as it would without a handler.
+/// A press after the work has ended keeps the process too: the handler is registered with the
+/// work, so no work running means the process has its result and is exiting with its exit code,
+/// which the console would otherwise replace with its own.
 /// </summary>
 /// <remarks>
 /// The handler is registered once and never removed. Removing the last <c>CancelKeyPress</c>
@@ -52,7 +54,7 @@ internal static class ConsoleInterrupt
     {
         lock (Gate)
         {
-            bool keeps = Active.Count > 0;
+            bool keeps = true;
             foreach (Scope scope in Active)
             {
                 keeps &= KeepsProcess(scope.Press());
