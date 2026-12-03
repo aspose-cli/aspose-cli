@@ -12,6 +12,40 @@ namespace Aspose.Cli.Product.Pdf.Tests;
 
 public sealed class PdfArtifactWorkflowTests
 {
+    /// <summary>
+    /// A page the engine gives as null, as Aspose.PDF gives the second page of a file whose page
+    /// tree names an object the file does not hold, is no object: the document opens and converts,
+    /// an address of that page names no page, and what the engine throws for it is the engine's,
+    /// which the host reports as ENGINE_ERROR.
+    /// </summary>
+    [Fact]
+    public void APageTheEngineGivesAsNull_IsNoPage()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("missing-page.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 9 0 R] /Count 2 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+        ]);
+
+        PdfConvert.Run(fixture.Session, new PdfConvertRequest { Input = input, Output = TestOutput.At(fixture.File("converted.docx")) });
+        CliException missing = Assert.Throws<CliException>(() => PdfRead.Run(fixture.Session, new Sdk.Tables.TableReadRequest { Input = input, At = "page/2" }));
+        Exception? images = Record.Exception(() => PdfExtract.Run(fixture.Session, new PdfExtractRequest
+        {
+            Input = input,
+            Output = new ResolvedDirectory(fixture.File("images")),
+            What = "images",
+        }));
+
+        Assert.True(new FileInfo(fixture.File("converted.docx")).Length > 0);
+        Assert.Equal(ErrorCodes.AddressNotFound, missing.Code);
+        Assert.Equal("[\"1\"]", missing.Details!["available"]!.ToJsonString());
+        Assert.NotNull(images);
+        Assert.True(ExceptionOrigin.FromEngine(images), images.ToString());
+    }
+
     [Fact]
     public void Render_ProducesOnlyTheSelectedPage()
     {

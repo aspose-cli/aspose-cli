@@ -362,14 +362,18 @@ internal static partial class PdfTable
     }
 
     /// <summary>
-    /// The objects an engine collection's enumerator gives, one by one. Copying the collection
-    /// would go through its Count, which in evaluation mode counts objects the enumerator does not give.
+    /// The objects an engine collection's enumerator gives, one by one; a null it gives, as for a
+    /// page of a damaged file, is no object. Copying the collection would go through its Count,
+    /// which in evaluation mode counts objects the enumerator does not give.
     /// </summary>
     internal static IEnumerable<T> Each<T>(IEnumerable<T> items)
     {
         foreach (T item in items)
         {
-            yield return item;
+            if (item is not null)
+            {
+                yield return item;
+            }
         }
     }
 

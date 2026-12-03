@@ -105,7 +105,7 @@ internal sealed class PdfDocumentLoader
                     "post-load");
                 // Annotations are the per-page objects a loaded PDF exposes; Paragraphs
                 // belongs to the generator model and is always empty after a load.
-                long objects = document.Pages.Cast<Page>()
+                long objects = PdfTable.Each(document.Pages)
                     .Sum(static page => (long)page.Annotations.Count);
                 _resourceBudgets.EnsureWithin(
                     PdfBudgetDomains.Objects,

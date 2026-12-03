@@ -89,7 +89,7 @@ internal static class PdfExtract
         pages.SelectMany(page =>
         {
             var absorber = new ImagePlacementAbsorber { IsReadOnlyMode = true };
-            document.Pages[page].Accept(absorber);
+            absorber.Visit(document.Pages[page]);
             return absorber.ImagePlacements.Select(placement => (placement, page));
         });
 
