@@ -526,7 +526,7 @@ public static partial class ScenarioRunner
     /// <summary>
     /// Resolves <c>a.b[0].c</c>, where <c>[name=value]</c> keeps, in their order, the items of an
     /// array whose <c>name</c> is the string <c>value</c>, such as
-    /// <c>warnings[code=LOSSY_CONVERSION][0]</c>, and exists when it keeps one; true when every
+    /// <c>warnings[code=REMOTE_RESOURCES_BLOCKED][0]</c>, and exists when it keeps one; true when every
     /// segment exists.
     /// </summary>
     internal static bool TryResolve(JsonNode? root, string path, out JsonNode? value)

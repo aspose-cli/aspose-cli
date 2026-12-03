@@ -33,7 +33,7 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
             "Commands", Engine, Mapping, Editing);
 
     // Engine.Mapping loads, maps formats and vocabulary names, projects reads and addresses;
-    // Engine.Editing handles operations, snapshots and verification on top of it. The
+    // Engine.Editing may build on it. The
     // composition root, the namespace of the product module, composes every layer; the layers
     // reach it only for the leaves in AllowedRootTypes.
     private static readonly ImmutableDictionary<string, ImmutableHashSet<string>>

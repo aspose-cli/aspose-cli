@@ -56,8 +56,8 @@ internal sealed class ResultContractWriter(
             return [];
         }
 
-        // The envelope bases, the output item and the edit verification core are described where
-        // they are declared, so the records of another assembly can inherit them.
+        // The envelope bases and the output item are described where they are declared, so the
+        // records of another assembly can inherit them.
         foreach (INamedTypeSymbol type in declared.Where(IsInheritable))
         {
             Enqueue(type);
