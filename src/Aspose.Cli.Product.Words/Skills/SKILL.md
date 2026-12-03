@@ -150,7 +150,9 @@ aspose-cli words render contract.docx --pages 1-2 --out page.png
 ```
 
 - A plain text input is read with the five options the engine would otherwise detect; Markdown
-  with `--encoding`. Every output option not given is the engine's default.
+  with `--encoding`. An HTML input takes `--encoding` too, and need not: given, the engine reads
+  the page in it whatever charset the page declares, unless the page starts with a byte order
+  mark; not given, the engine detects it. Every output option not given is the engine's default.
 - An HTML, html-fixed or Markdown output is one file that holds its images.
 - `compare` takes the engine's author and date and time of the revisions; the result gives
   `revisionCount`, the redline's revision count.

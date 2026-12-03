@@ -319,7 +319,7 @@
         {
           "name": "--encoding",
           "type": "string",
-          "description": "The text encoding of a txt or md input, such as utf-8, gb18030 or windows-1252 (LoadOptions.Encoding). Required for such an input."
+          "description": "The text encoding of a txt, md or html input, such as utf-8, gb18030 or windows-1252 (LoadOptions.Encoding). Required for a txt or md input. Optional for an html input: given, the engine reads the page in it whatever charset the page declares, unless the page starts with a byte order mark; not given, the engine detects it."
         },
         {
           "name": "--encrypt",

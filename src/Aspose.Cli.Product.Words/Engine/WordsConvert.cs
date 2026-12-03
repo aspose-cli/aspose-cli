@@ -14,7 +14,7 @@ internal static class WordsConvert
     {
         LicenseState state = session.Outputs.License;
         var log = new EngineWarningLog();
-        using LoadedDocument loaded = session.Loader.OpenAny(request.Input, request.Password, request.TextInput, log);
+        using LoadedDocument loaded = session.Loader.OpenAny(request.Input, request.Password, request.TextInput, request.HtmlEncoding, log);
         Document document = loaded.Document;
         IReadOnlyList<int>? pages = request.Pages?.Resolve(document.PageCount);
         OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, loaded.Protection, request.Password);

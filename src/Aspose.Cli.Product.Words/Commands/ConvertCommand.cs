@@ -10,7 +10,7 @@ namespace Aspose.Cli.Product.Words.Commands;
 /// <summary>
 /// <c>words convert</c>: a document in any format the engine reads, saved in another with the
 /// engine's options for it. How a plain text or Markdown input is read is stated by the caller:
-/// the engine would otherwise detect it.
+/// the engine would otherwise detect it. An HTML page's encoding may be stated too.
 /// </summary>
 internal static class ConvertCommand
 {
@@ -25,7 +25,7 @@ internal static class ConvertCommand
         IReadOnlyList<string> fixedPage = WordsFormats.FixedPageFormats;
         string fixedPageTargets = $"--to {string.Join(", ", fixedPage.Take(fixedPage.Count - 1))} or {fixedPage[^1]}";
         var pages = new PartRangeOption("page", "every page", onlyWith: fixedPageTargets, formats: fixedPage);
-        var encoding = new Option<string?>(Encoding) { Description = "The text encoding of a txt or md input, such as utf-8, gb18030 or windows-1252 (LoadOptions.Encoding). Required for such an input." }.WithInput(InputKind.None);
+        var encoding = new Option<string?>(Encoding) { Description = "The text encoding of a txt, md or html input, such as utf-8, gb18030 or windows-1252 (LoadOptions.Encoding). Required for a txt or md input. Optional for an html input: given, the engine reads the page in it whatever charset the page declares, unless the page starts with a byte order mark; not given, the engine detects it." }.WithInput(InputKind.None);
         var numbering = new Option<bool?>(AutoNumbering) { Description = "true or false: TxtLoadOptions.AutoNumberingDetection of a txt input. Required for such an input." }.WithInput(InputKind.None);
         var whitespaces = new Option<bool?>(NumberingWithWhitespaces) { Description = "true or false: TxtLoadOptions.DetectNumberingWithWhitespaces of a txt input. Required for such an input." }.WithInput(InputKind.None);
         var hyperlinks = new Option<bool?>(Hyperlinks) { Description = "true or false: TxtLoadOptions.DetectHyperlinks of a txt input. Required for such an input." }.WithInput(InputKind.None);
@@ -45,7 +45,7 @@ internal static class ConvertCommand
             (parse, standard) =>
             {
                 PageRange? range = standard.Check(() => pages.ReadRange(parse));
-                WordsTextInput? textInput = TextInput(standard, parse, encoding, numbering, whitespaces, hyperlinks, leading);
+                (WordsTextInput? textInput, System.Text.Encoding? htmlEncoding) = TextInput(standard, parse, encoding, numbering, whitespaces, hyperlinks, leading);
                 ResolvedOutput output = standard.Output;
                 string format = output.Format.Id;
                 if (pages.Read(parse) is not null && !pages.AppliesTo(format))
@@ -61,6 +61,7 @@ internal static class ConvertCommand
                     Password = standard.InputPassword,
                     EncryptPassword = standard.EncryptPassword(),
                     TextInput = textInput,
+                    HtmlEncoding = htmlEncoding,
                 };
             })
         {
@@ -79,15 +80,19 @@ internal static class ConvertCommand
     }
 
     /// <summary>
-    /// How a txt or md input is read: every option stated, by the input's extension; null for any
-    /// other input. Each problem is kept (<see cref="StandardInvocation.Refuse"/>), so all of them
-    /// are reported.
+    /// How a txt, md or html input is read, by the input's extension: a txt or md input with every
+    /// option it takes stated, the text input; an html input with the encoding when it is given,
+    /// apart from it, so the html input is loaded as it is without the option. Both are null for
+    /// any other input. Each problem is kept (<see cref="StandardInvocation.Refuse"/>), so all of
+    /// them are reported.
     /// </summary>
-    private static WordsTextInput? TextInput(
+    private static (WordsTextInput? Text, System.Text.Encoding? Html) TextInput(
         StandardInvocation standard, ParseResult parse, Option<string?> encoding, Option<bool?> numbering, Option<bool?> whitespaces, Option<bool?> hyperlinks, Option<string?> leading)
     {
-        string? format = WordsFormats.Definitions.NamedBy(standard.Input).FirstOrDefault(static candidate => WordsFormats.IsText(candidate.Id))?.Id;
+        string? format = WordsFormats.Definitions.NamedBy(standard.Input)
+            .FirstOrDefault(static candidate => WordsFormats.IsText(candidate.Id) || WordsFormats.IsHtml(candidate.Id))?.Id;
         bool txt = format is not null && WordsFormats.IsPlainText(format);
+        bool html = format is not null && WordsFormats.IsHtml(format);
         (string Name, bool Given)[] options =
         [
             (Encoding, parse.GetValue(encoding) is not null),
@@ -98,13 +103,15 @@ internal static class ConvertCommand
         ];
         foreach ((string name, bool given) in options)
         {
-            bool applies = txt || (format is not null && WordsFormats.IsMarkdown(format) && name == Encoding);
+            // A txt input takes every option; an md or html input the encoding only, which html need not state.
+            bool applies = txt || (format is not null && name == Encoding);
             if (given && !applies)
             {
-                standard.Refuse(CliErrors.OptionInvalid(name, format is null ? "the input is no txt or md text" : $"a {format} input does not take it"));
+                string takers = name == Encoding ? "txt, md or html" : "txt or md";
+                standard.Refuse(CliErrors.OptionInvalid(name, format is null ? $"the input is no {takers} text" : $"a {format} input does not take it"));
             }
 
-            if (!given && applies)
+            if (!given && applies && !html)
             {
                 standard.Refuse(CliErrors.OptionInvalid(name, $"a {format} input is read with it stated: the engine would otherwise detect it"));
             }
@@ -112,13 +119,18 @@ internal static class ConvertCommand
 
         if (format is null)
         {
-            return null;
+            return (null, null);
         }
 
         System.Text.Encoding? text = parse.GetValue(encoding) is { } encodingName ? standard.Check(() => Named(encodingName)) : null;
-        return txt
+        if (html)
+        {
+            return (null, text);
+        }
+
+        return (txt
             ? new WordsTextInput(text!, parse.GetValue(numbering), parse.GetValue(whitespaces), parse.GetValue(hyperlinks), parse.GetValue(leading))
-            : new WordsTextInput(text!);
+            : new WordsTextInput(text!), null);
     }
 
     private static System.Text.Encoding Named(string name)

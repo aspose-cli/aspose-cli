@@ -23,6 +23,12 @@ public sealed record WordsConvertRequest
 
     /// <summary>How a txt or md input is read, every option stated; null for any other input.</summary>
     public WordsTextInput? TextInput { get; init; }
+
+    /// <summary>
+    /// The encoding an html input is read in, LoadOptions.Encoding, when <c>--encoding</c> gives
+    /// it; null for any other input and for an html input without it.
+    /// </summary>
+    public Encoding? HtmlEncoding { get; init; }
 }
 
 /// <summary>
