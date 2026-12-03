@@ -41,6 +41,9 @@ public sealed class TableBatch
 
     private static readonly string[] Shapes = ["set", "add", "delete", "move", "do"];
 
+    // The shapes as a sentence names them, the one field an operation of no shape lacks: set, add, delete, move or do.
+    private static readonly string ShapeChoice = $"{string.Join(", ", Shapes[..^1])} or {Shapes[^1]}";
+
     private TableBatch(IReadOnlyList<TableOp> ops, IReadOnlyList<string> files)
     {
         Ops = ops;
@@ -176,14 +179,14 @@ public sealed class TableBatch
         {
             if (op.ValueKind != JsonValueKind.Object)
             {
-                throw TableErrors.Invalid(index, OpsInvalidReasons.WrongType, null, "an operation is an object with one of set, add, delete, move or do");
+                throw TableErrors.Invalid(index, OpsInvalidReasons.WrongType, null, $"an operation is an object with one of {ShapeChoice}");
             }
 
             string[] shapes = [.. Shapes.Where(shape => op.TryGetProperty(shape, out _))];
             if (shapes.Length != 1)
             {
-                throw TableErrors.Invalid(index, shapes.Length == 0 ? OpsInvalidReasons.MissingField : OpsInvalidReasons.InvalidValue, shapes.Length == 0 ? null : shapes[1],
-                    shapes.Length == 0 ? "an operation is one of set, add, delete, move or do, and this one names none of them" : $"an operation is one of set, add, delete, move or do, and this one names {string.Join(" and ", shapes)}",
+                throw TableErrors.Invalid(index, shapes.Length == 0 ? OpsInvalidReasons.MissingField : OpsInvalidReasons.InvalidValue, shapes.Length == 0 ? ShapeChoice : shapes[1],
+                    $"an operation is one of {ShapeChoice}, and this one names {(shapes.Length == 0 ? "none of them" : string.Join(" and ", shapes))}",
                     available: shapes.Length == 0 ? Shapes : null);
             }
 
