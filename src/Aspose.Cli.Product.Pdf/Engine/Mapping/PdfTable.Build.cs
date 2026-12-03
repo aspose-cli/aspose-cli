@@ -237,18 +237,18 @@ internal static partial class PdfTable
             Delete = static (d, field) => d.Form.Delete(field),
             ListedWhenNamed = true,
         });
-        table.Place(DocumentKind, AttachmentKind, new Locator<Document, FileSpecification>
+        table.Place(DocumentKind, AttachmentKind, new Locator<Document, PdfAttachment>
         {
             Segment = "attachment",
             Key = [KeyPart.Ordinal],
-            Find = static (d, key) => key.Ordinal() <= d.EmbeddedFiles.Count ? d.EmbeddedFiles[key.Ordinal()] : null,
+            Find = static (d, key) => key.Ordinal() <= d.EmbeddedFiles.Count ? new PdfAttachment(d.EmbeddedFiles[key.Ordinal()], key.Ordinal()) : null,
             // The enumeration: EmbeddedFiles.Keys throws on a document without attachments (KNOWN-ISSUES PDF-ATTACHMENT-KEYS-EMPTY).
-            List = static d => Each(d.EmbeddedFiles),
-            KeyOf = static (d, file) => Key.Of(AttachmentPosition(d.EmbeddedFiles, file)),
+            List = static d => Each(d.EmbeddedFiles).Select(static (file, index) => new PdfAttachment(file, index + 1)),
+            KeyOf = static (_, attachment) => Key.Of(attachment.Position),
             // Keys holds the name tree's keys in the enumeration's order; with an attachment present it reads.
-            Delete = static (d, file) => d.EmbeddedFiles.DeleteByKey(d.EmbeddedFiles.Keys[AttachmentPosition(d.EmbeddedFiles, file) - 1]),
+            Delete = static (d, attachment) => d.EmbeddedFiles.DeleteByKey(d.EmbeddedFiles.Keys[attachment.Position - 1]),
         });
-        table.Adds(DocumentKind, AttachmentKind, new Adder<Document, FileSpecification>
+        table.Adds(DocumentKind, AttachmentKind, new Adder<Document, PdfAttachment>
         {
             Name = "attachment",
             Description = "Document.EmbeddedFiles.Add(new FileSpecification(stream, name, description)): the engine writes name to both Name and UnicodeName, and keys the file by its name, or by the name and a number when the name is taken",
@@ -266,16 +266,18 @@ internal static partial class PdfTable
                     : new FileSpecification(contents, a.Get<string>("name"));
                 FileSpecification[] before = [.. Each(d.EmbeddedFiles)];
                 d.EmbeddedFiles.Add(file);
-                // The collection gives its own object for the file, which the one added does not equal.
-                return Each(d.EmbeddedFiles).First(candidate => !before.Any(candidate.Equals));
+                // The collection gives its own object for the file, which the one added does not equal,
+                // and the one object no file before it equals.
+                return Each(d.EmbeddedFiles).Select(static (candidate, index) => new PdfAttachment(candidate, index + 1))
+                    .Single(added => !before.Any(added.File.Equals));
             },
         });
         table.Place(DocumentKind, PageLabelKind, new Locator<Document, PdfPageLabel>
         {
             Segment = "pageLabel",
             Key = [KeyPart.Index],
-            Find = static (d, key) => d.PageLabels.GetPages().Contains(key.Index()) ? new PdfPageLabel(d.PageLabels, key.Index()) : null,
-            List = static d => d.PageLabels.GetPages().Select(index => new PdfPageLabel(d.PageLabels, index)),
+            Find = static (d, key) => PageLabels(d.PageLabels).FirstOrDefault(label => label.PageIndex == key.Index()),
+            List = static d => PageLabels(d.PageLabels),
             KeyOf = static (_, label) => Key.Of(label.PageIndex),
             Delete = static (_, label) => label.Labels.RemoveLabel(label.PageIndex),
         });
@@ -395,22 +397,12 @@ internal static partial class PdfTable
         throw new InvalidOperationException("The object is not in its parent's collection.");
     }
 
-    /// <summary>An attachment's position, from 1, in the engine's enumeration, which gives an equal object each time.</summary>
-    private static int AttachmentPosition(EmbeddedFileCollection files, FileSpecification file)
-    {
-        int position = 1;
-        foreach (FileSpecification candidate in files)
-        {
-            if (candidate.Equals(file))
-            {
-                return position;
-            }
-
-            position++;
-        }
-
-        throw new InvalidOperationException("The attachment is not among the document's.");
-    }
+    /// <summary>
+    /// The page labels the engine gives, by the page index each starts at; an index whose label it
+    /// gives as null, as for a damaged entry of the number tree, has no label.
+    /// </summary>
+    private static IEnumerable<PdfPageLabel> PageLabels(PageLabelCollection labels) =>
+        labels.GetPages().Where(index => labels.GetLabel(index) is not null).Select(index => new PdfPageLabel(labels, index));
 
     /// <summary>
     /// The engine's search of a page's text: Page.Accept(new TextFragmentAbsorber(regex, new
