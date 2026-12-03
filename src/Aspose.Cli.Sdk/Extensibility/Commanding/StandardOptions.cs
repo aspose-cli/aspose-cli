@@ -37,6 +37,13 @@ public sealed record CommandTraits
     /// <summary>The password the command can put on its output (<c>--encrypt</c>).</summary>
     public EncryptedOutput? Encrypt { get; init; }
 
+    /// <summary>
+    /// The passwords the command's own parameters give, such as a signing certificate's
+    /// (<see cref="PasswordOptions.Required"/>): the command lists their options among its
+    /// parameters and reads each with <see cref="StandardInvocation.Password"/>.
+    /// </summary>
+    public IReadOnlyList<PasswordOptions> Passwords { get; init; } = [];
+
     /// <summary>Whether the result depends on the fonts available to the engine (<c>--font-dir</c>).</summary>
     public bool UsesFonts { get; init; }
 
@@ -368,6 +375,7 @@ public sealed class StandardOptions
         }
 
         OutputTarget = traits.Output;
+        OwnPasswords = traits.Passwords;
         Fonts = traits.UsesFonts ? new FontDirectoryOptions() : null;
         if (traits.Target is { } target)
         {
@@ -407,6 +415,8 @@ public sealed class StandardOptions
     internal PasswordOptions? OtherPassword { get; }
 
     internal PasswordOptions? Encrypt { get; }
+
+    internal IReadOnlyList<PasswordOptions> OwnPasswords { get; }
 
     internal FontDirectoryOptions? Fonts { get; }
 
@@ -557,20 +567,25 @@ public sealed class StandardOptions
 }
 
 /// <summary>
-/// The common values of one command invocation. Each value is resolved when the handler first
-/// reads it, so the handler decides the order: checks that need no input first, then the
-/// documents, secrets and outputs. The rules every command shares are enforced here: an output,
-/// whether named or derived from the input, never names a file that any of the command's file
-/// parameters or file-backed JSON sources names (a bounded edit also refuses one that its
-/// operations read), and a password is refused for a format that cannot carry one before its
-/// secret is read, except for an edit, whose format is known once its input is open.
+/// The common values of one command invocation, and the one order in which every command finds
+/// its errors. First the command line: the template's checks and the command's own each keep
+/// the problem they find rather than throw it (<see cref="Check{T}"/>), so no problem hides
+/// another. Then, at the first secret or file the command reads, the problems found are
+/// reported together; with none, every password the command takes is read, and then every file
+/// it names is admitted (<see cref="Checked"/>). The rules every command shares are enforced
+/// here: an output, whether named or derived from the input, never names a file that any of the
+/// command's file parameters or file-backed JSON sources names (a bounded edit also refuses one
+/// that its operations read), and a password is refused for a format that cannot carry one
+/// before any secret is read, except for an edit, whose format is known once its input is open.
 /// </summary>
 public partial class StandardInvocation
 {
     private readonly StandardOptions _options;
     private readonly ParseResult _parse;
-    private readonly Lazy<Secret?> _inputPassword;
-    private readonly Lazy<Secret?> _otherPassword;
+    private readonly InputSource _inputs;
+    private readonly List<CliException> _problems = [];
+    private readonly Dictionary<PasswordOptions, Secret?> _secrets = [];
+    private bool _checked;
     private string? _input;
     private string? _other;
 
@@ -584,13 +599,165 @@ public partial class StandardInvocation
         _options = options;
         _parse = parse;
         Paths = paths;
-        Inputs = inputs;
+        _inputs = inputs;
         ReadEnvironment = readEnvironment;
-        _inputPassword = new(() => Declared(_options.InputPassword, "input document").Resolve(
-            _parse, Inputs, ReadEnvironment));
-        _otherPassword = new(() => Declared(_options.OtherPassword, "second input document").Resolve(
-            _parse, Inputs, ReadEnvironment));
     }
+
+    /// <summary>
+    /// Runs one of the command's checks of its command line. A usage problem the check finds is
+    /// kept rather than thrown, so it hides no problem a later check finds; the problems kept are
+    /// reported together when the command first reads a secret or a file (<see cref="Checked"/>).
+    /// </summary>
+    /// <param name="check">The check, which returns what it read.</param>
+    /// <returns>What the check returns, or the default when it found a problem.</returns>
+    public T? Check<T>(Func<T> check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        try
+        {
+            return check();
+        }
+        catch (CliException problem) when (Keeps(problem))
+        {
+            return default;
+        }
+    }
+
+    /// <inheritdoc cref="Check{T}(Func{T})"/>
+    public void Check(Action check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        Check(() =>
+        {
+            check();
+            return true;
+        });
+    }
+
+    /// <summary>Keeps a problem the command finds in its command line, as <see cref="Check{T}"/> keeps one a check throws.</summary>
+    /// <exception cref="CliException"><paramref name="problem"/> itself, once the command line has passed or when it is no usage problem.</exception>
+    public void Refuse(CliException problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        if (!Keeps(problem))
+        {
+            throw problem;
+        }
+    }
+
+    // A usage problem found before the command line passed is kept, once.
+    private bool Keeps(CliException problem)
+    {
+        if (_checked || problem.ExitCode != ExitCode.Usage)
+        {
+            return false;
+        }
+
+        if (!_problems.Any(kept => kept.Code == problem.Code && kept.Message == problem.Message))
+        {
+            _problems.Add(problem);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The one point between the command line and what the command reads, which the first secret
+    /// or file the command reads passes, and every command once it has made its request: the
+    /// problems the checks of the command line found are reported together; with none, every
+    /// password the command takes is read, and then every file it names is admitted: it exists
+    /// and fits the input budget.
+    /// </summary>
+    /// <exception cref="CliException">
+    /// The command line's problems; a password that cannot be read; a file that does not exist
+    /// or is larger than the input budget.
+    /// </exception>
+    internal void Checked()
+    {
+        if (_checked)
+        {
+            return;
+        }
+
+        CheckPasswords();
+        _checked = true;
+        if (_problems.Count > 0)
+        {
+            throw CliErrors.CommandLine(_problems);
+        }
+
+        foreach (PasswordOptions password in Passwords())
+        {
+            _secrets[password] = password.Resolve(_parse, _inputs, ReadEnvironment);
+        }
+
+        foreach ((Symbol parameter, string value) in Files())
+        {
+            try
+            {
+                _inputs.Budgets.AdmitFile(Paths.ResolveInput(value, parameter.Name));
+            }
+            catch (CliException missing)
+                when (missing.Code == ErrorCodes.FileNotFound && parameter.GetParameterMetadata().InputKind == InputKind.JsonSource)
+            {
+                // The missing file is the option's JSON document, not an input.
+                throw JsonInputSource.NotFound(Paths.ResolveOutput(value), parameter.Name);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The template's checks of the command line before the command's own: at most one option
+    /// reads standard input, and each file the command names is a path.
+    /// </summary>
+    internal void CheckCommandLine()
+    {
+        Check(() => StandardInputSources.EnsureOne(_parse));
+        foreach ((Symbol parameter, string value) in FileValues())
+        {
+            Check(() => FilePath(parameter, value));
+        }
+    }
+
+    // The checks of the password options, the last of the command line: each password has one
+    // source and a literal one is not empty, a required one is given, and the output's format can
+    // carry the password --encrypt gives.
+    private void CheckPasswords()
+    {
+        foreach (PasswordOptions password in Passwords())
+        {
+            Check(() => password.Check(_parse));
+        }
+
+        Check(EnsureProtectable);
+    }
+
+    // The passwords the command takes, in the order of their options: its own, then the input's,
+    // the second input's and the output's.
+    private IEnumerable<PasswordOptions> Passwords() =>
+        _options.OwnPasswords.Concat(new[] { _options.InputPassword, _options.OtherPassword, _options.Encrypt }.OfType<PasswordOptions>());
+
+    // Every value of a parameter that names a file or a JSON source, with its parameter.
+    private IEnumerable<(Symbol Parameter, string Value)> FileValues()
+    {
+        Command command = _parse.CommandResult.Command;
+        return
+            from parameter in command.Arguments.Cast<Symbol>().Concat(command.Options)
+            where parameter.GetParameterMetadata().InputKind != InputKind.None
+            from value in Values(parameter).OfType<string>()
+            select (parameter, value);
+    }
+
+    // The resolved path of a file a parameter names; null for a JSON source given inline or on stdin.
+    private string? FilePath(Symbol parameter, string value) =>
+        parameter.GetParameterMetadata().InputKind == InputKind.JsonSource
+            && JsonInputSource.Classify(value, parameter.Name) != JsonSourceKind.File
+                ? null
+                : Paths.ResolveOutput(value, parameter.Name);
+
+    // Every file the command's parameters name, as given, with its parameter.
+    private IEnumerable<(Symbol Parameter, string Value)> Files() =>
+        FileValues().Where(file => FilePath(file.Parameter, file.Value) is not null);
 
     /// <summary>
     /// Restates a password error about one of the two documents a command reads, naming that
@@ -605,8 +772,8 @@ public partial class StandardInvocation
         }
 
         (Argument<string>? argument, PasswordOptions? password) =
-            string.Equals(path, _input, StringComparison.Ordinal) ? (_options.Input, _options.InputPassword)
-            : string.Equals(path, _other, StringComparison.Ordinal) ? (_options.Other, _options.OtherPassword)
+            string.Equals(path, Input, StringComparison.Ordinal) ? (_options.Input, _options.InputPassword)
+            : string.Equals(path, Other, StringComparison.Ordinal) ? (_options.Other, _options.OtherPassword)
             : (null, null);
         return argument is not null && password is not null ? CliErrors.ForInput(error, argument.Name) : error;
     }
@@ -640,44 +807,50 @@ public partial class StandardInvocation
         return [.. path];
     }
 
-    /// <summary>The resolved input document.</summary>
-    /// <exception cref="CliException">The file does not exist.</exception>
-    public string Input => _input ??= ResolveDocument(Declared(_options.Input, "input document"));
+    /// <summary>
+    /// The resolved path of the input document; whether the file exists is checked with the
+    /// command's other files (<see cref="Checked"/>).
+    /// </summary>
+    public string Input => _input ??= DocumentPath(Declared(_options.Input, "input document"));
 
     /// <summary>The input document once the command resolved it, or null.</summary>
     internal string? ResolvedInput => _input;
 
-    /// <summary>The resolved second input document.</summary>
-    /// <exception cref="CliException">The file does not exist.</exception>
-    public string Other => _other ??= ResolveDocument(Declared(_options.Other, "second input document"));
+    /// <summary>The resolved path of the second input document, checked as <see cref="Input"/> is.</summary>
+    public string Other => _other ??= DocumentPath(Declared(_options.Other, "second input document"));
 
     /// <summary>
     /// The password for <see cref="Input"/>, or for the command's own input files under
     /// <see cref="CommandTraits.PasswordSubject"/>; null when none was given.
     /// </summary>
-    /// <exception cref="CliException"><c>OPTION_INVALID</c> for a conflicting, empty or unavailable source.</exception>
-    public Secret? InputPassword => _inputPassword.Value;
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
+    public Secret? InputPassword => Secret(Declared(_options.InputPassword, "input document"));
 
     /// <summary>The password for <see cref="Other"/>, or null when none was given.</summary>
-    /// <exception cref="CliException"><c>OPTION_INVALID</c> for a conflicting, empty or missing source.</exception>
-    public Secret? OtherPassword => _otherPassword.Value;
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
+    public Secret? OtherPassword => Secret(Declared(_options.OtherPassword, "second input document"));
 
     /// <summary>
     /// The password one of the command's own <see cref="PasswordOptions.Required"/> parameters
     /// gives, read from the environment variable it names or from stdin.
     /// </summary>
-    /// <exception cref="CliException"><c>OPTION_INVALID</c> when no source, several sources, or a missing or empty value was given.</exception>
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as no source, several sources, or a missing or empty value.</exception>
     public Secret Password(PasswordOptions password)
     {
         ArgumentNullException.ThrowIfNull(password);
-        Command command = _parse.CommandResult.Command;
-        if (!password.Options.All(command.Options.Contains))
+        if (!_options.OwnPasswords.Contains(password))
         {
-            throw new InvalidOperationException("The password options are not parameters of the command.");
+            throw new InvalidOperationException("The command declares no such password in its traits.");
         }
 
-        return password.Resolve(_parse, Inputs, ReadEnvironment)
-            ?? throw password.Missing();
+        return Secret(password) ?? throw password.Missing();
+    }
+
+    // A password the command takes, read once the command line has passed.
+    private Secret? Secret(PasswordOptions password)
+    {
+        Checked();
+        return _secrets[password];
     }
 
     /// <summary>
@@ -754,23 +927,17 @@ public partial class StandardInvocation
 
     internal PathResolver Paths { get; }
 
-    internal InputSource Inputs { get; }
-
-    internal bool UsesFonts => _options.Fonts is not null;
-
-    /// <summary>Resolves the input documents the command declares, so a password error names its input.</summary>
-    internal void ResolveDocuments()
+    /// <summary>The invocation's bounded reader of files and stdin, once the command line has passed (<see cref="Checked"/>).</summary>
+    internal InputSource Inputs
     {
-        if (_options.Input is not null)
+        get
         {
-            _ = Input;
-        }
-
-        if (_options.Other is not null)
-        {
-            _ = Other;
+            Checked();
+            return _inputs;
         }
     }
+
+    internal bool UsesFonts => _options.Fonts is not null;
 
     /// <summary>
     /// Where an edit publishes its input: <c>--in-place</c> replaces <see cref="Input"/>;
@@ -817,10 +984,8 @@ public partial class StandardInvocation
         return output;
     }
 
-    private string ResolveDocument(Argument<string> argument)
-    {
-        return Paths.ResolveInput(_parse.GetRequiredValue(argument));
-    }
+    private string DocumentPath(Argument<string> argument) =>
+        Paths.ResolveOutput(_parse.GetRequiredValue(argument), argument.Name);
 
     // The index of the token that names the option on the command line; -1 when it was omitted.
     private int Position(Option option) =>
@@ -843,6 +1008,7 @@ public partial class StandardInvocation
             throw new InvalidOperationException($"'{parameter.Name}' is not an input file parameter of the command.");
         }
 
+        Checked();
         return [.. Values(parameter).OfType<string>().Select(value => Paths.ResolveInput(value, parameter.Name))];
     }
 

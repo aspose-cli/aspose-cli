@@ -496,7 +496,7 @@ public sealed class CommandDefinitionTests : IDisposable
     {
         PasswordOptions key = PasswordOptions.Required("--key-password", "the signing key");
         Command command = Create(
-            "sign", "Signs.", new CommandTraits { Input = Report }, [.. key.Options],
+            "sign", "Signs.", new CommandTraits { Input = Report, Passwords = [key] }, [.. key.Options],
             (_, standard) => Result(standard.Password(key).Reveal()));
 
         Option[] options = [.. command.Options.Where(static option => option.Name.StartsWith("--key-password", StringComparison.Ordinal))];

@@ -1,5 +1,5 @@
 {
-  "name": "a missing input file is reported before an invalid --font-dir, in every product",
+  "name": "an invalid --font-dir, a mistake of the command line, is reported before a missing input file, in every product",
   "files": {
     "not-a-directory.txt": { "text": "fonts" }
   },
@@ -7,44 +7,45 @@
     {
       "args": ["pdf", "render", "missing.pdf", "--out", "page.png", "--font-dir", "missing-fonts"],
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "contains": "missing.pdf" }],
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--font-dir" }],
         "files": { "nothingWritten": true }
       }
     },
     {
       "args": ["pdf", "render", "missing.pdf", "--out", "page.png", "--font-dir", "not-a-directory.txt"],
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--font-dir" }],
         "files": { "nothingWritten": true }
       }
     },
     {
       "args": ["cells", "render", "missing.xlsx", "--sheet", "Sheet1", "--out", "page.png", "--font-dir", "missing-fonts"],
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "contains": "missing.xlsx" }],
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--font-dir" }],
         "files": { "nothingWritten": true }
       }
     },
     {
       "args": ["words", "render", "missing.docx", "--out", "page.png", "--font-dir", "missing-fonts"],
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "contains": "missing.docx" }],
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--font-dir" }],
         "files": { "nothingWritten": true }
       }
     },
     {
       "args": ["slides", "render", "missing.pptx", "--out", "page.png", "--font-dir", "missing-fonts"],
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "contains": "missing.pptx" }],
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--font-dir" }],
         "files": { "nothingWritten": true }
       }
     }

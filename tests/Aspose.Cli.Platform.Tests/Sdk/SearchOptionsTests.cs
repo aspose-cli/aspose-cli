@@ -2,6 +2,8 @@ using System.CommandLine;
 using System.Globalization;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
+using Aspose.Cli.Sdk.IO.Paths;
+using Aspose.Cli.Sdk.Tests;
 using Aspose.Cli.Sdk.Text;
 using Xunit;
 
@@ -127,8 +129,28 @@ public sealed class SearchOptionsTests
         Assert.Equal("short", TextSearch.Context("short", 0, 5));
     }
 
-    private static SearchQuery Read(SearchOptions options, params string[] arguments) =>
-        options.Read(Parse(options, arguments));
+    [Fact]
+    public void Read_KeepsEveryProblemToReportThemTogether()
+    {
+        CliException error = Assert.Throws<CliException>(
+            () => Read(new SearchOptions(), "--pattern", "(", "--regex", "--max-hits", "0", "--skip", "-1"));
+
+        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal("--max-hits", error.Details!["option"]!.GetValue<string>());
+        Assert.Contains("--skip", error.Message, StringComparison.Ordinal);
+        Assert.Contains("--pattern", error.Message, StringComparison.Ordinal);
+    }
+
+    // The problems Read keeps are reported once the command line has passed its checks.
+    private static SearchQuery Read(SearchOptions options, params string[] arguments)
+    {
+        ParseResult parse = Parse(options, arguments);
+        StandardInvocation standard = new StandardOptions(new CommandTraits()).Bind(
+            parse, new PathResolver(Directory.GetCurrentDirectory()), TestBudgets.Create().Inputs, static _ => null);
+        SearchQuery query = options.Read(parse, standard);
+        standard.Checked();
+        return query;
+    }
 
     private static ParseResult Parse(SearchOptions options, params string[] arguments)
     {

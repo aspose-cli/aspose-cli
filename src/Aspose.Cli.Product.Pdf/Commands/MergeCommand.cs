@@ -1,6 +1,7 @@
 using System.CommandLine;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
+using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Product.Pdf.Commands;
 
@@ -25,16 +26,16 @@ internal static class MergeCommand
             [inputs],
             (parse, standard) =>
             {
-                string[] inputPaths = standard.InputFiles(inputs);
-                if (inputPaths.Length < 2)
+                if ((parse.GetValue(inputs) ?? []).Length < 2)
                 {
-                    throw CliErrors.Usage(["Pass at least two PDF inputs to merge."]);
+                    standard.Refuse(CliErrors.Usage(["Pass at least two PDF inputs to merge."]));
                 }
 
+                ResolvedOutput output = standard.Output;
                 return new PdfMergeRequest
                 {
-                    InputPaths = inputPaths,
-                    Output = standard.Output,
+                    InputPaths = standard.InputFiles(inputs),
+                    Output = output,
                     Password = standard.InputPassword,
                     EncryptPassword = standard.EncryptPassword(),
                 };

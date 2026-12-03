@@ -30,16 +30,16 @@ internal static class RenderCommand
             [.. slides.Options, .. dpi.Options, width],
             (parse, standard) =>
             {
-                PageRange? selection = slides.Read(parse);
+                PageRange? selection = standard.Check(() => slides.Read(parse));
                 ResolvedOutput output = standard.Output;
-                int resolution = dpi.Read(parse, output.Format);
+                int resolution = standard.Check(() => dpi.Read(parse, output.Format));
                 bool explicitDpi = dpi.IsExplicit(parse);
-                int? pixelWidth = parse.GetInRange(width);
-                if (explicitDpi && pixelWidth is not null)
+                int? pixelWidth = standard.Check(() => parse.GetInRange(width));
+                if (explicitDpi && parse.GetValue(width) is not null)
                 {
-                    throw CliErrors.OptionInvalid(
+                    standard.Refuse(CliErrors.OptionInvalid(
                         "--width",
-                        "cannot be combined with --dpi");
+                        "cannot be combined with --dpi"));
                 }
 
                 return new SlidesRenderRequest

@@ -1,6 +1,7 @@
 using System.CommandLine;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
+using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Product.Pdf.Commands;
 
@@ -44,6 +45,7 @@ internal static class SignCommand
                 Input = PdfInputs.Document with { PasswordSubject = "the input PDF" },
                 Output = OutputTarget.File("Signed PDF path. Default: <input>.signed.pdf.", PdfFormats.Document, derivedMarker: ".signed"),
                 UsesFonts = true,
+                Passwords = [certificatePassword],
             },
             [certificate, .. certificatePassword.Options, visible, page, rect, reason, location, contact, font],
             (parse, standard) =>
@@ -52,17 +54,18 @@ internal static class SignCommand
                 string? rectangleText = parse.GetValue(rect);
                 if (isVisible != rectangleText is not null)
                 {
-                    throw CliErrors.OptionInvalid(PdfOptionNames.Rect, isVisible ? "a visible signature takes its rectangle" : "an invisible signature has no rectangle");
+                    standard.Refuse(CliErrors.OptionInvalid(PdfOptionNames.Rect, isVisible ? "a visible signature takes its rectangle" : "an invisible signature has no rectangle"));
                 }
 
                 int pageNumber = parse.GetValue(page);
-                OptionGuards.EnsureInRange("--page", pageNumber, 1, int.MaxValue);
-                System.Drawing.Rectangle? rectangle = rectangleText is null ? null : ParseRect(rectangleText);
+                standard.Check(() => OptionGuards.EnsureInRange("--page", pageNumber, 1, int.MaxValue));
+                System.Drawing.Rectangle? rectangle = rectangleText is null ? null : standard.Check(() => ParseRect(rectangleText));
+                ResolvedOutput output = standard.Output;
                 return new PdfSignRequest
                 {
                     Input = standard.Input,
                     CertificatePath = standard.RequiredInputFile(certificate),
-                    Output = standard.Output,
+                    Output = output,
                     CertificatePassword = standard.Password(certificatePassword),
                     Password = standard.InputPassword,
                     Page = pageNumber,

@@ -14,7 +14,7 @@ namespace Aspose.Cli.Host.Invocation;
 
 /// <summary>
 /// Executes every command through one scope for output, cancellation, resource
-/// admission and diagnostics.
+/// budgets and diagnostics.
 /// </summary>
 internal sealed class CommandExecutor
 {
@@ -64,7 +64,6 @@ internal sealed class CommandExecutor
             cancellationToken => Execute(
                 parseResult,
                 globalOptions,
-                admitInputs: true,
                 cancellationToken,
                 scope =>
                 {
@@ -90,7 +89,6 @@ internal sealed class CommandExecutor
         return Execute(
             parseResult,
             globalOptions,
-            admitInputs: false,
             cancellationToken: default,
             scope =>
             {
@@ -120,7 +118,6 @@ internal sealed class CommandExecutor
     private int Execute(
         ParseResult parseResult,
         GlobalOptions globalOptions,
-        bool admitInputs,
         CancellationToken cancellationToken,
         Func<ExecutionScope, int> action)
     {
@@ -145,7 +142,6 @@ internal sealed class CommandExecutor
                 globals,
                 writer,
                 stopwatch,
-                admitInputs,
                 cancellationToken);
             return action(scope);
         }
@@ -246,19 +242,11 @@ internal sealed class CommandExecutor
             GlobalValues globals,
             JsonOutputWriter writer,
             Stopwatch stopwatch,
-            bool admitInputs,
             CancellationToken cancellationToken)
         {
             ResourceBudgetLedger budgets =
                 CompositionRoot.CreateBudgets(host.Catalog, globals, cancellationToken,
                     parseResult.CommandResult.Command.Policy().OutputBytesLimit);
-            if (admitInputs)
-            {
-                ProductInputAdmission.Admit(
-                    parseResult,
-                    globals,
-                    budgets);
-            }
             return new ExecutionScope(
                 globals,
                 writer,

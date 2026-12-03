@@ -34,30 +34,31 @@ internal static class ConvertCommand
             [.. pages.Options, action],
             (parse, standard) =>
             {
+                PageRange? range = standard.Check(() => pages.ReadRange(parse));
                 ResolvedOutput output = standard.Output;
                 string format = output.Format.Id;
                 if (pages.Read(parse) is not null && !pages.AppliesTo(format))
                 {
-                    throw CliErrors.OptionInvalid(pages.Name, $"a '{format}' output is the whole document; it applies only with --to html or tiff");
+                    standard.Refuse(CliErrors.OptionInvalid(pages.Name, $"a '{format}' output is the whole document; it applies only with --to html or tiff"));
                 }
 
                 string? errorAction = parse.GetValue(action);
                 bool archive = PdfFormats.IsArchive(format);
                 if (archive && errorAction is null)
                 {
-                    throw CliErrors.OptionInvalid(ErrorAction, $"a '{format}' output is made with Document.Convert, whose ConvertErrorAction has no default");
+                    standard.Refuse(CliErrors.OptionInvalid(ErrorAction, $"a '{format}' output is made with Document.Convert, whose ConvertErrorAction has no default"));
                 }
 
                 if (!archive && errorAction is not null)
                 {
-                    throw CliErrors.OptionInvalid(ErrorAction, $"applies only to a pdfa output, not to '{format}'");
+                    standard.Refuse(CliErrors.OptionInvalid(ErrorAction, $"applies only to a pdfa output, not to '{format}'"));
                 }
 
                 return new PdfConvertRequest
                 {
                     Input = standard.Input,
                     Output = output,
-                    Pages = pages.ReadRange(parse),
+                    Pages = range,
                     Password = standard.InputPassword,
                     ConvertErrorAction = errorAction,
                 };

@@ -60,19 +60,21 @@ public sealed class SearchOptions
     /// <summary>The search options in help order, for a product command's option list.</summary>
     public IReadOnlyList<Option> Options { get; }
 
-    /// <summary>Validates the pattern and hit budget before any document is opened.</summary>
-    public SearchQuery Read(ParseResult parse)
+    /// <summary>
+    /// Validates the pattern and hit budget before any document is opened, keeping each problem
+    /// with the command line's others (<see cref="StandardInvocation.Check{T}(Func{T})"/>).
+    /// </summary>
+    public SearchQuery Read(ParseResult parse, StandardInvocation standard)
     {
         ArgumentNullException.ThrowIfNull(parse);
-        int maxHits = parse.GetInRange(_maxHits);
+        ArgumentNullException.ThrowIfNull(standard);
+        int maxHits = standard.Check(() => parse.GetInRange(_maxHits));
         int skip = parse.GetValue(_skip);
-        OptionGuards.EnsureInRange(SearchQuery.SkipOption, skip, 0, int.MaxValue);
-        return new SearchQuery(
-            TextSearch.Create(
-                parse.GetRequiredValue(_pattern),
-                parse.GetValue(_regex),
-                parse.GetValue(_caseSensitive)),
-            maxHits,
-            skip);
+        standard.Check(() => OptionGuards.EnsureInRange(SearchQuery.SkipOption, skip, 0, int.MaxValue));
+        TextSearch? text = standard.Check(() => TextSearch.Create(
+            parse.GetRequiredValue(_pattern),
+            parse.GetValue(_regex),
+            parse.GetValue(_caseSensitive)));
+        return new SearchQuery(text!, maxHits, skip);
     }
 }
