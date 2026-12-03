@@ -2418,10 +2418,6 @@
           "type": "string",
           "minLength": 1
         },
-        "details": {
-          "description": "Structured context, with the keys an error's details use.",
-          "type": "object"
-        },
         "affectsCompleteness": {
           "description": "Whether this condition leaves the output or its visual evidence incomplete, or different from the input; an edit's verification reports it as an issue when it is about content the edit lost.",
           "type": "boolean"

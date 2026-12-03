@@ -164,7 +164,7 @@ public sealed class ScenarioTests
     [InlineData("error.details.available[2]", false, null)]
     [InlineData("error.code", true, "\"USAGE_ERROR\"")]
     [InlineData("error.missing", false, null)]
-    [InlineData("warnings[code=LOSSY_CONVERSION][1].details.content[0]", true, "\"pictures\"")]
+    [InlineData("warnings[code=LOSSY_CONVERSION][1].location", true, "\"page/3\"")]
     [InlineData("warnings[code=LOSSY_CONVERSION][2]", false, null)]
     [InlineData("warnings[code=FONTS_MISSING][0]", false, null)]
     [InlineData("error.details.available[code=a]", false, null)]
@@ -173,7 +173,7 @@ public sealed class ScenarioTests
     {
         JsonNode document = JsonNode.Parse("""
             {"error":{"code":"USAGE_ERROR","details":{"available":["a","b"]}},
-             "warnings":[{"code":"ENCRYPTION_REMOVED"},{"code":"LOSSY_CONVERSION"},{"code":"LOSSY_CONVERSION","details":{"content":["pictures"]}}]}
+             "warnings":[{"code":"ENCRYPTION_REMOVED"},{"code":"LOSSY_CONVERSION"},{"code":"LOSSY_CONVERSION","location":"page/3"}]}
             """)!;
 
         Assert.Equal(found, ScenarioRunner.TryResolve(document, path, out JsonNode? value));
