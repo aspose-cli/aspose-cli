@@ -85,6 +85,38 @@ public sealed class LicenseManagementTests
     }
 
     /// <summary>
+    /// A saved license another program holds open without sharing it could not be read, which is
+    /// what a command and `license status` say; the engine never saw it, so neither calls it damaged.
+    /// </summary>
+    [Fact]
+    public void SavedLicenseAnotherProgramHolds_IsALicenseFileThatCouldNotBeRead()
+    {
+        Requires.Windows();
+        using var workspace = new TempWorkspace();
+        File.WriteAllText(workspace.File("input.csv"), "Name,Value\nA,42\n");
+        string saved = Path.GetFullPath(Path.Combine(workspace.ConfigDirectory, "licenses/cells.lic"));
+        Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+        File.WriteAllText(saved, "a saved license");
+
+        CliResult read, status;
+        using (new FileStream(saved, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            read = workspace.Run("cells", "read", "input.csv", "--output-format", "json");
+            status = workspace.Run("license", "status", "--product", "cells", "--output-format", "json");
+        }
+
+        Assert.True(read.ExitCode == 7, read.StdErr);
+        JsonNode error = JsonNode.Parse(read.StdErr)!["error"]!;
+        Assert.Equal("LICENSE_INVALID", error["code"]!.GetValue<string>());
+        Assert.StartsWith("The license configured via user:cells was rejected: the license file could not be read (",
+            error["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.True(status.ExitCode == 0, status.StdErr);
+        JsonNode cells = Assert.Single(JsonNode.Parse(status.StdOut)!["products"]!.AsArray())!;
+        Assert.Equal("invalid", cells["mode"]!.GetValue<string>());
+        Assert.StartsWith("the license file could not be read (", cells["problem"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// `license remove` of a saved license another program holds open without sharing it: the
     /// system refused to read it, so that license is unwritable and the directory holds what it
     /// held before.
