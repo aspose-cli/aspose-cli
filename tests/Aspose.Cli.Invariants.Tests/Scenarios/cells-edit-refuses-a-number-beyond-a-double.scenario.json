@@ -1,0 +1,32 @@
+{
+  "name": "cells edit refuses a number beyond the range of a double, for a cell and in a range, rather than write what it would become",
+  "steps": [
+    { "args": ["cells", "create", "book.xlsx"], "expect": { "exitCode": 0 } },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--in-place", "--ops", "{\"ops\":[{\"set\":\"sheet/Sheet1/cell/A1\",\"props\":{\"value\":1e400}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [
+          { "path": "error.details.reason", "equals": "invalid-value" },
+          { "path": "error.details.field", "equals": "props.value" },
+          { "path": "error.message", "contains": "1e400 is not a number from -1.7976931348623157E+308 to 1.7976931348623157E+308" }
+        ],
+        "files": { "unchanged": ["book.xlsx"], "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--in-place", "--ops", "{\"ops\":[{\"set\":\"sheet/Sheet1/range/A1:B1\",\"props\":{\"value\":[[2,-1e400]]}}]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [
+          { "path": "error.details.reason", "equals": "invalid-value" },
+          { "path": "error.details.field", "equals": "props.value" },
+          { "path": "error.message", "contains": "-1e400 is not a number from" }
+        ],
+        "files": { "unchanged": ["book.xlsx"], "nothingWritten": true }
+      }
+    }
+  ]
+}

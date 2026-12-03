@@ -44,7 +44,7 @@ internal static class WordsValues
             JsonValueKind.True => true,
             JsonValueKind.False => false,
             JsonValueKind.Number when value.TryGetInt32(out int number) => number,
-            JsonValueKind.Number => value.GetDouble(),
+            JsonValueKind.Number => ValueKinds.Double(value),
             _ => throw ValueKinds.Expected("a string, true or false, or a number", value),
         });
 

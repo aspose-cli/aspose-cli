@@ -26,7 +26,7 @@ internal static class SlidesValues
         },
         static value => value.ValueKind switch
         {
-            JsonValueKind.Number => value.GetDouble(),
+            JsonValueKind.Number => ValueKinds.Double(value),
             JsonValueKind.String => value.GetString(),
             _ => throw ValueKinds.Expected("a number or a string", value),
         });
