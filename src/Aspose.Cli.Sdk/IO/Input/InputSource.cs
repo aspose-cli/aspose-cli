@@ -42,15 +42,19 @@ public sealed class InputSource
 
     /// <summary>
     /// Opens a bounded read of a file with <see cref="InputFiles.OpenRead"/>; a file that cannot
-    /// be opened is the error <see cref="InputFailures.FromAccess"/> names.
+    /// be reached, to admit it or to open it, is the error <see cref="InputFailures.FromAccess"/>
+    /// names, so a name no file can have, such as one with a | in it, is not found.
     /// </summary>
     public Stream OpenFile(string path)
     {
         _budgets.ThrowIfFailed();
         _budgets.Cancellation.ThrowIfCancellationRequested();
         string full = Path.GetFullPath(path);
-        _budgets.VerifyAdmission(full);
-        FileStream stream = InputFailures.Read(full, () => InputFiles.OpenRead(full));
+        FileStream stream = InputFailures.Read(full, () =>
+        {
+            _budgets.VerifyAdmission(full);
+            return InputFiles.OpenRead(full);
+        });
         long observedLength = stream.Length;
         if (observedLength > _budgets.Limit(ResourceBudgetKinds.InputBytes))
         {
