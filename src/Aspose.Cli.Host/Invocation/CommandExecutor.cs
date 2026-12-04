@@ -152,7 +152,8 @@ internal sealed class CommandExecutor
                 globals,
                 stopwatch,
                 _host.EngineFailures.Translate(exception) ?? exception,
-                cancellationToken,
+                // Before the scope exists nothing is committed, and its ledger would answer with this token.
+                scope?.Budgets.Cancellation ?? cancellationToken,
                 scope?.ResultWritten == true);
         }
     }
@@ -161,7 +162,8 @@ internal sealed class CommandExecutor
     /// The one failure path. A command answers with one result or one error:
     /// once it has begun writing its result to stdout, a failure (of that write,
     /// or of the verbose line after it) adds no error envelope and reports itself
-    /// only through the exit code and a plain diagnostic line.
+    /// only through the exit code and a plain diagnostic line. A cancellation exits 130 when the
+    /// invocation still listens to the caller's (<see cref="ResourceBudgetLedger.Cancellation"/>).
     /// </summary>
     private static int HandleFailure(
         JsonOutputWriter writer,
@@ -174,7 +176,7 @@ internal sealed class CommandExecutor
         if (exception is OperationCanceledException
             && cancellation.IsCancellationRequested)
         {
-            // The caller cancelled through the invocation's own token.
+            // The caller cancelled before the outputs were committed.
             return (int)ExitCode.Cancelled;
         }
 
