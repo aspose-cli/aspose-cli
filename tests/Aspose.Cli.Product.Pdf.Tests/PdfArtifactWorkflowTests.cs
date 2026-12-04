@@ -105,6 +105,37 @@ public sealed class PdfArtifactWorkflowTests
         Assert.Equal(2, read.Inventory.Read["pageLabels"]);
     }
 
+    /// <summary>
+    /// The pixel guard measures no page the engine gives as null: rendering that page as a bitmap
+    /// throws what the engine throws for it, and converting the file to TIFF is the engine's
+    /// conversion of the pages it gives.
+    /// </summary>
+    [Fact]
+    public void APageTheEngineGivesAsNull_IsRasterizedAsTheEngineDoes()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("missing-page.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 9 0 R] /Count 2 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+        ]);
+
+        Exception? render = Record.Exception(() => PdfRender.Run(fixture.Session, new PdfRenderRequest
+        {
+            Input = input,
+            Output = TestOutput.At(fixture.File("page.png"), format: "png"),
+            Pages = Sdk.Addressing.PageRange.Parse("2"),
+            Dpi = 96,
+        }));
+        PdfConvert.Run(fixture.Session, new PdfConvertRequest { Input = input, Output = TestOutput.At(fixture.File("converted.tiff")) });
+
+        Assert.NotNull(render);
+        Assert.True(ExceptionOrigin.FromEngine(render), render.ToString());
+        Assert.True(new FileInfo(fixture.File("converted.tiff")).Length > 0);
+    }
+
     [Fact]
     public void Render_ProducesOnlyTheSelectedPage()
     {

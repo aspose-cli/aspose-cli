@@ -43,8 +43,17 @@ internal static class PdfRaster
         selected.Save(stream, PdfEngineFormats.Save(format));
     }
 
+    /// <summary>
+    /// Passes a page through the pixel guard. A page the engine gives as null, as for a damaged
+    /// file, is no page and has no size: the engine meets it as it gave it.
+    /// </summary>
     internal static void EnsurePageFits(ResourceBudgetLedger budgets, Page page, int dpi)
     {
+        if (page is null)
+        {
+            return;
+        }
+
         (long width, long height) = PagePixels(page, dpi);
         RenderPixelGuard.EnsureFits(budgets, width, height, dpi);
     }
