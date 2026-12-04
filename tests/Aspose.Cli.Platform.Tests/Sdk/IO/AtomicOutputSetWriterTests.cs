@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -525,9 +526,11 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("external-update", File.ReadAllText(target));
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(FileShare.Read)]
+    [InlineData(FileShare.None)]
     [SupportedOSPlatform("windows")]
-    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched()
+    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched(FileShare share)
     {
         Requires.Windows();
         using var temp = new TempDirectory();
@@ -537,15 +540,41 @@ public sealed class AtomicOutputSetWriterTests
         set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
 
         CliException error;
-        using (new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (new FileStream(target, FileMode.Open, FileAccess.Read, share))
         {
             error = Assert.Throws<CliException>(() => set.Commit());
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.EndsWith("(another application has the file open)", error.Message, StringComparison.Ordinal);
         Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("original", File.ReadAllText(target));
         Assert.Equal(["target.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void InPlaceTargetHeldOpenByAnotherApplicationIsLockedAndUntouched()
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("book.bin");
+        File.WriteAllText(target, "original");
+        FileWritePrecondition precondition = FileWritePrecondition.Capture(target);
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
+        set.Stage(target, overwrite: true, precondition, staged => File.WriteAllText(staged, "edited"));
+
+        CliException error;
+        using (new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            error = Assert.Throws<CliException>(() => set.Commit());
+        }
+
+        Assert.Equal(ErrorCodes.FileLocked, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("original", File.ReadAllText(target));
+        Assert.Equal(["book.bin"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
     }
 
     /// <summary>
