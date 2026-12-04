@@ -139,10 +139,15 @@ internal static class SlidesExtract
             "image/bmp" => ".bmp",
             "image/tiff" => ".tiff",
             "image/svg+xml" => ".svg",
+            "image/x-emf" => ".emf",
+            "image/x-wmf" => ".wmf",
             "audio/mpeg" => ".mp3",
             "audio/wav" or "audio/x-wav" => ".wav",
+            "audio/x-ms-wma" => ".wma",
             "video/mp4" => ".mp4",
             "video/mpeg" => ".mpeg",
+            "video/x-ms-wmv" => ".wmv",
+            "video/avi" => ".avi",
             _ => fallback,
         };
 }
