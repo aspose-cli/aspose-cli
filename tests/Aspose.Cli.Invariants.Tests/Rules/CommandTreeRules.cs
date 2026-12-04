@@ -4,7 +4,7 @@ using Aspose.Cli.TestKit.Scenarios;
 
 namespace Aspose.Cli.Invariants.Tests;
 
-// The command tree and its options, as capabilities declares them. Every part here reads the
+// The command tree and its options, as the schema catalog declares them. Every part here reads the
 // catalog only; the parts that run commands are in the other rule files.
 internal static partial class ContractRules
 {
@@ -148,7 +148,7 @@ internal static partial class ContractRules
     ];
 
     /// <summary>
-    /// The concepts of the vocabulary that capabilities shows a command has, each with the one
+    /// The concepts of the vocabulary that the catalog shows a command has, each with the one
     /// name it must use. The rest (the selection options, --content against --scope, --sample,
     /// --skip, --page-size, the split options) need the meaning of an option and stay guidance.
     /// </summary>
@@ -196,7 +196,7 @@ internal static partial class ContractRules
     private static IEnumerable<InvariantCase> R09(CliCatalog catalog)
     {
         // Whether x itself is on by default, which alone justifies --no-x, is in the meaning of
-        // the option, not in capabilities (the --no-x switch defaults to false either way); only
+        // the option, not in the catalog (the --no-x switch defaults to false either way); only
         // the --x and --no-x pair is checked here, from each boolean option's side.
         IReadOnlyList<TreeCommand> tree = CommandTree.Of(catalog);
         foreach (string name in tree.SelectMany(static command => command.Options).Where(static option => option.IsBoolean)

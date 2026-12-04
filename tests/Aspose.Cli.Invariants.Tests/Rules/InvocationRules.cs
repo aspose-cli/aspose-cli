@@ -388,11 +388,11 @@ internal static partial class ContractRules
     private static partial Regex R24GeneratedId();
 
     /// <summary>
-    /// One misspelling of each kind of name per product: a command, an option, an option value
-    /// (the first one of <c>inspect</c>, which the parser checks, and <c>--to</c>, which the
-    /// command checks itself), an operation, an operation field and an operation enum value; a top-level command; and a
-    /// target name, a cells sheet, and the positional names of <c>capabilities</c> (a product)
-    /// and <c>docs</c> (a topic). The <c>unknown-*</c> and <c>invalid-enum</c> invariants already
+    /// One misspelling of each kind of name: per product a command, an option and an option value
+    /// of <c>inspect</c>, which the parser checks, and a <c>--to</c> value of <c>convert</c>, which
+    /// the command checks itself, with the <c>--out</c> extension that names it; a top-level
+    /// command; a part of an object table's schema; and a cells sheet. The <c>unknown-*</c> and
+    /// <c>invalid-enum</c> invariants already
     /// check the exit code and the error code; this rule adds that <c>details.available</c> lists
     /// at most 50 names, and the message is one line saying "Must be one of: a, b" with exactly
     /// <c>details.available</c>.

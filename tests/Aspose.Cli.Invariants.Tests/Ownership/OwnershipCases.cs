@@ -51,7 +51,7 @@ internal sealed record OwnershipCase(string Id, CliCommand Command, string? Vari
 /// <summary>
 /// The publication-ownership matrix (SECURITY.md, Files: no command writes over its own input
 /// unless asked to edit in place, and publication replaces only what a command owns), generated
-/// from the live <c>capabilities</c> for every command that writes by <c>--out</c>,
+/// from the live <c>schema</c> catalog for every command that writes by <c>--out</c>,
 /// <c>--out-dir</c> or <c>--in-place</c>. A case points the output at the input through each alias
 /// the file system has, or into a folder holding a file the command never wrote, and asserts that
 /// the input and that file are unchanged afterwards, whatever the command answers.
@@ -81,7 +81,7 @@ internal static class OwnershipCases
     ];
 
     /// <summary>
-    /// The commands whose <c>--out</c> names a folder rather than a file; capabilities does not say
+    /// The commands whose <c>--out</c> names a folder rather than a file; the catalog does not say
     /// which, so every <c>--out</c> case checks its command against this list
     /// (<see cref="Verify"/>) and a command that changes kind fails until it is listed.
     /// </summary>

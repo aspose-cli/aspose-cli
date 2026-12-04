@@ -24,7 +24,7 @@ internal sealed record IsolationCase(
 
 /// <summary>
 /// The isolation matrix (SECURITY.md, Network): for every product, every format it opens and
-/// every command that opens one, generated from the live <c>capabilities</c>. A case opens a sample
+/// every command that opens one, generated from the live <c>schema</c> catalog. A case opens a sample
 /// that references a loopback HTTP server (<see cref="ReferenceKind.Network"/>,
 /// <see cref="ReferenceKind.Decoy"/>) or sentinel files outside its folder
 /// (<see cref="ReferenceKind.Files"/>, and through the administrative share,

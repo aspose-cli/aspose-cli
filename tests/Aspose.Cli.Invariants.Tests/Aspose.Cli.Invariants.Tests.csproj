@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Invariants generated from capabilities and the ops schemas, the known violations, and the declarative scenarios, run against the real CLI.</Description>
+    <Description>Invariants generated from the schema catalog and the ops schemas, the known violations, and the declarative scenarios, run against the real CLI.</Description>
   </PropertyGroup>
 
   <!-- Repository files outside the projects that these tests read; scripts/test.ps1 runs this project when one changes.

@@ -187,7 +187,7 @@ internal static class SameNameOptions
     };
 }
 
-/// <summary>One option as capabilities declares it on one command.</summary>
+/// <summary>One option as the schema catalog declares it on one command.</summary>
 internal sealed record DeclaredOption(string Command, JsonNode Option)
 {
     public string Read(OptionAspect aspect) => aspect switch
