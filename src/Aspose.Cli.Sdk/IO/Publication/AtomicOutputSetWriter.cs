@@ -275,8 +275,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
                 .Select(entry => AtomicPublicationCommit.Located(new PublicationRecoveryItem(
                     entry.Target,
                     entry.Original.Exists,
-                    Published: entry.State is PublicationEntryState.Publishing
-                        or PublicationEntryState.Published,
+                    Published: entry.PublicationAttempted,
                     Status: "unknown",
                     ContentVerified: false,
                     MetadataVerified: false,

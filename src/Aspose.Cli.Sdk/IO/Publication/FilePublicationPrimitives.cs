@@ -12,17 +12,6 @@ internal enum PublicationTransactionState
     Partial,
 }
 
-internal enum PublicationEntryState
-{
-    Staged,
-    Prepared,
-    Publishing,
-    Published,
-    Restored,
-    Unchanged,
-    Unknown,
-}
-
 internal enum PublicationFaultKind
 {
     Publish,
@@ -216,7 +205,7 @@ internal sealed record PublicationEntry
 
     public FilePublicationSnapshot? PublishedSnapshot { get; set; }
 
-    public PublicationEntryState State { get; set; } = PublicationEntryState.Staged;
+    public bool PublicationAttempted { get; set; }
 
     public long Size { get; set; }
 }

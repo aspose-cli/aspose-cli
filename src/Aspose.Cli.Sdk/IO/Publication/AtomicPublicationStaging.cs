@@ -19,7 +19,6 @@ internal sealed class AtomicPublicationStaging(
         Action<string>? verify = null)
     {
         ArgumentNullException.ThrowIfNull(write);
-        if (plan.State != PublicationTransactionState.Staging) { throw new InvalidOperationException("The output set is sealed."); }
         plan.EnsureTarget(target);
         target = OutputPathValidator.NormalizeFile(target);
         EnsureUnique(target);
@@ -76,11 +75,6 @@ internal sealed class AtomicPublicationStaging(
         string target,
         FilePublicationSnapshot original)
     {
-        if (plan.State != PublicationTransactionState.Staging)
-        {
-            throw new InvalidOperationException(
-                $"Cannot stage a deletion while the transaction is {plan.State}.");
-        }
         if (!original.Exists)
         {
             throw new InvalidOperationException(

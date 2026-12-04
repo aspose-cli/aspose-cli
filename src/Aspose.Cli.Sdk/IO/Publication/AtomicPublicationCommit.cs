@@ -13,12 +13,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
 {
     public IReadOnlyList<long> Execute()
     {
-        if (plan.State != PublicationTransactionState.Staging)
-        {
-            throw new InvalidOperationException(
-                $"Cannot commit a transaction in state {plan.State}.");
-        }
-
         Prepare();
         RecordPublicationIntent();
         foreach (PublicationEntry entry in plan.Entries)
@@ -43,7 +37,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
     {
         foreach (PublicationEntry entry in plan.Entries)
         {
-            entry.State = PublicationEntryState.Publishing;
+            entry.PublicationAttempted = true;
         }
     }
 
@@ -72,10 +66,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             }
             plan.ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
             EnsureTargetUnchanged(entry, target);
-
-            // The swap keeps each replaced target at its displaced path, the only copy of the
-            // original that the rollback and, after a partial rollback, the user restore from.
-            entry.State = PublicationEntryState.Prepared;
         }
     }
 
@@ -132,9 +122,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
         EnsureStillPublished(entry, published);
         plan.ResourceBudgets.RefreshAdmissionAfterPublication(entry.Target);
-
-        // Until the commit, the rollback recognizes the swap by evidence.
-        entry.State = PublicationEntryState.Published;
     }
 
     /// <summary>
@@ -193,7 +180,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
 
         entry.DisplacedSnapshot = displaced;
         entry.PublishedSnapshot = FilePublicationSnapshot.Missing;
-        entry.State = PublicationEntryState.Published;
     }
 
     /// <summary>
@@ -309,8 +295,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         PublicationEntry entry)
     {
         // A target whose publication was never attempted was not touched, so it is not read again.
-        if (entry.State is PublicationEntryState.Staged or PublicationEntryState.Prepared
-            or PublicationEntryState.Unchanged)
+        if (!entry.PublicationAttempted)
         {
             return Unchanged(entry);
         }
@@ -323,7 +308,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 or UnauthorizedAccessException
                 or CliException)
         {
-            entry.State = PublicationEntryState.Unknown;
             return new PublicationRecoveryItem(
                 entry.Target,
                 entry.Original.Exists,
@@ -354,7 +338,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 entry.Original.Metadata?.Apply(entry.Target);
             }
             bool metadataVerified = MetadataMatches(entry);
-            entry.State = PublicationEntryState.Restored;
             return RecoveryItem(
                 entry,
                 published: true,
@@ -377,9 +360,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         bool contentVerified = entry.Original.VersionEquals(FilePublicationSnapshot.Capture(entry.Target));
         bool restoredMetadata = MetadataMatches(entry);
         bool restored = contentVerified && restoredMetadata;
-        entry.State = restored
-            ? PublicationEntryState.Restored
-            : PublicationEntryState.Unknown;
         return RecoveryItem(
             entry,
             published: true,
@@ -389,16 +369,13 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             restored ? null : "verification-failed");
     }
 
-    private static PublicationRecoveryItem Unchanged(PublicationEntry entry)
-    {
-        entry.State = PublicationEntryState.Unchanged;
-        return RecoveryItem(
+    private static PublicationRecoveryItem Unchanged(PublicationEntry entry) =>
+        RecoveryItem(
             entry,
             published: false,
             "unchanged",
             contentVerified: true,
             metadataVerified: true);
-    }
 
     /// <summary>
     /// Every swap first moves the target to its displaced path or moves the staged file onto
