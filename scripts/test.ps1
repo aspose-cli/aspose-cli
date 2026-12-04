@@ -488,6 +488,8 @@ function Start-TestProject {
         'test', $Project,
         '--configuration', $Configuration,
         '--no-build', '--no-restore', '--nologo',
+        # A test host that crashes leaves a Sequence_*.xml under the results directory, which lists
+        # the tests it ran and marks those it did not finish Completed="False".
         '--blame-hang-timeout', $HangTimeout,
         '--blame-hang-dump-type', 'mini',
         '--logger', 'trx;LogFileName=results.trx',

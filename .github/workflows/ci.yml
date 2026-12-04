@@ -94,6 +94,8 @@ jobs:
           path: |
             artifacts/TestResults/**/*.trx
             artifacts/TestResults/**/*.log
+            artifacts/TestResults/**/Sequence_*.xml
+            artifacts/TestResults/**/*.dmp
           if-no-files-found: warn
 
   # Publishes the package and checks it with an install, update and uninstall.
