@@ -1,0 +1,35 @@
+{
+  "name": "an operation that is no object is a wrong type of the ops field, at its index in it, as ops that is no array is of the ops field",
+  "files": {
+    "book.xlsx": { "fixture": "cells.xlsx" }
+  },
+  "steps": [
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [1]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "wrong-type" }, { "path": "error.details.field", "equals": "ops" }, { "path": "error.details.index", "equals": 0 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"set\": \"sheet/Sheet1\", \"props\": {\"zoom\": 90}}, \"set\"]}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.reason", "equals": "wrong-type" }, { "path": "error.details.field", "equals": "ops" }, { "path": "error.details.index", "equals": 1 }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": 1}"],
+      "expect": {
+        "exitCode": 4,
+        "error": "OPS_INVALID",
+        "json": [{ "path": "error.details.field", "equals": "ops" }, { "path": "error.details.index", "exists": false }],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}
