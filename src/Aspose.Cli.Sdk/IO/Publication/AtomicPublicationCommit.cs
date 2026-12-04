@@ -167,7 +167,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Target,
             entry.TargetParentIdentity);
         FilePublicationSnapshot current =
-            FilePublicationSnapshot.Capture(entry.Target);
+            AtomicOutputSetWriter.CaptureTarget(entry.Target);
         if (!entry.Original.VersionEquals(current))
         {
             throw PublicationErrors.OutputConflict(
@@ -249,7 +249,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Target,
             entry.TargetParentIdentity);
         FilePublicationSnapshot actual =
-            captured ?? FilePublicationSnapshot.Capture(entry.Target);
+            captured ?? AtomicOutputSetWriter.CaptureTarget(entry.Target);
         if (!entry.Original.VersionEquals(actual))
         {
             throw PublicationErrors.OutputConflict(
@@ -308,12 +308,15 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
     private PublicationRecoveryItem RestoreOrReport(
         PublicationEntry entry)
     {
-        bool publicationAttempted =
-            entry.State is not (PublicationEntryState.Staged or PublicationEntryState.Prepared
-                or PublicationEntryState.Unchanged);
+        // A target whose publication was never attempted was not touched, so it is not read again.
+        if (entry.State is PublicationEntryState.Staged or PublicationEntryState.Prepared
+            or PublicationEntryState.Unchanged)
+        {
+            return Unchanged(entry);
+        }
         try
         {
-            return RestoreEntry(entry, publicationAttempted);
+            return RestoreEntry(entry);
         }
         catch (Exception exception) when (
             exception is IOException
@@ -324,7 +327,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             return new PublicationRecoveryItem(
                 entry.Target,
                 entry.Original.Exists,
-                publicationAttempted,
+                Published: true,
                 "unknown",
                 ContentVerified: false,
                 MetadataVerified: false,
@@ -335,20 +338,13 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
     }
 
     private PublicationRecoveryItem RestoreEntry(
-        PublicationEntry entry,
-        bool publicationAttempted)
+        PublicationEntry entry)
     {
         FilePublicationSnapshot current =
             FilePublicationSnapshot.Capture(entry.Target);
-        if (!publicationAttempted || SwapNeverStarted(entry, current))
+        if (SwapNeverStarted(entry, current))
         {
-            entry.State = PublicationEntryState.Unchanged;
-            return RecoveryItem(
-                entry,
-                published: false,
-                "unchanged",
-                contentVerified: true,
-                metadataVerified: true);
+            return Unchanged(entry);
         }
 
         if (entry.Original.VersionEquals(current))
@@ -386,11 +382,22 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             : PublicationEntryState.Unknown;
         return RecoveryItem(
             entry,
-            publicationAttempted,
+            published: true,
             restored ? "restored" : "unknown",
             contentVerified,
             restoredMetadata,
             restored ? null : "verification-failed");
+    }
+
+    private static PublicationRecoveryItem Unchanged(PublicationEntry entry)
+    {
+        entry.State = PublicationEntryState.Unchanged;
+        return RecoveryItem(
+            entry,
+            published: false,
+            "unchanged",
+            contentVerified: true,
+            metadataVerified: true);
     }
 
     /// <summary>
