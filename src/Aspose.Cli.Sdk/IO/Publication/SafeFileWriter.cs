@@ -88,7 +88,7 @@ public sealed class SafeFileWriter
         exception is IOException or UnauthorizedAccessException && !ExceptionOrigin.FromEngine(exception);
 
     internal void ConsumeOutput(long bytes, string phase) =>
-        _resourceBudgets?.Consume(ResourceBudgetKinds.OutputBytes, bytes, "bytes", phase);
+        _resourceBudgets.Consume(ResourceBudgetKinds.OutputBytes, bytes, "bytes", phase);
 }
 
 /// <summary>Outcome of one atomic file write.</summary>
