@@ -33,9 +33,6 @@ public partial class StandardInvocation
     /// </exception>
     public ResolvedOutput Output => _output ??= ResolveOutput();
 
-    /// <summary>The output file once the command resolved it, or null.</summary>
-    internal ResolvedOutput? ResolvedFile => _output;
-
     /// <summary>
     /// The password for the command's output, or null when none was given. A password for a
     /// format that cannot carry one is refused with the command line's other problems, naming the
