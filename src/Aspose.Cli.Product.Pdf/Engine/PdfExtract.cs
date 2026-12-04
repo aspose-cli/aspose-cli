@@ -103,8 +103,10 @@ internal static class PdfExtract
         foreach (FileSpecification file in document.EmbeddedFiles)
         {
             string? name = file.UnicodeName ?? file.Name;
-            long declaredLength = file.Contents.CanSeek
-                ? file.Contents.Length
+            // The engine gives no contents for a damaged entry, whose file is then empty.
+            Stream? contents = file.Contents;
+            long declaredLength = contents is { CanSeek: true }
+                ? contents.Length
                 : 0;
             PublishedFile written = guard.StageNamedByDocument(
                 "attachment",
@@ -114,7 +116,7 @@ internal static class PdfExtract
                 {
                     // budget-allow: ExtractionGuard supplies a BudgetWriteStream
                     // bounded by the remaining extraction byte budget.
-                    file.Contents.CopyTo(output);
+                    contents?.CopyTo(output);
                 });
             items.Add(new PdfExtractOutput(FileObjects.Companion(written)) { Name = string.IsNullOrEmpty(name) ? null : name });
         }

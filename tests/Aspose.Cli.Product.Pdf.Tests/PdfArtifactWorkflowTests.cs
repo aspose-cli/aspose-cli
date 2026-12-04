@@ -82,6 +82,46 @@ public sealed class PdfArtifactWorkflowTests
     }
 
     /// <summary>
+    /// Beside an attachment the engine gives with no contents and as a new object each time, an
+    /// extraction writes that attachment's file empty, and an attachment an edit adds is the one
+    /// under the key no attachment had before, wherever the name tree puts it.
+    /// </summary>
+    [Theory]
+    [InlineData("notes.txt", "attachment/2")]
+    [InlineData("0.txt", "attachment/1")]
+    public void BesideADamagedAttachment_ExtractAndAddTakeWhatTheEngineGives(string name, string at)
+    {
+        PdfEngineFixture.RequireLicense();
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("names.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(a) 42] >> >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+        ]);
+        string file = fixture.File("notes.txt");
+        File.WriteAllText(file, "notes");
+        string escaped = file.Replace("\\", "\\\\", StringComparison.Ordinal);
+
+        PdfExtractResult extracted = PdfExtract.Run(fixture.Session, new PdfExtractRequest
+        {
+            Input = input,
+            Output = new ResolvedDirectory(fixture.File("attachments")),
+            What = "attachments",
+        });
+        PdfEditResult added = PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(input, fixture.File("added.pdf"),
+            $$$"""{"ops":[{"add":"attachment","in":"document","args":{"file":"{{{escaped}}}","name":"{{{name}}}"}}]}"""));
+
+        PdfExtractOutput output = Assert.Single(extracted.Outputs);
+        Assert.Null(output.Name);
+        Assert.Equal(0, new FileInfo(output.Path).Length);
+        Sdk.Contracts.TableOpReport op = Assert.Single(added.Ops);
+        Assert.Equal(at, op.At);
+        Assert.Equal(name, op.Now!["name"]!.GetValue<string>());
+    }
+
+    /// <summary>
     /// The inventory counts the page labels read lists: a page index whose label the engine gives
     /// as null, here the middle one of three, is counted as none.
     /// </summary>
