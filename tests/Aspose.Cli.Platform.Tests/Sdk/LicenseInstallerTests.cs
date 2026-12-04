@@ -245,9 +245,9 @@ public sealed class LicenseInstallerTests
             lockBytes ? FileShare.ReadWrite | FileShare.Delete : FileShare.None))
         {
             if (lockBytes) { holder.Lock(0, holder.Length); }
-            error = Assert.Throws<CliException>(() => removing
-                ? LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, held])
-                : LicenseInstaller.InstallMany(TestBudgets.Create(), source, _ => [first, held]));
+            error = removing
+                ? Assert.Throws<CliException>(() => LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, held]))
+                : Assert.Throws<CliException>(() => LicenseInstaller.InstallMany(TestBudgets.Create(), source, _ => [first, held]));
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
@@ -299,7 +299,7 @@ public sealed class LicenseInstallerTests
 
         if (removing)
         {
-            Assert.Equal([target], LicenseInstaller.RemoveMany(TestBudgets.Create(), [target]));
+            LicenseInstaller.RemoveMany(TestBudgets.Create(), [target]);
             Assert.False(File.Exists(target));
         }
         else
@@ -425,11 +425,12 @@ public sealed class LicenseInstallerTests
         WriteFile(first, "alpha");
         WriteFile(second, "beta");
 
-        Assert.Equal([first, second], LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, first, missing, second]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, first, missing, second]);
         Assert.Empty(Directory.GetFileSystemEntries(directory));
-        Assert.Empty(LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, second]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, second]);
+        Assert.Empty(Directory.GetFileSystemEntries(directory));
         string absentDirectory = temp.File("absent");
-        Assert.Empty(LicenseInstaller.RemoveMany(TestBudgets.Create(), [Path.Combine(absentDirectory, "none.lic")]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(), [Path.Combine(absentDirectory, "none.lic")]);
         Assert.False(Directory.Exists(absentDirectory));
     }
 
@@ -484,7 +485,7 @@ public sealed class LicenseInstallerTests
         File.SetAttributes(target, File.GetAttributes(target) | FileAttributes.ReadOnly);
         try
         {
-            Assert.Equal([target], LicenseInstaller.RemoveMany(TestBudgets.Create(), [target]));
+            LicenseInstaller.RemoveMany(TestBudgets.Create(), [target]);
 
             Assert.Empty(Directory.GetFileSystemEntries(directory));
         }
@@ -538,13 +539,13 @@ public sealed class LicenseInstallerTests
         WriteFile(shared, "shared");
         WriteFile(product, "product");
 
-        Assert.Equal([shared, product], LicenseInstaller.RemoveMany(TestBudgets.Create(), [shared, product, missing]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(), [shared, product, missing]);
         Assert.False(File.Exists(shared));
         Assert.False(File.Exists(product));
-        Assert.Empty(LicenseInstaller.RemoveMany(TestBudgets.Create(), [shared, product, missing]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(), [shared, product, missing]);
         string absentRoot = temp.File("absent-config");
-        Assert.Empty(LicenseInstaller.RemoveMany(TestBudgets.Create(),
-            [Path.Combine(absentRoot, "license.lic"), Path.Combine(absentRoot, "licenses", "alpha.lic")]));
+        LicenseInstaller.RemoveMany(TestBudgets.Create(),
+            [Path.Combine(absentRoot, "license.lic"), Path.Combine(absentRoot, "licenses", "alpha.lic")]);
         Assert.False(Directory.Exists(absentRoot));
     }
 

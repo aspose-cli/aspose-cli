@@ -70,39 +70,27 @@ internal static class LicenseManager
             LicenseResolver.UserLicensePath(context.ProductActivation.ConfigDirectory, id)).ToArray());
     }
 
+    /// <summary>
+    /// Removes the saved user license of <paramref name="productId"/>, or of every product and the
+    /// shared one when it is null, and reports the status the removal leaves. A missing file is
+    /// no change.
+    /// </summary>
     internal static LicenseStatusResult RemoveAndReport(CommandContext context, string? productId)
     {
-        bool sharedOnly = productId == "shared";
-        ProductDefinition[] products = Select(context.Catalog, sharedOnly ? null : productId);
-        var changes = new UserLicenseChanges(sharedOnly ? [] : products.Select(product =>
-            KeyValuePair.Create<string, string?>(product.Manifest.Id, null)), productId is null || sharedOnly);
+        ProductDefinition[] products = Select(context.Catalog, productId);
+        bool shared = productId is null;
+        var changes = new UserLicenseChanges(products.Select(product =>
+            KeyValuePair.Create<string, string?>(product.Manifest.Id, null)), shared);
         LicenseStatusResult result = Inspect(WithChanges(context, changes));
-        Remove(context, productId);
+        string directory = context.ProductActivation.ConfigDirectory;
+        IEnumerable<string> paths = products.Select(product => LicenseResolver.UserLicensePath(directory, product.Manifest.Id));
+        LicenseInstaller.RemoveMany(context.ResourceBudgets, shared ? paths.Prepend(LicenseResolver.SharedUserLicensePath(directory)) : paths);
         return result;
     }
 
     private static CommandContext WithChanges(CommandContext context, UserLicenseChanges changes) =>
         CompositionRoot.Create(context.Catalog, context.Globals, resourceBudgets: context.ResourceBudgets,
             licenseChanges: changes);
-
-    internal static bool Remove(CommandContext context, string? productId) =>
-        LicenseInstaller.RemoveMany(context.ResourceBudgets, RemovalPaths(context, productId)).Count > 0;
-
-    /// <summary>The saved user license files a removal for <paramref name="productId"/> deletes when they exist.</summary>
-    private static string[] RemovalPaths(CommandContext context, string? productId)
-    {
-        bool sharedOnly = string.Equals(productId, "shared", StringComparison.Ordinal);
-        ProductDefinition[] products = Select(context.Catalog, sharedOnly ? null : productId);
-        IEnumerable<string> paths = sharedOnly
-            ? []
-            : products.Select(product => LicenseResolver.UserLicensePath(
-                context.ProductActivation.ConfigDirectory, product.Manifest.Id));
-        if (productId is null || sharedOnly)
-        {
-            paths = paths.Prepend(LicenseResolver.SharedUserLicensePath(context.ProductActivation.ConfigDirectory));
-        }
-        return [.. paths];
-    }
 
     private static ProductLicenseStatus Inspect(CommandContext context, ProductDefinition product, ILicenseGate gate)
     {
