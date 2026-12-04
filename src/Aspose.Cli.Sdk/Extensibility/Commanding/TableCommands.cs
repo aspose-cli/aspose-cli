@@ -1,7 +1,6 @@
 using System.CommandLine;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
-using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Tables;
@@ -24,14 +23,12 @@ public static class TableCommands
     /// <param name="table">Loads the product's table; it is called only when the command runs.</param>
     /// <param name="description">The command help.</param>
     /// <param name="traits">The edited document, its output password and fonts.</param>
-    /// <param name="writes">The formats the edit writes; it writes the format it reads.</param>
     /// <param name="examples">The help examples.</param>
     /// <param name="links">The help links.</param>
     public static CommandDefinition<TableEditRequest, TResult> Edit<TResult>(
         Func<DocumentTable> table,
         string description,
         CommandTraits traits,
-        IReadOnlyList<FormatDescriptor> writes,
         IReadOnlyList<string>? examples = null,
         IReadOnlyList<CommandHelpLink>? links = null)
         where TResult : TableEditResult
@@ -54,7 +51,7 @@ public static class TableCommands
         return new CommandDefinition<TableEditRequest, TResult>(
             "edit",
             description,
-            traits with { Output = OutputTarget.Mutation(writes) },
+            traits with { Output = OutputTarget.Mutation() },
             [ops],
             (parse, standard) =>
             {

@@ -15,7 +15,6 @@ internal static class EditCommand
                 Encrypt = PdfInputs.EncryptedPdf,
                 UsesFonts = true,
             },
-            PdfFormats.Document,
             examples:
             [
                 "pdf edit form.pdf --ops ops.json --out filled.pdf",

@@ -16,7 +16,6 @@ internal static class EditCommand
                 Encrypt = SlidesInputs.EncryptedPresentation,
                 UsesFonts = true,
             },
-            SlidesFormats.Editable,
             examples:
             [
                 "slides edit deck.pptx --ops ops.json --out revised.pptx",

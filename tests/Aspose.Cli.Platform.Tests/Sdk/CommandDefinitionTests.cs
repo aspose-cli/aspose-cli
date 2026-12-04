@@ -393,14 +393,9 @@ public sealed class CommandDefinitionTests : IDisposable
     [Fact]
     public void EditOutput_IsWhereTheEditedInputGoes_ItsFormatIsLeftToTheEdit()
     {
-        FormatDescriptor[] writes =
-        [
-            FormatDescriptor.Declare("tst", FormatUse.Input | FormatUse.Convert, ".test") with { Protectable = true },
-            FormatDescriptor.Declare("plain", FormatUse.Input | FormatUse.Convert, ".plain"),
-        ];
         Command edit = Create(
             "edit", "Edits.",
-            new CommandTraits { Input = Report, Output = OutputTarget.Mutation(writes), Encrypt = Encrypted },
+            new CommandTraits { Input = Report, Output = OutputTarget.Mutation(), Encrypt = Encrypted },
             [],
             (_, standard) => Result(string.Join('|',
                 Path.GetFileName(standard.EditOutput.Path), standard.EditOutput.Overwrite, standard.EditOutput.InPlace,
@@ -414,7 +409,7 @@ public sealed class CommandDefinitionTests : IDisposable
         Assert.Equal("report.out.foo|False|False||", Run(edit, "report.foo"));
         Assert.Equal("copy.plain|False|False|b|--encrypt-env", Run(edit, "report.test", "--out", "copy.plain", "--encrypt-env", "RIGHT"));
         Assert.Throws<InvalidOperationException>(() => Run(
-            Create("edit", "Edits.", new CommandTraits { Input = Report, Output = OutputTarget.Mutation(writes) }, [], (_, standard) => Result(standard.Output.Path)),
+            Create("edit", "Edits.", new CommandTraits { Input = Report, Output = OutputTarget.Mutation() }, [], (_, standard) => Result(standard.Output.Path)),
             "report.test"));
 
         CliException combined = RunFailing(edit, "report.test", "--in-place", "--out", "copy.test");

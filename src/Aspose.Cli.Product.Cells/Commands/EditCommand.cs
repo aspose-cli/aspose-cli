@@ -15,7 +15,6 @@ internal static class EditCommand
                 Encrypt = CellsInputs.EncryptedWorkbook,
                 UsesFonts = true,
             },
-            CellsFormats.Editable,
             examples:
             [
                 "cells edit book.xlsx --ops ops.json --out revised.xlsx",

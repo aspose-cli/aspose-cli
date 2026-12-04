@@ -15,7 +15,6 @@ internal static class EditCommand
                 Encrypt = WordsInputs.EncryptedDocument,
                 UsesFonts = true,
             },
-            WordsFormats.Editable,
             examples:
             [
                 "words edit contract.docx --ops ops.json --out revised.docx",
