@@ -79,16 +79,17 @@ public static class TableRead
         var warnings = new EngineWarningLog();
         using IOpenedDocument<TDocument> opened = documents.Open(request.Input, request.Password, warnings);
         object document = opened.Document;
+        // An engine's lookup can make in memory the object it finds, such as a row of a grid: the
+        // document is counted and the objects selected before --from is looked up.
+        TableInventory inventory = Inventory(table, document);
         Located root = request.At is null
             ? new Located(document, null, null, table.Root, table.Root.Name, null)
             : AddressResolver.Resolve(table, document, Parse(table, request.At, "--at"));
-        string? from = request.From is null
-            ? null
-            : AddressResolver.Resolve(table, document, Parse(table, request.From, FromOption)).Address;
         ((object Item, ObjectKind Kind, string Address)[] selected, IReadOnlyList<string> unnamed) = Select(table, root, request.Kinds);
         int start = 0;
-        if (from is not null)
+        if (request.From is not null)
         {
+            string from = AddressResolver.Resolve(table, document, Parse(table, request.From, FromOption)).Address;
             start = Array.FindIndex(selected, found => found.Address == from);
             if (start < 0)
             {
@@ -108,7 +109,7 @@ public static class TableRead
         {
             Input = FileObjects.Input(request.Input, opened.FormatId, opened.Protection.Encrypted),
             Objects = objects,
-            Inventory = Inventory(table, document),
+            Inventory = inventory,
             EngineWarnings = warnings.Warnings.Count == 0 ? null : warnings.Warnings,
             Window = new ResultWindow
             {

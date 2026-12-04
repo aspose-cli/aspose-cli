@@ -242,6 +242,57 @@ public sealed class CellsTableBehaviorTests
         Assert.Null(cells.Window?.NotListedUnlessNamed);
     }
 
+    /// <summary>
+    /// The engine makes in memory the row, column or cell an address beyond the ones it holds looks
+    /// up: the read lists that object and counts what the file holds.
+    /// </summary>
+    [Theory]
+    [InlineData("sheet/Data/row/100")]
+    [InlineData("sheet/Data/column/Z")]
+    [InlineData("sheet/Data/cell/Z99")]
+    public void Read_AtAnObjectTheFileDoesNotHold_CountsWhatTheFileHolds(string at)
+    {
+        using var fixture = new CellsFixture();
+        string input = CellsTableRoundTripTests.Book(fixture);
+
+        CellsReadResult whole = CellsRead.Run(fixture.Session, new TableReadRequest { Input = input });
+        CellsReadResult beyond = CellsRead.Run(fixture.Session, new TableReadRequest { Input = input, At = at });
+
+        Assert.Equal(at, Assert.Single(beyond.Objects).At);
+        Assert.Equal(whole.Inventory.Read, beyond.Inventory.Read);
+    }
+
+    [Theory]
+    [InlineData("row", "sheet/Data/row/100")]
+    [InlineData("column", "sheet/Data/column/Z")]
+    [InlineData("cell", "sheet/Data/cell/Z99")]
+    public void Read_FromAnObjectTheFileDoesNotHold_IsNotAmongTheObjectsItSelects(string kind, string from)
+    {
+        using var fixture = new CellsFixture();
+        string input = CellsTableRoundTripTests.Book(fixture);
+
+        CliException error = Assert.Throws<CliException>(() => CellsRead.Run(
+            fixture.Session, new TableReadRequest { Input = input, At = "sheet/Data", Kinds = [kind], From = from }));
+
+        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal($"Invalid use of --from: {from} is not among the objects this read selects", error.Message);
+    }
+
+    /// <summary>The read back of a row the saved file does not hold makes it again; the counts are the saved file's.</summary>
+    [Fact]
+    public void Edit_OfARowTheSavedFileDoesNotHold_CountsTheRowsTheSavedFileHolds()
+    {
+        using var fixture = new CellsFixture();
+        string input = CellsTableRoundTripTests.Book(fixture);
+        string output = fixture.File("beyond.xlsx");
+
+        CellsEditResult result = Edit(fixture, input, output, """{"ops":[{"set":"sheet/Data/row/1048577","props":{"height":30}}]}""");
+
+        long before = CellsRead.Run(fixture.Session, new TableReadRequest { Input = input }).Inventory.Read["rows"];
+        long saved = CellsRead.Run(fixture.Session, new TableReadRequest { Input = output }).Inventory.Read["rows"];
+        Assert.Equal(saved, result.Counts.TryGetValue("rows", out IReadOnlyList<long>? rows) ? rows[1] : before);
+    }
+
     [Fact]
     public void Sheet_ReadsTheAreaThatHoldsItsData()
     {

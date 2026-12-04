@@ -86,8 +86,10 @@ public static class TableEdit
                 {
                     warnings.During = "reopen";
                     using IOpenedDocument<TDocument> reopened = documents.Reopen(candidate, protection.Password, warnings);
+                    // The saved file is counted before the read back looks anything up, which can make the object it finds.
+                    IReadOnlyDictionary<string, IReadOnlyList<long>> counts = Changed(before, table.Count(reopened.Document));
                     // Reading the saved file back is the engine's read: an exception of a row's member is reported as the engine's.
-                    return new Report(ReadBack(table, reopened.Document, applied), Changed(before, table.Count(reopened.Document)));
+                    return new Report(ReadBack(table, reopened.Document, applied), counts);
                 },
                 beforeCommit: () =>
                 {
