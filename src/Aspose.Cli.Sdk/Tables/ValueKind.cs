@@ -165,16 +165,19 @@ public static class ValueKinds
             _ => throw Expected("true or false", value),
         });
 
-    /// <summary>A color as <c>#RRGGBB</c>, upper case; an empty engine color is written as null.</summary>
+    /// <summary>A color as <c>#RRGGBB</c>, upper case; an empty engine color is written as null, and null is read as it.</summary>
     public static ValueKind<Color> Color { get; } = new(
         "color", "A color as #RRGGBB; null where the engine gives an empty color.",
         static _ => new JsonObject { ["type"] = new JsonArray("string", "null"), ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
         static value => value.IsEmpty ? null : JsonValue.Create($"#{value.R:X2}{value.G:X2}{value.B:X2}"),
-        static value => value.ValueKind == JsonValueKind.String
-            && value.GetString() is { Length: 7 } text && text[0] == '#'
-            && int.TryParse(text.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int rgb)
-            ? System.Drawing.Color.FromArgb(255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF)
-            : throw Expected("a color written #RRGGBB", value));
+        static value => value.ValueKind switch
+        {
+            JsonValueKind.Null => System.Drawing.Color.Empty,
+            JsonValueKind.String when value.GetString() is { Length: 7 } text && text[0] == '#'
+                && int.TryParse(text.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int rgb)
+                => System.Drawing.Color.FromArgb(255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF),
+            _ => throw Expected("a color written #RRGGBB", value),
+        });
 
     /// <summary>A GUID written in the <c>D</c> form.</summary>
     public static ValueKind<Guid> Guid { get; } = new(

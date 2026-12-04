@@ -325,6 +325,7 @@ public sealed class TableTests
         Assert.Equal("#0A0B0C", ValueKinds.Color.Encode(Color.FromArgb(10, 11, 12))!.GetValue<string>());
         Assert.Equal(Color.FromArgb(255, 171, 205, 239), ValueKinds.Color.Decode(Json("\"#abcdef\"")));
         Assert.Null(ValueKinds.Color.Encode(Color.Empty));
+        Assert.Equal(Color.Empty, ValueKinds.Color.Decode(Json("null")));
         Assert.Null(ValueKinds.Length.Encode(float.NaN));
         Assert.Equal(1.7976931348623157E+308, ValueKinds.Number.Decode(Json("1.7976931348623157e308")));
         Assert.Throws<TableValueException>(() => ValueKinds.Number.Decode(Json("1e400")));

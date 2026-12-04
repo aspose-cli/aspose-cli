@@ -41,7 +41,10 @@ internal static class PdfValues
         "A color as #RRGGBB, the engine's Color.ToRgb(), set with Color.FromRgb; null where the engine gives none.",
         static () => new JsonObject { ["type"] = new JsonArray("string", "null"), ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
         static value => value is null ? null : ValueKinds.Color.Encode(value.ToRgb()),
-        static value => Aspose.Pdf.Color.FromRgb(ValueKinds.Color.Decode(value)));
+        // The engine has no empty color: null, which it gives where there is none, is no color to set.
+        static value => value.ValueKind == JsonValueKind.Null
+            ? throw ValueKinds.Expected("a color written #RRGGBB", value)
+            : Aspose.Pdf.Color.FromRgb(ValueKinds.Color.Decode(value)));
 
     /// <summary>A date and time as the engine gives it, written in the round-trip form.</summary>
     internal static ValueKind<DateTime?> DateTime { get; } = ValueKinds.Create<DateTime?>(

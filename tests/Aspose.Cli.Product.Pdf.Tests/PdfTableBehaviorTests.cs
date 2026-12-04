@@ -18,6 +18,17 @@ namespace Aspose.Cli.Product.Pdf.Tests;
 /// </summary>
 public sealed partial class PdfTableBehaviorTests
 {
+    /// <summary>The engine's PDF color has no empty one: null, which read gives where there is none, is no color to set.</summary>
+    [Fact]
+    public void PdfColor_Null_IsNoColorToSet()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse("null");
+
+        TableValueException refused = Assert.Throws<TableValueException>(() => Engine.Mapping.PdfValues.Color.Decode(document.RootElement));
+
+        Assert.Equal("null is not a color written #RRGGBB", refused.Message);
+    }
+
     [Fact]
     public void Edit_SavesWhatTheEngineAloneSavesForTheSameChange()
     {

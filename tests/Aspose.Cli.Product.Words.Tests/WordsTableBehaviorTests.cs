@@ -140,6 +140,27 @@ public sealed class WordsTableBehaviorTests
         Assert.Equal(1, result.Ops[1].Returned!.GetValue<int>());
     }
 
+    /// <summary>A color read gives as null, the engine's Color.Empty, is written back as null.</summary>
+    [Fact]
+    public void SetColor_ToNull_SetsTheEmptyColorReadGivesAsNull()
+    {
+        using var fixture = new WordsFixture();
+        string input = fixture.CreateProposal();
+        string output = fixture.File("out.docx");
+
+        WordsEditResult result = WordsEdit.Run(fixture.Session, WordsFixture.Edit(input, output, $$$"""
+            {"ops":[{"set":"{{{Body}}}/paragraph/0/run/0","props":{"font.color":"#FF0000","font.highlightColor":"#FFFF00"}},
+                    {"set":"{{{Body}}}/paragraph/0/run/0","props":{"font.color":null,"font.highlightColor":null}}]}
+            """));
+
+        JsonObject now = result.Ops[1].Now!;
+        Assert.Null(now["font.color"]);
+        Assert.Null(now["font.highlightColor"]);
+        Run run = new Document(output).FirstSection.Body.Paragraphs[0].Runs[0];
+        Assert.True(run.Font.Color.IsEmpty);
+        Assert.True(run.Font.HighlightColor.IsEmpty);
+    }
+
     [Fact]
     public void Clone_InsertsTheCopyBeforeItsSibling_AndReturnsItsAddress()
     {
