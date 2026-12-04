@@ -134,7 +134,6 @@ public static class ParameterMetadataExtensions
 
     public static string ToContractName(this InputKind kind) => kind switch
     {
-        InputKind.None => "none",
         InputKind.File => "file",
         InputKind.JsonSource => "json-source",
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
@@ -142,7 +141,6 @@ public static class ParameterMetadataExtensions
 
     public static string ToContractName(this ParameterValueSource source) => source switch
     {
-        ParameterValueSource.CommandLine => "command-line",
         ParameterValueSource.EnvironmentVariableName => "environment-variable-name",
         ParameterValueSource.StandardInput => "stdin",
         _ => throw new ArgumentOutOfRangeException(nameof(source)),

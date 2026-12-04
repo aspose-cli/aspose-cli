@@ -28,7 +28,7 @@ internal static class CompositionRoot
         string workDir = ResolveWorkDir(globals.WorkDir);
         return new CommandContext
         {
-            ReadEnvironment = InvocationEnvironment.CreateSecretReader(resourceBudgets),
+            ReadEnvironment = new EnvironmentSecrets(Environment.GetEnvironmentVariable, resourceBudgets).Read,
             Globals = globals,
             ResourceBudgets = resourceBudgets,
             Paths = new PathResolver(workDir),
