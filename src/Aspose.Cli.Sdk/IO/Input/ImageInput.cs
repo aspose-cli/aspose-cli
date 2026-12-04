@@ -78,26 +78,9 @@ public static class ImageInput
 
     /// <summary>
     /// Reads an image file in full, charged as <see cref="InputSource.ReadAllBytes"/> charges it,
-    /// and refuses it unless it is an intact image.
-    /// </summary>
-    /// <param name="inputs">The invocation's input reader.</param>
-    /// <param name="path">The image file.</param>
-    /// <returns>The image's bytes, for the engine.</returns>
-    public static byte[] Read(InputSource inputs, string path) => Read(inputs, path, Corrupt);
-
-    /// <summary>
-    /// Reads an image file in full through a scope's bounded stream, charged to the input budget
-    /// as an engine's own read of the file would be, and refuses it unless it is an intact image.
-    /// </summary>
-    /// <param name="inputs">The scope that reads the file.</param>
-    /// <param name="path">The image file.</param>
-    /// <returns>The image's bytes, for the engine.</returns>
-    public static byte[] Read(InputResourceScope inputs, string path) => Read(inputs, path, Corrupt);
-
-    /// <summary>
-    /// Reads an image file in full, as <see cref="Read(InputSource, string)"/> does, and refuses
-    /// markup with an svg tag too, as <c>FORMAT_UNSUPPORTED</c>: its bytes reach the engine as they
-    /// are, so only an image that names nothing outside itself is taken.
+    /// and refuses it unless it is an intact image; markup with an svg tag is refused as
+    /// <c>FORMAT_UNSUPPORTED</c>: its bytes reach the engine as they are, so only an image that
+    /// names nothing outside itself is taken.
     /// </summary>
     /// <param name="inputs">The invocation's input reader.</param>
     /// <param name="path">The image file.</param>
@@ -114,48 +97,6 @@ public static class ImageInput
         Check(inputs.Budgets, content, path, Corrupt);
         return content;
     }
-
-    /// <summary>Refuses image bytes another reader read unless they are an intact image.</summary>
-    /// <param name="inputs">The invocation's input reader, whose budgets the decode is checked against.</param>
-    /// <param name="content">The image's bytes.</param>
-    /// <param name="path">The image file, for the error.</param>
-    public static void Check(InputSource inputs, byte[] content, string path)
-    {
-        ArgumentNullException.ThrowIfNull(inputs);
-        Check(inputs.Budgets, content, path, Corrupt);
-    }
-
-    internal static byte[] Read(InputSource inputs, string path, Func<string, string, Exception> invalid)
-    {
-        ArgumentNullException.ThrowIfNull(inputs);
-        byte[] content = inputs.ReadAllBytes(path);
-        Check(inputs.Budgets, content, path, invalid);
-        return KeepInternal(content, path, invalid);
-    }
-
-    internal static byte[] Read(InputResourceScope inputs, string path, Func<string, string, Exception> invalid)
-    {
-        ArgumentNullException.ThrowIfNull(inputs);
-        byte[] content;
-        using (var buffer = new MemoryStream())
-        {
-            inputs.OpenFile(path).CopyTo(buffer);
-            content = buffer.ToArray();
-        }
-
-        Check(inputs.Source.Budgets, content, path, invalid);
-        return KeepInternal(content, path, invalid);
-    }
-
-    /// <summary>
-    /// An SVG image without the references outside it, which the gate lists; any other image as
-    /// it is. An SVG that does not parse as XML is the caller's error.
-    /// </summary>
-    private static byte[] KeepInternal(byte[] content, string path, Func<string, string, Exception> invalid) =>
-        KeepInternal(content) ?? throw invalid(path, UnparsedSvg);
-
-    // Why an SVG image that KeepInternal cannot clean is refused.
-    private const string UnparsedSvg = "its SVG does not parse as XML";
 
     /// <summary>
     /// An intact image's bytes for the engine: an SVG image without the references outside it,
