@@ -23,11 +23,14 @@ public sealed class CellsEvaluationLimitTests
     /// public, and reaching the limit for real would leave this test process unable to open any
     /// workbook, so the exception is built as the engine builds it.
     /// </summary>
-    private static CellsException OpenLimit() => (CellsException)Activator.CreateInstance(
+    private static CellsException OpenLimit() => License("You are using an evaluation copy and have opened files exceeding limitation.");
+
+    /// <summary>An exception of the code License with <paramref name="message"/>, built as the engine builds it.</summary>
+    private static CellsException License(string message) => (CellsException)Activator.CreateInstance(
         typeof(CellsException),
         BindingFlags.Instance | BindingFlags.NonPublic,
         binder: null,
-        args: [ExceptionType.License, "You are using an evaluation copy and have opened files exceeding limitation."],
+        args: [ExceptionType.License, message],
         culture: null)!;
 
     [Fact]
@@ -41,6 +44,22 @@ public sealed class CellsEvaluationLimitTests
         Assert.Equal(100, error.Details!["limit"]!.GetValue<int>());
         Assert.Equal("files", error.Details["unit"]!.GetValue<string>());
         Assert.Same(refusal, error.InnerException);
+    }
+
+    /// <summary>
+    /// An exception of the code License whose message is not the open limit's is the engine's, as
+    /// it says it, and a load failure of the file it was opening.
+    /// </summary>
+    [Fact]
+    public void AnotherLicenseException_IsTheEngines()
+    {
+        CellsException other = License("Another refusal of the engine.");
+        var loader = new Engine.Mapping.CellsWorkbookLoader(ProductTestBudgets.Create<CellsModule>(), Outputs(LicenseState.Evaluation));
+
+        CellsException thrown = Assert.Throws<CellsException>(() => EvaluationLimits.Run<int>(Outputs(LicenseState.Evaluation), () => throw other));
+
+        Assert.Same(other, thrown);
+        Assert.True(loader.IsLoadFailure(other));
     }
 
     [Fact]
