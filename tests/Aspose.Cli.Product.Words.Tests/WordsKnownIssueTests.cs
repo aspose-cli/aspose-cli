@@ -736,6 +736,34 @@ public sealed class WordsKnownIssueTests
         KnownIssue.Reproduces("WORDS-HEADER-EMPTY-LINKED", empty && !header.IsLinkedToPrevious, $"empty {empty}, with a paragraph {header.IsLinkedToPrevious}");
     }
 
+    /// <summary>The save drops a header that holds no paragraph, and keeps one that holds an empty paragraph.</summary>
+    [Fact]
+    public void EmptyHeader_IsDroppedBySave()
+    {
+        WordsFixture.RequireLicense();
+        using var fixture = new WordsFixture();
+
+        bool Kept(bool paragraph)
+        {
+            var document = new Document();
+            var header = new HeaderFooter(document, HeaderFooterType.HeaderPrimary);
+            document.FirstSection.HeadersFooters.Add(header);
+            if (paragraph)
+            {
+                header.AppendChild(new Paragraph(document));
+            }
+
+            string path = fixture.File(paragraph ? "with-paragraph.docx" : "empty.docx");
+            document.Save(path);
+            return new Document(path).FirstSection.HeadersFooters[HeaderFooterType.HeaderPrimary] is not null;
+        }
+
+        bool empty = Kept(paragraph: false);
+        bool withParagraph = Kept(paragraph: true);
+
+        KnownIssue.Reproduces("WORDS-HEADER-EMPTY-DROPPED", !empty && withParagraph, $"kept: without a paragraph {empty}, with an empty one {withParagraph}");
+    }
+
     /// <summary>A horizontal merge is saved as one wider cell, whose merge reads None once opened again.</summary>
     [Fact]
     public void HorizontalMerge_IsSavedAsOneWiderCell()

@@ -24,6 +24,9 @@ public sealed class SlidesKnownIssueTests
 {
     private const string FontRegistryHiveVariable = "ASPOSE_CLI_TEST_FONT_REGISTRY_HIVE";
 
+    // The managed heap limit of the test process a reproduction reruns in, which tells the run apart.
+    private const string HeapLimitVariable = "DOTNET_GCHeapHardLimit";
+
     // The per-user Fonts key Aspose.Slides reads at font initialization.
     private const string FontsKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts";
 
@@ -142,6 +145,49 @@ public sealed class SlidesKnownIssueTests
             "SLIDES-FALLBACK-STDOUT",
             captured.ToString().Length > 0,
             "rendering with a fallback rule wrote nothing to standard output");
+    }
+
+    /// <summary>
+    /// A chart data point near the largest double makes the save allocate without end: it does not
+    /// return while memory lasts. The reproduction reruns this test in a new test process whose
+    /// managed heap is limited to 1 GB, where the engine catches the OutOfMemoryException it meets
+    /// inside the save and writes the file.
+    /// </summary>
+    [LicensedFact]
+    public void ChartValueNearTheLargestDouble_MakesTheSaveAllocateWithoutEnd()
+    {
+        if (Environment.GetEnvironmentVariable(HeapLimitVariable) is null)
+        {
+            (int exitCode, string output) = TestProcess.RunAlone(typeof(SlidesKnownIssueTests),
+                nameof(ChartValueNearTheLargestDouble_MakesTheSaveAllocateWithoutEnd), HeapLimitVariable, "0x40000000");
+            Assert.True(
+                exitCode == 0 && output.Contains("Total: 1, Errors: 0, Failed: 0, Skipped: 0,", StringComparison.Ordinal),
+                output);
+            return;
+        }
+
+        using var fixture = new SlidesEngineFixture();
+        using var presentation = new Presentation();
+        IChart chart = presentation.Slides[0].Shapes.AddChart(ChartType.ClusteredColumn, 10, 10, 300, 200);
+        chart.ChartData.Series[0].DataPoints[0].Value.Data = double.MaxValue;
+        bool outOfMemory = false;
+        void Seen(object? sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs thrown) =>
+            outOfMemory |= thrown.Exception is OutOfMemoryException;
+        AppDomain.CurrentDomain.FirstChanceException += Seen;
+        Exception? failure;
+        try
+        {
+            failure = Record.Exception(() => presentation.Save(Stream.Null, SaveFormat.Pptx));
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= Seen;
+        }
+
+        KnownIssue.Reproduces(
+            "SLIDES-CHART-VALUE-SAVE",
+            failure is null && outOfMemory,
+            $"the save {(failure is null ? "returned" : "threw " + failure.GetType().Name)} with a 1 GB heap, {(outOfMemory ? "after" : "without")} an OutOfMemoryException inside it");
     }
 
     /// <summary>

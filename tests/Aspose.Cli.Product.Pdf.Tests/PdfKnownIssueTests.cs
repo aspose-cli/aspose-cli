@@ -439,6 +439,86 @@ public sealed class PdfKnownIssueTests
             $"deleting the second of two bookmarks titled Results kept the one on page {keptPage}");
     }
 
+    /// <summary>
+    /// The TIFF device writes nothing for a page the engine gives as null, and when that page ends
+    /// the range it writes the range's first page alone. The pages differ in size, so each of
+    /// their images has a length of its own.
+    /// </summary>
+    [LicensedFact]
+    public void TiffDevice_OfARangeThatEndsWithAPageTheEngineGivesAsNull_WritesItsFirstPageAlone()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("null-last.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 99 0 R] /Count 4 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 400] >>",
+        ]);
+        using var document = new Document(input);
+
+        long Written(int from, int to)
+        {
+            using var stream = new MemoryStream();
+            new Aspose.Pdf.Devices.TiffDevice(new Aspose.Pdf.Devices.Resolution(96), new Aspose.Pdf.Devices.TiffSettings()).Process(document, from, to, stream);
+            return stream.Length;
+        }
+
+        long first = Written(1, 1);
+        long second = Written(2, 2);
+        long readable = Written(1, 3);
+        long whole = Written(1, 4);
+        long fromSecond = Written(2, 4);
+        long nullOnly = Written(4, 4);
+
+        KnownIssue.Reproduces(
+            "PDF-TIFF-NULL-PAGE",
+            document.Pages[4] is null && readable > first && whole == first && fromSecond == second && nullOnly == 0,
+            $"bytes: page 1 {first}, page 2 {second}, pages 1-3 {readable}, pages 1-4 {whole}, pages 2-4 {fromSecond}, page 4 alone {nullOnly}");
+    }
+
+    /// <summary>Removing the page label that starts at page index 0 leaves it; the one at index 2 goes.</summary>
+    [LicensedFact]
+    public void RemoveLabel_LeavesTheLabelAtTheFirstPage()
+    {
+        using var fixture = new PdfEngineFixture();
+        string labelled = fixture.File("labelled.pdf");
+        using (var document = new Document())
+        {
+            for (int page = 0; page < 3; page++)
+            {
+                document.Pages.Add();
+            }
+
+            document.PageLabels.UpdateLabel(0, new PageLabel());
+            document.PageLabels.UpdateLabel(2, new PageLabel());
+            document.Save(labelled);
+        }
+
+        int[] Remaining(int pageIndex)
+        {
+            string removed = fixture.File($"removed-{pageIndex}.pdf");
+            using (var document = new Document(labelled))
+            {
+                document.PageLabels.RemoveLabel(pageIndex);
+                document.Save(removed);
+            }
+
+            using var reopened = new Document(removed);
+            return [.. reopened.PageLabels.GetPages()];
+        }
+
+        int[] first = Remaining(0);
+        int[] third = Remaining(2);
+
+        KnownIssue.Reproduces(
+            "PDF-LABEL-REMOVE-FIRST",
+            first.SequenceEqual([0, 2]) && third.SequenceEqual([0]),
+            $"after RemoveLabel(0) the labels start at [{string.Join(", ", first)}], after RemoveLabel(2) at [{string.Join(", ", third)}]");
+    }
+
     [LicensedFact]
     public void PdfaConversion_TypesAnUntypedAttachmentAsPdf()
     {

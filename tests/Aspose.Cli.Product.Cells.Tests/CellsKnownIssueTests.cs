@@ -901,6 +901,34 @@ public sealed class CellsKnownIssueTests
             $"row number 1048577 is index {index} (MaxRow {workbook.Settings.MaxRow}), a row of index {row.Index}; the cell indexer: {cell?.Message}; the saved file holds {rows} row(s)");
     }
 
+    /// <summary>
+    /// A replace with RegexKey runs its expression with no time limit, and ReplaceOptions has none
+    /// to set: an expression that backtracks catastrophically runs until it finishes.
+    /// </summary>
+    [LicensedFact]
+    public void RegexReplace_RunsWithoutATimeLimit()
+    {
+        using var fixture = new CellsFixture();
+        // Catastrophic backtracking: each further 'a' doubles the work, so this text runs far past
+        // a 50 ms budget yet ends in about a second.
+        string text = new string('a', 22) + "b";
+        var budget = new System.Text.RegularExpressions.Regex(
+            "(a+)+$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromMilliseconds(50));
+        Assert.Throws<System.Text.RegularExpressions.RegexMatchTimeoutException>(() => budget.IsMatch(text));
+        bool settable = typeof(ReplaceOptions).GetProperties().Any(static property => property.PropertyType == typeof(TimeSpan));
+        using var workbook = new Workbook();
+        workbook.Worksheets[0].Cells["A1"].PutValue(text);
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Exception? thrown = Record.Exception(() => workbook.Replace("(a+)+$", "x", new ReplaceOptions { RegexKey = true }));
+        clock.Stop();
+
+        KnownIssue.Reproduces(
+            "CELLS-REGEX-NO-TIMEOUT",
+            !settable && thrown is null && clock.Elapsed > budget.MatchTimeout,
+            $"ReplaceOptions {(settable ? "has" : "has no")} time limit; Workbook.Replace {(thrown is null ? "returned" : "threw " + thrown.GetType().Name)} after {clock.ElapsedMilliseconds} ms");
+    }
+
     [LicensedFact]
     public void InsertingASheetBeforeTheLast_TakesTheNameOfAnotherSheet()
     {
