@@ -8,7 +8,7 @@ namespace Aspose.Cli.Invariants.Tests;
 
 /// <summary>
 /// C-R38 for the names that a caller once wrote, or commonly writes, and that this build refuses.
-/// A removed command, option or option value is found from the command tree of capabilities,
+/// A removed command, option or option value is found from the command tree of the schema catalog,
 /// which lists every name that is still accepted, so anything it does not list is removed. A text
 /// names an operation's fields when it writes the operation as JSON
 /// (<c>{"op":"set_slide_size","slideSize":...}</c>): each key, at every depth, must be a field of

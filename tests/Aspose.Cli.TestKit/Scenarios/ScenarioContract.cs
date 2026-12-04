@@ -27,10 +27,10 @@ public static partial class ScenarioContract
     public const string ResultEnvelope = "result-envelope";
 
     /// <summary>
-    /// Every <c>location</c> of a warning or a verification issue in a result is
-    /// a target address, <c>&lt;unit&gt;/&lt;address&gt;</c>, as <c>applied[].targets</c> write it:
-    /// a lowercase kebab-case unit that names no product, then an address with no white space at
-    /// either end and no control character, which <c>TargetName.Escape</c> escapes.
+    /// Every <c>location</c> of a warning in a result is a target address,
+    /// <c>&lt;unit&gt;/&lt;address&gt;</c>: a lowercase kebab-case unit that names no product, then
+    /// an address with no white space at either end and no control character, whose key parts
+    /// <c>TableAddress.Escape</c> escapes.
     /// </summary>
     public const string TargetLocation = "target-location";
 
@@ -48,8 +48,8 @@ public static partial class ScenarioContract
     /// </summary>
     public const string ByteOrderMark = "byte-order-mark";
 
-    /// <summary>The lists whose items carry a <c>location</c>: warnings and verification issues.</summary>
-    private static readonly string[] LocatedLists = ["warnings", "issues"];
+    /// <summary>The list whose items carry a <c>location</c>.</summary>
+    private const string LocatedList = "warnings";
 
     private const string SchemaPrefix = "https://schemas.aspose.com/aspose-cli/";
     private const string SchemaSuffix = ".schema.json";
@@ -59,8 +59,8 @@ public static partial class ScenarioContract
 
     /// <summary>
     /// Checks one invocation and returns the JSON document it wrote, the result or the error
-    /// envelope, or null when it wrote none. Commands that print raw documents
-    /// (<c>schema</c>, <c>docs</c>) are checked only for their exit code.
+    /// envelope, or null when it wrote none. The raw documents <c>schema</c> prints are checked
+    /// only for their exit code.
     /// </summary>
     public static JsonNode? Check(IReadOnlyList<string> args, CliResult result, Action<string, string> report)
     {
@@ -138,7 +138,7 @@ public static partial class ScenarioContract
         return document;
     }
 
-    /// <summary>Every <c>location</c> string of an item of a warnings, issues or findings list, with its path.</summary>
+    /// <summary>Every <c>location</c> string of an item of a warnings list, with its path.</summary>
     private static IEnumerable<(string Path, string Location)> Locations(JsonNode? node, string path)
     {
         switch (node)
@@ -147,7 +147,7 @@ public static partial class ScenarioContract
                 foreach ((string key, JsonNode? value) in members)
                 {
                     string at = $"{path}.{key}";
-                    if (LocatedLists.Contains(key) && value is JsonArray items)
+                    if (key == LocatedList && value is JsonArray items)
                     {
                         for (int index = 0; index < items.Count; index++)
                         {

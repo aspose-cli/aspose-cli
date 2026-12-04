@@ -11,8 +11,6 @@ namespace Aspose.Cli.Invariants.Tests;
 // comparisons are OperationRuns.
 internal static partial class ContractRules
 {
-    private const string NoEffectWarning = "OP_NO_EFFECT";
-
     /// <summary>The unit a read command counts, by the option that selects its units.</summary>
     private static readonly Dictionary<string, string> SelectionUnits = new(StringComparer.Ordinal)
     {

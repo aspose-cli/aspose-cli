@@ -35,7 +35,7 @@ internal sealed record SchemaProperty(string OwnerPath, string Name, JsonObject 
     public string Path => PublishedSchema.Join(OwnerPath, Name);
 }
 
-/// <summary>The published schemas as the schema rules read them: by id from capabilities, parsed once.</summary>
+/// <summary>The published schemas as the schema rules read them: by id from the schema catalog, parsed once.</summary>
 internal static class PublishedSchema
 {
     private static readonly ConcurrentDictionary<string, JsonObject> Documents = new(StringComparer.Ordinal);

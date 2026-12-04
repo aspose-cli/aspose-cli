@@ -72,23 +72,19 @@ one-operation document for the product's `edit --ops`; `markdown` and `text` are
 | `reopens` | Each file opens again with `<product> inspect`, or `<product> read` for a product without inspect; the product is the one routing assigns to the file's extension, else the command's own product when it reads the extension, or `product:path` names it. Any other file must be non-empty and carry its format's signature where one is known (images, PDF, PostScript, HTML, SVG and the ZIP packages XPS and EPUB), since a product that only declares an unrouted extension does not judge another product's output. `@result` stands for every file of the result's `output.path`, `outputs[].path` and `outputs[].output.path` |
 | `hidden` | None of the texts, such as secret values, appears in stdout, stderr or a file the step created or changed, as UTF-8 or UTF-16 in its bytes or in an entry of the ZIP package it is |
 
-A step that passes `--verify` states its `exitCode` and asserts `verification.ok` with `equals`
-(`ScenarioTests.VerifyingSteps_StateTheirExitCodeAndVerificationOk`), so a verification that fails
-is never recorded as passing by a step that asserts something else.
-
 ## Contract checks
 
 Every step is also checked, whatever it expects, against the CLI's own catalog
-(`CliCatalog`, read from the live `capabilities --output-format json`):
+(`CliCatalog`, read from the live `schema` catalog):
 
 - `no-internal-error`: it never ends with `INTERNAL_ERROR` or that code's exit code;
 - `error-envelope`: a failure leaves stdout empty and writes exactly one JSON error envelope to
   stderr, conforming to its schema, whose code is in the diagnostics catalog with the same exit
   code and whose details conform to the catalog's details schema;
 - `result-envelope`: a result is one JSON document conforming to the schema it names, and each
-  warning code is in the catalog. The raw `schema` and `docs` documents are exempt;
-- `target-location`: every `location` of an item of a result's `warnings` or `issues` list is a
-  target address `<unit>/<address>`, as `applied[].targets` write it;
+  warning code is in the catalog. The raw documents `schema` prints are exempt;
+- `target-location`: every `location` of an item of a result's `warnings` list is a target
+  address `<unit>/<address>`;
 - `local-path`: no file of the result's `output.path`, `outputs[].path` and
   `outputs[].output.path` holds the absolute path of the workspace, the folder of the step's
   inputs, with either separator or escaped as a file URI or a JSON string writes it, as UTF-8 or

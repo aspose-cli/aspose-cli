@@ -9,7 +9,7 @@ namespace Aspose.Cli.Invariants.Tests;
 internal static partial class ContractRules
 {
     /// <summary>
-    /// The exit code of each error category capabilities publishes (C-R24). None exits 8: exit 8
+    /// The exit code of each error category the diagnostics catalog publishes (C-R24). None exits 8: exit 8
     /// means only that a command printed its result and the result did not pass, so no error
     /// envelope comes with it.
     /// </summary>
@@ -85,7 +85,7 @@ internal static partial class ContractRules
         {
             yield return Check("C-R27", $"{owner} warning codes", () => diagnostics
                 .Where(diagnostic => diagnostic.Owner == owner && !diagnostic.IsError && diagnostic.Code.EndsWith("_NO_MATCH", StringComparison.Ordinal))
-                .Select(static diagnostic => $"{diagnostic.Code}: an operation without effect warns OP_NO_EFFECT, never *_NO_MATCH"));
+                .Select(static diagnostic => $"{diagnostic.Code}: a target that does not exist is an error, never a *_NO_MATCH warning"));
         }
         yield return Check("C-R27", "warning envelope shape", () => EnvelopeShapeProblems(
             catalog, "v3/common/warning", definition: null, "the warning",
@@ -124,7 +124,7 @@ internal static partial class ContractRules
 
     // ----- helpers -------------------------------------------------------------------------
 
-    /// <summary>One entry of the capabilities diagnostics catalog.</summary>
+    /// <summary>One entry of the diagnostics catalog, <c>v3/common/diagnostics</c>.</summary>
     private sealed record Diagnostic(string Code, string Owner, string Severity, string Category, int? ExitCode, string? DetailsSchemaId)
     {
         public bool IsError => Severity == "error";
@@ -177,7 +177,7 @@ internal static partial class ContractRules
         }
         if (productPrefixes.FirstOrDefault(prefix => diagnostic.Code.StartsWith(prefix, StringComparison.Ordinal)) is { } prefix)
         {
-            string kind = diagnostic.IsError ? "an error" : diagnostic.Category == "verification" ? "a verification" : "a warning";
+            string kind = diagnostic.IsError ? "an error" : "a warning";
             yield return $"{diagnostic.Code}: {kind} code carries no product prefix ({prefix})";
         }
     }
