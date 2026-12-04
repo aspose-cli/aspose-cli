@@ -207,7 +207,7 @@ internal sealed record PublicationEntry
 
     public bool PublicationAttempted { get; set; }
 
-    public long Size { get; set; }
+    public long Size { get; init; }
 }
 
 /// <summary>
