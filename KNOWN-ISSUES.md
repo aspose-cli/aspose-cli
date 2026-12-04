@@ -310,6 +310,21 @@ The CLI reads a `DefaultPath` as a path, a relative one beneath the input folder
 `%E4%B8%AD.png` by that name, and leaves the picture out as not found when no file of that name is
 beside the workbook.
 
+### CELLS-REGEX-NO-TIMEOUT
+
+`Workbook.Replace(string placeHolder, string newValue, ReplaceOptions options)` with
+`ReplaceOptions.RegexKey` runs `placeHolder` as a regular expression with no time limit, and
+`ReplaceOptions` has no member that sets one: an expression that backtracks catastrophically, such
+as `(a+)+$` on a cell of `a` that ends in another character, runs until it finishes. Each further
+`a` doubles the time; 40 of them run for more than a minute.
+
+  ```csharp
+  workbook.Worksheets[0].Cells["A1"].PutValue(new string('a', 40) + "b");
+  workbook.Replace("(a+)+$", "x", new ReplaceOptions { RegexKey = true });   // runs for minutes
+  ```
+
+The CLI's Cells `replace` action makes this call with `regexKey: true`, and returns when it does.
+
 ## Aspose.PDF.Drawing 26.8.0
 
 Reproductions: [PdfKnownIssueTests](tests/Aspose.Cli.Product.Pdf.Tests/PdfKnownIssueTests.cs).
@@ -682,6 +697,40 @@ it draws with a border, twice: as a one-cell table and in the line of text the f
   Console.WriteLine(abs.Text);              // ZEBRA42 once
   ```
 
+### PDF-TIFF-NULL-PAGE
+
+`TiffDevice.Process(Document, int fromPage, int toPage, Stream)` writes no image for a page the
+engine gives as null, as for a page tree that names an object the file does not hold, and when
+such a page is the last of the range it writes the range's first page alone: of four pages whose
+fourth is null, pages 1 to 4 give page 1 and pages 2 to 4 give page 2, while pages 1 to 3 give all
+three. A null page first or in the middle of the range drops only itself, a range of only such a
+page writes no byte, and every call returns as if it had written the range.
+
+  ```csharp
+  var document = new Document("null-last.pdf");      // /Kids [3 0 R 4 0 R 5 0 R 99 0 R], no object 99
+  var tiff = new TiffDevice(new Resolution(96), new TiffSettings());
+  tiff.Process(document, 1, 4, stream);              // one image, page 1; pages 2 and 3 are missing
+  ```
+
+The CLI's `pdf convert --to tiff` makes this call over the run of pages `--pages` gives, or over
+every page, and reports the file the engine wrote: for such a file, a TIFF with fewer pages than
+the run.
+
+### PDF-LABEL-REMOVE-FIRST
+
+`PageLabelCollection.RemoveLabel(0)` leaves the label that starts at the first page: once saved
+and opened again, `GetPages()` still gives 0. Removing a label that starts at a later page, such
+as `RemoveLabel(2)`, removes it.
+
+  ```csharp
+  var document = new Document("labelled.pdf");   // labels start at page indexes 0 and 2
+  document.PageLabels.RemoveLabel(0);
+  document.Save("out.pdf");                      // out.pdf: GetPages() gives 0 and 2
+  ```
+
+The CLI deletes `pageLabel/0` with this call, and the read-back of the saved file reports the
+label as still there (`exists: true`).
+
 ## Aspose.Slides.NET6.CrossPlatform 26.9.0
 
 Reproductions: [SlidesKnownIssueTests](tests/Aspose.Cli.Product.Slides.Tests/SlidesKnownIssueTests.cs),
@@ -699,6 +748,22 @@ shrunk text as rendering draws it.
 Loading a chart whose automatic title is implicit (no `c:title`, `autoTitleDeleted` 0) reports a
 title that overlays the plot, and saving writes it, so the plot area grows and its automatic axis
 scale can change.
+
+### SLIDES-CHART-VALUE-SAVE
+
+A chart data point near the largest double, such as `double.MaxValue` (1.2e308 does it, 9e307
+does not), makes `Presentation.Save` allocate without end: it does not return while memory lasts,
+and takes tens of gigabytes within minutes. With the managed heap limited
+(`DOTNET_GCHeapHardLimit`), the engine catches the `OutOfMemoryException` it meets inside the save
+and writes the file.
+
+  ```csharp
+  IChart chart = presentation.Slides[0].Shapes.AddChart(ChartType.ClusteredColumn, 10, 10, 300, 200);
+  chart.ChartData.Series[0].DataPoints[0].Value.Data = double.MaxValue;
+  presentation.Save("out.pptx", SaveFormat.Pptx);   // does not return
+  ```
+
+The CLI sets a data point's `value` as given, so an edit that sets one this large does not end.
 
 ### SLIDES-FALLBACK-STDOUT
 
@@ -985,6 +1050,14 @@ fields.
 
 `HeaderFooter.IsLinkedToPrevious` reads true for a header or footer that holds no paragraph,
 although the section has one of its own of that type.
+
+### WORDS-HEADER-EMPTY-DROPPED
+
+Saving drops a header or footer that holds no paragraph: the saved document has no header or
+footer of that type in the section, while one that holds an empty paragraph is kept.
+
+The CLI's `add headerFooter` adds an empty one, so an edit that adds no paragraph to it reads it
+back as gone (`exists: false`).
 
 ### WORDS-HORIZONTAL-MERGE-SPAN
 
