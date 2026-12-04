@@ -432,6 +432,14 @@ public sealed class TableBatch
                     ?? throw TableErrors.Invalid(index, OpsInvalidReasons.InvalidValue, field, $"{field}: the environment variable '{named}' is not set or is empty", at);
             }
 
+            // Windows drops the spaces and dots that end a path's last name, so a last name of only
+            // those, '.' and '..' among them, names a directory and no file: the path is not found
+            // as the caller wrote it, below the directory that holds it.
+            if (Path.GetFileName(named) is { Length: > 0 } last && last.TrimEnd(' ', '.').Length == 0)
+            {
+                throw CliErrors.FileNotFound(Path.Join(inputs.ResolvePath(Path.Join(Path.GetDirectoryName(named), ".")), last));
+            }
+
             string resolved = inputs.ResolvePath(named);
             _files.Add(resolved);
             return kind.Input switch
