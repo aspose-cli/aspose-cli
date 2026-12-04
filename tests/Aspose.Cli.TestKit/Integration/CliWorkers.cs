@@ -357,7 +357,9 @@ internal sealed class CliWorker : IDisposable
 
     /// <summary>
     /// Starts a worker of <paramref name="executable"/> for <paramref name="lane"/> with the test
-    /// process's environment and <paramref name="variables"/>.
+    /// process's environment and <paramref name="variables"/>, and its user configuration
+    /// directory in its own home: each command runs with the environment it is given, and what the
+    /// worker records outside a command, such as a failure to answer, stays out of the user's.
     /// </summary>
     public static CliWorker Start(string executable, string lane, IReadOnlyDictionary<string, string?>? variables = null)
     {
@@ -380,6 +382,7 @@ internal sealed class CliWorker : IDisposable
         {
             start.Environment[key] = value;
         }
+        CliEnvironment.IsolateConfiguration(start.Environment, home.Path);
         // The run's own hooks, such as the culture hook of scripts/test.ps1 -CiLike, run first;
         // the worker's hook never returns, and gives the variable back its value.
         string? hooks = start.Environment.TryGetValue(CliWorkerHost.HookVariable, out string? before) ? before : null;

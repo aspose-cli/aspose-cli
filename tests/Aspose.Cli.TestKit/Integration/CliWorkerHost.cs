@@ -85,7 +85,9 @@ namespace Aspose.Cli.TestKit
             using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut);
             pipe.Connect(60_000);
             using var reader = new BinaryReader(pipe, Utf8, leaveOpen: true);
-            using var writer = new BinaryWriter(pipe, Utf8, leaveOpen: true);
+            // Not disposed: disposing a writer that leaves the pipe open flushes the pipe, which
+            // throws once the test process has closed it, and the pipe holds all there is to close.
+            var writer = new BinaryWriter(pipe, Utf8, leaveOpen: true);
 
             string home = Directory.GetCurrentDirectory();
             Dictionary<string, string> baseline = Variables();
@@ -156,11 +158,18 @@ namespace Aspose.Cli.TestKit
                     Replace(baseline);
                 }
 
-                writer.Write(Magic);
-                writer.Write(exitCode);
-                WriteBytes(writer, stdout);
-                WriteBytes(writer, stderr);
-                writer.Flush();
+                try
+                {
+                    writer.Write(Magic);
+                    writer.Write(exitCode);
+                    WriteBytes(writer, stdout);
+                    WriteBytes(writer, stderr);
+                    writer.Flush();
+                }
+                catch (IOException)
+                {
+                    return 0; // The test process closed the pipe or ended while the command ran.
+                }
             }
         }
 

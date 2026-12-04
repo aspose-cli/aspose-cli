@@ -40,10 +40,20 @@ public sealed class CliEnvironment
         {
             environment[key] = value;
         }
-        environment["APPDATA"] = _configRoot;
-        environment["XDG_CONFIG_HOME"] = _configRoot;
-        environment[ConfigurationPaths.EnvironmentVariableName] = Path.Combine(_configRoot, DistributionInfo.ConfigurationDirectoryName);
+        IsolateConfiguration(environment, _configRoot);
         Remove(environment, IsLicenseSource);
+    }
+
+    /// <summary>
+    /// Points every variable by which the CLI finds its user configuration directory, where it
+    /// keeps licenses and its process failure log, under <paramref name="root"/>.
+    /// </summary>
+    public static void IsolateConfiguration(IDictionary<string, string?> environment, string root)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        environment["APPDATA"] = root;
+        environment["XDG_CONFIG_HOME"] = root;
+        environment[ConfigurationPaths.EnvironmentVariableName] = Path.Combine(root, DistributionInfo.ConfigurationDirectoryName);
     }
 
     private static bool IsLicenseSource(string key) =>
