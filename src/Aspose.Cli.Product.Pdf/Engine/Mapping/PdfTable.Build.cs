@@ -264,12 +264,16 @@ internal static partial class PdfTable
                 var file = a.Has("description")
                     ? new FileSpecification(contents, a.Get<string>("name"), a.Get<string>("description"))
                     : new FileSpecification(contents, a.Get<string>("name"));
-                FileSpecification[] before = [.. Each(d.EmbeddedFiles)];
+                // The engine keys each file in the name tree, whose keys Keys holds in the enumeration's
+                // order; a document without attachments has none, and Keys throws on it
+                // (KNOWN-ISSUES PDF-ATTACHMENT-KEYS-EMPTY). The new attachment is the one under the key
+                // no attachment had before: a damaged entry, which equals no object the engine gave
+                // before, has its key too.
+                string[] before = d.EmbeddedFiles.Count == 0 ? [] : [.. d.EmbeddedFiles.Keys];
                 d.EmbeddedFiles.Add(file);
-                // The collection gives its own object for the file, which the one added does not equal,
-                // and the one object no file before it equals.
-                return Each(d.EmbeddedFiles).Select(static (candidate, index) => new PdfAttachment(candidate, index + 1))
-                    .Single(added => !before.Any(added.File.Equals));
+                string[] after = [.. d.EmbeddedFiles.Keys];
+                int position = Array.IndexOf(after, after.Except(before, StringComparer.Ordinal).Single()) + 1;
+                return new PdfAttachment(d.EmbeddedFiles[position], position);
             },
         });
         table.Place(DocumentKind, PageLabelKind, new Locator<Document, PdfPageLabel>
