@@ -192,7 +192,10 @@ public sealed class OutputTarget
 
     internal bool Required { get; }
 
-    /// <summary>The formats the command writes, or null when its <c>--to</c> chooses among them.</summary>
+    /// <summary>
+    /// The formats the command writes, or null when its <c>--to</c> chooses among them or, for an
+    /// edit, its input's format does.
+    /// </summary>
     internal IReadOnlyList<FormatDescriptor>? Writes { get; }
 
     /// <summary>What a derived output inserts before the extension, such as <c>.signed</c>.</summary>
@@ -231,15 +234,14 @@ public sealed class OutputTarget
 
     /// <summary>
     /// The edited input document, published to <c>--out</c> (by default beside the input) or
-    /// atomically in place with <c>--in-place</c>, in the input's format among
-    /// <paramref name="writes"/>, which the edit decides once the input is open.
+    /// atomically in place with <c>--in-place</c>, in the input's format, which the edit decides
+    /// once the input is open.
     /// </summary>
-    internal static OutputTarget Mutation(IReadOnlyList<FormatDescriptor> writes) => new(
+    internal static OutputTarget Mutation() => new(
         OutputKind.Mutation,
         "Output path. Default: the input path with '.out' inserted before the extension.",
         null,
-        required: false,
-        Declared(writes));
+        required: false);
 
     private static string Help(string description)
     {
@@ -387,7 +389,7 @@ public sealed class StandardOptions
             To = TargetOption(target);
             Target = target;
         }
-        else if (traits.Output is { Kind: not OutputKind.Directory, Writes: null })
+        else if (traits.Output is { Kind: not (OutputKind.Directory or OutputKind.Mutation), Writes: null })
         {
             throw new ArgumentException("An output file without --to declares the formats it is written in.", nameof(traits));
         }
