@@ -77,9 +77,17 @@ internal static class FilePublicationOwnedDelete
         return MarkFileForDeletion(deleteHandle);
     }
 
+    /// <summary>
+    /// Deletes the empty directory at <paramref name="path"/> when it is still the one
+    /// <paramref name="expectedIdentity"/> names, as <see cref="TryDelete(string, FilePublicationSnapshot, bool)"/>
+    /// deletes a file: its name goes at once even while another handle has it open, and with
+    /// <paramref name="clearReadOnly"/> a read-only attribute is cleared first, through the same
+    /// handle, which then also takes the right to write the attributes.
+    /// </summary>
     public static bool TryDeleteDirectory(
         string path,
-        FilePhysicalIdentity? expectedIdentity)
+        FilePhysicalIdentity? expectedIdentity,
+        bool clearReadOnly = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         FileAttributes? attributes = TryGetAttributesNoFollow(path);
@@ -98,9 +106,10 @@ internal static class FilePublicationOwnedDelete
             return false;
         }
 
+        clearReadOnly &= attributes.Value.HasFlag(FileAttributes.ReadOnly);
         using SafeFileHandle handle = CreateFile(
             ToWin32Path(path),
-            DeleteAccess | FileReadAttributes,
+            DeleteAccess | FileReadAttributes | (clearReadOnly ? FileWriteAttributes : 0),
             FileShareRead | FileShareWrite | FileShareDelete,
             IntPtr.Zero,
             OpenExisting,
@@ -111,12 +120,7 @@ internal static class FilePublicationOwnedDelete
         {
             return false;
         }
-        var disposition = new FileDispositionInfo { DeleteFile = true };
-        return SetFileInformationByHandle(
-            handle,
-            FileDispositionInfoClass,
-            ref disposition,
-            Marshal.SizeOf<FileDispositionInfo>());
+        return Delete(handle, clearReadOnly);
     }
 
     public static SafeFileHandle OpenIdentityHandle(string path)
@@ -223,17 +227,7 @@ internal static class FilePublicationOwnedDelete
                 return false;
             }
 
-            FileAttributes? attributes = clearReadOnly
-                ? OpenedFileBoundary.GetInformation(deleteHandle)?.Attributes : null;
-            bool cleared = attributes is { } readOnly && readOnly.HasFlag(FileAttributes.ReadOnly)
-                && SetAttributes(deleteHandle, readOnly & ~FileAttributes.ReadOnly);
-            if (MarkFileForDeletion(deleteHandle))
-            {
-                return true;
-            }
-            // A file that stays keeps the attribute it had.
-            if (cleared) { SetAttributes(deleteHandle, attributes!.Value); }
-            return false;
+            return Delete(deleteHandle, clearReadOnly);
         }
         catch (FileNotFoundException)
         {
@@ -258,10 +252,26 @@ internal static class FilePublicationOwnedDelete
         }
     }
 
+    // With clearReadOnly, the handle may write the attributes, and an entry that stays keeps the
+    // attribute it had.
+    private static bool Delete(SafeFileHandle handle, bool clearReadOnly)
+    {
+        FileAttributes? attributes = clearReadOnly
+            ? OpenedFileBoundary.GetInformation(handle)?.Attributes : null;
+        bool cleared = attributes is { } readOnly && readOnly.HasFlag(FileAttributes.ReadOnly)
+            && SetAttributes(handle, readOnly & ~FileAttributes.ReadOnly);
+        if (MarkFileForDeletion(handle))
+        {
+            return true;
+        }
+        if (cleared) { SetAttributes(handle, attributes!.Value); }
+        return false;
+    }
+
     /// <summary>
-    /// Deletes the opened file with POSIX semantics, which take its name away at once even while
-    /// another handle keeps it open, such as the reader of an in-place edit's input, so the
-    /// directory that held it can be removed. As the system's <c>DeleteFile</c> does, a volume
+    /// Deletes the opened file or directory with POSIX semantics, which take its name away at once
+    /// even while another handle keeps it open, such as the reader of an in-place edit's input, so
+    /// the directory that held it can be removed. As the system's <c>DeleteFile</c> does, a volume
     /// that refuses them gets the plain disposition, which takes the name away only when the last
     /// handle closes. The refusals are Win32 error 87, invalid parameter (the system or the file
     /// system does not know the extended class or its flags), 50, not supported (a file system
