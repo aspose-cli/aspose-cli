@@ -340,6 +340,35 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
+    public void RollbackKeepsTheOriginalWhenTheTargetChangesWhileItIsPutBack()
+    {
+        using var temp = new TempDirectory();
+        string first = temp.File("first.txt");
+        string second = temp.File("second.txt");
+        File.WriteAllText(first, "original-one");
+        File.WriteAllText(second, "original-two");
+        var faults = new SelectiveFaultInjector(point =>
+        {
+            if (point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1) { return new IOException("publish fault"); }
+            // The rollback has checked the published target and is about to swap the original back.
+            if (point.Kind == PublicationFaultKind.Metadata && point.EntryIndex == 0) { File.WriteAllText(first, "changed during recovery"); }
+            return null;
+        });
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
+        set.Stage(first, overwrite: true, staged => File.WriteAllText(staged, "replacement-one"));
+        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
+        JsonObject firstState = Assert.IsType<JsonObject>(error.Details!["targets"]![0]);
+        Assert.Equal("unknown", firstState["status"]!.GetValue<string>());
+        Assert.Equal("original-one", File.ReadAllText(firstState["originalPath"]!.GetValue<string>()));
+        Assert.Equal("changed during recovery", File.ReadAllText(first));
+        Assert.Equal("original-two", File.ReadAllText(second));
+    }
+
+    [Fact]
     public void InPlacePublicationKeepsNoInternalBackup()
     {
         using var temp = new TempDirectory();
@@ -847,10 +876,14 @@ public sealed class AtomicOutputSetWriterTests
         CliException error = Assert.Throws<CliException>(() => set.Commit());
         set.Dispose();
 
-        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
+        // The swap put the other file back and its staged file back where it was staged, so the
+        // rollback sees a target this publication never touched.
+        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
         Assert.True(external!.VersionEquals(FilePublicationSnapshot.Capture(target)));
         Assert.Equal("same-content", File.ReadAllText(target));
-        AssertNoSwapResidue(temp.Path);
+        Assert.Empty(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
     }
 
     private static void ReplaceFile(string path, string content)

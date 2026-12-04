@@ -123,12 +123,7 @@ internal static class FilePublicationAtomicSwap
                 $"Target '{target}' changed during conflict recovery. Files were preserved for manual recovery.");
         }
 
-        if (!FilePublicationOwnedDelete.TryDelete(temporary, staged))
-        {
-            throw new IOException(
-                $"Target '{target}' changed during publication. Conflicting content was preserved at '{temporary}'.");
-        }
-
+        // The file this swap published is back at the temporary path, where the caller finds it.
         throw PublicationErrors.OutputConflict(target, expectedTarget, displaced);
     }
 
