@@ -179,7 +179,7 @@ public sealed class TableBatch
         {
             if (op.ValueKind != JsonValueKind.Object)
             {
-                throw TableErrors.Invalid(index, OpsInvalidReasons.WrongType, null, $"an operation is an object with one of {ShapeChoice}");
+                throw TableErrors.Invalid(index, OpsInvalidReasons.WrongType, "ops", $"an operation is an object with one of {ShapeChoice}");
             }
 
             string[] shapes = [.. Shapes.Where(shape => op.TryGetProperty(shape, out _))];
