@@ -27,7 +27,7 @@ public sealed class ImageInputTests : IDisposable
         byte[] image = Encode(format, 64, 48);
         string path = Write("image." + format, image);
 
-        Assert.Equal(image, ImageInput.Read(Budgets().Inputs, path));
+        Assert.Equal(image, ImageInput.ReadSelfContained(Budgets().Inputs, path));
     }
 
     public static TheoryData<string, byte[]> Damaged()
@@ -53,7 +53,7 @@ public sealed class ImageInputTests : IDisposable
     {
         string path = Write("image.png", content);
 
-        CliException refused = Assert.Throws<CliException>(() => ImageInput.Read(Budgets().Inputs, path));
+        CliException refused = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(Budgets().Inputs, path));
 
         Assert.True(refused.Code == ErrorCodes.FileCorrupt, kind);
         Assert.Contains(path, refused.Message, StringComparison.Ordinal);
@@ -66,7 +66,7 @@ public sealed class ImageInputTests : IDisposable
     {
         string path = Write("image.svgz", [0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00]);
 
-        CliException input = Assert.Throws<CliException>(() => ImageInput.Read(Budgets().Inputs, path));
+        CliException input = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(Budgets().Inputs, path));
 
         Assert.Equal(ErrorCodes.FeatureUnsupported, input.Code);
         Assert.Equal($"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.", input.Message);
@@ -74,8 +74,6 @@ public sealed class ImageInputTests : IDisposable
 
     public static TheoryData<string, byte[]> EngineFormats() => new()
     {
-        { "svg", Encoding.UTF8.GetBytes("""<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>""") },
-        { "svg", Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes("<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\"/>")).ToArray() },
         { "emf", Emf() },
         { "wmf", [0xD7, 0xCD, 0xC6, 0x9A, 0x00, 0x00, 0x00, 0x00] },
         { "wmf", [0x01, 0x00, 0x09, 0x00, 0x00, 0x03, 0x00, 0x00] },
@@ -89,7 +87,25 @@ public sealed class ImageInputTests : IDisposable
     {
         string path = Write("image." + extension, content);
 
-        Assert.Equal(content, ImageInput.Read(Budgets().Inputs, path));
+        Assert.Equal(content, ImageInput.ReadSelfContained(Budgets().Inputs, path));
+    }
+
+    public static TheoryData<byte[]> Svgs() => new()
+    {
+        Encoding.UTF8.GetBytes("""<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>"""),
+        Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes("<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\"/>")).ToArray(),
+    };
+
+    // An SVG's bytes would reach the engine as they are, with what it names outside itself.
+    [Theory]
+    [MemberData(nameof(Svgs))]
+    public void Read_RefusesAnSvg(byte[] content)
+    {
+        string path = Write("image.svg", content);
+
+        CliException refused = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(Budgets().Inputs, path));
+
+        Assert.Equal(ErrorCodes.FormatUnsupported, refused.Code);
     }
 
     [Fact]
@@ -170,7 +186,7 @@ public sealed class ImageInputTests : IDisposable
         string path = Write("large.jpeg", image);
         ResourceBudgetLedger budgets = Budgets(memory: image.Length + (2L << 20), raster: 1000);
 
-        Assert.Equal(image, ImageInput.Read(budgets.Inputs, path));
+        Assert.Equal(image, ImageInput.ReadSelfContained(budgets.Inputs, path));
     }
 
     [Fact]
@@ -180,7 +196,7 @@ public sealed class ImageInputTests : IDisposable
         string path = Write("large.webp", image);
         ResourceBudgetLedger budgets = Budgets(memory: image.Length + (2L << 20), raster: 1000);
 
-        Assert.Equal(image, ImageInput.Read(budgets.Inputs, path));
+        Assert.Equal(image, ImageInput.ReadSelfContained(budgets.Inputs, path));
     }
 
     // A 20-megapixel image takes 80 MB as 32-bit pixels, more than the default memory budget;
@@ -191,7 +207,7 @@ public sealed class ImageInputTests : IDisposable
         byte[] image = Gradient(5000, 4000);
         string path = Write("large.png", image);
 
-        Assert.Equal(image, ImageInput.Read(Budgets(raster: 1000).Inputs, path));
+        Assert.Equal(image, ImageInput.ReadSelfContained(Budgets(raster: 1000).Inputs, path));
     }
 
     [Fact]
@@ -200,7 +216,7 @@ public sealed class ImageInputTests : IDisposable
         byte[] image = Gradient(5000, 4000);
         string path = Write("cut.png", image[..(image.Length / 2)]);
 
-        CliException refused = Assert.Throws<CliException>(() => ImageInput.Read(Budgets().Inputs, path));
+        CliException refused = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(Budgets().Inputs, path));
 
         Assert.Equal(ErrorCodes.FileCorrupt, refused.Code);
     }
@@ -213,9 +229,9 @@ public sealed class ImageInputTests : IDisposable
         string interlaced = Write("interlaced.png", GrayPng(20, 20, interlaced: true));
         string sequential = Write("sequential.png", GrayPng(20, 20, interlaced: false));
 
-        CliException refused = Assert.Throws<CliException>(() => ImageInput.Read(Budgets(raster: 100).Inputs, interlaced));
-        ImageInput.Read(Budgets(raster: 100).Inputs, sequential);
-        ImageInput.Read(Budgets().Inputs, interlaced);
+        CliException refused = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(Budgets(raster: 100).Inputs, interlaced));
+        ImageInput.ReadSelfContained(Budgets(raster: 100).Inputs, sequential);
+        ImageInput.ReadSelfContained(Budgets().Inputs, interlaced);
 
         Assert.Equal(ErrorCodes.InputBudgetExceeded, refused.Code);
         Assert.Contains(ResourceBudgetKinds.RasterPixels, refused.Message, StringComparison.Ordinal);
@@ -234,8 +250,8 @@ public sealed class ImageInputTests : IDisposable
         progressive[frame + 1] = 0xC2;
 
         CliException refused = Assert.Throws<CliException>(
-            () => ImageInput.Read(Budgets(raster: 1000).Inputs, Write("progressive.jpeg", progressive)));
-        ImageInput.Read(Budgets(raster: 1000).Inputs, Write("baseline.jpeg", baseline));
+            () => ImageInput.ReadSelfContained(Budgets(raster: 1000).Inputs, Write("progressive.jpeg", progressive)));
+        ImageInput.ReadSelfContained(Budgets(raster: 1000).Inputs, Write("baseline.jpeg", baseline));
 
         Assert.Equal(ErrorCodes.InputBudgetExceeded, refused.Code);
         Assert.Contains(ResourceBudgetKinds.RasterPixels, refused.Message, StringComparison.Ordinal);
@@ -250,7 +266,7 @@ public sealed class ImageInputTests : IDisposable
         string path = Write("frame.gif", gif);
         var budgets = new ResourceBudgetLedger(new Dictionary<string, long> { [ResourceBudgetKinds.RasterPixels] = 100 });
 
-        CliException refused = Assert.Throws<CliException>(() => ImageInput.Read(budgets.Inputs, path));
+        CliException refused = Assert.Throws<CliException>(() => ImageInput.ReadSelfContained(budgets.Inputs, path));
 
         Assert.Equal(ErrorCodes.InputBudgetExceeded, refused.Code);
         Assert.Contains(ResourceBudgetKinds.RasterPixels, refused.Message, StringComparison.Ordinal);

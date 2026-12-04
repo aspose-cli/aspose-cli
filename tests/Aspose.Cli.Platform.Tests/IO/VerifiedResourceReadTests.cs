@@ -34,7 +34,7 @@ public sealed class VerifiedResourceReadTests
             Path.Combine(root, "input.html"), new ResourceBudgetLedger());
         Assert.False(resources.TryRead(reference, out byte[] bytes));
         Assert.Empty(bytes);
-        Assert.Equal(1, resources.OmittedCount);
+        Assert.Single(resources.Omitted);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class VerifiedResourceReadTests
         Assert.Equal(kind == ResourceBudgetKinds.InputBytes ? ErrorCodes.FileTooLarge : ErrorCodes.InputBudgetExceeded, error.Code);
         Assert.Empty(bytes);
         Assert.Same(error, Assert.Throws<CliException>(second.ThrowIfFailed));
-        Assert.Equal(0, second.OmittedCount);
+        Assert.Empty(second.Omitted);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class VerifiedResourceReadTests
             Task.Run(() => resources.TryRead("data", out _))));
         Assert.Equal(3, results.Count(static accepted => accepted));
         // Nine refused requests for one reference leave out one resource.
-        Assert.Equal(1, resources.OmittedCount);
+        Assert.Single(resources.Omitted);
         Assert.Contains("data (over the total size limit for resources)", resources.Warning!.Message, StringComparison.Ordinal);
     }
 

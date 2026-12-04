@@ -80,8 +80,6 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         get { lock (_gate) { return [.. _omitted.Select(static item => new OmittedResource(item.Key, item.Value))]; } }
     }
 
-    public int OmittedCount { get { lock (_gate) { return _omitted.Count; } } }
-
     /// <summary>
     /// The completeness warning for external resources a document engine was denied, known only
     /// by their number, or null when none were.
@@ -94,19 +92,17 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// <summary>
     /// The completeness warning naming the resources left out and why, at most
     /// <see cref="ListedResources"/> of them, or null when none were. Every product reports
-    /// omitted resources through this one warning; a reference several loaders left out is
-    /// named once.
+    /// omitted resources through this one warning.
     /// </summary>
-    public static Warning? OmissionWarning(IEnumerable<OmittedResource> omitted)
+    public static Warning? OmissionWarning(IReadOnlyCollection<OmittedResource> omitted)
     {
         ArgumentNullException.ThrowIfNull(omitted);
-        OmittedResource[] distinct = [.. omitted.DistinctBy(static item => item.Reference, StringComparer.Ordinal)];
-        if (distinct.Length == 0)
+        if (omitted.Count == 0)
         {
             return null;
         }
 
-        return new Warning(WarningCodes.RemoteResourcesBlocked, $"{distinct.Length} resource(s) the document references were omitted: {Describe(distinct)}.")
+        return new Warning(WarningCodes.RemoteResourcesBlocked, $"{omitted.Count} resource(s) the document references were omitted: {Describe(omitted)}.")
         {
             AffectsCompleteness = true,
         };

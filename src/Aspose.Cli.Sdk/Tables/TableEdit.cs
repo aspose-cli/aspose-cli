@@ -131,7 +131,7 @@ public static class TableEdit
         }
         catch (Exception exception) when (ExceptionOrigin.FromEngine(exception))
         {
-            throw TableErrors.EngineDuring(doing, exception);
+            throw EngineErrors.EngineFailed(doing, exception);
         }
     }
 

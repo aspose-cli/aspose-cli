@@ -172,9 +172,6 @@ public static class TableErrors
         return EngineErrors.EngineFailed(subject, exception, new JsonObject { ["index"] = index, ["at"] = at, ["row"] = row });
     }
 
-    /// <summary>The <c>ENGINE_ERROR</c> of an engine call no operation makes, such as the save of the edited document.</summary>
-    internal static CliException EngineDuring(string doing, Exception exception) => EngineErrors.EngineFailed(doing, exception);
-
     /// <summary>
     /// An error an operation raised, restated with the operation's position and address; one
     /// that states a position already is returned as it is.

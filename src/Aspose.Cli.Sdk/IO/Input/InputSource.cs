@@ -33,11 +33,6 @@ public sealed class InputSource
         return value;
     }
 
-    /// <summary>Owns bounded streams retained by a document engine through its save phase.</summary>
-    public InputResourceScope CreateScope() => new(this);
-
-    internal void ThrowIfFailed() => _budgets.ThrowIfFailed();
-
     internal ResourceBudgetLedger Budgets => _budgets;
 
     /// <summary>
