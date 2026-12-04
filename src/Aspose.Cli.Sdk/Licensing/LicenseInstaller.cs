@@ -118,19 +118,18 @@ public static class LicenseInstaller
     }
 
     /// <summary>
-    /// Removes existing licenses as one recoverable output set and
-    /// returns their paths. Missing files are a no-op. A license that cannot be read, such as
+    /// Removes existing licenses as one recoverable output set. Missing files are a no-op. A license that cannot be read, such as
     /// one another program has open without sharing it, is <c>OUTPUT_UNWRITABLE</c> for that
     /// license; what else the operating system refuses before the commit and the publication
     /// does not report itself is <c>OUTPUT_UNWRITABLE</c> for the directory the licenses share;
     /// the publication's own errors, the commit's among them, pass unchanged.
     /// </summary>
-    public static IReadOnlyList<string> RemoveMany(
+    public static void RemoveMany(
         ResourceBudgetLedger resourceBudgets,
         IEnumerable<string> destinationPaths) =>
         RemoveMany(resourceBudgets, destinationPaths, NoPublicationFaultInjector.Instance);
 
-    internal static IReadOnlyList<string> RemoveMany(
+    internal static void RemoveMany(
         ResourceBudgetLedger resourceBudgets,
         IEnumerable<string> destinationPaths,
         IPublicationFaultInjector faults)
@@ -140,12 +139,12 @@ public static class LicenseInstaller
         string[] destinations = NormalizePaths(destinationPaths);
         if (destinations.Length == 0)
         {
-            return [];
+            return;
         }
         ValidateExistingTargets(destinations);
         if (!destinations.Any(File.Exists))
         {
-            return [];
+            return;
         }
         string directory = CommonDirectory(destinations);
         try
@@ -154,7 +153,6 @@ public static class LicenseInstaller
             using var transaction = new AtomicOutputSetWriter(
                 new SafeFileWriter(resourceBudgets), directory, faults);
             ValidateExistingTargets(destinations);
-            var removed = new List<string>(destinations.Length);
             foreach (string destination in destinations)
             {
                 resourceBudgets.Cancellation.ThrowIfCancellationRequested();
@@ -164,10 +162,8 @@ public static class LicenseInstaller
                     continue;
                 }
                 transaction.StageDeletionPrepared(destination, original);
-                removed.Add(destination);
             }
             transaction.Commit();
-            return removed;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
