@@ -33,6 +33,9 @@ internal sealed class CellsEvaluationProfile : IEvaluationProfile
     // How many files Aspose.Cells evaluation mode opens in one process before it refuses more.
     private const int OpenLimit = 100;
 
+    // The engine's message on the CellsException, of the code License, that refuses the next file.
+    private const string OpenLimitMessage = "have opened files exceeding limitation";
+
     public string Engine => "Aspose.Cells";
 
     /// <summary>
@@ -43,6 +46,10 @@ internal sealed class CellsEvaluationProfile : IEvaluationProfile
         ? new EvaluationLimitFact($"opens at most {OpenLimit} files in one process", OpenLimit, "files")
         : null;
 
-    /// <summary>Whether <paramref name="exception"/> is evaluation mode refusing to open another file.</summary>
-    internal static bool IsOpenLimit(Exception exception) => exception is CellsException { Code: ExceptionType.License };
+    /// <summary>
+    /// Whether <paramref name="exception"/> is evaluation mode refusing to open another file, as the
+    /// engine's message says; any other exception of the code License is the engine's, as it says it.
+    /// </summary>
+    internal static bool IsOpenLimit(Exception exception) =>
+        exception is CellsException { Code: ExceptionType.License } refusal && refusal.Message.Contains(OpenLimitMessage, StringComparison.Ordinal);
 }
