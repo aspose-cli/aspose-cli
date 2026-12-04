@@ -334,7 +334,7 @@ internal static class NewDirectoryPublication
     }
 
     // Deletes a candidate or replaced tree that the publication's transaction owns; a read-only
-    // file in it, admitted by the snapshot, goes too.
+    // file or directory in it, admitted by the snapshot, goes too.
     internal static void DeleteTree(string root, DirectoryTreeSnapshot tree)
     {
         ValidateTree(root, tree);
@@ -345,7 +345,7 @@ internal static class NewDirectoryPublication
         }
         foreach (DirectoryOutputDirectory directory in tree.Directories.OrderByDescending(directory => directory.Path == "." ? -1 : directory.Path.Length))
         {
-            if (!FilePublicationOwnedDelete.TryDeleteDirectory(Path.Combine(root, directory.Path), directory.Identity))
+            if (!FilePublicationOwnedDelete.TryDeleteDirectory(Path.Combine(root, directory.Path), directory.Identity, clearReadOnly: true))
             { throw new IOException("A replaced directory output directory was preserved."); }
         }
     }

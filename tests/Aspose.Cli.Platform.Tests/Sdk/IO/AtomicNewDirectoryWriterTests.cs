@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -6,6 +7,7 @@ using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
+using Microsoft.Win32.SafeHandles;
 using Xunit;
 
 namespace Aspose.Cli.Sdk.Tests.IO;
@@ -143,13 +145,16 @@ public sealed class AtomicNewDirectoryWriterTests
         Assert.Empty(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
     }
 
-    [Fact]
-    public void Commit_ReplaceOfADirectoryWithAReadOnlyFileCleansUpItsTransaction()
+    [Theory]
+    [InlineData("parts/page.txt")]
+    [InlineData("parts")]
+    [InlineData(".")]
+    public void Commit_ReplaceOfADirectoryWithAReadOnlyEntryCleansUpItsTransaction(string entry)
     {
         Requires.Windows();
         using var temp = new TempDirectory();
         string target = Existing(temp);
-        string readOnly = Path.Combine(target, "parts", "page.txt");
+        string readOnly = Path.GetFullPath(Path.Combine(target, entry));
         File.SetAttributes(readOnly, File.GetAttributes(readOnly) | FileAttributes.ReadOnly);
         try
         {
@@ -158,7 +163,7 @@ public sealed class AtomicNewDirectoryWriterTests
                 Write(output, "data.txt", "replacement");
                 output.Commit();
             }
-            // The replaced tree, read-only file included, goes with its transaction, so no
+            // The replaced tree, read-only entry included, goes with its transaction, so no
             // committed transaction is left for the next publication's recovery to finish.
             Assert.Equal(["result"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
             using (var output = new AtomicNewDirectoryWriter(TestBudgets.Create(), target, replace: true))
@@ -171,11 +176,32 @@ public sealed class AtomicNewDirectoryWriterTests
         }
         finally
         {
-            foreach (string file in Directory.EnumerateFiles(temp.Path, "*", SearchOption.AllDirectories))
+            foreach (string path in Directory.EnumerateFileSystemEntries(temp.Path, "*", SearchOption.AllDirectories))
             {
-                File.SetAttributes(file, File.GetAttributes(file) & ~FileAttributes.ReadOnly);
+                File.SetAttributes(path, File.GetAttributes(path) & ~FileAttributes.ReadOnly);
             }
         }
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void Commit_ReplaceOfADirectoryAnotherProgramHoldsOpenCleansUpItsTransaction()
+    {
+        using var temp = new TempDirectory();
+        string target = Existing(temp);
+        // Another program has the directory open and shares everything, as one that shows it does.
+        using (SafeFileHandle held = CreateFile(target, ListDirectory, ShareEverything, IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero))
+        {
+            Assert.False(held.IsInvalid);
+            using (var output = new AtomicNewDirectoryWriter(TestBudgets.Create(), target, replace: true))
+            {
+                Write(output, "data.txt", "replacement");
+                output.Commit();
+            }
+
+            Assert.Equal(["result"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+        }
+        Assert.Equal("replacement", File.ReadAllText(Path.Combine(target, "data.txt")));
     }
 
     [Fact]
@@ -427,4 +453,20 @@ public sealed class AtomicNewDirectoryWriterTests
     {
         public void Hit(PublicationFaultPoint point) => action(point);
     }
+
+    // The right to list a directory, shared with everyone: no managed API opens a directory.
+    private const uint ListDirectory = 0x00000001;
+    private const uint ShareEverything = 0x00000007;
+    private const uint OpenExisting = 3;
+    private const uint BackupSemantics = 0x02000000;
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFile(
+        string name,
+        uint access,
+        uint share,
+        IntPtr security,
+        uint disposition,
+        uint flags,
+        IntPtr template);
 }
