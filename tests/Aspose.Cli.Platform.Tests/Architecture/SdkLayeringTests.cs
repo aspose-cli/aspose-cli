@@ -29,9 +29,8 @@ public sealed class SdkLayeringTests
     /// contracts that name it in their [JsonConverter] attributes.</item>
     /// <item>Errors: the error vocabulary and its factories over the contract shapes. Limits
     /// it reports are passed in or live here, not read from IO or Text.</item>
-    /// <item>Primitives built on errors: text search, cell and page
-    /// addressing, configuration paths, view manifests and the human-readable output
-    /// helpers.</item>
+    /// <item>Primitives built on errors: text search, cell and page addressing, and
+    /// configuration paths.</item>
     /// <item>IO.Files: one file at a time: the open policy for reading an input file, the
     /// sharing-violation probe, a file's physical identity, fingerprint and publication
     /// snapshot, and the owned delete that removes only the file it captured.</item>
@@ -67,7 +66,7 @@ public sealed class SdkLayeringTests
         [Root],
         [$"{Root}.Contracts"],
         [$"{Root}.Errors"],
-        [$"{Root}.Text", $"{Root}.Addressing", $"{Root}.Configuration", $"{Root}.Extensibility.Output"],
+        [$"{Root}.Text", $"{Root}.Addressing", $"{Root}.Configuration"],
         [$"{Root}.IO.Files"],
         [$"{Root}.Formats", $"{Root}.IO.Budgets"],
         [$"{Root}.IO.Paths"],
