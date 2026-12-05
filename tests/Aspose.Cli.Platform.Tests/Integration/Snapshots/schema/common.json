@@ -2414,7 +2414,7 @@
           "minLength": 1
         },
         "location": {
-          "description": "The affected item's address in the targets syntax <unit>/<address>, such as page/3, slide/2/shape/4 or cell/Sheet1!A1, with names escaped as targets escape them; omitted when the condition concerns no single item, such as the whole document.",
+          "description": "The affected item's address, as read and edit write it, such as page/3, slide/256/shape/4 or sheet/Sheet1/cell/A1; omitted when the condition concerns no single item, such as the whole document.",
           "type": "string",
           "minLength": 1
         },
