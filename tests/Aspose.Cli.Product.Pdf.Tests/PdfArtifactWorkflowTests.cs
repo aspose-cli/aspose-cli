@@ -176,6 +176,32 @@ public sealed class PdfArtifactWorkflowTests
         Assert.True(new FileInfo(fixture.File("converted.tiff")).Length > 0);
     }
 
+    /// <summary>
+    /// The engine converts one run of pages to TIFF: pages with a gap between them are refused,
+    /// naming --pages, and nothing is written; one run converts.
+    /// </summary>
+    [Fact]
+    public void ConvertToTiff_OfPagesWithAGap_IsRefused()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.CreateDocument("three.pdf", pages: 3);
+        string gap = fixture.File("gap.tiff");
+        string run = fixture.File("run.tiff");
+
+        CliException refused = Assert.Throws<CliException>(() => PdfConvert.Run(fixture.Session, new PdfConvertRequest
+        {
+            Input = input,
+            Output = TestOutput.At(gap),
+            Pages = Sdk.Addressing.PageRange.Parse("1,3"),
+        }));
+        PdfConvert.Run(fixture.Session, new PdfConvertRequest { Input = input, Output = TestOutput.At(run), Pages = Sdk.Addressing.PageRange.Parse("2-3") });
+
+        Assert.Equal(ErrorCodes.OptionInvalid, refused.Code);
+        Assert.Equal("--pages", refused.Details!["option"]!.GetValue<string>());
+        Assert.False(File.Exists(gap));
+        Assert.True(new FileInfo(run).Length > 0);
+    }
+
     [Fact]
     public void Render_ProducesOnlyTheSelectedPage()
     {

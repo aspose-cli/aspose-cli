@@ -85,10 +85,20 @@ internal static class PdfConvert
         };
     }
 
-    /// <summary>TiffDevice.Process over the pages --pages gives, or every page, at the default resolution.</summary>
+    /// <summary>
+    /// TiffDevice.Process over the pages --pages gives, or every page, at the default resolution.
+    /// The engine converts one run of pages, from one page to another, so pages with a gap
+    /// between them are refused rather than converted with the pages of the gap.
+    /// </summary>
     private static void Tiff(PdfSession session, Document document, PdfConvertRequest request, string path)
     {
         IReadOnlyList<int> pages = request.Pages?.Resolve(document.Pages.Count) ?? [.. Enumerable.Range(1, document.Pages.Count)];
+        if (pages[^1] - pages[0] + 1 != pages.Count)
+        {
+            throw CliErrors.OptionInvalid("--pages",
+                $"'{request.Pages!.Text}' is not one run of pages, and the engine converts to TIFF one run, from one page to another (TiffDevice.Process)");
+        }
+
         foreach (int number in pages)
         {
             PdfRaster.EnsurePageFits(session.Budgets, document.Pages[number], RenderPixelGuard.DefaultDpi);
