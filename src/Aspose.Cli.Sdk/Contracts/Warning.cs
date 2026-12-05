@@ -28,9 +28,9 @@ public sealed record Warning
     public string Message { get; init; }
 
     /// <summary>
-    /// The affected item's address in the targets syntax <c>&lt;unit&gt;/&lt;address&gt;</c>, such as
-    /// <c>page/3</c>, <c>slide/2/shape/4</c> or <c>cell/Sheet1!A1</c>, with names escaped as targets escape
-    /// them; omitted when the condition concerns no single item, such as the whole document.
+    /// The affected item's address, as <c>read</c> and <c>edit</c> write it, such as <c>page/3</c>,
+    /// <c>slide/256/shape/4</c> or <c>sheet/Sheet1/cell/A1</c>; omitted when the condition concerns no
+    /// single item, such as the whole document.
     /// </summary>
     [MinLength(1)]
     public string? Location { get; init; }
