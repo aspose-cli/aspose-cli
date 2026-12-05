@@ -9,7 +9,6 @@ namespace Aspose.Cli.Sdk.IO.Publication;
 /// <summary>Owns one immutable publication location and the entries staged there.</summary>
 internal sealed class AtomicPublicationPlan
 {
-    private readonly IPublicationFaultInjector _faults;
     private bool _sealed;
     internal HashSet<string> CreatedStagingDirectories { get; } = [];
     private readonly OwnedOutputDirectories _outputDirectories;
@@ -23,7 +22,7 @@ internal sealed class AtomicPublicationPlan
         ResourceBudgetLedger resourceBudgets)
     {
         StagingDirectory = stagingDirectory;
-        _faults = faults;
+        Faults = faults;
         _outputDirectories = outputDirectories;
         ResourceBudgets = resourceBudgets;
         TargetDirectory = targetDirectory;
@@ -38,7 +37,7 @@ internal sealed class AtomicPublicationPlan
 
     public PublicationTransactionState State { get; set; } = PublicationTransactionState.Staging;
 
-    public IPublicationFaultInjector Faults => _faults;
+    public IPublicationFaultInjector Faults { get; }
 
     internal ResourceBudgetLedger ResourceBudgets { get; }
 
@@ -146,7 +145,7 @@ internal sealed class AtomicPublicationPlan
     {
         try
         {
-            _faults.Hit(new PublicationFaultPoint(
+            Faults.Hit(new PublicationFaultPoint(
                 PublicationFaultKind.Cleanup,
                 -1,
                 StagingDirectory));

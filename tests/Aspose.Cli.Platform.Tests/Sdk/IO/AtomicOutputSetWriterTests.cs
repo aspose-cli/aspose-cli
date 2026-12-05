@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -340,6 +341,35 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
+    public void RollbackKeepsTheOriginalWhenTheTargetChangesWhileItIsPutBack()
+    {
+        using var temp = new TempDirectory();
+        string first = temp.File("first.txt");
+        string second = temp.File("second.txt");
+        File.WriteAllText(first, "original-one");
+        File.WriteAllText(second, "original-two");
+        var faults = new SelectiveFaultInjector(point =>
+        {
+            if (point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1) { return new IOException("publish fault"); }
+            // The rollback has checked the published target and is about to swap the original back.
+            if (point.Kind == PublicationFaultKind.Metadata && point.EntryIndex == 0) { File.WriteAllText(first, "changed during recovery"); }
+            return null;
+        });
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
+        set.Stage(first, overwrite: true, staged => File.WriteAllText(staged, "replacement-one"));
+        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
+        JsonObject firstState = Assert.IsType<JsonObject>(error.Details!["targets"]![0]);
+        Assert.Equal("unknown", firstState["status"]!.GetValue<string>());
+        Assert.Equal("original-one", File.ReadAllText(firstState["originalPath"]!.GetValue<string>()));
+        Assert.Equal("changed during recovery", File.ReadAllText(first));
+        Assert.Equal("original-two", File.ReadAllText(second));
+    }
+
+    [Fact]
     public void InPlacePublicationKeepsNoInternalBackup()
     {
         using var temp = new TempDirectory();
@@ -496,9 +526,11 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("external-update", File.ReadAllText(target));
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(FileShare.Read)]
+    [InlineData(FileShare.None)]
     [SupportedOSPlatform("windows")]
-    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched()
+    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched(FileShare share)
     {
         Requires.Windows();
         using var temp = new TempDirectory();
@@ -508,15 +540,41 @@ public sealed class AtomicOutputSetWriterTests
         set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
 
         CliException error;
-        using (new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (new FileStream(target, FileMode.Open, FileAccess.Read, share))
         {
             error = Assert.Throws<CliException>(() => set.Commit());
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.EndsWith("(another application has the file open)", error.Message, StringComparison.Ordinal);
         Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("original", File.ReadAllText(target));
         Assert.Equal(["target.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void InPlaceTargetHeldOpenByAnotherApplicationIsLockedAndUntouched()
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("book.bin");
+        File.WriteAllText(target, "original");
+        FileWritePrecondition precondition = FileWritePrecondition.Capture(target);
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
+        set.Stage(target, overwrite: true, precondition, staged => File.WriteAllText(staged, "edited"));
+
+        CliException error;
+        using (new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            error = Assert.Throws<CliException>(() => set.Commit());
+        }
+
+        Assert.Equal(ErrorCodes.FileLocked, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("original", File.ReadAllText(target));
+        Assert.Equal(["book.bin"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
     }
 
     /// <summary>
@@ -847,10 +905,14 @@ public sealed class AtomicOutputSetWriterTests
         CliException error = Assert.Throws<CliException>(() => set.Commit());
         set.Dispose();
 
-        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
+        // The swap put the other file back and its staged file back where it was staged, so the
+        // rollback sees a target this publication never touched.
+        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
         Assert.True(external!.VersionEquals(FilePublicationSnapshot.Capture(target)));
         Assert.Equal("same-content", File.ReadAllText(target));
-        AssertNoSwapResidue(temp.Path);
+        Assert.Empty(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
     }
 
     private static void ReplaceFile(string path, string content)

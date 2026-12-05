@@ -248,7 +248,6 @@ internal sealed record DirectoryTreeSnapshot(
 /// <summary>Bounded tree validation of directory production.</summary>
 internal static class NewDirectoryPublication
 {
-    internal const int MaximumFiles = PublicationLimits.MaximumDirectoryFiles;
     /// <summary>Where a replaced directory waits inside its publication transaction.</summary>
     internal static string PreviousPath(string transaction) => Path.Combine(transaction, "previous");
 
@@ -279,7 +278,7 @@ internal static class NewDirectoryPublication
                     { throw new InvalidDataException("The directory output exceeds its directory limit."); }
                     pending.Push(item.FullName); continue;
                 }
-                if (item is not FileInfo file || files.Count >= MaximumFiles)
+                if (item is not FileInfo file || files.Count >= PublicationLimits.MaximumDirectoryFiles)
                 { throw new InvalidDataException("The directory output exceeds its file limit."); }
                 bytes = checked(bytes + file.Length);
                 if (bytes > ResourceBudgetDefaults.MaximumOutputBytes)
@@ -334,7 +333,7 @@ internal static class NewDirectoryPublication
     }
 
     // Deletes a candidate or replaced tree that the publication's transaction owns; a read-only
-    // file in it, admitted by the snapshot, goes too.
+    // file or directory in it, admitted by the snapshot, goes too.
     internal static void DeleteTree(string root, DirectoryTreeSnapshot tree)
     {
         ValidateTree(root, tree);
@@ -345,7 +344,7 @@ internal static class NewDirectoryPublication
         }
         foreach (DirectoryOutputDirectory directory in tree.Directories.OrderByDescending(directory => directory.Path == "." ? -1 : directory.Path.Length))
         {
-            if (!FilePublicationOwnedDelete.TryDeleteDirectory(Path.Combine(root, directory.Path), directory.Identity))
+            if (!FilePublicationOwnedDelete.TryDeleteDirectory(Path.Combine(root, directory.Path), directory.Identity, clearReadOnly: true))
             { throw new IOException("A replaced directory output directory was preserved."); }
         }
     }
