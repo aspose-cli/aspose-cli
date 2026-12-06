@@ -47,7 +47,9 @@ public sealed partial class RenderDpiContractTests : IDisposable
             Assert.True(_workspace.Run(product, "render", "--help").StdOut.Contains($"{minimum}-{maximum}", StringComparison.Ordinal),
                 $"{product} render --help does not state the --dpi range {minimum}-{maximum}");
 
-            CliResult lowest = _workspace.Run(product, "render", input, "--out", $"{product}-low.png", "--dpi", Text(minimum), "--output-format", "json");
+            // A workbook saved in evaluation mode holds one more sheet, so every render writes a
+            // new directory, which takes any number of units.
+            CliResult lowest = _workspace.Run(product, "render", input, "--out-dir", $"{product}-low", "--dpi", Text(minimum), "--output-format", "json");
             if (lowest.ExitCode != 0)
             {
                 problems.Add($"{product} render refuses --dpi {minimum}, the stated minimum: {lowest.StdErr}");
@@ -59,7 +61,7 @@ public sealed partial class RenderDpiContractTests : IDisposable
 
             foreach (int outside in new[] { minimum - 1, maximum + 1 })
             {
-                CliResult refused = _workspace.Run(product, "render", input, "--out", $"{product}-out.png", "--dpi", Text(outside), "--output-format", "json");
+                CliResult refused = _workspace.Run(product, "render", input, "--out-dir", $"{product}-{Text(outside)}", "--dpi", Text(outside), "--output-format", "json");
                 if (refused.ExitCode != 2 || JsonNode.Parse(refused.StdErr)?["error"]?["code"]?.GetValue<string>() != "OPTION_INVALID")
                 {
                     problems.Add($"{product} render accepts --dpi {outside}, outside the stated {minimum}-{maximum}: exit {refused.ExitCode}");
