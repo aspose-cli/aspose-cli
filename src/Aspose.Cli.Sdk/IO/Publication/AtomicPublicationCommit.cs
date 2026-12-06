@@ -1,7 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Paths;
-using Microsoft.Win32.SafeHandles;
 
 namespace Aspose.Cli.Sdk.IO.Publication;
 
@@ -101,7 +100,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         byte[]? originalAccess = entry.Original.Exists && !currentUserOnly
             ? FilePublicationInheritance.TryCaptureAccess(entry.Target)
             : null;
-        (FilePublicationSnapshot published, FilePublicationSnapshot? displaced) = FilePublicationAtomicSwap.Publish(
+        FilePublicationAtomicSwap.Publish(
             entry.Staged,
             entry.Target,
             entry.Overwrite,
@@ -109,9 +108,9 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Original,
             entry.Displaced,
             entry.StagedSnapshot);
-        // The swap verified both files, so their snapshots are recorded without reading them again.
-        entry.PublishedSnapshot = published;
-        if (displaced is not null) { entry.DisplacedSnapshot = displaced; }
+        // The swap returned, so the staged file is the target and a replaced target is at its
+        // displaced path; neither is read again.
+        entry.PublishedSnapshot = entry.StagedSnapshot;
         plan.Faults.Hit(new PublicationFaultPoint(PublicationFaultKind.Access, entry.Index, entry.Target));
         // The replacement was staged in the private transaction directory: a new file takes the
         // folder's rules, a replaced file keeps the rules its owner had set.
@@ -120,7 +119,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             if (entry.Original.Exists) { FilePublicationInheritance.TryApplyAccess(entry.Target, originalAccess); }
             else { FilePublicationInheritance.TryReset(entry.Target); }
         }
-        EnsureStillPublished(entry, published);
         plan.ResourceBudgets.RefreshAdmissionAfterPublication(entry.Target);
     }
 
@@ -143,6 +141,10 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
     }
 
+    /// <summary>
+    /// Moves a target the set deletes to its displaced path, where it stays until the set commits.
+    /// The target was checked before the first swap; the move is not checked again.
+    /// </summary>
     private void PublishDeletion(PublicationEntry entry)
     {
         if (entry.Displaced is null)
@@ -153,60 +155,9 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         OutputPathValidator.EnsureParentUnchanged(
             entry.Target,
             entry.TargetParentIdentity);
-        FilePublicationSnapshot current =
-            AtomicOutputSetWriter.CaptureTarget(entry.Target);
-        if (!entry.Original.VersionEquals(current))
-        {
-            throw PublicationErrors.OutputConflict(
-                entry.Target,
-                entry.Original,
-                current);
-        }
         plan.ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
         File.Move(entry.Target, entry.Displaced, overwrite: false);
-        FilePublicationSnapshot displaced =
-            FilePublicationSnapshot.Capture(entry.Displaced);
-        if (!entry.Original.VersionEquals(displaced))
-        {
-            if (!File.Exists(entry.Target))
-            {
-                File.Move(entry.Displaced, entry.Target, overwrite: false);
-            }
-            throw PublicationErrors.OutputConflict(
-                entry.Target,
-                entry.Original,
-                FilePublicationSnapshot.Capture(entry.Target));
-        }
-
-        entry.DisplacedSnapshot = displaced;
         entry.PublishedSnapshot = FilePublicationSnapshot.Missing;
-    }
-
-    /// <summary>
-    /// Restoring access rules changes neither content nor identity, so the file the swap verified
-    /// is still the target when it has the same identity and length; anything else replaced it.
-    /// </summary>
-    private static void EnsureStillPublished(PublicationEntry entry, FilePublicationSnapshot published)
-    {
-        bool same;
-        try
-        {
-            using SafeFileHandle handle = File.OpenHandle(
-                entry.Target, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            same = FilePublicationOwnedDelete.TryGetIdentity(handle) == published.PhysicalIdentity
-                && RandomAccess.GetLength(handle) == published.Length;
-        }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-        {
-            same = false;
-        }
-        if (!same)
-        {
-            // The rollback then treats what took the target's place as this publication's to roll back.
-            entry.PublishedSnapshot = FilePublicationSnapshot.Capture(entry.Target);
-            throw new IOException(
-                $"Published target '{entry.Target}' did not match its staged content.");
-        }
     }
 
     /// <summary>Reads an in-place input once for both checks, with the errors an input read reports.</summary>

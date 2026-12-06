@@ -115,8 +115,6 @@ public sealed class ExtractionGuard : IDisposable
                 bounded.Flush();
                 ByteOrderMarks.Unless(KeepsByteOrderMark, file);
                 _budget.Reconcile(reserved, bounded.Length);
-                FilePublicationSnapshot current = AtomicOutputSetWriter.CaptureTarget(target);
-                if (!original.VersionEquals(current)) { throw PublicationErrors.OutputConflict(target, original, current); }
             });
             return output.Published;
         }
