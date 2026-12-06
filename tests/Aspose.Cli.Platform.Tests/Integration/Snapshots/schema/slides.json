@@ -107,13 +107,18 @@
             "-o"
           ],
           "type": "string",
-          "description": "Output path; defaults to a sibling using the target extension."
+          "description": "Output file; defaults to a sibling using the target extension. html5 writes --out-dir instead."
+        },
+        {
+          "name": "--out-dir",
+          "type": "string",
+          "description": "Directory to create for html5: <stem>.html and the scripts and styles the engine writes beside it; it must not exist yet, so do not create it first."
         },
         {
           "name": "--overwrite",
           "type": "boolean",
           "default": "false",
-          "description": "Replace the output file if it already exists."
+          "description": "Replace the --out file if it already exists; not with --out-dir."
         },
         {
           "name": "--password",
@@ -156,7 +161,7 @@
             "pptx",
             "xps"
           ],
-          "description": "Target presentation export format; 'slides render' writes slide images. Default: the --out extension's format. html5 writes .html or .htm."
+          "description": "Target presentation export format; 'slides render' writes slide images. Default: the --out extension's format. html5 writes a directory, --out-dir."
         }
       ],
       "arguments": [
@@ -195,7 +200,7 @@
           "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
         },
         "outputs": {
-          "description": "The written files: the one file the presentation was converted to, then any companion files its format needs, as HTML5's scripts.",
+          "description": "The written files: the one file the presentation was converted to, then any companion files its format needs, as HTML5's scripts, in the --out-dir directory.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -227,7 +232,7 @@
       },
       "$defs": {
         "slidesConvertOutput": {
-          "description": "A file a presentation was converted to, or a companion file its format writes beside it.",
+          "description": "A file a presentation was converted to, or a companion file its format writes beside it in the --out-dir directory.",
           "type": "object",
           "required": [
             "path",

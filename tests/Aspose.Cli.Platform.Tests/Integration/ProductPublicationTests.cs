@@ -115,7 +115,7 @@ public sealed class ProductPublicationTests
             "--output-format", "json"]);
         CliResult pages = workspace.Run(["pdf", "render", workspace.File("converted.pdf"), "--out", workspace.File("page.png"),
             "--output-format", "json"]);
-        CliResult site = workspace.Run(["slides", "convert", deck, "--to", "html5", "--out", workspace.File(Path.Combine("site", "deck.html")),
+        CliResult site = workspace.Run(["slides", "convert", deck, "--to", "html5", "--out-dir", workspace.File("site"),
             "--output-format", "json"]);
 
         converted.Succeeded();

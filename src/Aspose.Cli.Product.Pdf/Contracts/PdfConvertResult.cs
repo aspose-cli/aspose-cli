@@ -9,7 +9,11 @@ public sealed record PdfConvertResult() : EngineResultEnvelope("convert-result")
     [JsonPropertyOrder(-50)]
     public required InputInfo Input { get; init; }
 
-    /// <summary>The written file; <c>tiff</c> holds the pages in one multi-page file.</summary>
+    /// <summary>
+    /// The written files: the one file the PDF was converted to, or for md the <c>.md</c> file
+    /// and then the images the engine wrote beside it in the <c>--out-dir</c> directory; <c>tiff</c>
+    /// holds the pages in one multi-page file.
+    /// </summary>
     [JsonPropertyOrder(-49)]
     [MinItems(1)]
     public required IReadOnlyList<PdfConvertOutput> Outputs { get; init; }
@@ -24,7 +28,7 @@ public sealed record PdfConvertResult() : EngineResultEnvelope("convert-result")
     public string? ConversionLog { get; init; }
 }
 
-/// <summary>A file a PDF was converted to: the output, or a file the engine wrote beside it.</summary>
+/// <summary>A file a PDF was converted to: the output, or a file the engine wrote beside it in the <c>--out-dir</c> directory.</summary>
 public sealed record PdfConvertOutput : OutputItem
 {
     /// <summary>Describes the converted <paramref name="file"/>.</summary>

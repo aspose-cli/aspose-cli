@@ -101,7 +101,8 @@ public sealed record FormatDescriptor
 
     /// <summary>
     /// Whether the engine writes companion files, such as scripts and style sheets, beside an
-    /// output of this format; the SDK publishes them with the named file as one set.
+    /// output of this format: such an output is a set of files, which goes into the new directory
+    /// <c>--out-dir</c> names, never to <c>--out</c>.
     /// </summary>
     public bool CompanionFiles { get; init; }
 

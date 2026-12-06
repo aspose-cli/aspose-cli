@@ -105,10 +105,18 @@ public sealed class TargetFormat
             ? $", except {string.Join(", ", named)}, which only {StandardOptionNames.To} chooses"
             : string.Empty;
         string[] spelled = [.. formats
-            .Where(static format => format.Uses.HasFlag(FormatUse.Convert) && format.Extensions.Count > 0
+            .Where(static format => format.Uses.HasFlag(FormatUse.Convert) && !format.CompanionFiles && format.Extensions.Count > 0
                 && !format.Extensions.Contains($".{format.Id}", StringComparer.OrdinalIgnoreCase))
             .GroupBy(static format => string.Join(" or ", format.Extensions), StringComparer.Ordinal)
             .Select(static same => $"{string.Join(", ", same.Select(static format => format.Id))} {(same.Count() == 1 ? "writes" : "write")} {same.Key}")];
+        string[] sets = [.. formats
+            .Where(static format => format.Uses.HasFlag(FormatUse.Convert) && format.CompanionFiles)
+            .Select(static format => format.Id)];
+        if (sets.Length > 0)
+        {
+            spelled = [.. spelled, $"{string.Join(", ", sets)} {(sets.Length == 1 ? "writes" : "write")} a directory, {StandardOptionNames.OutDir}"];
+        }
+
         string extensions = spelled.Length > 0 ? $" {string.Join("; ", spelled)}." : string.Empty;
         return new(FormatUse.Convert, $"{description} Default: the {StandardOptionNames.Out} extension's format{except}.{extensions}",
             formats, defaultFormat: null, required: false);

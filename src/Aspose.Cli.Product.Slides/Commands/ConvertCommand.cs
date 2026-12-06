@@ -15,7 +15,9 @@ internal static class ConvertCommand
             new CommandTraits
             {
                 Input = SlidesInputs.Presentation,
-                Output = OutputTarget.File("Output path; defaults to a sibling using the target extension."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file; defaults to a sibling using the target extension. html5 writes --out-dir instead.",
+                    "Directory to create for html5: <stem>.html and the scripts and styles the engine writes beside it; it must not exist yet, so do not create it first."),
                 Encrypt = SlidesInputs.EncryptedPresentation,
                 UsesFonts = true,
                 Target = TargetFormat.Convert("Target presentation export format; 'slides render' writes slide images.", SlidesFormats.Definitions),
@@ -30,6 +32,7 @@ internal static class ConvertCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputFor(output.Format)),
                     Slides = range,
                     Password = standard.InputPassword,
                     EncryptPassword = encryptPassword,
@@ -40,7 +43,7 @@ internal static class ConvertCommand
             [
                 "slides convert deck.pptx --out deck.pdf",
                 "slides convert deck.pptx --slides 1-3 --out handout.pdf",
-                "slides convert deck.pptx --to html5 --out site/deck.html",
+                "slides convert deck.pptx --to html5 --out-dir site",
             ],
             Links =
             [

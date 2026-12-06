@@ -9,7 +9,7 @@ public sealed record SlidesConvertResult() : EngineResultEnvelope("convert-resul
     [JsonPropertyOrder(-50)]
     public required InputInfo Input { get; init; }
 
-    /// <summary>The written files: the one file the presentation was converted to, then any companion files its format needs, as HTML5's scripts.</summary>
+    /// <summary>The written files: the one file the presentation was converted to, then any companion files its format needs, as HTML5's scripts, in the <c>--out-dir</c> directory.</summary>
     [JsonPropertyOrder(-49)]
     [MinItems(1)]
     public required IReadOnlyList<SlidesConvertOutput> Outputs { get; init; }
@@ -21,7 +21,7 @@ public sealed record SlidesConvertResult() : EngineResultEnvelope("convert-resul
     public IReadOnlyList<EngineWarning>? EngineWarnings { get; init; }
 }
 
-/// <summary>A file a presentation was converted to, or a companion file its format writes beside it.</summary>
+/// <summary>A file a presentation was converted to, or a companion file its format writes beside it in the <c>--out-dir</c> directory.</summary>
 public sealed record SlidesConvertOutput : OutputItem
 {
     /// <summary>Describes the converted <paramref name="file"/>.</summary>

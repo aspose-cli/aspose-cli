@@ -23,11 +23,13 @@ internal static class ConvertCommand
         }.WithInput(InputKind.None);
         return new(
             "convert",
-            "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself.",
+            "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself. An md output is a directory, --out-dir: <stem>.md and the images the engine writes beside it.",
             new CommandTraits
             {
                 Input = PdfInputs.Document,
-                Output = OutputTarget.File("Output path; defaults to a sibling using the target extension."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file; defaults to a sibling using the target extension. md writes --out-dir instead.",
+                    "Directory to create for md: <stem>.md and the images the engine writes beside it; it must not exist yet, so do not create it first."),
                 UsesFonts = true,
                 Target = TargetFormat.Convert("Target format.", PdfFormats.Definitions),
             },
@@ -58,6 +60,7 @@ internal static class ConvertCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputFor(output.Format)),
                     Pages = range,
                     Password = standard.InputPassword,
                     ConvertErrorAction = errorAction,

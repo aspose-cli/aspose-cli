@@ -365,14 +365,25 @@ internal static class InvariantCases
 
     /// <summary>
     /// The options an output format of a product takes, by product and format: a PDF/A output is
-    /// Document.Convert, whose ConvertErrorAction has no default.
+    /// Document.Convert, whose ConvertErrorAction has no default; a format whose engine writes
+    /// files beside the output, as md and html5 do, goes into a new --out-dir.
     /// </summary>
     private static readonly Dictionary<string, string[]> TargetOptions = new(StringComparer.Ordinal)
     {
         ["pdf pdfa-1b"] = ["--convert-error-action", "Delete"],
         ["pdf pdfa-2b"] = ["--convert-error-action", "Delete"],
         ["pdf pdfa-3b"] = ["--convert-error-action", "Delete"],
+        ["pdf md"] = ["--out-dir", "converted"],
+        ["slides html5"] = ["--out-dir", "converted"],
     };
+
+    /// <summary>
+    /// The formats of a product whose output is a directory, which <c>--out-dir</c> names, such
+    /// as the md of a PDF, by the options they take (<see cref="TargetOptions"/>).
+    /// </summary>
+    internal static IEnumerable<string> DirectoryTargets(string product) =>
+        TargetOptions.Where(pair => pair.Key.StartsWith(product + " ", StringComparison.Ordinal) && pair.Value.Contains("--out-dir"))
+            .Select(static pair => pair.Key[(pair.Key.IndexOf(' ') + 1)..]);
 
     /// <summary>
     /// The name of an input file in the format <paramref name="format"/>: the extension the format

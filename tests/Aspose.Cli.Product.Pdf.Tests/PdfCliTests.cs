@@ -217,7 +217,7 @@ public sealed class PdfCliTests : IDisposable
     }
 
     /// <summary>
-    /// A Markdown output is published with the picture files the engine's save writes beside it,
+    /// A Markdown output goes into a new directory with the picture files the engine's save writes beside it,
     /// and the HTML the engine exports, which holds its fonts inline as data: addresses, converts
     /// back to a PDF.
     /// </summary>
@@ -230,13 +230,14 @@ public sealed class PdfCliTests : IDisposable
         File.WriteAllText(_workspace.File("pic.html"), """<html><body><p>Text before.</p><img src="dot.png"><p>Text after.</p></body></html>""");
         Assert.Equal(0, _workspace.Run("pdf", "convert", "pic.html", "--out", "pic.pdf").ExitCode);
 
-        CliResult markdown = _workspace.Run("pdf", "convert", "pic.pdf", "--to", "md", "--out", "pic.md", "--output-format", "json");
+        CliResult markdown = _workspace.Run("pdf", "convert", "pic.pdf", "--to", "md", "--out-dir", "md", "--output-format", "json");
         CliResult html = _workspace.Run("pdf", "convert", "pic.pdf", "--to", "html", "--out", "pic.out.html");
         CliResult back = _workspace.Run("pdf", "convert", "pic.out.html", "--out", "back.pdf");
 
         Assert.True(markdown.ExitCode == 0, markdown.StdErr);
         JsonArray outputs = JsonNode.Parse(markdown.StdOut)!["outputs"]!.AsArray();
         Assert.Equal("md", outputs[0]!["format"]!.GetValue<string>());
+        Assert.Equal(_workspace.File(Path.Combine("md", "pic.md")), outputs[0]!["path"]!.GetValue<string>());
         Assert.True(outputs.Count > 1, "The picture the engine writes beside the Markdown is published with it.");
         Assert.All(outputs, static output => Assert.True(File.Exists(output!["path"]!.GetValue<string>())));
         Assert.True(html.ExitCode == 0, html.StdErr);

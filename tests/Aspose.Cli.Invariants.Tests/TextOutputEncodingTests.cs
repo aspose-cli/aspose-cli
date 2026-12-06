@@ -53,8 +53,12 @@ public sealed class TextOutputEncodingTests : IDisposable
         ];
         foreach ((string product, string input, string target) in conversions)
         {
-            string output = $"{product}.{target}";
-            CliResult converted = _workspace.Run(product, "convert", input, "--to", target, "--out", output, "--output-format", "json");
+            // A PDF's Markdown is a directory: the .md and the pictures the engine writes beside it.
+            bool directory = (product, target) == ("pdf", "md");
+            string output = directory ? Path.Combine("pdf-md", Path.GetFileNameWithoutExtension(input) + ".md") : $"{product}.{target}";
+            CliResult converted = directory
+                ? _workspace.Run(product, "convert", input, "--to", target, "--out-dir", "pdf-md", "--output-format", "json")
+                : _workspace.Run(product, "convert", input, "--to", target, "--out", output, "--output-format", "json");
             Assert.True(converted.ExitCode == 0, $"{product} {target}: {converted.StdErr}");
             byte[] bytes = File.ReadAllBytes(_workspace.File(output));
 

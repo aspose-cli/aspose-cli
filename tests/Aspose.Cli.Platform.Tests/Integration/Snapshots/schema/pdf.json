@@ -7,7 +7,7 @@
     "commands": [
       {
         "name": "convert",
-        "description": "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself."
+        "description": "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself. An md output is a directory, --out-dir: <stem>.md and the images the engine writes beside it."
       },
       {
         "name": "create",
@@ -79,7 +79,7 @@
       "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
       "schemaVersion": 3,
       "path": "aspose-cli pdf convert",
-      "description": "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself.",
+      "description": "Convert a PDF, or an HTML page the engine imports, to another format with the engine's call for it. An html output is one file: it holds its images, fonts and styles itself. An md output is a directory, --out-dir: <stem>.md and the images the engine writes beside it.",
       "options": [
         {
           "name": "--convert-error-action",
@@ -98,13 +98,18 @@
             "-o"
           ],
           "type": "string",
-          "description": "Output path; defaults to a sibling using the target extension."
+          "description": "Output file; defaults to a sibling using the target extension. md writes --out-dir instead."
+        },
+        {
+          "name": "--out-dir",
+          "type": "string",
+          "description": "Directory to create for md: <stem>.md and the images the engine writes beside it; it must not exist yet, so do not create it first."
         },
         {
           "name": "--overwrite",
           "type": "boolean",
           "default": "false",
-          "description": "Replace the output file if it already exists."
+          "description": "Replace the --out file if it already exists; not with --out-dir."
         },
         {
           "name": "--pages",
@@ -150,7 +155,7 @@
             "xlsx",
             "xps"
           ],
-          "description": "Target format. Default: the --out extension's format, except pdfa-1b, pdfa-2b, pdfa-3b, which only --to chooses. pdfa-1b, pdfa-2b, pdfa-3b write .pdf."
+          "description": "Target format. Default: the --out extension's format, except pdfa-1b, pdfa-2b, pdfa-3b, which only --to chooses. pdfa-1b, pdfa-2b, pdfa-3b write .pdf; md writes a directory, --out-dir."
         }
       ],
       "arguments": [
@@ -189,7 +194,7 @@
           "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
         },
         "outputs": {
-          "description": "The written file; tiff holds the pages in one multi-page file.",
+          "description": "The written files: the one file the PDF was converted to, or for md the .md file and then the images the engine wrote beside it in the --out-dir directory; tiff holds the pages in one multi-page file.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -222,7 +227,7 @@
       },
       "$defs": {
         "pdfConvertOutput": {
-          "description": "A file a PDF was converted to: the output, or a file the engine wrote beside it.",
+          "description": "A file a PDF was converted to: the output, or a file the engine wrote beside it in the --out-dir directory.",
           "type": "object",
           "required": [
             "path",

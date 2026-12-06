@@ -193,6 +193,7 @@ C-R11 | cells create declared
 C-R11 | cells render --out-dir that exists
 C-R11 | license install declared
 C-R11 | license remove declared
+C-R11 | pdf convert --out-dir that exists
 C-R11 | pdf create declared
 C-R11 | pdf extract --out-dir that exists
 C-R11 | pdf extract declared
@@ -200,6 +201,7 @@ C-R11 | pdf render --out-dir that exists
 C-R11 | pdf split --out-dir that exists
 C-R11 | pdf split declared
 C-R11 | skill install declared
+C-R11 | slides convert --out-dir that exists
 C-R11 | slides create declared
 C-R11 | slides extract --out-dir that exists
 C-R11 | slides extract declared
@@ -212,12 +214,14 @@ C-R12 | cells render --out with --out-dir
 C-R12 | cells render of every unit by default
 C-R12 | cells render of every unit with --out
 C-R12 | cells render one unit
+C-R12 | pdf convert --out with --out-dir
 C-R12 | pdf render --out with --out-dir
 C-R12 | pdf render of every unit by default
 C-R12 | pdf render of every unit with --out
 C-R12 | pdf render one unit
 C-R12 | pdf split --by pages --every 1
 C-R12 | pdf split --by pages --every 1 of ten pages
+C-R12 | slides convert --out with --out-dir
 C-R12 | slides render --out with --out-dir
 C-R12 | slides render of every unit by default
 C-R12 | slides render of every unit with --out
@@ -2627,6 +2631,7 @@ unknown-option | license status --product as --porduct
 unknown-option | pdf convert --convert-error-action as --cnovert-error-action
 unknown-option | pdf convert --font-dir as --fnot-dir
 unknown-option | pdf convert --out as --outt
+unknown-option | pdf convert --out-dir as --otu-dir
 unknown-option | pdf convert --overwrite as --oevrwrite
 unknown-option | pdf convert --pages as --pagess
 unknown-option | pdf convert --password as --psasword
@@ -2730,6 +2735,7 @@ unknown-option | slides convert --encrypt-env as --ecnrypt-env
 unknown-option | slides convert --encrypt-stdin as --ecnrypt-stdin
 unknown-option | slides convert --font-dir as --fnot-dir
 unknown-option | slides convert --out as --outt
+unknown-option | slides convert --out-dir as --otu-dir
 unknown-option | slides convert --overwrite as --oevrwrite
 unknown-option | slides convert --password as --psasword
 unknown-option | slides convert --password-env as --psasword-env

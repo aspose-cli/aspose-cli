@@ -66,9 +66,9 @@ internal static class PdfConvert
             resources?.ThrowIfFailed();
         }
 
-        // A format whose save writes files beside the output, such as Markdown's pictures, is published with them as one set.
-        IReadOnlyList<OutputInfo> outputs = request.Output.Format.CompanionFiles
-            ? session.Outputs.Write(request.Output, encrypted: false, Write)
+        // A format whose save writes files beside the output, such as Markdown's pictures, goes into a new directory with them.
+        IReadOnlyList<OutputInfo> outputs = request.Directory is { } directory
+            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, encrypted: false, Write)
             : [FileObjects.Output(
                 session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, Write),
                 request.Output.Format,

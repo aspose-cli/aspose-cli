@@ -6,8 +6,8 @@ namespace Aspose.Cli.Product.Slides.Tests;
 public sealed class SlidesHtml5ConversionTests
 {
     /// <summary>
-    /// An HTML5 deck is a page with the scripts and style sheets the engine writes beside it;
-    /// they are published with the page as one set and listed after it.
+    /// An HTML5 deck is a page with the scripts and style sheets the engine writes beside it; they
+    /// go with the page into the new directory --out-dir names and are listed after it.
     /// </summary>
     [Fact]
     public void ConvertToHtml5_PublishesTheDeckWithItsCompanionFiles()
@@ -15,10 +15,8 @@ public sealed class SlidesHtml5ConversionTests
         using var workspace = new TempWorkspace();
         CliResult created = workspace.Run("slides", "create", "deck.pptx", "--output-format", "json");
         Assert.True(created.ExitCode == 0, created.StdErr);
-        Directory.CreateDirectory(workspace.File("site"));
-
         CliResult converted = workspace.Run(
-            "slides", "convert", "deck.pptx", "--to", "html5", "--out", Path.Combine("site", "deck.html"), "--output-format", "json");
+            "slides", "convert", "deck.pptx", "--to", "html5", "--out-dir", "site", "--output-format", "json");
 
         Assert.True(converted.ExitCode == 0, converted.StdErr);
         JsonArray outputs = JsonNode.Parse(converted.StdOut)!["outputs"]!.AsArray();

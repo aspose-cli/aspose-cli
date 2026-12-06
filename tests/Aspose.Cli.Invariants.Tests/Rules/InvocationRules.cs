@@ -217,7 +217,19 @@ internal static partial class ContractRules
         foreach (CliCommand command in catalog.Commands.Where(static command => command.Product is { } product
             && ScenarioFixtures.Products.Contains(product) && command.Has("--out-dir")))
         {
-            Invocation invocation = Invocation.For(command, "--out-dir").Add("--out-dir", "output");
+            bool converts = command.Has("--to") && command.Verb == "convert";
+            Invocation invocation = Invocation.For(command, converts ? "--to" : "--out-dir").Add("--out-dir", "output");
+            if (converts)
+            {
+                // A convert writes a directory only for a format whose engine writes files beside its output.
+                if (InvariantCases.DirectoryTargets(command.Product!).FirstOrDefault(command.Option("--to")!.AllowedValues.Contains) is not { } target)
+                {
+                    continue;
+                }
+
+                invocation.Add("--to", target);
+            }
+
             invocation.Files["output/kept.txt"] = new ScenarioFile { Text = "a file the command never wrote" };
             yield return InvariantCases.Case("C-R11", $"{command} --out-dir that exists", command.Product!, slow: false, invocation,
                 new ScenarioExpectation { ExitCode = exists, Error = ["OUTPUT_EXISTS"], Files = new ScenarioFiles { NothingWritten = true } });
