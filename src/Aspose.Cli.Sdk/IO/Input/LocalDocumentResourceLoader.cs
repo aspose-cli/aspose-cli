@@ -81,15 +81,6 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     }
 
     /// <summary>
-    /// The completeness warning for external resources a document engine was denied, known only
-    /// by their number, or null when none were.
-    /// </summary>
-    public static Warning? OmissionWarning(int omitted) => omitted <= 0 ? null : new Warning(WarningCodes.RemoteResourcesBlocked, $"{omitted} resource(s) the document references were omitted.")
-    {
-        AffectsCompleteness = true,
-    };
-
-    /// <summary>
     /// The completeness warning naming the resources left out and why, at most
     /// <see cref="ListedResources"/> of them, or null when none were. Every product reports
     /// omitted resources through this one warning.
