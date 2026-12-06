@@ -311,6 +311,13 @@ internal static class OwnershipCases
     private static Invocation Build(OwnershipCase item, string root, string? inputName)
     {
         Invocation invocation = Invocation.For(item.Command);
+        // A render through --out writes one unit and the fixture may hold several, as a workbook
+        // does with the sheet evaluation mode adds, so it selects the first.
+        if (item.Output == "--out" && item.Command.Verb == "render"
+            && item.Command.Options.FirstOrDefault(static option => option.Name is "--pages" or "--slides" or "--sheet") is { } selection)
+        {
+            invocation.Add(selection.Name, selection.Name == "--sheet" ? "Sheet1" : "1");
+        }
         if (item.VariantOption is { } option)
         {
             invocation.Replace(invocation.Args[invocation.Args.IndexOf(option) + 1], item.Variant!);
