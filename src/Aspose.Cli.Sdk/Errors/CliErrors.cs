@@ -388,6 +388,17 @@ public static partial class CliErrors
         details: new JsonObject { ["path"] = path });
 
     /// <summary>
+    /// The directory a command creates for a set of files exists: it was there when the command
+    /// started, or another process created it first. A command never writes a set into an
+    /// existing directory.
+    /// </summary>
+    /// <param name="path">The directory.</param>
+    public static CliException OutputDirectoryExists(string path) => CliException.Create(
+        ErrorCodes.OutputExists,
+        $"Output directory already exists: {path}",
+        details: new JsonObject { ["path"] = path });
+
+    /// <summary>
     /// An output that the CLI manages, such as an installed Skill, holds content it did not
     /// write, so updating it could destroy that content.
     /// </summary>
