@@ -49,10 +49,14 @@ public static class WarningCodes
     /// <summary>The input was encrypted and the output is not: its format cannot hold the encryption.</summary>
     public static readonly WarningCode EncryptionRemoved = new("ENCRYPTION_REMOVED");
 
+    /// <summary>A publication's staging directory, named in the message, could not be removed and is still there.</summary>
+    public static readonly WarningCode StagingDirectoryRetained = new("STAGING_DIRECTORY_RETAINED");
+
     /// <summary>Every common warning code in this SDK build.</summary>
     public static IReadOnlyList<WarningCode> All { get; } =
     [
         RemoteResourcesBlocked,
         EncryptionRemoved,
+        StagingDirectoryRetained,
     ];
 }

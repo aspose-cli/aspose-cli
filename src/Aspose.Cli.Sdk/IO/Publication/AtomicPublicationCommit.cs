@@ -383,11 +383,6 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
 
         entry.PublishedSnapshot = current;
-        if (displacedOriginal)
-        {
-            entry.DisplacedSnapshot =
-                FilePublicationSnapshot.Capture(entry.Displaced!);
-        }
         return current;
     }
 
@@ -401,9 +396,9 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Target));
         if (!entry.Original.Exists)
         {
-            if (!FilePublicationOwnedDelete.TryDelete(
-                    entry.Target,
-                    publishedTarget))
+            // The target is the user's path: what is deleted there is the file this publication put there.
+            if (publishedTarget.PhysicalIdentity is not { } published
+                || !FilePublicationOwnedDelete.TryDelete(entry.Target, published))
             {
                 throw new IOException(
                     $"Published target '{entry.Target}' changed and was not deleted during recovery.");

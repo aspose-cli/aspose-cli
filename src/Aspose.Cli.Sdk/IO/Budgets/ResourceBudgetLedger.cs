@@ -119,6 +119,22 @@ public sealed class ResourceBudgetLedger
     /// <summary>Bounded file/stdin/text reader backed by this ledger.</summary>
     public InputSource Inputs { get; }
 
+    private readonly ConcurrentQueue<string> _retainedStaging = new();
+
+    /// <summary>
+    /// The staging directories of this invocation's publications that are still there after they
+    /// ended, in the order they ended: one holding a file or directory that could not be deleted,
+    /// or the originals a recovery could not put back. A result reports each with a warning and an
+    /// error names the first (<c>RetainedStagingReport</c>).
+    /// </summary>
+    public IReadOnlyList<string> RetainedStaging => [.. _retainedStaging];
+
+    /// <summary>Records a staging directory a publication left when it ended.</summary>
+    internal void RetainStaging(string directory)
+    {
+        if (!_retainedStaging.Contains(directory, FilePaths.Comparer)) { _retainedStaging.Enqueue(directory); }
+    }
+
     /// <summary>Rethrows a resource failure even if an engine caught the original read exception.</summary>
     public void ThrowIfFailed()
     {

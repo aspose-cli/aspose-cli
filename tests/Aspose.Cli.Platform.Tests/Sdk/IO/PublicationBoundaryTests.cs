@@ -160,6 +160,10 @@ public sealed class PublicationBoundaryTests
         Assert.Equal("preserve", File.ReadAllText(Path.Combine(populated, "external.txt")));
     }
 
+    /// <summary>
+    /// A file a producer writes beside its staged output is no output: the output is published
+    /// and the file stays in the transaction directory, which does not block the next publication.
+    /// </summary>
     [Fact]
     public void UnknownProducerArtifactsDoNotBlockTheNextPublication()
     {
@@ -171,8 +175,9 @@ public sealed class PublicationBoundaryTests
                 File.WriteAllText(file, "candidate");
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "unknown.txt"), "preserve");
             });
-            Assert.Throws<CliException>(() => outputs.Commit());
+            outputs.Commit();
         }
+        Assert.Equal("candidate", File.ReadAllText(temp.File("bad.txt")));
         TestBudgets.Writer().Write(temp.File("next.txt"), false, file => File.WriteAllText(file, "next"));
         Assert.Equal("next", File.ReadAllText(temp.File("next.txt")));
         Assert.Single(Directory.EnumerateFiles(temp.Path, "unknown.txt", SearchOption.AllDirectories));

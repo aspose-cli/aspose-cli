@@ -1011,6 +1011,13 @@
           "detailsSchemaId": "v3/common/diagnostic-details"
         },
         {
+          "code": "STAGING_DIRECTORY_RETAINED",
+          "owner": "common",
+          "severity": "warning",
+          "category": "warning",
+          "detailsSchemaId": "v3/common/diagnostic-details"
+        },
+        {
           "code": "USAGE_ERROR",
           "owner": "common",
           "severity": "error",

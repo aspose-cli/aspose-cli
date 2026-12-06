@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Aspose.Cli.Sdk.IO.Files;
 using Microsoft.Win32.SafeHandles;
 
@@ -14,7 +13,6 @@ public sealed class OwnedTemporaryFile : IDisposable
     private FilePhysicalIdentity _identity;
     private SafeFileHandle _identityHandle;
     private bool _producedBound;
-    private bool _published;
     private bool _disposed;
 
     private OwnedTemporaryFile(
@@ -198,8 +196,7 @@ public sealed class OwnedTemporaryFile : IDisposable
         BindProducedFile();
     }
 
-    public void MarkPublished() => _published = true;
-
+    /// <summary>Releases the identity handle; the transaction that staged the file deletes it.</summary>
     public void Dispose()
     {
         if (_disposed)
@@ -208,29 +205,6 @@ public sealed class OwnedTemporaryFile : IDisposable
         }
 
         _disposed = true;
-        try
-        {
-            if (!_published && File.Exists(Path))
-            {
-                if (!FilePublicationOwnedDelete.TryDelete(Path, _identity))
-                {
-                    Trace.TraceWarning(
-                        "Temporary output cleanup preserved '{0}' because ownership changed.",
-                        Path);
-                }
-            }
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException)
-        {
-            Trace.TraceWarning(
-                "Temporary output cleanup failed for '{0}' ({1}).",
-                Path,
-                exception.GetType().Name);
-        }
-        finally
-        {
-            _identityHandle.Dispose();
-        }
+        _identityHandle.Dispose();
     }
 }

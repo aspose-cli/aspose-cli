@@ -9,6 +9,7 @@ using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Input;
+using Aspose.Cli.Sdk.IO.Publication;
 
 namespace Aspose.Cli.Host.Invocation;
 
@@ -154,7 +155,8 @@ internal sealed class CommandExecutor
                 _host.EngineFailures.Translate(exception) ?? exception,
                 // Before the scope exists nothing is committed, and its ledger would answer with this token.
                 scope?.Budgets.Cancellation ?? cancellationToken,
-                scope?.ResultWritten == true);
+                scope?.ResultWritten == true,
+                scope?.Budgets);
         }
     }
 
@@ -164,6 +166,7 @@ internal sealed class CommandExecutor
     /// or of the verbose line after it) adds no error envelope and reports itself
     /// only through the exit code and a plain diagnostic line. A cancellation exits 130 when the
     /// invocation still listens to the caller's (<see cref="ResourceBudgetLedger.Cancellation"/>).
+    /// An error names a staging directory a publication of the invocation left.
     /// </summary>
     private static int HandleFailure(
         JsonOutputWriter writer,
@@ -171,7 +174,8 @@ internal sealed class CommandExecutor
         Stopwatch stopwatch,
         Exception exception,
         CancellationToken cancellation,
-        bool resultWritten)
+        bool resultWritten,
+        ResourceBudgetLedger? budgets)
     {
         if (exception is OperationCanceledException
             && cancellation.IsCancellationRequested)
@@ -191,6 +195,10 @@ internal sealed class CommandExecutor
             : CliErrors.Internal(
                 exception,
                 HostDiagnosticIds.CommandUnhandled);
+        if (budgets is not null)
+        {
+            error = RetainedStagingReport.Named(error, budgets);
+        }
         if (!resultWritten)
         {
             writer.WriteError(error.ToEnvelope());
@@ -268,6 +276,10 @@ internal sealed class CommandExecutor
             if (NetworkGate.Warning is { } blocked)
             {
                 result = result with { Warnings = [.. result.Warnings ?? [], blocked] };
+            }
+            if (Budgets.RetainedStaging.Count > 0)
+            {
+                result = result with { Warnings = [.. result.Warnings ?? [], .. RetainedStagingReport.Warnings(Budgets)] };
             }
 
             return Complete(() => _writer.WriteResult(result));

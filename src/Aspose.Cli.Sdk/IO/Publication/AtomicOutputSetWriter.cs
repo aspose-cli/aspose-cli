@@ -201,10 +201,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
         }
         finally
         {
-            if (_plan.CanCleanUp)
-            {
-                _plan.CleanUp();
-            }
+            _plan.Close();
             _disposed = true;
             _plan.CleanUpOutputDirectories();
         }
@@ -237,14 +234,10 @@ public sealed class AtomicOutputSetWriter : IDisposable
                         recovery);
                 }
             }
-
-            if (_plan.CanCleanUp)
-            {
-                _plan.CleanUp();
-            }
         }
         finally
         {
+            _plan.Close();
             _plan.CleanUpOutputDirectories();
         }
     }

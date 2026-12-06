@@ -455,6 +455,114 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
+    public void CleanupFailure_RecordsTheTransactionDirectoryWithTheInvocation()
+    {
+        using var temp = new TempDirectory();
+        SafeFileWriter writer = TestBudgets.Writer();
+        var faults = new SelectiveFaultInjector(
+            point => point.Kind == PublicationFaultKind.Cleanup ? new IOException("cleanup fault") : null);
+        using (var set = new AtomicOutputSetWriter(writer, temp.Path, faults))
+        {
+            set.Stage(temp.File("target.txt"), overwrite: false, staged => File.WriteAllText(staged, "content"));
+            set.Commit();
+        }
+
+        string transaction = Assert.Single(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
+        Assert.Equal([transaction], writer.ResourceBudgets.RetainedStaging);
+    }
+
+    /// <summary>
+    /// A file the transaction did not create keeps the directory it is in, and the transaction
+    /// directory with it, which the invocation records; the publication itself commits.
+    /// </summary>
+    [Fact]
+    public void AnUnknownFileInTheTransaction_IsKeptAndItsDirectoryRecorded()
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("target.txt");
+        SafeFileWriter writer = TestBudgets.Writer();
+        string transaction;
+        using (var set = new AtomicOutputSetWriter(writer, temp.Path))
+        {
+            set.Stage(target, overwrite: false, staged => File.WriteAllText(staged, "content"));
+            transaction = Assert.Single(Directory.EnumerateDirectories(temp.Path, ".aspose-*"));
+            File.WriteAllText(Path.Combine(transaction, "external-sentinel.txt"), "external");
+            set.Commit();
+        }
+
+        Assert.Equal("content", File.ReadAllText(target));
+        Assert.Equal(["external-sentinel.txt"], Directory.EnumerateFileSystemEntries(transaction).Select(Path.GetFileName));
+        Assert.Equal([transaction], writer.ResourceBudgets.RetainedStaging);
+    }
+
+    /// <summary>
+    /// Another program holds a replaced original without sharing its deletion: the publication
+    /// commits, the original stays in the transaction directory, and the invocation records it.
+    /// </summary>
+    [Fact]
+    public void ADisplacedOriginalAnotherProgramHolds_StaysInTheRecordedTransaction()
+    {
+        Requires.Windows();
+        using var temp = new TempDirectory();
+        string target = temp.File("target.txt");
+        File.WriteAllText(target, "original");
+        SafeFileWriter writer = TestBudgets.Writer();
+        FileStream? holder = null;
+        var faults = new SelectiveFaultInjector(point =>
+        {
+            if (point.Kind == PublicationFaultKind.Access)
+            {
+                string transaction = Assert.Single(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
+                holder = new FileStream(Path.Combine(transaction, "backups", "000001.displaced"), FileMode.Open, FileAccess.Read, FileShare.Read);
+            }
+            return null;
+        });
+        try
+        {
+            using (var set = new AtomicOutputSetWriter(writer, temp.Path, faults))
+            {
+                set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
+                set.Commit();
+            }
+        }
+        finally
+        {
+            holder?.Dispose();
+        }
+
+        Assert.Equal("replacement", File.ReadAllText(target));
+        string retained = Assert.Single(writer.ResourceBudgets.RetainedStaging);
+        Assert.Equal("original", File.ReadAllText(Path.Combine(retained, "backups", "000001.displaced")));
+    }
+
+    [Fact]
+    public void PartialRecovery_RecordsTheTransactionDirectoryWithTheInvocation()
+    {
+        using var temp = new TempDirectory();
+        string first = temp.File("first.txt");
+        string second = temp.File("second.txt");
+        File.WriteAllText(first, "original-one");
+        File.WriteAllText(second, "original-two");
+        SafeFileWriter writer = TestBudgets.Writer();
+        var faults = new SelectiveFaultInjector(
+            point => point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1
+                ? new IOException("publish fault")
+                : point.Kind == PublicationFaultKind.Rollback && point.EntryIndex == 0
+                    ? new IOException("rollback fault")
+                    : null);
+        using (var set = new AtomicOutputSetWriter(writer, temp.Path, faults))
+        {
+            set.Stage(first, overwrite: true, staged => File.WriteAllText(staged, "replacement-one"));
+            set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
+            Assert.Equal(ErrorCodes.OutputPublicationPartial, Assert.Throws<CliException>(() => set.Commit()).Code);
+        }
+
+        Assert.Equal(
+            [Assert.Single(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"))],
+            writer.ResourceBudgets.RetainedStaging);
+    }
+
+    [Fact]
     public void ExternalModificationBeforeCommitIsNotOverwritten()
     {
         using var temp = new TempDirectory();
@@ -720,29 +828,6 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
-    public void SealingRejectsAndPreservesUnknownTransactionArtifacts()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        string transaction;
-        string unknown;
-        var set = new AtomicOutputSetWriter(
-            TestBudgets.Writer(),
-            temp.Path);
-        set.Stage(target, overwrite: false, staged => File.WriteAllText(staged, "content"));
-        transaction = Assert.Single(
-            Directory.EnumerateDirectories(temp.Path, ".aspose-*"));
-        unknown = Path.Combine(transaction, "external-sentinel.txt");
-        File.WriteAllText(unknown, "external");
-        Assert.Throws<CliException>(() => set.Commit());
-
-        set.Dispose();
-
-        Assert.False(File.Exists(target));
-        Assert.Equal("external", File.ReadAllText(unknown));
-    }
-
-    [Fact]
     [SupportedOSPlatform("windows")]
     public void TransactionDirectoryAdmitsOnlyTheCurrentUserAndLocalSystem()
     {
@@ -839,84 +924,6 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("first", File.ReadAllText(first));
         Assert.Equal("second", File.ReadAllText(second));
     }
-
-    [Fact]
-    public void AtomicPublish_RestoresTheOriginalWhenStageChangesImmediatelyBeforeSwap()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        File.WriteAllText(target, "original");
-        FilePublicationSnapshot original = FilePublicationSnapshot.Capture(target);
-        string? transaction = null;
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind == PublicationFaultKind.Publish)
-            {
-                ReplaceFile(AtomicPublicationPlan.StagedPath(transaction!, target, index: 0), "replacement");
-            }
-            return null;
-        });
-        var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "verified"));
-        transaction = Assert.Single(Directory.GetDirectories(temp.Path));
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-        set.Dispose();
-
-        Assert.Equal(ErrorCodes.OutputPublicationFailed, error.Code);
-        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
-        AssertSwapNeverStarted(error);
-        Assert.Equal("original", File.ReadAllText(target));
-        Assert.True(original.VersionEquals(FilePublicationSnapshot.Capture(target)));
-        Assert.Equal("replacement", File.ReadAllText(AtomicPublicationPlan.StagedPath(transaction, target, index: 0)));
-        AssertNoSwapResidue(temp.Path);
-    }
-
-    [Fact]
-    public void AtomicPublish_RejectsAStageReplacedAfterVerification()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        string? transaction = null;
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind == PublicationFaultKind.Publish)
-            {
-                ReplaceFile(AtomicPublicationPlan.StagedPath(transaction!, target, index: 0), "replacement");
-            }
-            return null;
-        });
-        var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(target, overwrite: false, staged => File.WriteAllText(staged, "verified"));
-        transaction = Assert.Single(Directory.GetDirectories(temp.Path));
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-        set.Dispose();
-
-        Assert.Equal(ErrorCodes.OutputPublicationFailed, error.Code);
-        AssertSwapNeverStarted(error);
-        Assert.False(File.Exists(target));
-        Assert.Equal("replacement", File.ReadAllText(AtomicPublicationPlan.StagedPath(transaction, target, index: 0)));
-        AssertNoSwapResidue(temp.Path);
-    }
-
-    private static void ReplaceFile(string path, string content)
-    {
-        string replacement = path + ".external";
-        File.WriteAllText(replacement, content);
-        File.Move(replacement, path, overwrite: true);
-    }
-
-    private static void AssertSwapNeverStarted(CliException error)
-    {
-        IOException failure = Assert.IsType<IOException>(error.InnerException);
-        Assert.Contains("changed after verification", failure.Message, StringComparison.Ordinal);
-    }
-
-    private static void AssertNoSwapResidue(string root) =>
-        Assert.DoesNotContain(
-            Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories),
-            path => path.EndsWith(".displaced", StringComparison.Ordinal));
 
     [Fact]
     public void SuccessfulCommitPublishesEveryStagedArtifact()

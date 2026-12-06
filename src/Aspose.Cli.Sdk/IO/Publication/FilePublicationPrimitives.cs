@@ -201,8 +201,6 @@ internal sealed record PublicationEntry
 
     public string? Displaced { get; init; }
 
-    public FilePublicationSnapshot? DisplacedSnapshot { get; set; }
-
     public FilePublicationSnapshot? PublishedSnapshot { get; set; }
 
     public bool PublicationAttempted { get; set; }
