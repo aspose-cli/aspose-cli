@@ -41,6 +41,7 @@ public static class ErrorDetailKeys
         ("option", "The option the error is about, such as --pages."),
         ("originalError", "The error that stopped a publication: its code and details."),
         ("originalPath", "Where the original that a publication moved aside is now, when the publication could not move it back."),
+        ("os", "The operating system's refusal of the file operation the error is about, as {error, message}: the Win32 error number and the system's message for it, in English, or in the system's language when it has no English one. Present only when a system call refused the operation."),
         ("path", "The absolute path of the file the error is about."),
         ("phase", "The stage of processing that failed."),
         ("reason", "Why the value or file was refused, as a short kebab-case token such as unknown-field; the message explains it."),

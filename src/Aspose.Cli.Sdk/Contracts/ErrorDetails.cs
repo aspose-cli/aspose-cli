@@ -64,4 +64,20 @@ public sealed record NotFoundDetails
 
     /// <summary>The object table address that was looked up; present only for an object table address.</summary>
     public string? At { get; init; }
+
+    /// <summary>The operating system's refusal that showed the file missing; present only when a system call refused it.</summary>
+    public OsRefusal? Os { get; init; }
+}
+
+/// <summary>
+/// The operating system's refusal of a file operation, in the system's own terms
+/// (<c>error.details.os</c>).
+/// </summary>
+public sealed record OsRefusal
+{
+    /// <summary>The Win32 error number the system call returned, such as 5.</summary>
+    public required int Error { get; init; }
+
+    /// <summary>The system's message for the number, in English, or in the system's language when it has no English one.</summary>
+    public required string Message { get; init; }
 }

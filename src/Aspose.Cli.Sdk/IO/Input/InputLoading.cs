@@ -24,9 +24,11 @@ public enum LoadFailureKind
 /// <summary>
 /// The one translation of the failures of loading an input document. A product supplies the
 /// engine call and a classifier of its engine's exceptions; this decides between a required and
-/// an invalid password, turns an I/O failure into <c>FILE_NOT_FOUND</c>, <c>FILE_LOCKED</c>,
-/// <c>FILE_ACCESS_DENIED</c> or a damaged input, and reports a damaged input or a format the
-/// engine recognizes but cannot load with one code, <c>FILE_CORRUPT</c>.
+/// an invalid password, reports a read of the input the system refused as
+/// <see cref="InputFiles.Refusal"/> names it, an I/O failure the engine raised as
+/// <c>FILE_NOT_FOUND</c>, <c>FILE_LOCKED</c>, <c>FILE_ACCESS_DENIED</c> or a damaged input, and a
+/// damaged input or a format the engine recognizes but cannot load with one code,
+/// <c>FILE_CORRUPT</c>.
 /// </summary>
 public sealed class InputLoading
 {
@@ -92,7 +94,11 @@ public sealed class InputLoading
         {
             return error;
         }
-        if (onDisk && exception is not OperationCanceledException && InputFailures.FromAccess(exception, path) is { } access)
+        if (onDisk && InputFiles.Refusal(exception) is { } refused)
+        {
+            return refused;
+        }
+        if (onDisk && EngineAccess(exception, path) is { } access)
         {
             return access;
         }
@@ -154,6 +160,19 @@ public sealed class InputLoading
         return Unreadable(path, $"its content is {content}, but {named} {Document} input; give it one of the extensions {extensions} to import it {importedAs}");
     }
 
+    /// <summary>
+    /// An I/O failure the engine raised while it loaded the input, with no read of the input the
+    /// system refused in it: a missing file, a denied access or a lock, as the input's own error,
+    /// without <c>details.os</c>, since no system call of the CLI's was refused; null for any other.
+    /// </summary>
+    private static CliException? EngineAccess(Exception exception, string path) => exception switch
+    {
+        FileNotFoundException or DirectoryNotFoundException or DriveNotFoundException => CliErrors.FileNotFound(path),
+        UnauthorizedAccessException => CliErrors.FileAccessDenied(path),
+        IOException io when FileAccessProbe.IsSharingViolation(io) => CliErrors.FileLocked(path),
+        _ => null,
+    };
+
     // Engine messages can be multi-line; the first line carries the fact.
     private static string FirstLine(string message)
     {
@@ -170,22 +189,15 @@ public sealed class InputLoading
 public static class InputFailures
 {
     /// <summary>
-    /// The error for a failure to access <paramref name="path"/>: <c>FILE_NOT_FOUND</c>,
-    /// <c>FILE_ACCESS_DENIED</c> or <c>FILE_LOCKED</c>; null for any other failure, such as an
-    /// I/O exception a parser raised on the file's bytes.
+    /// The error for the system's refusal to read <paramref name="path"/>, as
+    /// <see cref="SystemRefusals"/> names it for reading an input: <c>FILE_NOT_FOUND</c>,
+    /// <c>FILE_LOCKED</c> or <c>FILE_ACCESS_DENIED</c>, with <c>details.os</c>; null for an
+    /// exception that is no <see cref="SystemRefusals.IsRefusal"/>.
     /// </summary>
     public static CliException? FromAccess(Exception exception, string path)
     {
         ArgumentNullException.ThrowIfNull(exception);
-        return exception switch
-        {
-            FileNotFoundException or DirectoryNotFoundException or DriveNotFoundException => CliErrors.FileNotFound(path),
-            UnauthorizedAccessException => CliErrors.FileAccessDenied(path),
-            IOException io when FileAccessProbe.IsSharingViolation(io) => CliErrors.FileLocked(path),
-            IOException when !File.Exists(path) => CliErrors.FileNotFound(path),
-            IOException when !FileAccessProbe.CanOpenForRead(path) => CliErrors.FileLocked(path),
-            _ => null,
-        };
+        return SystemRefusals.IsRefusal(exception) ? SystemRefusals.Of(FileStep.ReadInput, path, exception) : null;
     }
 
     /// <summary>
@@ -201,8 +213,9 @@ public static class InputFailures
     }
 
     /// <summary>
-    /// Runs a read of an auxiliary input file and turns an operating-system failure into the
-    /// error <see cref="FromAccess"/> names; any other failure propagates unchanged.
+    /// Runs a read of an auxiliary input file, whose every step is a system call, and turns the
+    /// system's refusal into the error <see cref="FromAccess"/> names; any other failure
+    /// propagates unchanged.
     /// </summary>
     public static T Read<T>(string path, Func<T> read)
     {
