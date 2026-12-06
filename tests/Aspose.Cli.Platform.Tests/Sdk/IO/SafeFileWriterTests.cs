@@ -383,6 +383,27 @@ public sealed class SafeFileWriterTests : IDisposable
     }
 
     [Fact]
+    public void Write_InputChangedAfterAdmission_NamesTheInputAndLeavesNoStaging()
+    {
+        string input = _temp.File("input.txt");
+        string target = _temp.File("out.txt");
+        File.WriteAllText(input, "admitted");
+        FileWritePrecondition precondition = FileWritePrecondition.Capture(input);
+
+        CliException error = Assert.Throws<CliException>(() =>
+            _writer.Write(target, overwrite: false, precondition, temp =>
+            {
+                File.WriteAllText(temp, "derived-output");
+                File.WriteAllText(input, "external-update");
+            }));
+
+        Assert.Equal(ErrorCodes.InputChanged, error.Code);
+        Assert.Equal(input, error.Details!["path"]!.GetValue<string>());
+        Assert.StartsWith($"Input changed while it was read: {input}", error.Message, StringComparison.Ordinal);
+        Assert.Equal([input], Directory.EnumerateFileSystemEntries(_temp.Path));
+    }
+
+    [Fact]
     public void Write_InPlaceInputChangedAfterAdmission_DoesNotOverwriteExternalUpdate()
     {
         string input = _temp.File("input.txt");
