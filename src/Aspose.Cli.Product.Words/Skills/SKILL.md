@@ -143,7 +143,7 @@ aspose-cli words convert contract.docx --out contract.pdf
 aspose-cli words convert notes.md --to docx --encoding utf-8
 aspose-cli words convert notes.txt --to docx --encoding utf-8 --auto-numbering-detection false --detect-numbering-with-whitespaces false --detect-hyperlinks false --leading-spaces Preserve
 aspose-cli words compare original.docx changed.docx --author "Legal Review" --date-time 2026-03-01T09:00:00 --out redline.docx
-aspose-cli words render contract.docx --pages 1-2 --out page.png
+aspose-cli words render contract.docx --pages 1-2 --out-dir pages
 ```
 
 - A plain text input is read with the five options the engine would otherwise detect; Markdown

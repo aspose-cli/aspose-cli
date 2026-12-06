@@ -28,10 +28,16 @@ Each boundary names the tests that check it, and `SecurityClaimsTests` keeps tho
   While a file is being replaced, another process can find it missing for an instant. A change
   another process makes to a target after the last check before its replacement is not detected
   and can be lost, whether the write completes or is put back. A run that is killed can leave
-  its staging directory, named `.aspose-publication-*`. Extraction and inputs are
+  its staging directory, named `.aspose-publication-*`. A command that writes a set of files
+  writes them into the new directory that `--out-dir` names, which must not exist, and creates
+  it only when it writes a file; when the command fails, it deletes the files it wrote and the
+  directories it created. While it runs, another process can see part of the set; a run that is
+  killed, or one that cannot delete a file another process holds open, leaves part of the set in
+  the directory, and the latter's error names it (`details.directory`). Extraction and inputs are
   bounded by resource budgets, and the per-user install and PATH state are guarded by
   interprocess locks. No command writes over its own input unless asked to edit in place.
   Checked by: `AtomicOutputSetWriterTests`, `AtomicNewDirectoryWriterTests`,
+  `DirectoryOutputTests`, `DirectoryOutputContractTests`,
   `SafeFileWriterTests`, `ResourceBudgetLedgerTests`,
   `PdfArtifactWorkflowTests.ExtractAttachments_LaterBudgetFailureDeletesWhatItWrote`,
   `CustomerInstallerPowerShellTests.Install_WhileAnotherProcessHoldsTheDirectoryLock_ChangesNothingUntilItIsReleased`,

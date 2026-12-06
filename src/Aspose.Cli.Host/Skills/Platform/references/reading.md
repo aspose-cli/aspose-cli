@@ -44,9 +44,10 @@ A read or a search returns one window and reports it in `window`
 ## Rendering
 
 `render` writes every page, slide or sheet unless you select fewer, up to a
-per-run cap that `--help` states; a larger selection is refused. When a command
-writes several files, the result's `outputs` lists their paths; a `convert`
-result lists its files in `outputs` too.
+per-run cap that `--help` states; a larger selection is refused. `--out` takes
+a selection of one; several go into a new `--out-dir`. When a command writes
+several files, the result's `outputs` lists their paths; a `convert` result
+lists its files in `outputs` too.
 
 `--dpi` sets the resolution of a raster image such as png or jpeg. An svg has
 no pixel size, so `render --to svg` refuses `--dpi`.

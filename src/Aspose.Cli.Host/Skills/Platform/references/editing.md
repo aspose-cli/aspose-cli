@@ -61,7 +61,7 @@ read-back is what the saved file holds, not a judgment of it.
 | (none) | Writes `<name>.out.<ext>` beside the input |
 | `--out <path>` | Writes there |
 | `--in-place` | Replaces the input |
-| `--overwrite` | Replaces an existing output; without it an existing output fails with `OUTPUT_EXISTS` |
+| `--overwrite` | Replaces an existing `--out` file; without it an existing output fails with `OUTPUT_EXISTS`. A `--out-dir` must not exist |
 
 An edit writes its input's format; `convert` changes formats.
 

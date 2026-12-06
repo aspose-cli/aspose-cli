@@ -147,8 +147,9 @@ aspose-cli cells render book.xlsx --sheet Sales --area A1:F20 --out sales.png
   file that holds its images.
 - A `.csv`, `.tsv` or `.txt` input is read with `--separator` (not for `.tsv`), `--encoding`,
   `--convert-numbers` and `--convert-dates`, and with `--culture` when a conversion is on.
-- `render` draws every sheet, or the ones `--sheet` names, each as one image written to
-  `<stem>.<sheet>.<ext>` when there are several; `--area` draws one area of the one sheet named.
+- `render` draws every sheet, or the ones `--sheet` names, each as one image: one sheet to
+  `--out`, several to `<stem>.<sheet>.<ext>` in a new `--out-dir`; `--area` draws one area of the
+  one sheet named.
   An empty or hidden sheet has no page, so a render that includes one writes nothing and fails
   with `RENDER_FAILED` naming it in `details.sheet`.
 

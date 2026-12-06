@@ -122,7 +122,7 @@ Tasks, as the table does them:
 aspose-cli pdf convert report.pdf --out report.docx
 aspose-cli pdf convert page.html --out page.pdf
 aspose-cli pdf convert report.pdf --to pdfa-2b --convert-error-action Delete --out archive.pdf
-aspose-cli pdf render report.pdf --pages 1-2 --out page.png
+aspose-cli pdf render report.pdf --pages 1-2 --out-dir pages
 aspose-cli pdf merge cover.pdf body.pdf --out report.pdf
 aspose-cli pdf split report.pdf --by pages --groups 1-3 --groups 4-6 --out-dir parts
 aspose-cli pdf sign contract.pdf --page 1 --certificate signer.pfx --certificate-password-env PFX_PASSWORD --visible --rect 36,36,180,60
@@ -134,8 +134,8 @@ aspose-cli pdf sign contract.pdf --page 1 --certificate signer.pfx --certificate
   that got nothing.
 - `--pages` applies to html and tiff outputs, whose save selects pages; other outputs hold the
   whole document.
-- A Markdown output links each picture as a file the engine writes beside it; `outputs` lists
-  them after the `.md`.
+- A Markdown output is a new `--out-dir` directory: the `.md` and each picture it links, as
+  files the engine writes beside it; `outputs` lists them after the `.md`.
 - A PDF/A output is `Document.Convert` with the `--convert-error-action` you state, then a save;
   the result holds what it returned (`converted`) and its log. `validate` gives the engine's
   `valid` and log; read them yourself.
