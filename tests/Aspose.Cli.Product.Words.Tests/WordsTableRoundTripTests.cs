@@ -24,6 +24,11 @@ public sealed class WordsTableRoundTripTests
 
     public static TheoryData<string, string> ReadOnly => TableRoundTrip.Cases(WordsTable.Definition, settable: false);
 
+    /// <summary>Every action of the table is run by a test of this project; an action has no generated case.</summary>
+    [Fact]
+    public void EveryAction_IsRunByAProductTest() =>
+        TableActionCoverage.AssertEveryActionIsRun(WordsTable.Definition, "Aspose.Cli.Product.Words.Tests");
+
     /// <summary>The rows whose sample is the document's or the member's, not the value kind's.</summary>
     private static readonly Dictionary<(string Kind, string Row), JsonNode> Samples = new()
     {

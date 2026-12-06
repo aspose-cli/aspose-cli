@@ -27,6 +27,11 @@ public sealed class SlidesTableRoundTripTests
 
     public static TheoryData<string, string> ReadOnly => TableRoundTrip.Cases(SlidesTable.Definition, settable: false);
 
+    /// <summary>Every action of the table is run by a test of this project; an action has no generated case.</summary>
+    [Fact]
+    public void EveryAction_IsRunByAProductTest() =>
+        TableActionCoverage.AssertEveryActionIsRun(SlidesTable.Definition, "Aspose.Cli.Product.Slides.Tests");
+
     /// <summary>
     /// The rows whose sample is the deck's, not the value kind's: a layout id, an image file. The
     /// others take the value kind's sample.
