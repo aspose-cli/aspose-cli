@@ -1,0 +1,119 @@
+{
+  "name": "a render of one page, slide or sheet writes the --out file itself, which exists until --overwrite replaces it, and a render of a one-page document without --out or a selection writes the input path with the image extension; a convert to a one-file format writes one file",
+  "files": {
+    "doc.pdf": { "fixture": "pdf.pdf" },
+    "doc.docx": { "fixture": "words.docx" },
+    "deck.pptx": { "fixture": "slides.pptx" },
+    "book.xlsx": { "fixture": "cells.xlsx" }
+  },
+  "steps": [
+    {
+      "args": ["pdf", "render", "doc.pdf", "--pages", "1", "--out", "p.png"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/p.png" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["p.png"], "absent": ["p.1.png"] }
+      }
+    },
+    {
+      "args": ["pdf", "render", "doc.pdf", "--pages", "1", "--out", "p.png"],
+      "expect": { "exitCode": 5, "error": "OUTPUT_EXISTS", "files": { "nothingWritten": true } }
+    },
+    {
+      "args": ["pdf", "render", "doc.pdf", "--pages", "1", "--out", "p.png", "--overwrite"],
+      "expect": { "exitCode": 0, "files": { "present": ["p.png"], "absent": ["p.1.png"] } }
+    },
+    {
+      "args": ["words", "render", "doc.docx", "--pages", "1", "--out", "w.png"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/w.png" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["w.png"], "absent": ["w.1.png"] }
+      }
+    },
+    {
+      "args": ["words", "render", "doc.docx", "--pages", "1", "--out", "w.png"],
+      "expect": { "exitCode": 5, "error": "OUTPUT_EXISTS", "files": { "nothingWritten": true } }
+    },
+    {
+      "args": ["words", "render", "doc.docx", "--pages", "1", "--out", "w.png", "--overwrite"],
+      "expect": { "exitCode": 0, "files": { "present": ["w.png"] } }
+    },
+    {
+      "args": ["slides", "render", "deck.pptx", "--slides", "1", "--out", "s.png"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/s.png" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["s.png"], "absent": ["s.1.png"] }
+      }
+    },
+    {
+      "args": ["slides", "render", "deck.pptx", "--slides", "1", "--out", "s.png"],
+      "expect": { "exitCode": 5, "error": "OUTPUT_EXISTS", "files": { "nothingWritten": true } }
+    },
+    {
+      "args": ["slides", "render", "deck.pptx", "--slides", "1", "--out", "s.png", "--overwrite"],
+      "expect": { "exitCode": 0, "files": { "present": ["s.png"] } }
+    },
+    {
+      "args": ["cells", "render", "book.xlsx", "--sheet", "Sheet1", "--out", "c.png"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/c.png" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["c.png"], "absent": ["c.Sheet1.png"] }
+      }
+    },
+    {
+      "args": ["cells", "render", "book.xlsx", "--sheet", "Sheet1", "--out", "c.png"],
+      "expect": { "exitCode": 5, "error": "OUTPUT_EXISTS", "files": { "nothingWritten": true } }
+    },
+    {
+      "args": ["cells", "render", "book.xlsx", "--sheet", "Sheet1", "--out", "c.png", "--overwrite"],
+      "expect": { "exitCode": 0, "files": { "present": ["c.png"] } }
+    },
+    {
+      "args": ["pdf", "split", "doc.pdf", "--by", "pages", "--pages", "1", "--out-dir", "one"],
+      "expect": { "exitCode": 0, "files": { "present": ["one/doc.1.pdf"] } }
+    },
+    {
+      "args": ["pdf", "render", "one/doc.1.pdf"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/one/doc.1.png" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["one/doc.1.png"] }
+      }
+    },
+    {
+      "args": ["words", "convert", "doc.docx", "--to", "md", "--out", "d.md"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/d.md" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["d.md"] }
+      }
+    },
+    {
+      "args": ["cells", "convert", "book.xlsx", "--to", "md", "--out", "c.md"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/c.md" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["c.md"] }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "html", "--out", "h.html"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/h.html" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["h.html"] }
+      }
+    },
+    {
+      "args": ["slides", "convert", "deck.pptx", "--to", "html", "--out", "s.html"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].path", "equals": "<workspace>/s.html" }, { "path": "outputs[1]", "exists": false }],
+        "files": { "present": ["s.html"] }
+      }
+    }
+  ]
+}
