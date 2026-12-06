@@ -6,7 +6,7 @@
       "productName": "Cells",
       "engine": "Aspose.Cells",
       "sdkPackageId": "Aspose.Cells",
-      "sdkVersion": "26.9.0",
+      "sdkVersion": "26.11.0",
       "supplementalPackages": {}
     },
     {
@@ -15,7 +15,7 @@
       "displayName": "PDF",
       "engine": "Aspose.PDF.Drawing",
       "sdkPackageId": "Aspose.PDF.Drawing",
-      "sdkVersion": "26.8.0",
+      "sdkVersion": "26.11.0",
       "supplementalPackages": {
         "Microsoft.Bcl.Memory": "9.0.18"
       }
@@ -25,7 +25,7 @@
       "productName": "Slides",
       "engine": "Aspose.Slides.NET6.CrossPlatform",
       "sdkPackageId": "Aspose.Slides.NET6.CrossPlatform",
-      "sdkVersion": "26.9.0",
+      "sdkVersion": "26.12.0",
       "supplementalPackages": {}
     },
     {
@@ -33,7 +33,7 @@
       "productName": "Words",
       "engine": "Aspose.Words",
       "sdkPackageId": "Aspose.Words",
-      "sdkVersion": "26.9.0",
+      "sdkVersion": "26.11.0",
       "supplementalPackages": {}
     }
   ]

@@ -4,22 +4,22 @@
     "net10.0": {
       "Aspose.Slides.NET6.CrossPlatform": {
         "type": "Direct",
-        "requested": "[26.9.0, )",
-        "resolved": "26.9.0",
-        "contentHash": "oDHEp7gXPfms7bJJ773vAOeZh2UVeDbozF9Dc3A97p0Iu0g3FIHz+kTqFhQlh4/1AP9jTFKJbE++TkCRhBWI6Q==",
+        "requested": "[26.12.0, )",
+        "resolved": "26.12.0",
+        "contentHash": "xeaeRtkfoXOpG9pk+sGi2zjkwZOy3HDjcPDvLSnImmBfYOuJAEgr1rF76obizRuruIYy742vuRc6mVXy//kwaw==",
         "dependencies": {
           "System.Security.Cryptography.Xml": "6.0.2"
         }
       },
       "SkiaSharp.NativeAssets.macOS": {
         "type": "Transitive",
-        "resolved": "3.119.0",
-        "contentHash": "YE1vNn0Nyw2PWtv7hw1PYkKJO0itFiQp9vSqGppZUKzQJqwp28a2jgdCMPfYtOiR8KCnDgZqQoynqJRRaE2ZVg=="
+        "resolved": "4.154.0",
+        "contentHash": "GgYL4ML3HT4CW33oXMHdp7BSRU87bPUfWBXdYgNduGlt4GAbAM/3eXcjjUdilS0H1r2R5iBhwvExCfSYGwFKlw=="
       },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "Transitive",
-        "resolved": "3.119.0",
-        "contentHash": "IwC9yx36lOdXVT2DjgmWHl1qkVspfj8ctd4+li8CNnvqdfaTolXCOh6TLznURcPAvzatx9K/tLOB7zT6T8EA9w=="
+        "resolved": "4.154.0",
+        "contentHash": "GXgoY77GCXdPcveNAmy8o3gVit8sp6YtnI88h5camLPfihjulwJUajZXKhgVuZ8RhuwSTgfyt/00Dx8HRUSeAA=="
       },
       "System.Security.Cryptography.Xml": {
         "type": "Transitive",
@@ -32,18 +32,18 @@
       "aspose.cli.sdk": {
         "type": "Project",
         "dependencies": {
-          "SkiaSharp": "[3.119.0, )",
+          "SkiaSharp": "[4.154.0, )",
           "System.CommandLine": "[2.0.9, )"
         }
       },
       "SkiaSharp": {
         "type": "CentralTransitive",
-        "requested": "[3.119.0, )",
-        "resolved": "3.119.0",
-        "contentHash": "gR9yVoOta2Mc1Rxt15LD65AckfHMfwjIs/3kkD59C9bT2nYYISsE6uz3t4aMPNHA6CgsIL0Ssn+jE5OVilZ1yw==",
+        "requested": "[4.154.0, )",
+        "resolved": "4.154.0",
+        "contentHash": "R3BuszJ3tUFmni37nZIRawXL0yx+XHyx7xi1716/0TybuEQFhnBx48Ig3rFpeVFQVytpGpJZZ+NLW9d9UPG7EA==",
         "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "3.119.0",
-          "SkiaSharp.NativeAssets.macOS": "3.119.0"
+          "SkiaSharp.NativeAssets.Win32": "4.154.0",
+          "SkiaSharp.NativeAssets.macOS": "4.154.0"
         }
       },
       "System.CommandLine": {
