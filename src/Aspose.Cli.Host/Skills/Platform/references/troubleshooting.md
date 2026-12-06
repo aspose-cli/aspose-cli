@@ -72,11 +72,10 @@ with a `code`, a `message` and, when there are any, `details`.
 - An image file an operation takes, such as an `image` argument, is checked
   by the CLI from its content, whatever its extension, before the engine sees
   it. Markup with an svg tag is `FORMAT_UNSUPPORTED`, and a gzip-compressed
-  file `FEATURE_UNSUPPORTED` with `details.reason` `resource-refused`. A PNG,
-  JPEG, GIF, BMP, WebP or ICO must decode in full; TIFF, EMF, WMF, JPEG 2000,
-  PICT and DICOM are recognized by their signature alone. An empty file, a
-  decode that fails, or content in none of these formats is `FILE_CORRUPT`,
-  with the reason in the message. Each names the image in `details.path`.
+  file `FEATURE_UNSUPPORTED` with `details.reason` `resource-refused`. An
+  empty file, an image that does not decode, or content in no image format the
+  engines read is `FILE_CORRUPT`, with the reason in the message. Each names
+  the image in `details.path`.
 - A file that needs a password (`PASSWORD_REQUIRED`, `PASSWORD_INVALID`) takes
   it from `--password-env <VAR>` or `--password-stdin`.
 - `INPUT_CHANGED`: the file changed while the command read it.
