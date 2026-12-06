@@ -226,7 +226,7 @@ public sealed class CellsTableRoundTripTests
         line.NSeries.Add("=Data!$C$2:$C$5", true);
         Chart pie = sheet.Charts[sheet.Charts.Add(ChartType.Pie, 70, 0, 85, 6)];
         pie.NSeries.Add("=Data!$B$2:$B$5", true);
-        PivotTable pivot = sheet.PivotTables[sheet.PivotTables.Add("=Data!A1:C5", "H2", "Pivot")];
+        PivotTable pivot = sheet.PivotTables.Add("=Data!A1:C5", "H2", new PivotTableCreateOptions { TableName = "Pivot", IsXlsClassic = true });
         pivot.AddFieldToArea(PivotFieldType.Row, "Region");
         pivot.AddFieldToArea(PivotFieldType.Data, "Q1");
         pivot.CalculateData();

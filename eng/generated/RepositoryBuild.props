@@ -6,7 +6,7 @@
     <AsposeProductDisplayName>Cells</AsposeProductDisplayName>
     <AsposeProductEngineName>Aspose.Cells</AsposeProductEngineName>
     <AsposeProductSdkPackageId>Aspose.Cells</AsposeProductSdkPackageId>
-    <AsposeProductSdkVersion>26.9.0</AsposeProductSdkVersion>
+    <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Cells.CellsModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Cells</AsposeProductAssemblyName>
     <AsposeProductResourceNamespace>v3/cells</AsposeProductResourceNamespace>
@@ -18,7 +18,7 @@
     <AsposeProductDisplayName>PDF</AsposeProductDisplayName>
     <AsposeProductEngineName>Aspose.PDF.Drawing</AsposeProductEngineName>
     <AsposeProductSdkPackageId>Aspose.PDF.Drawing</AsposeProductSdkPackageId>
-    <AsposeProductSdkVersion>26.8.0</AsposeProductSdkVersion>
+    <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Pdf.PdfModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Pdf</AsposeProductAssemblyName>
     <AsposeProductResourceNamespace>v3/pdf</AsposeProductResourceNamespace>
@@ -30,7 +30,7 @@
     <AsposeProductDisplayName>Slides</AsposeProductDisplayName>
     <AsposeProductEngineName>Aspose.Slides.NET6.CrossPlatform</AsposeProductEngineName>
     <AsposeProductSdkPackageId>Aspose.Slides.NET6.CrossPlatform</AsposeProductSdkPackageId>
-    <AsposeProductSdkVersion>26.9.0</AsposeProductSdkVersion>
+    <AsposeProductSdkVersion>26.12.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Slides.SlidesModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Slides</AsposeProductAssemblyName>
     <AsposeProductResourceNamespace>v3/slides</AsposeProductResourceNamespace>
@@ -42,15 +42,15 @@
     <AsposeProductDisplayName>Words</AsposeProductDisplayName>
     <AsposeProductEngineName>Aspose.Words</AsposeProductEngineName>
     <AsposeProductSdkPackageId>Aspose.Words</AsposeProductSdkPackageId>
-    <AsposeProductSdkVersion>26.9.0</AsposeProductSdkVersion>
+    <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Words.WordsModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Words</AsposeProductAssemblyName>
     <AsposeProductResourceNamespace>v3/words</AsposeProductResourceNamespace>
     <AsposeProductDisplayOrder>4</AsposeProductDisplayOrder>
   </PropertyGroup>
   <PropertyGroup>
-    <GeneratedProductsLfSha256>787BC77245B2402FCCDB687A4D4D0904940BDA6D08A91DF622A6F67AA8635EE6</GeneratedProductsLfSha256>
-    <GeneratedProductsCrLfSha256>91064DE18B7E3069E52577A042A5A1FC6A2310B425F782D87424185A2C923A04</GeneratedProductsCrLfSha256>
+    <GeneratedProductsLfSha256>AF4E4FDD358FCAF897ACC791D4D9596846853841E0D88E432D78E7184FA4FEBF</GeneratedProductsLfSha256>
+    <GeneratedProductsCrLfSha256>4C6888BE09E962CFC461549CB1E6E5073F7CFAB21A6E0118C7C5E0349C57BBB8</GeneratedProductsCrLfSha256>
     <GeneratedDistributionLfSha256>3AB5C3AA0F39F6B3884EEA4B4B52DF51AF914B07A686A998F3A18A6295516D34</GeneratedDistributionLfSha256>
     <GeneratedDistributionCrLfSha256>C540A746DBBA17924DC8C233494E35C7A67378742006D4BA12C57505A6C5CF99</GeneratedDistributionCrLfSha256>
   </PropertyGroup>

@@ -146,7 +146,8 @@ internal static partial class CellsTable
                 Argument.Of("destCellName", CellsValues.CellName, "The pivot table's top left cell, such as H2."),
                 Argument.Of("tableName", ValueKinds.Text, "The pivot table's name."),
             ],
-            Create = static (s, a) => s.PivotTables[s.PivotTables.Add(a.Get<string>("sourceData"), a.Get<string>("destCellName"), a.Get<string>("tableName"))],
+            Create = static (s, a) => s.PivotTables.Add(a.Get<string>("sourceData"), a.Get<string>("destCellName"),
+                new PivotTableCreateOptions { TableName = a.Get<string>("tableName"), IsXlsClassic = true }),
         });
         table.Place(PivotKind, DataFieldKind, Positions<PivotTable, PivotField>("dataField",
             static p => p.DataFields.Cast<PivotField>(),

@@ -487,7 +487,8 @@ public sealed class CellsKnownIssueTests
         }
 
         Worksheet sheet = workbook.Worksheets.Add("Pivot");
-        Aspose.Cells.Pivot.PivotTable pivot = sheet.PivotTables[sheet.PivotTables.Add("=Sheet1!A1:D3", "A1", "P")];
+        Aspose.Cells.Pivot.PivotTable pivot = sheet.PivotTables.Add("=Sheet1!A1:D3", "A1",
+            new Aspose.Cells.Pivot.PivotTableCreateOptions { TableName = "P", IsXlsClassic = true });
         pivot.AddFieldToArea(Aspose.Cells.Pivot.PivotFieldType.Row, "地区");
         pivot.AddFieldToArea(Aspose.Cells.Pivot.PivotFieldType.Column, "产品");
         pivot.AddFieldToArea(Aspose.Cells.Pivot.PivotFieldType.Data, "金额");
@@ -682,7 +683,8 @@ public sealed class CellsKnownIssueTests
             }
 
             Worksheet sheet = workbook.Worksheets.Add("Pivot");
-            Aspose.Cells.Pivot.PivotTable pivot = sheet.PivotTables[sheet.PivotTables.Add("=Src!A1:E5", "A3", "P")];
+            Aspose.Cells.Pivot.PivotTable pivot = sheet.PivotTables.Add("=Src!A1:E5", "A3",
+                new Aspose.Cells.Pivot.PivotTableCreateOptions { TableName = "P", IsXlsClassic = true });
             const Aspose.Cells.Pivot.PivotFieldType Row = Aspose.Cells.Pivot.PivotFieldType.Row;
             const Aspose.Cells.Pivot.PivotFieldType Column = Aspose.Cells.Pivot.PivotFieldType.Column;
             const Aspose.Cells.Pivot.PivotFieldType Data = Aspose.Cells.Pivot.PivotFieldType.Data;
