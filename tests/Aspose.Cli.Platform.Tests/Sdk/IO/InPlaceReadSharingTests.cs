@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Publication;
@@ -70,9 +69,8 @@ public sealed class InPlaceReadSharingTests
         {
             FileWritePrecondition precondition = FileWritePrecondition.Capture(target);
 
-            Assert.Equal(
-                Convert.ToHexStringLower(SHA256.HashData("original"u8)),
-                precondition.Fingerprint.Sha256);
+            Assert.Equal(target, precondition.Path);
+            Assert.Equal(8, precondition.Version.Length);
         }
     }
 }

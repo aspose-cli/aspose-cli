@@ -1,7 +1,6 @@
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
-using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 
@@ -77,7 +76,6 @@ public sealed class SafeFileWriter
         transaction.Commit();
         return new SafeWriteResult(staged.SizeBytes)
         {
-            PublishedSnapshot = staged.Snapshot,
             Published = staged.Published,
         };
     }
@@ -94,8 +92,6 @@ public sealed class SafeFileWriter
 /// <summary>Outcome of one atomic file write.</summary>
 public sealed record SafeWriteResult(long SizeBytes)
 {
-    internal FilePublicationSnapshot PublishedSnapshot { get; init; } = FilePublicationSnapshot.Missing;
-
     /// <summary>The facts of the published file.</summary>
     public PublishedFile Published { get; init; } = null!;
 }

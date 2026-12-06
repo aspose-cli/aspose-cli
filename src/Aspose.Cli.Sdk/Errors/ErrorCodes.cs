@@ -95,7 +95,7 @@ public static partial class ErrorCodes
     /// <summary>The output changed after publication planning and was not overwritten.</summary>
     public static readonly ErrorCode OutputConflict = new("OUTPUT_CONFLICT", ExitCode.OutputError);
 
-    /// <summary>A multi-file publication failed but verified recovery completed.</summary>
+    /// <summary>A multi-file publication failed and its recovery put every target back.</summary>
     public static readonly ErrorCode OutputPublicationFailed = new("OUTPUT_PUBLICATION_FAILED", ExitCode.OutputError);
 
     /// <summary>A failed multi-file publication could not be fully recovered.</summary>

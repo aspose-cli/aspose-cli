@@ -8,7 +8,7 @@ namespace Aspose.Cli.Sdk.IO.Output;
 /// the caller asked to carry one or that is edited back from an input that carried one, or when it
 /// is a file a document embeds, whose bytes are copied as the document stores them. A mark an
 /// engine writes otherwise, such as at the start of text, Markdown, HTML or XFDF, is removed from
-/// the staged file before the file is inspected, fingerprinted and published, so text a command
+/// the staged file before the file is inspected and published, so text a command
 /// writes is UTF-8 without a mark. No format table decides it: no binary format starts with the
 /// mark's three bytes.
 /// </summary>

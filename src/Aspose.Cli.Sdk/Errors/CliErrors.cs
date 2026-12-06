@@ -306,18 +306,17 @@ public static partial class CliErrors
             ["resource"] = ResourceBudgetKinds.InputBytes,
         });
 
+    /// <summary>
+    /// An input that is no longer the file the command loaded, with what differs: it was
+    /// replaced by another file, or its length or last write time changed.
+    /// </summary>
     public static CliException InputChanged(
         string path,
-        string expectedSha256,
-        string actualSha256) => CliException.Create(
+        string change) => CliException.Create(
         ErrorCodes.InputChanged,
-        $"Input changed while it was read: {path}",
-        details: new JsonObject
-        {
-            ["path"] = path,
-            ["expectedSha256"] = expectedSha256,
-            ["actualSha256"] = actualSha256,
-        });
+        $"Input changed while it was read: {path} ({change})",
+        details: new JsonObject { ["path"] = path },
+        explanation: change);
 
     public static CliException InputEncodingInvalid(
         string phase,

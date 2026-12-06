@@ -116,29 +116,6 @@ public sealed class SafeFileWriterTests : IDisposable
     }
 
     [Fact]
-    public void OwnedTemporaryFile_RejectsIdentityChangesAfterTheProducedFileIsBound()
-    {
-        Requires.Windows();
-
-        string path = _temp.File("stage.tmp");
-        string replacement = _temp.File("replacement.tmp");
-        string displaced = _temp.File("displaced.tmp");
-        using (var temporary = OwnedTemporaryFile.Create(path))
-        {
-            File.WriteAllText(path, "first");
-            temporary.BindProducedFile();
-            File.WriteAllText(replacement, "second");
-            File.Replace(replacement, path, displaced);
-            File.Delete(displaced);
-
-            Assert.Throws<IOException>(temporary.BindProducedFile);
-        }
-
-        Assert.Equal("second", File.ReadAllText(path));
-        File.Delete(path);
-    }
-
-    [Fact]
     public void Write_ReservedOutputName_IsRejectedBeforeCreation()
     {
         string target = _temp.File("CON.txt");

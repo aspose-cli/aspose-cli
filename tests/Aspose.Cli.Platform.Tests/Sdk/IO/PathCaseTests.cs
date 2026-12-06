@@ -37,8 +37,8 @@ public sealed class PathCaseTests : IDisposable
             Target = Upper(target),
             Staged = Upper(staged),
             Overwrite = false,
-            Original = FilePublicationSnapshot.Capture(target),
-            StagedSnapshot = FilePublicationSnapshot.Capture(staged),
+            Original = FileVersion.Capture(target),
+            StagedSnapshot = FileVersion.Capture(staged),
         });
 
         plan.StagedFiles.Add(Upper(staged));

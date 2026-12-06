@@ -27,36 +27,40 @@ public sealed class FileWritePreconditionTests : IDisposable
         Assert.True(admitted.Encrypted);
     }
 
-    [Fact]
-    public void Admit_InputChangedWhileLoading_IsInputChanged()
+    /// <summary>
+    /// An input that another program replaced, rewrote or touched while the engine loaded it is
+    /// refused with what differs; the error names the input and nothing else.
+    /// </summary>
+    [Theory]
+    [InlineData("replaced", "it was replaced by another file")]
+    [InlineData("rewritten", "its length changed")]
+    [InlineData("touched", "its last write time changed")]
+    public void Admit_InputChangedWhileLoading_IsInputChangedAndSaysWhat(string change, string clause)
     {
         string input = Source("admitted");
         FileWritePrecondition precondition = FileWritePrecondition.Capture(input);
-        string admittedSha256 = precondition.Fingerprint.Sha256;
-        File.WriteAllText(input, "changed while the engine loaded it");
+        switch (change)
+        {
+            case "replaced":
+                string other = _temp.File("other.txt");
+                File.WriteAllText(other, "admitted");
+                File.SetLastWriteTimeUtc(other, File.GetLastWriteTimeUtc(input));
+                File.Move(other, input, overwrite: true);
+                break;
+            case "rewritten":
+                File.WriteAllText(input, "changed while the engine loaded it");
+                break;
+            default:
+                File.SetLastWriteTimeUtc(input, File.GetLastWriteTimeUtc(input).AddSeconds(-10));
+                break;
+        }
 
         CliException error = Assert.Throws<CliException>(() =>
             precondition.Admit("txt", new InputProtection(Encrypted: false)));
 
         Assert.Equal(ErrorCodes.InputChanged, error.Code);
-        Assert.Equal(admittedSha256, error.Details!["expectedSha256"]!.GetValue<string>());
-        Assert.Equal(FileFingerprints.Capture(input).Sha256, error.Details["actualSha256"]!.GetValue<string>());
-    }
-
-    [Fact]
-    public void EnsureCopyMatches_ACopyOfOtherBytes_IsInputChanged()
-    {
-        string input = Source("admitted");
-        FileWritePrecondition precondition = FileWritePrecondition.Capture(input);
-        string same = _temp.File("same.txt");
-        string other = _temp.File("other.txt");
-        File.Copy(input, same);
-        File.WriteAllText(other, "other bytes");
-
-        precondition.EnsureCopyMatches(same);
-        CliException error = Assert.Throws<CliException>(() => precondition.EnsureCopyMatches(other));
-
-        Assert.Equal(ErrorCodes.InputChanged, error.Code);
+        Assert.Equal($"Input changed while it was read: {input} ({clause})", error.Message);
+        Assert.Equal(["path"], error.Details!.Select(static member => member.Key));
     }
 
     private string Source(string text)

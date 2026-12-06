@@ -217,18 +217,16 @@ public sealed class LicenseInstallerTests
     }
 
     /// <summary>
-    /// A saved license another program holds open without sharing it, or has locked the bytes
-    /// of, is one the system refuses to read. Installing over it and removing it report that
-    /// license as unwritable, because another application has it open; every saved license
-    /// stays as it was and nothing is left beside them.
+    /// A saved license another program holds open without sharing it is one the system refuses
+    /// to open. Installing over it and removing it report that license as unwritable, because
+    /// another application has it open; every saved license stays as it was and nothing is left
+    /// beside them.
     /// </summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [InlineData(false)]
+    [InlineData(true)]
     [SupportedOSPlatform("windows")]
-    public void SavedLicenseHeldByAnotherProgram_IsUnwritableAndLeavesEverySavedLicense(bool removing, bool lockBytes)
+    public void SavedLicenseHeldByAnotherProgram_IsUnwritableAndLeavesEverySavedLicense(bool removing)
     {
         Requires.Windows();
         using var temp = new TempDirectory();
@@ -241,10 +239,8 @@ public sealed class LicenseInstallerTests
         File.WriteAllText(source, "new license");
 
         CliException error;
-        using (var holder = new FileStream(held, FileMode.Open, FileAccess.Read,
-            lockBytes ? FileShare.ReadWrite | FileShare.Delete : FileShare.None))
+        using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            if (lockBytes) { holder.Lock(0, holder.Length); }
             error = removing
                 ? Assert.Throws<CliException>(() => LicenseInstaller.RemoveMany(TestBudgets.Create(), [first, held]))
                 : Assert.Throws<CliException>(() => LicenseInstaller.InstallMany(TestBudgets.Create(), source, _ => [first, held]));

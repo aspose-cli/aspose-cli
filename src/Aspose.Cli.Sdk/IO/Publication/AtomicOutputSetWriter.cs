@@ -7,7 +7,7 @@ namespace Aspose.Cli.Sdk.IO.Publication;
 
 /// <summary>
 /// Stages a bounded output set, publishes each target with atomic visibility,
-/// and puts the targets back, verified, if publication does not finish.
+/// and puts the targets back if publication does not finish.
 /// Multi-file visibility is not atomic: the transaction guarantee is an explicit
 /// rollback with a machine-readable partial-state report.
 /// </summary>
@@ -65,8 +65,8 @@ public sealed class AtomicOutputSetWriter : IDisposable
     {
         ThrowIfDisposed();
         string target = OutputPathValidator.NormalizeFile(targetPath);
-        FilePublicationSnapshot expected = inputPrecondition?.Targets(target) is true
-            ? inputPrecondition.Snapshot : CaptureTarget(target);
+        FileVersion expected = inputPrecondition?.Targets(target) is true
+            ? inputPrecondition.Version : CaptureTarget(target);
         return _staging.StagePrepared(target, overwrite, expected, write,
             inputPrecondition, verify);
     }
@@ -137,7 +137,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
     /// commit compares the target with before it is replaced.
     /// </summary>
     internal StagedOutput StagePrepared(string targetPath, bool overwrite,
-        FilePublicationSnapshot expectedTarget, Action<string> write,
+        FileVersion expectedTarget, Action<string> write,
         FileWritePrecondition? inputPrecondition = null)
     {
         ThrowIfDisposed();
@@ -150,19 +150,19 @@ public sealed class AtomicOutputSetWriter : IDisposable
     /// </summary>
     internal void StageDeletionPrepared(
         string targetPath,
-        FilePublicationSnapshot expectedTarget) =>
+        FileVersion expectedTarget) =>
         _staging.StageDeletionPrepared(Path.GetFullPath(targetPath), expectedTarget);
 
     /// <summary>
-    /// Reads an output target as it is before it is replaced or removed: the snapshot every
-    /// publication compares the target with. A target that cannot be opened for reading is
-    /// <c>OUTPUT_UNWRITABLE</c> for that target, with the reason the system gave.
+    /// Reads an output target as it is before it is replaced or removed: the version the
+    /// publication compares the target with before its swap. A target that cannot be opened for
+    /// reading is <c>OUTPUT_UNWRITABLE</c> for that target, with the reason the system gave.
     /// </summary>
-    internal static FilePublicationSnapshot CaptureTarget(string target)
+    internal static FileVersion CaptureTarget(string target)
     {
         try
         {
-            return FilePublicationSnapshot.Capture(target);
+            return FileVersion.Capture(target);
         }
         catch (IOException exception) when (FileAccessProbe.IsSharingViolation(exception))
         {
@@ -262,7 +262,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
                     entry.Original.Exists,
                     Published: entry.PublicationAttempted,
                     Status: "unknown",
-                    ContentVerified: false,
+                    IsOriginal: false,
                     MetadataVerified: false,
                     Failure: exception.GetType().Name), entry))
                 .ToArray();

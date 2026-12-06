@@ -7,22 +7,26 @@ namespace Aspose.Cli.Sdk.IO.Publication;
 /// <summary>The errors of output publication, which report its snapshots and rollback.</summary>
 internal static class PublicationErrors
 {
+    /// <summary>
+    /// A target that is no longer the file the command read before it was replaced, with what
+    /// differs (<see cref="FileVersion.Change"/>).
+    /// </summary>
     internal static CliException OutputConflict(
         string path,
-        FilePublicationSnapshot expected,
-        FilePublicationSnapshot actual) => CliException.Create(
+        FileVersion expected,
+        FileVersion actual,
+        string change) => CliException.Create(
         ErrorCodes.OutputConflict,
-        $"Output changed while the operation was preparing to publish it: {path}",
+        $"Output changed while the operation was preparing to publish it: {path} ({change})",
         details: new JsonObject
         {
             ["path"] = path,
             ["expectedExists"] = expected.Exists,
             ["expectedSizeBytes"] = expected.Exists ? expected.Length : null,
-            ["expectedSha256"] = expected.Sha256,
             ["actualExists"] = actual.Exists,
             ["actualSizeBytes"] = actual.Exists ? actual.Length : null,
-            ["actualSha256"] = actual.Sha256,
-        });
+        },
+        explanation: change);
 
     internal static CliException OutputPublicationFailure(
         Exception commitFailure,
@@ -39,7 +43,6 @@ internal static class PublicationErrors
                 ["originalExisted"] = item.OriginalExisted,
                 ["published"] = item.Published,
                 ["status"] = item.Status,
-                ["contentVerified"] = item.ContentVerified,
                 ["metadataVerified"] = item.MetadataVerified,
                 ["failure"] = item.Failure,
                 ["originalPath"] = item.OriginalPath,
@@ -79,7 +82,7 @@ internal static class PublicationErrors
                 ? ErrorCodes.OutputPublicationFailed
                 : ErrorCodes.OutputPublicationPartial,
             recovery.RecoveryComplete
-                ? "The output set could not be published; every target was restored and verified."
+                ? "The output set could not be published; every target was restored."
                 : "The output set could not be published and recovery left one or more targets in an unknown or mixed state.",
             details: details,
             innerException: commitFailure);

@@ -1115,9 +1115,6 @@
             "actualExists": {
               "description": "Whether the output existed when publication found it changed."
             },
-            "actualSha256": {
-              "description": "The SHA-256 the file had when the command found it changed."
-            },
             "actualSizeBytes": {
               "description": "The size the file had when the command found it changed."
             },
@@ -1153,9 +1150,6 @@
             },
             "expectedExists": {
               "description": "Whether the output existed when the command read it."
-            },
-            "expectedSha256": {
-              "description": "The SHA-256 the file had when the command read it."
             },
             "expectedSizeBytes": {
               "description": "The size the file had when the command read it."

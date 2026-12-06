@@ -6,60 +6,30 @@ using Aspose.Cli.Sdk.IO.Input;
 namespace Aspose.Cli.Sdk.IO.Output;
 
 /// <summary>
-/// Binds a file's admitted bytes to a later atomic publication. Product edit
-/// engines capture this before loading the document and pass it to the writer,
-/// which rechecks the source immediately before publishing the staged output.
+/// Binds the input an edit loads to its later atomic publication. Product edit engines capture
+/// it before loading the document and pass it to the writer. The input is compared, by its file
+/// identity, length and last write time, after the engine loaded it and again immediately
+/// before the staged output is published.
 /// </summary>
 public sealed class FileWritePrecondition
 {
-    private readonly FilePublicationSnapshot _snapshot;
-
-    private FileWritePrecondition(string path, FilePublicationSnapshot snapshot)
+    private FileWritePrecondition(string path, FileVersion version)
     {
         Path = path;
-        _snapshot = snapshot;
-        Fingerprint = new FileFingerprint
-        {
-            Sha256 = snapshot.Sha256!.ToLowerInvariant(),
-        };
+        Version = version;
     }
 
     /// <summary>The absolute source path captured for this edit.</summary>
     public string Path { get; }
 
-    /// <summary>The captured source SHA-256 fingerprint.</summary>
-    public FileFingerprint Fingerprint { get; }
+    internal FileVersion Version { get; }
 
     /// <summary>Captures an existing source before a product engine loads it.</summary>
     public static FileWritePrecondition Capture(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         string fullPath = System.IO.Path.GetFullPath(path);
-        try
-        {
-            FilePublicationSnapshot snapshot = FilePublicationSnapshot.Capture(fullPath);
-            if (!snapshot.Exists)
-            {
-                throw CliErrors.FileNotFound(fullPath);
-            }
-
-            return new FileWritePrecondition(fullPath, snapshot);
-        }
-        catch (Exception exception) when (
-            exception is FileNotFoundException or DirectoryNotFoundException)
-        {
-            throw CliErrors.FileNotFound(fullPath);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            throw CliErrors.FileAccessDenied(fullPath);
-        }
-        catch (IOException)
-        {
-            throw File.Exists(fullPath)
-                ? CliErrors.FileLocked(fullPath)
-                : CliErrors.FileNotFound(fullPath);
-        }
+        return new FileWritePrecondition(fullPath, CaptureInput(fullPath));
     }
 
     /// <summary>
@@ -72,24 +42,41 @@ public sealed class FileWritePrecondition
     public InputInfo Admit(string format, InputProtection protection)
     {
         ArgumentNullException.ThrowIfNull(protection);
-        FileFingerprints.EnsureUnchanged(Path, Fingerprint, FileFingerprints.Capture(Path));
+        EnsureUnchanged(CaptureInput(Path));
         return FileObjects.Input(Path, format, protection.Encrypted);
     }
 
-    /// <summary>Refuses a private copy of the source whose bytes are not the admitted ones.</summary>
-    /// <param name="copyPath">The copy, such as a verification baseline.</param>
-    public void EnsureCopyMatches(string copyPath) =>
-        FileFingerprints.EnsureUnchanged(Path, Fingerprint, FileFingerprints.Capture(copyPath));
-
-    internal FilePublicationSnapshot Snapshot => _snapshot;
-
-    internal static FileWritePrecondition FromSnapshot(string path, FilePublicationSnapshot snapshot) => new(path, snapshot);
-
     internal bool Targets(string targetPath) => FilePaths.Same(Path, System.IO.Path.GetFullPath(targetPath));
 
-    internal void EnsureUnchanged()
+    /// <summary>
+    /// Refuses the input with <c>INPUT_CHANGED</c> when <paramref name="current"/> is not the
+    /// version it was captured as, and says what differs.
+    /// </summary>
+    internal void EnsureUnchanged(FileVersion current)
     {
-        FileFingerprint actual = FileFingerprints.Capture(Path);
-        FileFingerprints.EnsureUnchanged(Path, Fingerprint, actual);
+        if (Version.Change(current) is { } change)
+        {
+            throw CliErrors.InputChanged(Path, change);
+        }
+    }
+
+    /// <summary>The version of the input at <paramref name="path"/>, with the errors reading an input reports.</summary>
+    internal static FileVersion CaptureInput(string path)
+    {
+        try
+        {
+            FileVersion version = FileVersion.Capture(path);
+            return version.Exists ? version : throw CliErrors.FileNotFound(path);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw CliErrors.FileAccessDenied(path);
+        }
+        catch (IOException)
+        {
+            throw File.Exists(path)
+                ? CliErrors.FileLocked(path)
+                : CliErrors.FileNotFound(path);
+        }
     }
 }
