@@ -21,6 +21,11 @@ public sealed class CellsTableRoundTripTests
 
     public static TheoryData<string, string> ReadOnly => TableRoundTrip.Cases(CellsTable.Definition, settable: false);
 
+    /// <summary>Every action of the table is run by a test of this project; an action has no generated case.</summary>
+    [Fact]
+    public void EveryAction_IsRunByAProductTest() =>
+        TableActionCoverage.AssertEveryActionIsRun(CellsTable.Definition, "Aspose.Cli.Product.Cells.Tests");
+
     /// <summary>
     /// The rows whose sample is the workbook's or the member's, not the value kind's: a sheet's
     /// name, a formula, an area, a number format, a value in the range the engine takes.

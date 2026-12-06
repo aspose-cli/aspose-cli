@@ -17,6 +17,11 @@ public sealed class PdfTableRoundTripTests
 
     public static TheoryData<string, string> ReadOnly => TableRoundTrip.Cases(PdfTable.Definition, settable: false);
 
+    /// <summary>Every action of the table is run by a test of this project; an action has no generated case.</summary>
+    [Fact]
+    public void EveryAction_IsRunByAProductTest() =>
+        TableActionCoverage.AssertEveryActionIsRun(PdfTable.Definition, "Aspose.Cli.Product.Pdf.Tests");
+
     /// <summary>The rows whose sample is the member's, not the value kind's.</summary>
     private static readonly Dictionary<(string Kind, string Row), JsonNode> Samples = new()
     {
