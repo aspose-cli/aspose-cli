@@ -1,5 +1,5 @@
 {
-  "name": "a convert to md of a PDF and to html5 of a deck writes into the new directory --out-dir names, the output named after the input first; --out for them, no --out-dir, --out-dir with a format that writes one file, an --out-dir that exists and --overwrite with --out-dir are each refused and write nothing",
+  "name": "a convert to md of a PDF and to html5 of a deck writes into the new directory --out-dir names, the output named after the input first; --out for them, --out with --out-dir, no --out-dir, --out-dir with a format that writes one file, an --out-dir that exists, named with or without a trailing separator, and --overwrite with --out-dir are each refused and write nothing",
   "files": {
     "doc.pdf": { "fixture": "pdf.pdf" },
     "deck.pptx": { "fixture": "slides.pptx" },
@@ -32,6 +32,15 @@
       }
     },
     {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out", "doc.md", "--out-dir", "md2"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.message", "startsWith": "Invalid use of --out-dir: cannot be combined with --out" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
       "args": ["pdf", "convert", "doc.pdf", "--out", "doc.md"],
       "expect": { "exitCode": 2, "error": "OPTION_INVALID", "json": [{ "path": "error.details.option", "equals": "--out" }], "files": { "nothingWritten": true } }
     },
@@ -55,6 +64,15 @@
     },
     {
       "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out-dir", "taken"],
+      "expect": {
+        "exitCode": 5,
+        "error": "OUTPUT_EXISTS",
+        "json": [{ "path": "error.details.path", "equals": "<workspace>/taken" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out-dir", "taken/"],
       "expect": {
         "exitCode": 5,
         "error": "OUTPUT_EXISTS",

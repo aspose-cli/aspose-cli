@@ -145,6 +145,26 @@ public sealed class DirectoryOutputTests
     }
 
     [Fact]
+    public void WriteWithCompanions_OfAFileAnotherProcessPutInTheDirectory_IsOutputExists_AndKeepsWhatItFinds()
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("site");
+        using (var output = new DirectoryOutput(TestBudgets.Create(), target))
+        {
+            // An earlier file stands for the moment between the directory's creation and the
+            // claim of the engine's file, when another process can put files in it.
+            output.Write("first.txt", path => File.WriteAllText(path, "ours"));
+            File.WriteAllText(Path.Combine(target, "deck.html"), "theirs");
+            File.WriteAllText(Path.Combine(target, "theirs.txt"), "theirs");
+            CliException error = Assert.Throws<CliException>(() => output.WriteWithCompanions("deck.html", path => File.WriteAllText(path, "ours")));
+            Assert.Equal(ErrorCodes.OutputExists, error.Code);
+        }
+
+        Assert.Equal(["deck.html", "theirs.txt"], Directory.EnumerateFileSystemEntries(target).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal("theirs", File.ReadAllText(Path.Combine(target, "deck.html")));
+    }
+
+    [Fact]
     public void Dispose_WithoutCommit_DeletesTheFilesTheDirectoryAndTheParentsItCreated()
     {
         using var temp = new TempDirectory();

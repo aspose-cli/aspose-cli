@@ -121,14 +121,15 @@ public partial class StandardInvocation
         bool directory = Declared(_options.OutputDirectory, "output directory").IsGiven(_parse);
         if (format.CompanionFiles)
         {
-            if (_options.OutputFile is { } file && _parse.GetValue(file.Option) is not null)
+            // With --out-dir given, --out is refused as the combination it is.
+            if (directory)
             {
-                throw CliErrors.OptionInvalid(StandardOptionNames.Out, $"{format.Id} writes a directory; give {StandardOptionNames.OutDir}");
+                return DirectoryOutputIfGiven;
             }
 
-            return directory
-                ? DirectoryOutputIfGiven
-                : throw CliErrors.OptionInvalid(StandardOptionNames.OutDir, $"is required for {format.Id}");
+            throw _options.OutputFile is { } file && _parse.GetValue(file.Option) is not null
+                ? CliErrors.OptionInvalid(StandardOptionNames.Out, $"{format.Id} writes a directory; give {StandardOptionNames.OutDir}")
+                : CliErrors.OptionInvalid(StandardOptionNames.OutDir, $"is required for {format.Id}");
         }
 
         return directory

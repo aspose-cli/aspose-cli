@@ -31,9 +31,11 @@ Each boundary names the tests that check it, and `SecurityClaimsTests` keeps tho
   its staging directory, named `.aspose-publication-*`. A command that writes a set of files
   writes them into the new directory that `--out-dir` names, which must not exist, and creates
   it only when it writes a file; when the command fails, it deletes the files it wrote and the
-  directories it created. While it runs, another process can see part of the set; a run that is
-  killed, or one that cannot delete a file another process holds open, leaves part of the set in
-  the directory, and the latter's error names it (`details.directory`). Extraction and inputs are
+  directories it created. For md and html5, whose files the engine names, every file that appears
+  in the directory while the command runs counts as one it wrote: a failure deletes it and a
+  success lists it in `outputs`. While it runs, another process can see part of the set; a run
+  that is killed, or one that cannot delete a file another process holds open, leaves part of the
+  set in the directory, and the latter's error names it (`details.directory`). Extraction and inputs are
   bounded by resource budgets, and the per-user install and PATH state are guarded by
   interprocess locks. No command writes over its own input unless asked to edit in place.
   Checked by: `AtomicOutputSetWriterTests`, `AtomicNewDirectoryWriterTests`,

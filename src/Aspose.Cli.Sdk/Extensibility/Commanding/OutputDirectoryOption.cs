@@ -55,7 +55,7 @@ internal sealed class OutputDirectoryOption
         }
 
         OutputFileOption.RefuseStandardStream(value, Name);
-        string path = paths.ResolveOutput(value, Name);
+        string path = Path.TrimEndingDirectorySeparator(paths.ResolveOutput(value, Name));
         string trimmed = value.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         string extension = Path.GetExtension(trimmed);
         if (extension.Length > 1 && !Directory.Exists(path) && !File.Exists(path)
