@@ -14,26 +14,16 @@ namespace Aspose.Cli.Product.Slides.Engine.Mapping;
 /// </summary>
 internal sealed class SlidesResourcePolicy : IResourceLoadingCallback, IDisposable
 {
-    private readonly LocalDocumentResourceLoader? _local;
-    private int _denied;
+    private readonly LocalDocumentResourceLoader _local;
 
-    private SlidesResourcePolicy(LocalDocumentResourceLoader? local) => _local = local;
+    private SlidesResourcePolicy(LocalDocumentResourceLoader local) => _local = local;
 
     /// <summary>Supplies verified resources beneath the document's own directory.</summary>
     internal static SlidesResourcePolicy Beside(string documentPath, ResourceBudgetLedger budgets) =>
         new(new LocalDocumentResourceLoader(documentPath, budgets));
 
-    /// <summary>Denies every external resource, for a presentation without a source directory.</summary>
-    internal static SlidesResourcePolicy DenyAll() => new(local: null);
-
     public ResourceLoadingAction ResourceLoading(IResourceLoadingArgs args)
     {
-        if (_local is null)
-        {
-            Interlocked.Increment(ref _denied);
-            return ResourceLoadingAction.Skip;
-        }
-
         if (_local.TryRead(args.OriginalUri, out byte[] data))
         {
             args.SetData(data);
@@ -44,10 +34,10 @@ internal sealed class SlidesResourcePolicy : IResourceLoadingCallback, IDisposab
     }
 
     /// <summary>Rethrows a budget or cancellation failure the SDK swallowed.</summary>
-    internal void ThrowIfFailed() => _local?.ThrowIfFailed();
+    internal void ThrowIfFailed() => _local.ThrowIfFailed();
 
     /// <summary>The completeness warning for the resources skipped so far, or null.</summary>
-    internal Warning? Warning => _local?.Warning ?? LocalDocumentResourceLoader.OmissionWarning(Volatile.Read(ref _denied));
+    internal Warning? Warning => _local.Warning;
 
-    public void Dispose() => _local?.Dispose();
+    public void Dispose() => _local.Dispose();
 }
