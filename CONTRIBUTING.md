@@ -21,7 +21,10 @@ a license, so before opening a pull request run the licensed cases it skips:
 ```
 
 Run `-Scope Full` before a release and after an SDK update; `-CiLike` reproduces a CI failure
-locally. After a catalog, identity or dependency change, run `scripts/sync.ps1`. After an intended
+locally. After a catalog, identity or dependency change, run `scripts/sync.ps1`. An engine SDK
+update can raise a dependency the engines share, such as SkiaSharp, past its pin in
+`Directory.Packages.props`: `sync.ps1` then fails with NU1109 until the pin moves to the lowest
+version every engine accepts. After an intended
 change to help or what `schema` prints, rerun `CliContractTests` with
 `ASPOSE_CLI_TEST_UPDATE_SNAPSHOTS=1` and review the snapshot diff.
 The invariant tests run their command lines in warm `aspose-cli` worker processes;
