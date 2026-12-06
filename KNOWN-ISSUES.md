@@ -24,6 +24,21 @@ or MHTML, it also opens the images the page names by path, and no option turns t
 The CLI does not read ODS, OTS, HTML or MHTML with Cells (`FORMAT_UNSUPPORTED`), and does not add
 an SVG picture.
 
+### CELLS-SVG-RENDER
+
+Rendering a sheet (`SheetRender`), or saving a workbook as PDF or XPS, draws the SVG of each picture
+a loaded workbook stores with one, rather than the picture's raster image, and to draw it reads
+every image the SVG's `<image>` elements name, as in CELLS-SVG-EGRESS: a bare or UNC path from the
+file system, and a named pipe, which it opens before it fails with `Chart/Picture to image Error!`.
+It never consults `WorkbookSettings.ResourceProvider`. This holds for an SVG picture with a raster
+image and an `svgBlip` extension, as Office writes one, and for one whose blip is the SVG itself.
+Version 26.9.0 drew the raster image, or an empty frame for a picture without one, and read none. No
+option turns the read off, and no member of the object model changes the SVG a loaded picture draws:
+setting `Picture.Data` stores a second image and the picture still draws its SVG (CELLS-SVG-ORPHAN).
+
+`cells render`, and `cells convert` to PDF or XPS, draw the file outside the input's folder that a
+stored SVG picture names by path, and report nothing.
+
 ### CELLS-SVG-ORPHAN
 
 Removing a picture whose SVG came with a loaded workbook (`Pictures.RemoveAt`, `Shapes.Remove` and

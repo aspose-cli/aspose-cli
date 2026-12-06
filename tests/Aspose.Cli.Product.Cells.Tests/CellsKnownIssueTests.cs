@@ -54,6 +54,53 @@ public sealed class CellsKnownIssueTests
     }
 
     [LicensedFact]
+    public void StoredSvgPicture_DrawsItsSvgAndReadsItsImagesPastTheResourceProvider()
+    {
+        Requires.Windows();
+        using var fixture = new CellsFixture();
+        string secret = fixture.Temp.File("outside.png");
+        File.WriteAllBytes(secret, Png(new SkiaSharp.SKColor(0, 200, 0)));
+        byte[] svg = Encoding.UTF8.GetBytes(
+            $"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40"><image xlink:href="{secret}" width="20" height="20"/></svg>""");
+
+        // An SVG picture with a raster image, as Office stores one; the raster image is blue.
+        string input = fixture.Temp.File("svg.xlsx");
+        using (var workbook = new Workbook())
+        {
+            workbook.Worksheets[0].Shapes.AddSvg(1, 0, 1, 0, 40, 40, svg, Png(new SkiaSharp.SKColor(30, 30, 200)));
+            workbook.Save(input, SaveFormat.Xlsx);
+        }
+
+        var refused = new RefuseEveryResource();
+        using var rendered = new MemoryStream();
+        using (var stream = File.OpenRead(input))
+        using (var workbook = new Workbook(stream, new LoadOptions()))
+        {
+            workbook.Settings.ResourceProvider = refused;
+            new SheetRender(workbook.Worksheets[0], new ImageOrPrintOptions
+            {
+                ImageType = Aspose.Cells.Drawing.ImageType.Png,
+                OnePagePerSheet = true,
+            }).ToImage(0, rendered);
+        }
+        using SkiaSharp.SKBitmap image = SkiaSharp.SKBitmap.Decode(rendered.ToArray());
+        int drawn = image.Pixels.Count(static color => color.Green > 150 && color.Red < 60 && color.Blue < 60);
+
+        KnownIssue.Reproduces(
+            "CELLS-SVG-RENDER",
+            drawn > 0,
+            $"past a provider that refuses every resource, the loaded SVG picture drew {drawn} pixels of the file its image names by path");
+
+        static byte[] Png(SkiaSharp.SKColor colour)
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(20, 20);
+            bitmap.Erase(colour);
+            using SkiaSharp.SKData encoded = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            return encoded.ToArray();
+        }
+    }
+
+    [LicensedFact]
     public void RemovingAnSvgPicture_LeavesItsSvgInTheSavedPackageUnreferenced()
     {
         using var fixture = new CellsFixture();
