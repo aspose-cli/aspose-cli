@@ -61,9 +61,12 @@ with a `code`, a `message` and, when there are any, `details`.
 **The input file.**
 
 - A relative path resolves against `--workdir`, or the current directory. A
-  file that is missing, held by another application or over
-  `--max-input-bytes` (`FILE_NOT_FOUND`, `FILE_LOCKED`, `FILE_TOO_LARGE`) is
-  named in `details.path`.
+  file that is missing, held by another application, otherwise refused by the
+  operating system or over `--max-input-bytes` (`FILE_NOT_FOUND`,
+  `FILE_LOCKED`, `FILE_ACCESS_DENIED`, `FILE_TOO_LARGE`) is named in
+  `details.path`. The code says the file could not be read; when the system
+  refused the read, `details.os` says why: its Win32 error number (`error`)
+  and its message for it (`message`).
 - `FORMAT_UNSUPPORTED`: the file's extension names a format the command does
   not read, such as one only `convert` reads; the message lists the
   extensions it reads.
@@ -91,7 +94,8 @@ with a `code`, a `message` and, when there are any, `details`.
   empty or holds exactly the files an earlier `skill install` of that Skill
   recorded in it; otherwise the message says why.
 - `OUTPUT_UNWRITABLE`: the operating system refused the write, as for a file
-  another application holds open. The input is untouched.
+  another application holds open; `details.os`, when present, gives the
+  system's error number and message. The input is untouched.
 - `OUTPUT_BUDGET_EXCEEDED`: the output is over a resource budget;
   `details.resource` and `details.limit` name it.
 
