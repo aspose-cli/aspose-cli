@@ -115,13 +115,15 @@ public sealed class DirectoryOutput : IDisposable
     public IReadOnlyList<PublishedFile> WriteWithCompanions(string name, Action<string> save)
     {
         PublishedFile file;
+        int claimed = _written.Count;
         try
         {
             file = Write(name, save);
         }
-        catch
+        catch when (_written.Count > claimed)
         {
-            // What the engine wrote before it failed is deleted with the set.
+            // What the engine wrote before it failed is deleted with the set. Before the file is
+            // claimed the engine has not run, and nothing in the directory is the set's.
             Adopt(account: false);
             throw;
         }
@@ -253,7 +255,7 @@ public sealed class DirectoryOutput : IDisposable
 
         if (link is not null)
         {
-            throw CliErrors.OutputUnwritable(link, "the engine wrote a link, which is not published", phase: "directory-seal");
+            throw CliErrors.OutputUnwritable(link, "the directory holds a link, which is not published", phase: "directory-seal");
         }
 
         _budgets.EnsureWithin(ResourceBudgetKinds.OutputSetDirectories, _subdirectories.Count, "items", "output-directory-admission");
