@@ -446,8 +446,7 @@ public sealed class CliContractTests : IDisposable
         actual = actual.ReplaceLineEndings("\n");
         if (Environment.GetEnvironmentVariable(UpdateSnapshotsVariable) == "1")
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, actual, new UTF8Encoding(false));
+            SnapshotFile.Update(path, actual);
             return;
         }
 

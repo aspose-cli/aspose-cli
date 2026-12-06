@@ -40,7 +40,7 @@ public sealed class SchemaSnapshotTests
             RepositoryPaths.Root, "tests", "Aspose.Cli.Platform.Tests", "Integration", "Snapshots", name);
         if (Environment.GetEnvironmentVariable(UpdateSnapshotsVariable) == "1")
         {
-            File.WriteAllText(path, actual, new UTF8Encoding(false));
+            SnapshotFile.Update(path, actual);
             return;
         }
 
