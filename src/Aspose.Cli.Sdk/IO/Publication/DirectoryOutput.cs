@@ -8,18 +8,14 @@ using Aspose.Cli.Sdk.IO.Paths;
 namespace Aspose.Cli.Sdk.IO.Publication;
 
 /// <summary>
-/// Writes a set of files into a new directory, one that does not exist when the command starts.
-/// The directory, and the parents it lacks, are created when the first file is written: the
-/// directory exclusively, so one that another process creates first is <c>OUTPUT_EXISTS</c> and
-/// stays as it is. Each file is written under its final name, so another process can see part of
-/// the set while it is written. A set of no files creates nothing. A set that is not committed
-/// deletes the files it wrote and the directories it created; what cannot be deleted stays, and
-/// the directory is recorded with the invocation (<see cref="ResourceBudgetLedger.RetainedStaging"/>),
-/// which an error names as its <c>directory</c>.
+/// Writes a set of files into a directory it creates at the first file, so that a set never mixes
+/// with files it did not write and a failed set can delete exactly what it wrote. What cannot be
+/// deleted stays, and the directory is recorded as <see cref="ResourceBudgetLedger.RetainedStaging"/>.
 /// </summary>
 public sealed class DirectoryOutput : IDisposable
 {
-    private static readonly EnumerationOptions Entries = new() { AttributesToSkip = 0, RecurseSubdirectories = false };
+    // Hidden and system files an engine writes are the set's too, so a failure deletes them.
+    private static readonly EnumerationOptions Entries = new() { AttributesToSkip = 0 };
 
     private readonly ResourceBudgetLedger _budgets;
     private readonly IPublicationFaultInjector _faults;
@@ -31,10 +27,7 @@ public sealed class DirectoryOutput : IDisposable
     private bool _committed;
     private bool _disposed;
 
-    /// <summary>Starts a set of files in <paramref name="directory"/>, which must not exist.</summary>
-    /// <param name="budgets">The invocation's budgets.</param>
-    /// <param name="directory">The directory the set is written into.</param>
-    /// <exception cref="CliException"><c>OUTPUT_EXISTS</c> when a file or a directory is at its path.</exception>
+    /// <summary>Starts a set in <paramref name="directory"/>, which must not exist.</summary>
     public DirectoryOutput(ResourceBudgetLedger budgets, string directory)
         : this(budgets, directory, NoPublicationFaultInjector.Instance) { }
 
@@ -51,13 +44,11 @@ public sealed class DirectoryOutput : IDisposable
     public string Directory { get; }
 
     /// <summary>
-    /// Refuses a directory output whose path holds something: a file or a directory is
-    /// <c>OUTPUT_EXISTS</c>, and a path through a link or a device is <c>OUTPUT_UNWRITABLE</c>.
+    /// Refuses a path that holds something before the input is read, as the file or the directory
+    /// it is (<c>OUTPUT_EXISTS</c>); a path through a link is <c>OUTPUT_UNWRITABLE</c>.
     /// </summary>
-    /// <param name="directory">The absolute path of the directory to create.</param>
     public static void EnsureAbsent(string directory)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         if (File.Exists(directory))
         {
             throw CliErrors.OutputExists(directory);
@@ -72,24 +63,12 @@ public sealed class DirectoryOutput : IDisposable
     }
 
     /// <summary>
-    /// Writes one file of the set under a name the command chose and returns its facts. The first
-    /// file creates the directory.
+    /// Writes one file of the set; the name is claimed with <see cref="FileMode.CreateNew"/> first,
+    /// so a file another process put there is <c>OUTPUT_EXISTS</c> and never written over.
     /// </summary>
-    /// <param name="name">A plain file name, unique in the set.</param>
-    /// <param name="write">Writes the file at the path it is given, which exists and is empty.</param>
-    /// <exception cref="CliException">
-    /// <c>OUTPUT_EXISTS</c> when another process created the directory, or a file of that name in
-    /// it, first; <c>OUTPUT_UNWRITABLE</c> when the directory or the file cannot be created.
-    /// </exception>
     public PublishedFile Write(string name, Action<string> write)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        ArgumentNullException.ThrowIfNull(write);
-        if (_committed)
-        {
-            throw new InvalidOperationException("The directory output is already committed.");
-        }
-
+        // The set writes only inside its directory, whatever name a command derived.
         if (string.IsNullOrEmpty(name) || Path.GetFileName(name) != name || OutputPathValidator.IsUnsafeSegment(name))
         {
             throw new ArgumentException($"'{name}' is no plain file name the command chose.", nameof(name));
@@ -101,13 +80,11 @@ public sealed class DirectoryOutput : IDisposable
             throw new ArgumentException($"'{name}' is already a file of the set.", nameof(name));
         }
 
-        Admit(_known.Count);
+        _budgets.EnsureWithin(ResourceBudgetKinds.OutputSetEntries, _known.Count, "items", "output-set-admission");
         Create();
         try
         {
-            using (new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1))
-            {
-            }
+            File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose();
         }
         catch (IOException) when (File.Exists(path) || System.IO.Directory.Exists(path))
         {
@@ -123,7 +100,7 @@ public sealed class DirectoryOutput : IDisposable
         {
             write(path);
         }
-        catch (Exception exception) when (IsOwnFileFailure(exception))
+        catch (Exception exception) when (SafeFileWriter.IsOwnFileFailure(exception))
         {
             throw CliErrors.OutputUnwritable(path, "the output could not be written", exception, "write");
         }
@@ -132,16 +109,9 @@ public sealed class DirectoryOutput : IDisposable
     }
 
     /// <summary>
-    /// Writes a file whose engine also writes files of its own beside it, such as the images of a
-    /// Markdown document, and returns every file of the set: the file first, then the others in
-    /// ordinal order of their paths in the directory. The directory was empty before, so every
-    /// file in it now is counted as written by this set.
+    /// Writes a file whose engine writes more files beside it, and returns them all, the file
+    /// first: the directory was new, so whatever is in it now is this set's.
     /// </summary>
-    /// <param name="name">The file's plain name.</param>
-    /// <param name="save">Saves the file at the path it is given.</param>
-    /// <exception cref="CliException">
-    /// What <see cref="Write"/> reports; <c>OUTPUT_UNWRITABLE</c> when the engine wrote a link.
-    /// </exception>
     public IReadOnlyList<PublishedFile> WriteWithCompanions(string name, Action<string> save)
     {
         PublishedFile file;
@@ -160,12 +130,11 @@ public sealed class DirectoryOutput : IDisposable
     }
 
     /// <summary>
-    /// Ends the set: its files stay. From here on the invocation no longer listens to the
-    /// caller's cancellation.
+    /// Keeps the set. A failure the ledger recorded, or a cancellation, still deletes it, since
+    /// the command then fails.
     /// </summary>
     public void Commit()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         _budgets.ThrowIfFailed();
         _budgets.Cancellation.ThrowIfCancellationRequested();
         _committed = true;
@@ -173,8 +142,8 @@ public sealed class DirectoryOutput : IDisposable
     }
 
     /// <summary>
-    /// Deletes what a set that was not committed wrote: its files, then the directories it
-    /// created, each only when it is empty.
+    /// Without a commit, deletes the set's files, then the directories it created when they are
+    /// empty, and records the directory when something stays in it.
     /// </summary>
     public void Dispose()
     {
@@ -189,40 +158,25 @@ public sealed class DirectoryOutput : IDisposable
             return;
         }
 
-        if (!_created)
+        foreach (string file in Enumerable.Reverse(_written))
         {
-            // Parents created for a directory that another process created first.
-            _directories.CleanUp();
-            return;
+            TryDelete(file, directory: false);
         }
 
-        bool complete = true;
-        try
+        foreach (string directory in _subdirectories.OrderByDescending(static directory => directory.Length))
         {
-            _faults.Hit(new PublicationFaultPoint(PublicationFaultKind.Cleanup, -1, Directory));
-            foreach (string file in Enumerable.Reverse(_written))
-            {
-                complete &= TryDeleteFile(file);
-            }
-
-            foreach (string directory in _subdirectories.OrderByDescending(static directory => directory.Length))
-            {
-                complete &= TryDeleteDirectory(directory);
-            }
-        }
-        catch (IOException)
-        {
-            complete = false;
+            TryDelete(directory, directory: true);
         }
 
         _directories.CleanUp();
-        if (!complete || System.IO.Directory.Exists(Directory))
+        if (_created && System.IO.Directory.Exists(Directory))
         {
             _budgets.RetainStaging(Directory);
         }
     }
 
-    // Creates the directory before the first file: its missing parents, then itself, exclusively.
+    // Creates the missing parents, then the directory itself exclusively, so one another process
+    // created first is OUTPUT_EXISTS and stays as it is.
     private void Create()
     {
         if (_created)
@@ -230,17 +184,16 @@ public sealed class DirectoryOutput : IDisposable
             return;
         }
 
+        // A drive root that does not exist passes EnsureAbsent and has no parent.
         string parent = Path.GetDirectoryName(Directory)
             ?? throw CliErrors.OutputUnwritable(Directory, "the directory has no parent", phase: "directory-create");
         try
         {
-            OutputPathValidator.EnsureSafeDirectory(Directory);
             _directories.Ensure(parent);
             _faults.Hit(new PublicationFaultPoint(PublicationFaultKind.Publish, 0, Directory));
             if (!_directories.CreateNew(Directory))
             {
-                EnsureAbsent(Directory);
-                throw CliErrors.OutputDirectoryExists(Directory);
+                throw File.Exists(Directory) ? CliErrors.OutputExists(Directory) : CliErrors.OutputDirectoryExists(Directory);
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -251,78 +204,48 @@ public sealed class DirectoryOutput : IDisposable
         _created = true;
     }
 
-    // Counts one more file of the set against the budgets.
-    private void Admit(long count)
-    {
-        _budgets.EnsureWithin(ResourceBudgetKinds.OutputSetEntries, count, "items", "output-set-admission");
-        if (count > PublicationLimits.MaximumEntries)
-        {
-            throw CliErrors.OutputBudgetExceeded(ResourceBudgetKinds.OutputSetEntries, count, PublicationLimits.MaximumEntries, "items", "output-set-admission");
-        }
-    }
-
-    // The facts of a written file, whose bytes count against the output budget.
     private PublishedFile Account(string path)
     {
-        FileAttributes attributes = File.GetAttributes(path);
-        if (attributes.HasFlag(FileAttributes.Directory) || attributes.HasFlag(FileAttributes.ReparsePoint))
-        {
-            throw CliErrors.OutputUnwritable(path, "the producer did not leave a regular file", phase: "write");
-        }
-
         long size = new FileInfo(path).Length;
         _budgets.Consume(ResourceBudgetKinds.OutputBytes, size, "bytes", "output-set-stage");
         return new PublishedFile(path, size);
     }
 
-    // Records every entry of the directory the set has not written itself, as an engine writes
-    // them beside its file, and, when accounting, refuses a link and returns the files.
+    // Takes every entry the engine wrote into the directory as the set's, so a failure deletes it,
+    // without following a link; when accounting, refuses a link and returns the new files in
+    // ordinal order of their relative paths.
     private List<PublishedFile> Adopt(bool account)
     {
         var found = new List<string>();
         var pending = new Stack<string>();
-        if (System.IO.Directory.Exists(Directory))
+        string? link = null;
+        if (_created)
         {
             pending.Push(Directory);
         }
 
-        string? link = null;
         while (pending.TryPop(out string? directory))
         {
             foreach (FileSystemInfo entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", Entries))
             {
-                bool isLink = entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
-                if (entry is DirectoryInfo && !isLink)
-                {
-                    if (_known.Add(entry.FullName))
-                    {
-                        _subdirectories.Add(entry.FullName);
-                    }
-
-                    pending.Push(entry.FullName);
-                    continue;
-                }
-
+                bool isDirectory = entry is DirectoryInfo;
                 if (_known.Add(entry.FullName))
                 {
-                    if (entry is DirectoryInfo)
-                    {
-                        _subdirectories.Add(entry.FullName);
-                    }
-                    else
-                    {
-                        _written.Add(entry.FullName);
-                        found.Add(entry.FullName);
-                    }
+                    (isDirectory ? _subdirectories : found).Add(entry.FullName);
                 }
 
-                if (isLink)
+                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     link ??= entry.FullName;
+                }
+                else if (isDirectory)
+                {
+                    pending.Push(entry.FullName);
                 }
             }
         }
 
+        _written.AddRange(found);
         if (!account)
         {
             return [];
@@ -334,59 +257,34 @@ public sealed class DirectoryOutput : IDisposable
         }
 
         _budgets.EnsureWithin(ResourceBudgetKinds.OutputSetDirectories, _subdirectories.Count, "items", "output-directory-admission");
-        Admit(_written.Count);
+        _budgets.EnsureWithin(ResourceBudgetKinds.OutputSetEntries, _written.Count, "items", "output-set-admission");
         return [.. found
             .OrderBy(path => Path.GetRelativePath(Directory, path).Replace('\\', '/'), StringComparer.Ordinal)
             .Select(Account)];
     }
 
-    // A file failure the engine raised while it wrote is the engine's, which passes as it was thrown.
-    private static bool IsOwnFileFailure(Exception exception) =>
-        exception is IOException or UnauthorizedAccessException && !ExceptionOrigin.FromEngine(exception);
-
-    // Deletes a file of the set, or a link the engine wrote, never what a link names.
-    private static bool TryDeleteFile(string path)
+    // Deletes a file, a directory when it is empty, or a link the engine wrote, never what a link
+    // names; what cannot be deleted keeps the directory, which Dispose then records.
+    private static void TryDelete(string path, bool directory)
     {
         try
         {
-            FileAttributes? attributes = FilePublicationOwnedDelete.TryGetAttributesNoFollow(path);
-            if (attributes is null)
+            if (directory)
             {
-                return true;
+                System.IO.Directory.Delete(path, recursive: false);
+                return;
             }
 
-            if (attributes.Value.HasFlag(FileAttributes.ReadOnly))
+            if (FilePublicationOwnedDelete.TryGetAttributesNoFollow(path) is { } attributes && attributes.HasFlag(FileAttributes.ReadOnly))
             {
-                File.SetAttributes(path, attributes.Value & ~FileAttributes.ReadOnly);
+                File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
             }
 
             File.Delete(path);
-            return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Trace.TraceWarning("A file of a set that failed stays ({0}).", exception.GetType().Name);
-            return false;
-        }
-    }
-
-    // Deletes a directory the engine created in the set, or a directory link, when it is empty.
-    private static bool TryDeleteDirectory(string path)
-    {
-        try
-        {
-            if (FilePublicationOwnedDelete.TryGetAttributesNoFollow(path) is null)
-            {
-                return true;
-            }
-
-            System.IO.Directory.Delete(path, recursive: false);
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Trace.TraceWarning("A directory of a set that failed stays ({0}).", exception.GetType().Name);
-            return false;
+            Trace.TraceWarning("Part of a set that failed stays ({0}).", exception.GetType().Name);
         }
     }
 }
