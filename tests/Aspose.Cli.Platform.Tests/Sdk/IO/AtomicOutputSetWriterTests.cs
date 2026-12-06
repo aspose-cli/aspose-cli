@@ -341,35 +341,6 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
-    public void RollbackKeepsTheOriginalWhenTheTargetChangesWhileItIsPutBack()
-    {
-        using var temp = new TempDirectory();
-        string first = temp.File("first.txt");
-        string second = temp.File("second.txt");
-        File.WriteAllText(first, "original-one");
-        File.WriteAllText(second, "original-two");
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1) { return new IOException("publish fault"); }
-            // The rollback has checked the published target and is about to swap the original back.
-            if (point.Kind == PublicationFaultKind.Metadata && point.EntryIndex == 0) { File.WriteAllText(first, "changed during recovery"); }
-            return null;
-        });
-        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(first, overwrite: true, staged => File.WriteAllText(staged, "replacement-one"));
-        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-
-        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
-        JsonObject firstState = Assert.IsType<JsonObject>(error.Details!["targets"]![0]);
-        Assert.Equal("unknown", firstState["status"]!.GetValue<string>());
-        Assert.Equal("original-one", File.ReadAllText(firstState["originalPath"]!.GetValue<string>()));
-        Assert.Equal("changed during recovery", File.ReadAllText(first));
-        Assert.Equal("original-two", File.ReadAllText(second));
-    }
-
-    [Fact]
     public void InPlacePublicationKeepsNoInternalBackup()
     {
         using var temp = new TempDirectory();
@@ -459,32 +430,6 @@ public sealed class AtomicOutputSetWriterTests
         string original = error.Details!["targets"]![0]!["originalPath"]!.GetValue<string>();
         Assert.StartsWith(transaction + Path.DirectorySeparatorChar, original, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("original-one", File.ReadAllText(original));
-    }
-
-    [Fact]
-    public void TargetReplacedRightAfterItsSwapFailsThePublicationAndKeepsTheReplacement()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        File.WriteAllText(target, "original");
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind == PublicationFaultKind.Access)
-            {
-                string external = temp.File("external.txt");
-                File.WriteAllText(external, "external");
-                File.Move(external, target, overwrite: true);
-            }
-            return null;
-        });
-        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
-
-        Assert.Throws<CliException>(() => set.Commit());
-
-        Assert.Single(Directory.EnumerateFiles(temp.Path, "*", SearchOption.AllDirectories),
-            path => File.ReadAllText(path) == "external");
-        Assert.NotEqual("replacement", File.ReadAllText(target));
     }
 
     [Fact]
@@ -953,40 +898,6 @@ public sealed class AtomicOutputSetWriterTests
         Assert.False(File.Exists(target));
         Assert.Equal("replacement", File.ReadAllText(AtomicPublicationPlan.StagedPath(transaction, target, index: 0)));
         AssertNoSwapResidue(temp.Path);
-    }
-
-    [Fact]
-    public void AtomicSwapRestoresSameContentExternalReplacementByIdentity()
-    {
-        Requires.Windows();
-
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        File.WriteAllText(target, "same-content");
-        FilePublicationSnapshot? external = null;
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind == PublicationFaultKind.Publish)
-            {
-                ReplaceFile(target, "same-content");
-                external = FilePublicationSnapshot.Capture(target);
-            }
-            return null;
-        });
-        var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "published-content"));
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-        set.Dispose();
-
-        // The swap put the other file back and its staged file back where it was staged, so the
-        // rollback sees a target this publication never touched.
-        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
-        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
-        Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
-        Assert.True(external!.VersionEquals(FilePublicationSnapshot.Capture(target)));
-        Assert.Equal("same-content", File.ReadAllText(target));
-        Assert.Empty(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
     }
 
     private static void ReplaceFile(string path, string content)

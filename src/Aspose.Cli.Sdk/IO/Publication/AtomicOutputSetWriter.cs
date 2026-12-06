@@ -132,34 +132,26 @@ public sealed class AtomicOutputSetWriter : IDisposable
         return outputs;
     }
 
+    /// <summary>
+    /// Stages a target the caller has already read as <paramref name="expectedTarget"/>, which the
+    /// commit compares the target with before it is replaced.
+    /// </summary>
     internal StagedOutput StagePrepared(string targetPath, bool overwrite,
         FilePublicationSnapshot expectedTarget, Action<string> write,
         FileWritePrecondition? inputPrecondition = null)
     {
         ThrowIfDisposed();
-        string target = Path.GetFullPath(targetPath);
-        FilePublicationSnapshot current = CaptureTarget(target);
-        if (!expectedTarget.VersionEquals(current))
-        {
-            throw PublicationErrors.OutputConflict(target, expectedTarget, current);
-        }
-        return _staging.StagePrepared(target, overwrite, expectedTarget, write, inputPrecondition);
+        return _staging.StagePrepared(Path.GetFullPath(targetPath), overwrite, expectedTarget, write, inputPrecondition);
     }
 
+    /// <summary>
+    /// Stages the deletion of a target the caller has read as <paramref name="expectedTarget"/>,
+    /// which the commit compares the target with before it is moved aside.
+    /// </summary>
     internal void StageDeletionPrepared(
         string targetPath,
-        FilePublicationSnapshot expectedTarget)
-    {
-        string target = Path.GetFullPath(targetPath);
-        FilePublicationSnapshot current = CaptureTarget(target);
-        if (!expectedTarget.Exists
-            || !expectedTarget.VersionEquals(current))
-        {
-            throw PublicationErrors.OutputConflict(target, expectedTarget, current);
-        }
-
-        _staging.StageDeletionPrepared(target, expectedTarget);
-    }
+        FilePublicationSnapshot expectedTarget) =>
+        _staging.StageDeletionPrepared(Path.GetFullPath(targetPath), expectedTarget);
 
     /// <summary>
     /// Reads an output target as it is before it is replaced or removed: the snapshot every

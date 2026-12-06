@@ -10,8 +10,7 @@ internal static class PublicationErrors
     internal static CliException OutputConflict(
         string path,
         FilePublicationSnapshot expected,
-        FilePublicationSnapshot? actual,
-        Exception? inner = null) => CliException.Create(
+        FilePublicationSnapshot actual) => CliException.Create(
         ErrorCodes.OutputConflict,
         $"Output changed while the operation was preparing to publish it: {path}",
         details: new JsonObject
@@ -20,11 +19,10 @@ internal static class PublicationErrors
             ["expectedExists"] = expected.Exists,
             ["expectedSizeBytes"] = expected.Exists ? expected.Length : null,
             ["expectedSha256"] = expected.Sha256,
-            ["actualExists"] = actual?.Exists,
-            ["actualSizeBytes"] = actual is { Exists: true } ? actual.Length : null,
-            ["actualSha256"] = actual?.Sha256,
-        },
-        innerException: inner);
+            ["actualExists"] = actual.Exists,
+            ["actualSizeBytes"] = actual.Exists ? actual.Length : null,
+            ["actualSha256"] = actual.Sha256,
+        });
 
     internal static CliException OutputPublicationFailure(
         Exception commitFailure,

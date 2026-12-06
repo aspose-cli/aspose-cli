@@ -4,17 +4,15 @@ using Aspose.Cli.Sdk.IO.Paths;
 
 namespace Aspose.Cli.Sdk.IO.Publication;
 
-/// <summary>Publishes one staged file while preserving the exact displaced target.</summary>
+/// <summary>Publishes one staged file with one system call, which a successful return completes.</summary>
 internal static class FilePublicationAtomicSwap
 {
     /// <summary>
-    /// Moves <paramref name="temporary"/> onto <paramref name="target"/>. A replaced target is
-    /// kept at <paramref name="displacedPath"/>, which the caller owns; after a failed swap the
-    /// path that held <paramref name="temporary"/> receives whatever the rollback moved aside.
-    /// Returns the verified snapshots of the published target and of the displaced file, which
-    /// is null when no target was replaced.
+    /// Moves <paramref name="temporary"/> onto <paramref name="target"/>: a new target by a move
+    /// that never replaces a file, an existing one by <c>ReplaceFile</c>, which keeps the replaced
+    /// target at <paramref name="displacedPath"/>, a path the caller owns.
     /// </summary>
-    public static (FilePublicationSnapshot Published, FilePublicationSnapshot? Displaced) Publish(
+    public static void Publish(
         string temporary,
         string target,
         bool overwrite,
@@ -40,7 +38,7 @@ internal static class FilePublicationAtomicSwap
         if (!expectedTarget.Exists)
         {
             File.Move(temporary, target, overwrite: false);
-            return (VerifyPublished(target, staged, displacedPath: null), null);
+            return;
         }
 
         if (!overwrite)
@@ -49,21 +47,6 @@ internal static class FilePublicationAtomicSwap
         }
 
         ArgumentException.ThrowIfNullOrEmpty(displacedPath);
-        return Replace(
-            temporary,
-            target,
-            expectedTarget,
-            staged,
-            displacedPath);
-    }
-
-    private static (FilePublicationSnapshot Published, FilePublicationSnapshot Displaced) Replace(
-        string temporary,
-        string target,
-        FilePublicationSnapshot expectedTarget,
-        FilePublicationSnapshot staged,
-        string displacedPath)
-    {
         try
         {
             File.Replace(
@@ -82,99 +65,5 @@ internal static class FilePublicationAtomicSwap
             throw CliErrors.OutputUnwritable(
                 target, "the file is read-only or access to it is denied", exception, "replace");
         }
-        FilePublicationSnapshot published;
-        try
-        {
-            published = VerifyPublished(target, staged, displacedPath);
-        }
-        catch (Exception verificationFailure)
-        {
-            RestoreAfterVerificationFailure(
-                temporary,
-                target,
-                displacedPath,
-                verificationFailure);
-            throw;
-        }
-        FilePublicationSnapshot displaced = FilePublicationSnapshot.Capture(displacedPath);
-        if (expectedTarget.VersionEquals(displaced))
-        {
-            return (published, displaced);
-        }
-
-        try
-        {
-            File.Replace(
-                displacedPath,
-                target,
-                temporary,
-                ignoreMetadataErrors: false);
-        }
-        catch (Exception restoreFailure)
-        {
-            throw new IOException(
-                $"Target '{target}' changed during publication. The displaced file was preserved at '{displacedPath}'.",
-                restoreFailure);
-        }
-
-        if (!displaced.VersionEquals(FilePublicationSnapshot.Capture(target)))
-        {
-            throw new IOException(
-                $"Target '{target}' changed during conflict recovery. Files were preserved for manual recovery.");
-        }
-
-        // The file this swap published is back at the temporary path, where the caller finds it.
-        throw PublicationErrors.OutputConflict(target, expectedTarget, displaced);
-    }
-
-    private static void RestoreAfterVerificationFailure(
-        string temporary,
-        string target,
-        string displacedPath,
-        Exception verificationFailure)
-    {
-        FilePublicationSnapshot displaced =
-            FilePublicationSnapshot.Capture(displacedPath);
-        try
-        {
-            File.Replace(
-                displacedPath,
-                target,
-                temporary,
-                ignoreMetadataErrors: false);
-        }
-        catch (Exception restoreFailure)
-        {
-            throw new IOException(
-                $"Published target '{target}' failed verification and its prior content remains at '{displacedPath}'.",
-                new AggregateException(verificationFailure, restoreFailure));
-        }
-        if (!displaced.VersionEquals(FilePublicationSnapshot.Capture(target)))
-        {
-            throw new IOException(
-                $"Published target '{target}' failed verification and rollback could not be verified.",
-                verificationFailure);
-        }
-        throw new IOException(
-            $"Published target '{target}' failed verification and was rolled back.",
-            verificationFailure);
-    }
-
-    private static FilePublicationSnapshot VerifyPublished(
-        string target,
-        FilePublicationSnapshot staged,
-        string? displacedPath)
-    {
-        FilePublicationSnapshot published =
-            FilePublicationSnapshot.Capture(target);
-        if (!staged.VersionEquals(published))
-        {
-            string preserved = displacedPath is null
-                ? string.Empty
-                : $" The original file remains at '{displacedPath}'.";
-            throw new IOException(
-                $"Published target '{target}' changed before verification.{preserved}");
-        }
-        return published;
     }
 }

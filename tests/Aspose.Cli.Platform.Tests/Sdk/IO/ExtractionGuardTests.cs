@@ -143,16 +143,19 @@ public sealed class ExtractionGuardTests
             temp.Path,
             overwrite: true);
 
-        CliException error = Assert.Throws<CliException>(() =>
-            extraction.Stage(
-                "report.txt",
-                sizeBytes: 11,
-                output =>
-                {
-                    output.Write(Encoding.UTF8.GetBytes("replacement"));
-                    File.Move(external, target, overwrite: true);
-                }));
+        extraction.Stage(
+            "report.txt",
+            sizeBytes: 11,
+            output =>
+            {
+                output.Write(Encoding.UTF8.GetBytes("replacement"));
+                File.Move(external, target, overwrite: true);
+            });
+
+        // The commit compares the file with the one the extraction read before it replaces it.
+        CliException error = Assert.Throws<CliException>(extraction.Commit);
         Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
         Assert.Equal("same-content", File.ReadAllText(target));
         Assert.True(expectedExternal.VersionEquals(
             FilePublicationSnapshot.Capture(target)));
