@@ -49,22 +49,25 @@ public static class InputSizeGuard
         resourceBudgets.VerifyAdmission(path);
     }
 
+    /// <summary>
+    /// The file at <paramref name="path"/>, which the system says exists and is no folder. Its
+    /// attributes are read with <see cref="File.GetAttributes(string)"/>, the one call that
+    /// reports the system's refusal with its error (a <see cref="FileInfo"/> reads a missing file
+    /// as attributes of -1), so the refusal is the error <see cref="SystemRefusals"/> names for
+    /// reading an input; a folder, or a file gone before its size is read, is not found.
+    /// </summary>
     internal static FileInfo ReadInfo(string path)
     {
+        FileAttributes attributes;
         try
         {
-            var info = new FileInfo(path);
-            _ = info.Length;
-            return info;
+            attributes = File.GetAttributes(path);
         }
-        catch (Exception exception) when (
-            exception is FileNotFoundException or DirectoryNotFoundException)
+        catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.FileNotFound(path);
+            throw SystemRefusals.Of(FileStep.ReadInput, path, exception);
         }
-        catch (UnauthorizedAccessException)
-        {
-            throw CliErrors.FileAccessDenied(path);
-        }
+        var info = new FileInfo(path);
+        return (attributes & FileAttributes.Directory) == 0 && info.Exists ? info : throw CliErrors.FileNotFound(path);
     }
 }

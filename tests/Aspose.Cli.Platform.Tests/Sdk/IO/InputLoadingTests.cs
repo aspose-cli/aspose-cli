@@ -54,6 +54,10 @@ public sealed class InputLoadingTests
         Assert.IsType<DamagedFailure>(damaged.InnerException);
     }
 
+    /// <summary>
+    /// An access failure the engine raised is the input's, without <c>details.os</c>; an I/O
+    /// failure of no access is the engine's, whether or not the input is still there.
+    /// </summary>
     [Fact]
     public void AnAccessFailure_IsNamedByTheSdk()
     {
@@ -62,10 +66,16 @@ public sealed class InputLoadingTests
         File.WriteAllText(present, "x");
         string missing = workspace.File("missing.doc");
 
-        Assert.Equal(ErrorCodes.FileNotFound, Fail(missing, null, new FileNotFoundException()).Code);
-        Assert.Equal(ErrorCodes.FileNotFound, Fail(missing, null, new IOException("gone")).Code);
-        Assert.Equal(ErrorCodes.FileAccessDenied, Fail(present, null, new UnauthorizedAccessException()).Code);
-        Assert.Equal(ErrorCodes.FileLocked, Fail(present, null, new IOException("locked", unchecked((int)0x80070020))).Code);
+        CliException[] access =
+        [
+            Fail(missing, null, new FileNotFoundException()),
+            Fail(present, null, new UnauthorizedAccessException()),
+            Fail(present, null, new IOException("locked", unchecked((int)0x80070020))),
+        ];
+
+        Assert.Equal([ErrorCodes.FileNotFound, ErrorCodes.FileAccessDenied, ErrorCodes.FileLocked], access.Select(static error => error.Code));
+        Assert.All(access, static error => Assert.Null(error.Details!["os"]));
+        Assert.Equal(ErrorCodes.FileCorrupt, Fail(missing, null, new IOException("gone")).Code);
     }
 
     [Fact]
@@ -79,6 +89,7 @@ public sealed class InputLoadingTests
         CliException error = Assert.Throws<CliException>(() => Loading.Load(path, default, () => InputFiles.OpenRead(path)));
 
         Assert.Equal(ErrorCodes.FileLocked, error.Code);
+        Assert.Equal(32, SystemRefusalSitesTests.Os(error));
     }
 
     [Fact]

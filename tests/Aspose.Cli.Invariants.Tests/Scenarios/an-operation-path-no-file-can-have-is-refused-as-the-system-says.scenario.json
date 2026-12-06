@@ -1,5 +1,5 @@
 {
-  "name": "a path an operation gives that no file can have, such as one with a |, a ? or a device name in it, is not found in every product, as an input document is; one with a NUL character is no path; whatever the kind of the value, an image, a picture or a file",
+  "name": "a path an operation gives that no file can have is refused in every product as the system refuses it: one with a | or a ? is not found, with the system's error 123, and a device name such as CON is FILE_ACCESS_DENIED, with the system's error 87; one with a NUL character is no path; whatever the kind of the value, an image, a picture or a file",
   "files": {
     "book.xlsx": { "fixture": "cells.xlsx" },
     "doc.pdf": { "fixture": "pdf.pdf" },
@@ -12,7 +12,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -30,7 +30,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -38,8 +38,8 @@
       "args": ["cells", "edit", "book.xlsx", "--out", "out.xlsx", "--ops", "{\"ops\": [{\"add\": \"picture\", \"in\": \"sheet/Sheet1\", \"args\": {\"upperLeftCell\": \"B2\", \"image\": \"CON\"}}]}"],
       "expect": {
         "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "error": "FILE_ACCESS_DENIED",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Access to the input file was denied: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 87 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -48,7 +48,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -66,7 +66,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -74,8 +74,8 @@
       "args": ["pdf", "edit", "doc.pdf", "--out", "out.pdf", "--ops", "{\"ops\": [{\"do\": \"stamp_image\", \"args\": {\"page\": \"page/1\", \"image\": \"CON\"}}]}"],
       "expect": {
         "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "error": "FILE_ACCESS_DENIED",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Access to the input file was denied: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 87 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -84,7 +84,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -102,7 +102,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -110,8 +110,8 @@
       "args": ["slides", "edit", "deck.pptx", "--out", "out.pptx", "--ops", "{\"ops\": [{\"add\": \"pictureFrame\", \"in\": \"slide/256\", \"args\": {\"image\": \"CON\", \"shapeType\": \"Rectangle\", \"x\": 10, \"y\": 10, \"width\": 100, \"height\": 100}}]}"],
       "expect": {
         "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "error": "FILE_ACCESS_DENIED",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Access to the input file was denied: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 87 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -120,7 +120,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -138,7 +138,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -146,8 +146,8 @@
       "args": ["words", "edit", "doc.docx", "--out", "out.docx", "--ops", "{\"ops\": [{\"add\": \"image\", \"in\": \"section/0/body/paragraph/0\", \"args\": {\"image\": \"CON\"}}]}"],
       "expect": {
         "exitCode": 3,
-        "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "error": "FILE_ACCESS_DENIED",
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Access to the input file was denied: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 87 }],
         "files": { "nothingWritten": true }
       }
     },
@@ -156,7 +156,7 @@
       "expect": {
         "exitCode": 3,
         "error": "FILE_NOT_FOUND",
-        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }],
+        "json": [{ "path": "error.message", "startsWith": "ops[0]: Input file not found: " }, { "path": "error.details.index", "equals": 0 }, { "path": "error.details.os.error", "equals": 123 }],
         "files": { "nothingWritten": true }
       }
     },

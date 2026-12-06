@@ -28,14 +28,15 @@ public sealed class SystemRefusalSitesTests : IDisposable
     {
         Requires.Windows();
 
-        Assert.All(
-            [Read(_temp.File("missing.doc")), Read(_temp.File(Path.Combine("no-folder", "missing.doc"))), Read(_temp.File("a<b.doc"))],
-            static error =>
-            {
-                Assert.Equal(ErrorCodes.FileNotFound, error.Code);
-                Assert.Equal(ExitCode.InputError, error.ExitCode);
-                Assert.StartsWith("Input file not found: ", error.Message, StringComparison.Ordinal);
-            });
+        CliException[] errors = [Read(_temp.File("missing.doc")), Read(_temp.File(Path.Combine("no-folder", "missing.doc"))), Read(_temp.File("a<b.doc"))];
+
+        Assert.All(errors, static error =>
+        {
+            Assert.Equal(ErrorCodes.FileNotFound, error.Code);
+            Assert.Equal(ExitCode.InputError, error.ExitCode);
+            Assert.StartsWith("Input file not found: ", error.Message, StringComparison.Ordinal);
+        });
+        Assert.Equal([2, 3, 123], errors.Select(Os));
     }
 
     [Fact]
@@ -49,6 +50,7 @@ public sealed class SystemRefusalSitesTests : IDisposable
         Assert.Equal(ErrorCodes.FileAccessDenied, error.Code);
         Assert.Equal(ExitCode.InputError, error.ExitCode);
         Assert.Equal($"Access to the input file was denied: {folder}", error.Message);
+        Assert.Equal(5, Os(error));
     }
 
     [Fact]
@@ -63,9 +65,8 @@ public sealed class SystemRefusalSitesTests : IDisposable
             held = Read(path);
         }
         CliException range;
-        using (var holder = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+        using (RangeLocked(path))
         {
-            holder.Lock(0, holder.Length);
             range = Read(path);
         }
 
@@ -75,22 +76,44 @@ public sealed class SystemRefusalSitesTests : IDisposable
             Assert.Equal(ExitCode.InputError, error.ExitCode);
             Assert.Equal($"File is in use by another process: {path}", error.Message);
         });
+        Assert.Equal([32, 33], new[] { held, range }.Select(Os));
     }
 
-    /// <summary>An I/O failure no system call raised, inside a read of a file another program holds.</summary>
+    /// <summary>
+    /// An I/O failure that carries no system error, inside a read of a file another program
+    /// holds: it is no refusal of the system, so it passes unchanged, and no probe of the file
+    /// guesses why.
+    /// </summary>
     [Fact]
-    public void AnAuxiliaryRead_ThatFailsWithoutASystemError_WhileTheFileIsHeld_IsLocked()
+    public void AnAuxiliaryRead_ThatFailsWithoutASystemError_WhileTheFileIsHeld_PassesUnchanged()
     {
         Requires.Windows();
         string path = Present("held.doc");
+        var own = new IOException("no system call");
 
-        CliException error;
         using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
-            error = Assert.Throws<CliException>(() => InputFailures.Read<int>(path, static () => throw new IOException("no system call")));
+            Assert.Same(own, Assert.Throws<IOException>(() => InputFailures.Read<int>(path, () => throw own)));
         }
+    }
 
-        Assert.Equal(ErrorCodes.FileLocked, error.Code);
+    /// <summary>
+    /// A seek of the input before its start, which an engine makes in a damaged package, calls no
+    /// system: .NET raises error 87 itself, so it is the engine's failure, a damaged input.
+    /// </summary>
+    [Fact]
+    public void AnEngineLoad_ThatSeeksBeforeTheStart_IsCorrupt()
+    {
+        string path = Present("short.doc");
+
+        CliException error = Assert.Throws<CliException>(() => Loading.Load(path, default, () =>
+        {
+            using FileStream input = InputFiles.OpenRead(path);
+            return input.Seek(-1, SeekOrigin.Begin);
+        }));
+
+        Assert.Equal(ErrorCodes.FileCorrupt, error.Code);
+        Assert.Null(error.Details!["os"]);
     }
 
     [Fact]
@@ -100,9 +123,8 @@ public sealed class SystemRefusalSitesTests : IDisposable
         string path = Present("range.doc");
 
         CliException error;
-        using (var holder = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+        using (RangeLocked(path))
         {
-            holder.Lock(0, holder.Length);
             error = Assert.Throws<CliException>(() => Loading.Load(path, default, () =>
             {
                 using FileStream input = InputFiles.OpenRead(path);
@@ -112,6 +134,38 @@ public sealed class SystemRefusalSitesTests : IDisposable
 
         Assert.Equal(ErrorCodes.FileLocked, error.Code);
         Assert.Equal(ExitCode.InputError, error.ExitCode);
+        Assert.Equal(33, Os(error));
+    }
+
+    /// <summary>
+    /// A read of the input the system refuses inside an engine that wraps the failure in its own
+    /// exception: the input's refusal, as the system stated it.
+    /// </summary>
+    [Fact]
+    public void AnEngineLoad_ThatWrapsARefusedRead_IsTheRefusal()
+    {
+        Requires.Windows();
+        string path = Present("wrapped.doc");
+
+        CliException error;
+        using (RangeLocked(path))
+        {
+            error = Assert.Throws<CliException>(() => Loading.Load(path, default, () =>
+            {
+                using FileStream input = InputFiles.OpenRead(path);
+                try
+                {
+                    return input.Read(new byte[4], 0, 4);
+                }
+                catch (IOException exception)
+                {
+                    throw new InvalidOperationException("The engine could not read the stream.", exception);
+                }
+            }));
+        }
+
+        Assert.Equal(ErrorCodes.FileLocked, error.Code);
+        Assert.Equal(33, Os(error));
     }
 
     /// <summary>A system error the engine load meets that names no missing, denied or locked file.</summary>
@@ -126,6 +180,27 @@ public sealed class SystemRefusalSitesTests : IDisposable
         Assert.Equal(ErrorCodes.FileCorrupt, error.Code);
         Assert.Equal(ExitCode.InputError, error.ExitCode);
         Assert.Equal($"Input is not a valid test document: {path} (Data error (cyclic redundancy check).).", error.Message);
+        Assert.Null(error.Details!["os"]);
+    }
+
+    /// <summary>
+    /// A device name given as an input document is not found before any system call:
+    /// <see cref="Aspose.Cli.Sdk.IO.Paths.PathResolver.ResolveInput"/> asks whether the file exists
+    /// and throws itself, so the error states no <c>os</c>. The same name given in an operation
+    /// reaches the system, which refuses it with error 87 (the scenario
+    /// an-operation-path-no-file-can-have-is-refused-as-the-system-says). The step that removes
+    /// this existence check makes both say what the system said: then this test asserts error 87
+    /// and that scenario covers the input document again.
+    /// </summary>
+    [Fact]
+    public void AnInputDocumentNamedForADevice_IsNotFoundByTheExistenceCheck()
+    {
+        Requires.Windows();
+
+        CliException error = Assert.Throws<CliException>(() => new Aspose.Cli.Sdk.IO.Paths.PathResolver(_temp.Path).ResolveInput("CON", "file"));
+
+        Assert.Equal(ErrorCodes.FileNotFound, error.Code);
+        Assert.Null(Os(error));
     }
 
     [Fact]
@@ -133,13 +208,17 @@ public sealed class SystemRefusalSitesTests : IDisposable
     {
         string folder = Directory.CreateDirectory(_temp.File("folder")).FullName;
 
-        Assert.All([_temp.File("missing.doc"), _temp.File(Path.Combine("no-folder", "missing.doc")), folder], path =>
+        string[] paths = [_temp.File("missing.doc"), _temp.File(Path.Combine("no-folder", "missing.doc")), folder];
+        CliException[] errors = [.. paths.Select(path => Assert.Throws<CliException>(() => TestBudgets.Create().AdmitFile(path)))];
+
+        Assert.All(errors.Zip(paths), static pair =>
         {
-            CliException error = Assert.Throws<CliException>(() => TestBudgets.Create().AdmitFile(path));
-            Assert.Equal(ErrorCodes.FileNotFound, error.Code);
-            Assert.Equal(ExitCode.InputError, error.ExitCode);
-            Assert.Equal($"Input file not found: {path}", error.Message);
+            Assert.Equal(ErrorCodes.FileNotFound, pair.First.Code);
+            Assert.Equal(ExitCode.InputError, pair.First.ExitCode);
+            Assert.Equal($"Input file not found: {pair.Second}", pair.First.Message);
         });
+        // The system finds a folder; that it is no file is the CLI's finding, with no os.
+        Assert.Equal([2, 3, null], errors.Select(Os));
     }
 
     [Fact]
@@ -159,6 +238,7 @@ public sealed class SystemRefusalSitesTests : IDisposable
 
         Assert.Equal(ErrorCodes.FileAccessDenied, error.Code);
         Assert.Equal(ExitCode.InputError, error.ExitCode);
+        Assert.Equal(5, Os(error));
     }
 
     [Fact]
@@ -197,6 +277,20 @@ public sealed class SystemRefusalSitesTests : IDisposable
         Assert.Equal("Invalid use of --font-dir: the font directories could not be read", error.Message);
         Assert.Equal(["option"], error.Details!.Select(static member => member.Key));
     }
+
+    /// <summary>
+    /// A holder that only reads <paramref name="path"/>, as the CLI's own read lets another
+    /// reader, and locks all its bytes, so the CLI opens the file and the system refuses its read.
+    /// </summary>
+    private static FileStream RangeLocked(string path)
+    {
+        var holder = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        holder.Lock(0, holder.Length);
+        return holder;
+    }
+
+    /// <summary>The Win32 error number of <c>details.os</c>; null when there is no <c>os</c>.</summary>
+    internal static int? Os(CliException error) => error.Details?["os"]?["error"]?.GetValue<int>();
 
     private static readonly InputLoading Loading = new("test document", static _ => LoadFailureKind.Other);
 

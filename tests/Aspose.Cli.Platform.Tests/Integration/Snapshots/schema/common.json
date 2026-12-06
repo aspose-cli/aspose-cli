@@ -1184,6 +1184,9 @@
             "originalPath": {
               "description": "Where the original that a publication moved aside is now, when the publication could not move it back."
             },
+            "os": {
+              "description": "The operating system's refusal of the file operation the error is about, as {error, message}: the Win32 error number and the system's message for it, in English, or in the system's language when it has no English one. Present only when a system call refused the operation."
+            },
             "path": {
               "description": "The absolute path of the file the error is about."
             },
@@ -1697,6 +1700,31 @@
         "at": {
           "description": "The object table address that was looked up; present only for an object table address.",
           "type": "string"
+        },
+        "os": {
+          "description": "The operating system's refusal that showed the file missing; present only when a system call refused it.",
+          "$ref": "#/$defs/osRefusal"
+        }
+      },
+      "$defs": {
+        "osRefusal": {
+          "description": "The operating system's refusal of a file operation, in the system's own terms (error.details.os).",
+          "type": "object",
+          "required": [
+            "error",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "description": "The Win32 error number the system call returned, such as 5.",
+              "type": "integer"
+            },
+            "message": {
+              "description": "The system's message for the number, in English, or in the system's language when it has no English one.",
+              "type": "string"
+            }
+          }
         }
       }
     },
