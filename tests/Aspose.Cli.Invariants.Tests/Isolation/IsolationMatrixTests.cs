@@ -49,6 +49,14 @@ public sealed class IsolationMatrixTests
         Assert.True(unknown.Length == 0, "Add the formats these create sources read to IsolationCases.SourceFormats: " + string.Join(", ", unknown));
     }
 
+    /// <summary>Every known breach names a case the matrix generates, so the list cannot outlive its cases.</summary>
+    [Fact]
+    public void EveryKnownBreach_IsAGeneratedCase()
+    {
+        string[] stale = [.. IsolationCases.KnownBreaches.Keys.Where(static id => !IsolationCases.All.ContainsKey(id))];
+        Assert.True(stale.Length == 0, "IsolationCases.KnownBreaches names cases the matrix no longer generates: " + string.Join(", ", stale));
+    }
+
     /// <summary>The matrix generates a case for every kind, so a generator change cannot drop one in silence.</summary>
     [Fact]
     public void Matrix_CoversEveryKindAndProduct()
