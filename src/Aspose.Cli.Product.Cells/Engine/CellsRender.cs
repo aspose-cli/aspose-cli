@@ -27,8 +27,10 @@ internal static class CellsRender
         var log = new EngineWarningLog();
         using LoadedWorkbook loaded = session.Loader.Open(request.Input, request.Password, log);
         Workbook workbook = loaded.Workbook;
+        // A sheet --sheet names twice, in any case Find accepts, is drawn once, as a page selected
+        // twice is.
         Worksheet[] sheets = request.Sheets is { } names
-            ? [.. names.Select(name => CellsSheets.Find(workbook, name))]
+            ? [.. names.Select(name => CellsSheets.Find(workbook, name)).DistinctBy(static sheet => sheet.Index)]
             : [.. workbook.Worksheets];
         var options = new ImageOrPrintOptions
         {

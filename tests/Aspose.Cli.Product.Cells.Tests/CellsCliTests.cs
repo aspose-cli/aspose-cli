@@ -109,6 +109,32 @@ public sealed class CellsCliTests : IDisposable
     }
 
     /// <summary>
+    /// A sheet --sheet names twice, in any case, is drawn once: a set holds each sheet under its
+    /// own name, so Sheet11 is not taken by a second Sheet1, and one sheet named twice goes to --out.
+    /// </summary>
+    [Fact]
+    public void Render_OfASheetNamedTwice_DrawsItOnce()
+    {
+        using (var workbook = new Workbook())
+        {
+            workbook.Worksheets[0].Name = "Sheet1";
+            workbook.Worksheets[0].Cells["A1"].PutValue("one");
+            workbook.Worksheets.Add("Sheet11").Cells["A1"].PutValue("eleven");
+            workbook.Save(_workspace.File("book.xlsx"), SaveFormat.Xlsx);
+        }
+
+        CliResult set = _workspace.Run("cells", "render", "book.xlsx", "--sheet", "Sheet1", "--sheet", "sheet1", "--sheet", "Sheet11", "--out-dir", "r");
+        CliResult one = _workspace.Run("cells", "render", "book.xlsx", "--sheet", "Sheet1", "--sheet", "Sheet1", "--out", "one.png");
+
+        Assert.True(set.ExitCode == 0, set.StdErr);
+        Assert.Equal(["Sheet1", "Sheet11"], JsonNode.Parse(set.StdOut)!["outputs"]!.AsArray().Select(static item => item!["sheet"]!.GetValue<string>()));
+        Assert.Equal(["book.Sheet1.png", "book.Sheet11.png"], Directory.EnumerateFiles(_workspace.File("r")).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.True(one.ExitCode == 0, one.StdErr);
+        Assert.Single(JsonNode.Parse(one.StdOut)!["outputs"]!.AsArray());
+        Assert.True(File.Exists(_workspace.File("one.png")));
+    }
+
+    /// <summary>
     /// A sheet the engine lays out on no page, an empty or a hidden one, stops the render with
     /// its name, whether --sheet names it or the render draws every sheet, and nothing is written.
     /// </summary>
