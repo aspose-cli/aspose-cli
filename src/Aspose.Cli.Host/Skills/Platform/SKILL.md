@@ -112,7 +112,9 @@ each match is in.
   writes `<name>.out.<ext>` beside it. An existing output is replaced only with
   `--overwrite`.
 - A file a command writes is written to a temporary file and moved into place;
-  when the command fails, nothing is written.
+  when the command fails, nothing is written. A set of files goes into the new
+  directory `--out-dir` names, which must not exist, so do not create it first;
+  when the command fails, it deletes what it wrote there.
 - Pass passwords with `--password-env`, `--encrypt-env`, `--password-stdin`
   or an operation's `*Env` argument, which name where the secret is, never the
   secret.

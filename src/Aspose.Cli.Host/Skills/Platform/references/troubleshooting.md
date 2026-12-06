@@ -89,8 +89,8 @@ v3/common/warning` describes every field.
 **The output.**
 
 - `OUTPUT_EXISTS`: the output exists. A command that takes `--overwrite`
-  replaces an existing output only with it, and one that writes several files
-  refuses the whole run when one exists. `skill install` takes no
+  replaces an existing file only with it; a directory `--out-dir` names must not
+  exist, even empty, and is never replaced. `skill install` takes no
   `--overwrite`: it replaces a Skill directory only when the directory is
   empty or holds exactly the files an earlier `skill install` of that Skill
   recorded in it; otherwise the message says why.
