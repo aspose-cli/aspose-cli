@@ -139,7 +139,7 @@ internal static partial class CellsTable
         table.Adds(SheetKind, PivotKind, new Adder<Worksheet, PivotTable>
         {
             Name = "pivot",
-            Description = "PivotTableCollection.Add(string sourceData, string destCellName, string tableName); the add_pivot_field action adds its fields and calculate_pivot fills its cells",
+            Description = "PivotTableCollection.Add(string sourceData, string cellName, PivotTableCreateOptions options), with cellName from destCellName and new PivotTableCreateOptions() with TableName from tableName and IsXlsClassic true; the add_pivot_field action adds its fields and calculate_pivot fills its cells",
             Arguments =
             [
                 Argument.Of("sourceData", ValueKinds.Text, "The source data, such as =Sales!A1:F6."),
