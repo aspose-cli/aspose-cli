@@ -48,8 +48,9 @@ internal static class SameNameOptions
     /// <summary>
     /// The differences C-R07 permits: the values of <see cref="ProductValues"/> and their defaults
     /// (a default is one of the values), a required <c>--out</c> on a merge, which has no single
-    /// input to name a default output after, and a required <c>--ops</c> on an edit that has no
-    /// other source of operations.
+    /// input to name a default output after, a required <c>--ops</c> on an edit that has no
+    /// other source of operations, and an optional <c>--out-dir</c> on a render or a convert, whose
+    /// other output is <c>--out</c>.
     /// </summary>
     public static IReadOnlyList<SameNameExemption> Exemptions { get; } =
     [
@@ -73,6 +74,24 @@ internal static class SameNameOptions
         new("--ops", OptionAspect.Required,
             "C-R07: PDF edit has no other source of operations, so its --ops is required.",
             "pdf edit"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: Cells render writes one sheet to --out and several to --out-dir, so neither is required.",
+            "cells render"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: PDF render writes one page to --out and several to --out-dir, so neither is required.",
+            "pdf render"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: Slides render writes one slide to --out and several to --out-dir, so neither is required.",
+            "slides render"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: Words render writes one page to --out and several to --out-dir, so neither is required.",
+            "words render"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: PDF convert writes md to --out-dir and every other format to --out, so neither is required.",
+            "pdf convert"),
+        new("--out-dir", OptionAspect.Required,
+            "C-R07: Slides convert writes html5 to --out-dir and every other format to --out, so neither is required.",
+            "slides convert"),
     ];
     // rule-exemptions: end
 
@@ -82,7 +101,8 @@ internal static class SameNameOptions
         OptionAspect.AllowedValues or OptionAspect.Default or (OptionAspect.AllowedValues | OptionAspect.Default) =>
             exemption.Command is null && ProductValues.Contains(exemption.Option),
         OptionAspect.Required => (exemption.Option == "--out" && exemption.Command?.Split(' ')[^1] == "merge")
-            || (exemption.Option == "--ops" && exemption.Command?.Split(' ')[^1] == "edit"),
+            || (exemption.Option == "--ops" && exemption.Command?.Split(' ')[^1] == "edit")
+            || (exemption.Option == "--out-dir" && exemption.Command?.Split(' ')[^1] is "render" or "convert"),
         _ => false,
     };
 
