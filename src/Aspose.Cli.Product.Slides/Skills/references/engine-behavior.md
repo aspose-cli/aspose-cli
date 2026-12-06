@@ -25,7 +25,6 @@ Aspose.Slides an edit runs into; the CLI passes each on unchanged.
 - A point's value that comes from the chart's workbook names its cell in `value.source`; setting
   the cell (`…/data/<worksheet>/<row>/<column>`) changes the point. A series' name is read only:
   set the cell its `name.source` names.
-- A chart added with `initWithSample: false` and one series loses its categories on save.
 - A category axis set to `Date` reads back as `Text` after the save.
 
 ## Positions
