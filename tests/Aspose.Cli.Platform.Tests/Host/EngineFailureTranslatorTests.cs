@@ -32,6 +32,16 @@ public sealed class EngineFailureTranslatorTests
             Translator.Translate(Caught(static () => throw new IOException("disk full")))?.Code);
 
     [Fact]
+    public void FileFailureInsideAProduct_RepeatsTheExceptionMessageAndHasNoDetails()
+    {
+        CliException? error = Translator.Translate(Caught(static () => throw new IOException("disk full", unchecked((int)0x80070070))));
+
+        Assert.Equal(ExitCode.OutputError, error?.ExitCode);
+        Assert.Equal("Sample could not complete a file operation: disk full", error!.Message);
+        Assert.Null(error.Details);
+    }
+
+    [Fact]
     public void FailureOutsideEveryProduct_IsNotTranslated()
     {
         var translator = new EngineFailureTranslator(new Dictionary<Assembly, string>());

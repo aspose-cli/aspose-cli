@@ -275,6 +275,36 @@ public sealed class LicenseInstallerTests
         Assert.Equal("user file", File.ReadAllText(occupied));
     }
 
+    /// <summary>
+    /// A folder the system refuses to create the licenses' directory in: the installation reports
+    /// that directory as unwritable, and nothing is left in the folder.
+    /// </summary>
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void InstallMany_InAFolderThatRefusesANewDirectory_IsUnwritableForTheDirectory()
+    {
+        Requires.Windows();
+        using var temp = new TempDirectory();
+        string source = temp.File("source.lic");
+        File.WriteAllText(source, "new license");
+        string closed = Directory.CreateDirectory(temp.File("closed")).FullName;
+        string directory = Path.Combine(closed, "licenses");
+
+        CliException error;
+        using (Aspose.Cli.Sdk.Tests.IO.SystemRefusalSitesTests.Deny(closed, FileSystemRights.CreateDirectories))
+        {
+            error = Assert.Throws<CliException>(() => LicenseInstaller.InstallMany(
+                TestBudgets.Create(), source, _ => [Path.Combine(directory, "alpha.lic")]));
+        }
+
+        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.Equal(ExitCode.OutputError, error.ExitCode);
+        Assert.Equal($"Output file could not be written: {directory} (the license could not be installed)", error.Message);
+        Assert.Equal(["path", "phase"], error.Details!.Select(static member => member.Key));
+        Assert.Equal("prepare", error.Details!["phase"]!.GetValue<string>());
+        Assert.Empty(Directory.EnumerateFileSystemEntries(closed));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
