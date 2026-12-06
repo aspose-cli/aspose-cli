@@ -43,10 +43,13 @@ fallback that had to be right for every document, and each fix added one more.
 
 A feature or a fix is not the CLI's when any of these is true:
 
-1. Whether it is right depends on what the document contains. Returning what was read does not.
+1. Whether it is right depends on something the CLI cannot enumerate: what the document
+   contains, what another process does, or the moment. Returning what was read does not.
 2. It speaks of the future or of intent: what will happen, what should, what to try next.
-3. It mends, hides or changes what the engine does.
+3. It mends, hides, changes or explains what the engine or the operating system does.
 4. The agent can do it with two or three calls the CLI already has.
+5. It keeps something no promise states. An invariant is the CLI's only when one of the three
+   promises or `SECURITY.md` says it and a test checks it.
 
 So the CLI does not verify or review a result, predict one, suggest a next step or a corrected
 name, infer a type, a target or a default, combine several engine calls into one operation, work
@@ -63,7 +66,7 @@ Sort every report before changing code.
 
 | Kind | What to do |
 |---|---|
-| The engine's behavior | One entry in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) with a minimal SDK-only reproduction, reported to the SDK team. No refusal, workaround or warning in the CLI |
+| The engine's behavior | One entry in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) with a minimal SDK-only reproduction, reported to the SDK team. No refusal, workaround or warning in the CLI. This holds when the behavior crosses a boundary of `SECURITY.md` too: the boundary names the exception, and a release waits for the engine's fix or the owner's decision |
 | The agent's mistake | No code; at most a sentence of documentation |
 | A promise the CLI broke: a read that differs from the engine's, a write to a member other than the named one, a change nobody named, an error that was not reported | Fix it by correcting or deleting code, never by adding a warning, a hint or a check |
 
