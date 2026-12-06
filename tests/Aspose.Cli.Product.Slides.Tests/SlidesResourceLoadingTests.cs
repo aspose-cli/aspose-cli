@@ -101,6 +101,38 @@ public sealed class SlidesResourceLoadingTests
     }
 
     /// <summary>
+    /// Each linked picture the CLI does not let the engine read is left out and named in the
+    /// loader's warning, the picture beside the deck is read and not named, and nothing is fetched.
+    /// </summary>
+    [Fact]
+    public async Task LinkedPictures_ThatAreNotRead_AreLeftOutAndNamed()
+    {
+        using var workspace = new TempWorkspace();
+        await using var server = new ResourceHttpServer();
+        string folder = workspace.File("deck");
+        UnreadReferences.WriteFiles(folder);
+        string input = Path.Combine(folder, "linked.pptx");
+        using (var presentation = new Presentation())
+        {
+            IPPImage image = presentation.Images.AddImage(ResourceHttpServer.Image);
+            int left = 0;
+            foreach (string target in UnreadReferences.References(Unreachable))
+            {
+                presentation.Slides[0].Shapes.AddPictureFrame(ShapeType.Rectangle, left += 40, 20, 30, 30, image)
+                    .PictureFormat.Picture.LinkPathLong = target;
+            }
+
+            presentation.Save(input, SaveFormat.Pptx);
+        }
+        Assert.Equal(1, Relink(input, Unreachable, server.Url));
+
+        CliResult converted = workspace.Run("slides", "convert", input, "--to", "pdf", "--out", Path.Combine(folder, "linked.pdf"));
+
+        Assert.True(server.RequestCount == 0, string.Join("; ", server.Requests));
+        UnreadReferences.AssertLeftOutAndNamed(converted, warnings: 1);
+    }
+
+    /// <summary>
     /// The input folder's file URI names the folder whole, so a picture beside a deck in a folder
     /// whose name holds an escape is the file beside it, and not one outside the folder.
     /// </summary>

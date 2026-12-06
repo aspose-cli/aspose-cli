@@ -259,6 +259,53 @@ public sealed class PdfResourceLoadingTests
             JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray().Select(static warning => warning!["message"]!.GetValue<string>()));
     }
 
+    /// <summary>
+    /// Each reference of a page the CLI does not let the engine read is left out and named, in the
+    /// loader's warning or the gate's (KNOWN-ISSUES PDF-HTML-FILE-REQUEST), the image beside the
+    /// page is read and named in neither, and nothing is fetched.
+    /// </summary>
+    [Fact]
+    public async Task HtmlConversion_LeavesOutAndNamesEachReferenceItDoesNotRead()
+    {
+        using var workspace = new TempWorkspace();
+        await using var server = new ResourceHttpServer();
+        string folder = workspace.File("page");
+        UnreadReferences.WriteFiles(folder);
+        File.WriteAllText(Path.Combine(folder, "input.html"),
+            $"<html><body><p>Page</p>{string.Concat(UnreadReferences.References(server.Url).Select(static source => $"<img src=\"{source}\">"))}</body></html>");
+
+        CliResult result = workspace.Run(["pdf", "convert", Path.Combine(folder, "input.html"), "--out", Path.Combine(folder, "out.pdf"), "--output-format", "json"]);
+
+        Assert.True(server.RequestCount == 0, string.Join("; ", server.Requests));
+        UnreadReferences.AssertLeftOutAndNamed(result, warnings: 2);
+    }
+
+    /// <summary>
+    /// An import the engine fails is the engine's error, exit 6, whose details name the references
+    /// the loader supplied nothing for, and it writes nothing.
+    /// </summary>
+    [Fact]
+    public void HtmlConversion_ThatTheEngineFails_NamesTheReferencesItSuppliedNothingFor()
+    {
+        using var workspace = new TempWorkspace();
+        string folder = workspace.File("page");
+        UnreadReferences.WriteFiles(folder);
+        File.WriteAllText(Path.Combine(folder, "fonts.html"), """
+            <html><head><style>@font-face { font-family: F; src: url(http://127.0.0.1:9/f.woff2); } p { font-family: F; }</style></head>
+            <body><p>Text</p><img src="beside.png"><img src="missing.png"><img src="../outside.png"></body></html>
+            """);
+
+        CliResult result = workspace.Run(["pdf", "convert", Path.Combine(folder, "fonts.html"), "--out", Path.Combine(folder, "fonts.pdf"), "--output-format", "json"]);
+
+        Assert.True(result.ExitCode == 6, result.StdOut + result.StdErr);
+        JsonNode error = JsonNode.Parse(result.StdErr)!["error"]!;
+        Assert.Equal("ENGINE_ERROR", error["code"]!.GetValue<string>());
+        string named = error["details"]!["notSupplied"]!.ToJsonString();
+        Assert.All(new[] { "f.woff2", "missing.png", "outside.png" }, name => Assert.Contains(name, named, StringComparison.Ordinal));
+        Assert.DoesNotContain(UnreadReferences.Beside, named, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(folder, "fonts.pdf")));
+    }
+
     // A document must not read a local file outside its input directory: a sentinel image
     // beside it, named by a plain path, a UNC path to the same file (an SMB request) or a file
     // URI, must not appear in the output.

@@ -89,6 +89,24 @@ public sealed class CellsResourceTests : IDisposable
         Assert.Equal(0, server.RequestCount);
     }
 
+    /// <summary>
+    /// Each linked picture the CLI does not let the engine read is left out and named in the
+    /// loader's warning, the picture beside the workbook is read and not named, and nothing is fetched.
+    /// </summary>
+    [Fact]
+    public async Task LinkedPictures_ThatAreNotRead_AreLeftOutAndNamed()
+    {
+        await using var server = new ResourceHttpServer();
+        string folder = _workspace.File("book");
+        UnreadReferences.WriteFiles(folder);
+        WriteLinked(Path.Combine("book", "linked.xlsx"), [.. UnreadReferences.References(server.Url)]);
+
+        CliResult converted = _workspace.Run("cells", "convert", Path.Combine(folder, "linked.xlsx"), "--to", "pdf", "--out", Path.Combine(folder, "linked.pdf"));
+
+        Assert.True(server.RequestCount == 0, string.Join("; ", server.Requests));
+        UnreadReferences.AssertLeftOutAndNamed(converted, warnings: 1);
+    }
+
     [Theory]
     [InlineData("ods", "FORMAT_UNSUPPORTED")]
     [InlineData("html", "FORMAT_UNSUPPORTED")]
@@ -106,16 +124,20 @@ public sealed class CellsResourceTests : IDisposable
         Assert.Equal(code, JsonNode.Parse(refused.StdErr)!["error"]!["code"]!.GetValue<string>());
     }
 
-    private void WriteLinked(string name, string source)
+    private void WriteLinked(string name, params string[] sources)
     {
         using var workbook = new Workbook();
         Worksheet sheet = workbook.Worksheets[0];
         sheet.Name = "Data";
         sheet.Cells["A1"].PutValue("Linked picture");
-        using var image = new MemoryStream(ResourceHttpServer.Image, writable: false);
-        Picture picture = sheet.Pictures[sheet.Pictures.Add(2, 1, image)];
-        picture.SourceFullName = source;
-        picture.IsLink = true;
+        for (int index = 0; index < sources.Length; index++)
+        {
+            using var image = new MemoryStream(ResourceHttpServer.Image, writable: false);
+            Picture picture = sheet.Pictures[sheet.Pictures.Add(2 + (index * 3), 1, image)];
+            picture.SourceFullName = sources[index];
+            picture.IsLink = true;
+        }
+
         workbook.Save(_workspace.File(name), SaveFormat.Xlsx);
     }
 

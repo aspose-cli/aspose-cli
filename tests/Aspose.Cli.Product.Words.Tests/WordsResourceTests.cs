@@ -80,6 +80,26 @@ public sealed class WordsResourceTests
     }
 
     /// <summary>
+    /// Each reference of a page the CLI does not let the engine read is left out and named in the
+    /// loader's warning, the image beside the page is read and not named, and nothing is fetched.
+    /// </summary>
+    [Fact]
+    public async Task HtmlConversion_LeavesOutAndNamesEachReferenceItDoesNotRead()
+    {
+        using var workspace = new TempWorkspace();
+        await using var server = new ResourceHttpServer();
+        string folder = workspace.File("page");
+        UnreadReferences.WriteFiles(folder);
+        File.WriteAllText(Path.Combine(folder, "input.html"),
+            $"<html><body><p>Page</p>{string.Concat(UnreadReferences.References(server.Url).Select(static source => $"<img src=\"{source}\">"))}</body></html>");
+
+        CliResult result = workspace.Run(["words", "convert", Path.Combine(folder, "input.html"), "--to", "docx", "--out", Path.Combine(folder, "out.docx")]);
+
+        Assert.True(server.RequestCount == 0, string.Join("; ", server.Requests));
+        UnreadReferences.AssertLeftOutAndNamed(result, warnings: 1);
+    }
+
+    /// <summary>
     /// Which of a page's missing images are one resource does not depend on their order: an HTML
     /// load gives as OriginalUri the reference relative to the page or its base, which can be the
     /// name of another image, and is not matched. A page and the page written backwards list the
