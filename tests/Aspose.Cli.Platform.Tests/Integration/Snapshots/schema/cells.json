@@ -2700,7 +2700,7 @@
         },
         "add.pivot": {
           "type": "object",
-          "description": "Adds a pivot to a sheet: PivotTableCollection.Add(string sourceData, string destCellName, string tableName); the add_pivot_field action adds its fields and calculate_pivot fills its cells",
+          "description": "Adds a pivot to a sheet: PivotTableCollection.Add(string sourceData, string cellName, PivotTableCreateOptions options), with cellName from destCellName and new PivotTableCreateOptions() with TableName from tableName and IsXlsClassic true; the add_pivot_field action adds its fields and calculate_pivot fills its cells",
           "required": [
             "add",
             "in",
