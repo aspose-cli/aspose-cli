@@ -78,7 +78,7 @@ public sealed class FontSearchProfile
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException)
         {
-            throw Invalid("the font directories could not be read");
+            throw SystemRefusals.Of(Invalid("the font directories could not be read"), exception);
         }
         return new FontSearchProfile(Array.AsReadOnly(directories.ToArray()));
     }

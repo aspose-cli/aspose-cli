@@ -66,6 +66,7 @@ public sealed class ConfigurationPathsTests
         Assert.Equal(ErrorCodes.OptionInvalid, refused.Code);
         Assert.Equal(ExitCode.Usage, refused.ExitCode);
         Assert.Equal($"Invalid use of {ConfigurationPaths.EnvironmentVariableName}: configuration ownership could not be verified for this application", refused.Message);
-        Assert.Equal(["argument"], refused.Details!.Select(static member => member.Key));
+        Assert.Equal(["argument", "os"], refused.Details!.Select(static member => member.Key));
+        Assert.Equal(32, refused.Details!["os"]!["error"]!.GetValue<int>());
     }
 }

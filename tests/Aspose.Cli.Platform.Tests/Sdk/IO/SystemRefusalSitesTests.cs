@@ -242,7 +242,7 @@ public sealed class SystemRefusalSitesTests : IDisposable
     }
 
     [Fact]
-    public void ALicenseFileHeldWithoutSharing_IsAnInvalidLicenseThatRepeatsTheExceptionMessage()
+    public void ALicenseFileHeldWithoutSharing_IsAnInvalidLicenseWithTheSystemsRefusal()
     {
         Requires.Windows();
         string path = Present("held.lic");
@@ -256,8 +256,9 @@ public sealed class SystemRefusalSitesTests : IDisposable
 
         Assert.Equal(ErrorCodes.LicenseInvalid, error.Code);
         Assert.Equal(ExitCode.LicenseError, error.ExitCode);
-        Assert.StartsWith("The license configured via flag was rejected: the license file could not be read (The process cannot access the file ", error.Message, StringComparison.Ordinal);
-        Assert.Equal(["source"], error.Details!.Select(static member => member.Key));
+        Assert.Equal("The license configured via flag was rejected: the license file could not be read", error.Message);
+        Assert.Equal(["source", "os"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(32, Os(error));
     }
 
     [Fact]
@@ -275,7 +276,8 @@ public sealed class SystemRefusalSitesTests : IDisposable
         Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
         Assert.Equal(ExitCode.Usage, error.ExitCode);
         Assert.Equal("Invalid use of --font-dir: the font directories could not be read", error.Message);
-        Assert.Equal(["option"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(["option", "os"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(5, Os(error));
     }
 
     /// <summary>

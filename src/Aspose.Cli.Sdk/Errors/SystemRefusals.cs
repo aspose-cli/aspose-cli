@@ -64,9 +64,10 @@ public static class SystemRefusals
 
     /// <summary>
     /// <paramref name="error"/>, the error of a step whose code the refusal does not change, such
-    /// as a license that cannot be read, with the system's refusal in <c>details.os</c>.
+    /// as a license that cannot be read, with the system's refusal in <c>details.os</c>; an error
+    /// without details gets details that hold only <c>os</c>.
     /// </summary>
-    /// <param name="error">The step's error, which has details.</param>
+    /// <param name="error">The step's error.</param>
     /// <param name="refusal">The exception the system call raised.</param>
     public static CliException Of(CliException error, Exception refusal)
     {
@@ -99,12 +100,16 @@ public static class SystemRefusals
             return error;
         }
 
-        JsonObject details = error.Details ?? throw new ArgumentException("The error has no details to state the refusal in.", nameof(error));
-        details[DetailsKey] = new JsonObject
+        var os = new JsonObject
         {
             ["error"] = code,
             ["message"] = Message(code),
         };
+        if (error.Details is not { } details)
+        {
+            return CliException.Create(error.Code, error.Message, new JsonObject { [DetailsKey] = os }, error.InnerException, error.Explanation);
+        }
+        details[DetailsKey] = os;
         return error;
     }
 

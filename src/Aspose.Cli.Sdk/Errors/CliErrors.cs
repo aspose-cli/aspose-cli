@@ -407,8 +407,9 @@ public static partial class CliErrors
         explanation: reason);
 
     /// <summary>
-    /// A product's own file operation failed for a reason of the file system, such as a lock,
-    /// a permission or a full disk, rather than of the document.
+    /// A product's own file operation failed with an I/O failure that no translation of the
+    /// system's refusal reported, rather than with one of the document. Which call failed and on
+    /// which file is not known here, so the message names no reason and the details no path.
     /// </summary>
     /// <param name="product">The product whose operation failed.</param>
     /// <param name="exception">The file system failure.</param>
@@ -417,7 +418,7 @@ public static partial class CliErrors
         ArgumentNullException.ThrowIfNull(exception);
         return CliException.Create(
             ErrorCodes.OutputUnwritable,
-            $"{product} could not complete a file operation: {exception.Message}",
+            $"{product} could not complete a file operation",
             innerException: exception);
     }
 

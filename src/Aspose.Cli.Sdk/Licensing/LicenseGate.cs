@@ -93,9 +93,14 @@ public sealed class LicenseGate : ILicenseGate
             }
             return content;
         }
+        catch (EndOfStreamException)
+        {
+            // .NET's own finding that the file is shorter than its length said, not the system's.
+            throw CliErrors.LicenseInvalid(source, "the license changed while it was being read");
+        }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CliErrors.LicenseInvalid(source, $"the license file could not be read ({exception.Message})", exception);
+            throw SystemRefusals.Of(CliErrors.LicenseInvalid(source, "the license file could not be read", exception), exception);
         }
     }
 }

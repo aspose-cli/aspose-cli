@@ -95,9 +95,13 @@ public static class ConfigurationPaths
                 throw Conflict();
             }
         }
-        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException)
         {
             throw Conflict();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw SystemRefusals.Of(Conflict(), exception);
         }
     }
 

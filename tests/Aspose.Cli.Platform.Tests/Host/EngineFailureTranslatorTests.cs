@@ -31,14 +31,33 @@ public sealed class EngineFailureTranslatorTests
         Assert.Equal(ErrorCodes.OutputUnwritable,
             Translator.Translate(Caught(static () => throw new IOException("disk full")))?.Code);
 
+    /// <summary>
+    /// A file failure inside a product that the system raised states the system's refusal and
+    /// nothing else: the message names no reason, and the details hold only <c>os</c>.
+    /// </summary>
     [Fact]
-    public void FileFailureInsideAProduct_RepeatsTheExceptionMessageAndHasNoDetails()
+    public void SystemFileFailureInsideAProduct_StatesTheRefusalOnly()
     {
         CliException? error = Translator.Translate(Caught(static () => throw new IOException("disk full", unchecked((int)0x80070070))));
 
         Assert.Equal(ExitCode.OutputError, error?.ExitCode);
-        Assert.Equal("Sample could not complete a file operation: disk full", error!.Message);
-        Assert.Null(error.Details);
+        Assert.Equal("Sample could not complete a file operation", error!.Message);
+        Assert.Equal(["os"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(112, error.Details!["os"]!["error"]!.GetValue<int>());
+    }
+
+    /// <summary>A file failure inside a product that carries no system error has no details.</summary>
+    [Fact]
+    public void OtherFileFailureInsideAProduct_HasNoDetails()
+    {
+        CliException? own = Translator.Translate(Caught(static () => throw new IOException("disk full")));
+        CliException? ended = Translator.Translate(Caught(static () => throw new EndOfStreamException()));
+
+        Assert.All([own, ended], static error =>
+        {
+            Assert.Equal("Sample could not complete a file operation", error!.Message);
+            Assert.Null(error.Details);
+        });
     }
 
     [Fact]
