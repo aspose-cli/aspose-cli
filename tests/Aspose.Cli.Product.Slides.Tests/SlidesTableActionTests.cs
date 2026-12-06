@@ -34,8 +34,13 @@ public sealed class SlidesTableActionTests
 
         (string op, Func<Presentation, bool> holds) = action switch
         {
+            // The copy is compared with its source as the engine reads both: evaluation mode cuts
+            // their text short and adds text boxes of its own, a different number to each, so the
+            // names are compared as sets. The slides the fixture adds hold other shapes.
             "copy_slide" => Case($$$"""{"do":"copy_slide","args":{"sourceSlide":{{{first}}},"index":3}}""",
-                static p => p.Slides.Count == 4 && Text(p.Slides[3], "Title 1") == "Slide 1"),
+                static p => p.Slides.Count == 4
+                    && p.Slides[3].Shapes.Select(static shape => shape.Name).ToHashSet().SetEquals(p.Slides[0].Shapes.Select(static shape => shape.Name))
+                    && Text(p.Slides[3], "Title 1") == Text(p.Slides[0], "Title 1")),
             "set_slide_size" => Case("""{"do":"set_slide_size","args":{"width":500,"height":400,"scaleType":"DoNotScale"}}""",
                 static p => p.SlideSize.Size.Width == 500 && p.SlideSize.Size.Height == 400),
             _ => Case("""{"do":"replace_text","args":{"oldText":"Slide 2","newText":"Second"}}""",
