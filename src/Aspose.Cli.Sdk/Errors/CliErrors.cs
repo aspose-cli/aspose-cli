@@ -640,13 +640,15 @@ public static partial class CliErrors
     /// <summary>
     /// Input content names a resource the CLI does not let the document engine read: a network
     /// address, script, a compressed resource it cannot check, or a file outside the input's
-    /// directory. Nothing was written. <c>details.reason</c> is <c>resource-refused</c>.
+    /// directory. Nothing was written. <c>details.reason</c> is <c>resource-refused</c> and
+    /// <c>details.path</c> the refused file's absolute path.
     /// </summary>
     /// <param name="message">What the input names and why it is refused.</param>
-    public static CliException ResourceRefused(string message) => CliException.Create(
+    /// <param name="path">The refused file.</param>
+    public static CliException ResourceRefused(string message, string path) => CliException.Create(
         ErrorCodes.FeatureUnsupported,
         message,
-        details: new JsonObject { ["reason"] = "resource-refused" });
+        details: new JsonObject { ["reason"] = "resource-refused", ["path"] = Path.GetFullPath(path) });
 
     public static CliException LicenseFileNotFound(string path, string source) => CliException.Create(
         ErrorCodes.LicenseFileNotFound,

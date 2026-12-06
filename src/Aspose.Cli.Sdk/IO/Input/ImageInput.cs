@@ -137,7 +137,8 @@ public static class ImageInput
         if (content.Length >= 2 && content[0] == 0x1F && content[1] == 0x8B)
         {
             return CliErrors.ResourceRefused(
-                $"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.");
+                $"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.",
+                path);
         }
 
         return Problem(content, budgets) is { } reason ? invalid(path, reason) : null;

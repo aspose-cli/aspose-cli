@@ -25,15 +25,17 @@ public sealed class SharedErrorCodeTests
 
     /// <summary>
     /// A resource the CLI does not let the engine read is <c>FEATURE_UNSUPPORTED</c> and says so in
-    /// <c>details.reason</c>, so a caller can tell it without reading the message.
+    /// <c>details.reason</c>, so a caller can tell it without reading the message, and names the
+    /// refused file's absolute path in <c>details.path</c>.
     /// </summary>
     [Fact]
-    public void ResourceRefused_StatesItsReason()
+    public void ResourceRefused_StatesItsReasonAndPath()
     {
-        CliException error = CliErrors.ResourceRefused("The input names a network address.");
+        CliException error = CliErrors.ResourceRefused("The image is gzip-compressed: image.svgz.", "image.svgz");
 
         Assert.Equal(ErrorCodes.FeatureUnsupported, error.Code);
         Assert.Equal("resource-refused", error.Details!["reason"]!.GetValue<string>());
+        Assert.Equal(Path.GetFullPath("image.svgz"), error.Details!["path"]!.GetValue<string>());
     }
 
     [Fact]
