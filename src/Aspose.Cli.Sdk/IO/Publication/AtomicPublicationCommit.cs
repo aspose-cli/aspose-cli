@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 
 namespace Aspose.Cli.Sdk.IO.Publication;
@@ -40,28 +41,23 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
     }
 
+    /// <summary>
+    /// The one check before the first swap: each input is still the version its edit loaded and
+    /// each target the version the set read when it staged it, compared by file identity, length
+    /// and last write time.
+    /// </summary>
     private void Prepare()
     {
         CreateBackupDirectory();
         foreach (PublicationEntry entry in plan.Entries)
         {
-            // An in-place edit's input is its target, so one snapshot serves both checks.
-            FilePublicationSnapshot? target = null;
-            if (entry.InputPath is { } input && entry.InputSnapshot is { } expectedInput)
+            // An in-place edit's input is its target, so one capture serves both checks.
+            FileVersion? target = null;
+            if (entry.Input is { } input)
             {
-                string? actualInput;
-                if (FilePaths.Same(input, entry.Target))
-                {
-                    target = CaptureInPlaceInput(input);
-                    actualInput = target.Sha256;
-                }
-                else
-                {
-                    actualInput = FileFingerprints.Capture(input).Sha256;
-                }
-                FileFingerprints.EnsureUnchanged(input,
-                    new Aspose.Cli.Sdk.Contracts.FileFingerprint { Sha256 = expectedInput.Sha256!.ToLowerInvariant() },
-                    new Aspose.Cli.Sdk.Contracts.FileFingerprint { Sha256 = actualInput!.ToLowerInvariant() });
+                FileVersion current = FileWritePrecondition.CaptureInput(input.Path);
+                input.EnsureUnchanged(current);
+                if (input.Targets(entry.Target)) { target = current; }
             }
             plan.ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
             EnsureTargetUnchanged(entry, target);
@@ -105,9 +101,8 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Target,
             entry.Overwrite,
             entry.Original,
-            entry.Original,
-            entry.Displaced,
-            entry.StagedSnapshot);
+            entry.Original.Metadata,
+            entry.Displaced);
         // The swap returned, so the staged file is the target and a replaced target is at its
         // displaced path; neither is read again.
         entry.PublishedSnapshot = entry.StagedSnapshot;
@@ -157,42 +152,23 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.TargetParentIdentity);
         plan.ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
         File.Move(entry.Target, entry.Displaced, overwrite: false);
-        entry.PublishedSnapshot = FilePublicationSnapshot.Missing;
+        entry.PublishedSnapshot = FileVersion.Missing;
     }
 
-    /// <summary>Reads an in-place input once for both checks, with the errors an input read reports.</summary>
-    private static FilePublicationSnapshot CaptureInPlaceInput(string input)
-    {
-        try
-        {
-            FilePublicationSnapshot snapshot = FilePublicationSnapshot.Capture(input);
-            return snapshot.Exists ? snapshot : throw CliErrors.FileNotFound(input);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            throw CliErrors.FileAccessDenied(input);
-        }
-        catch (IOException)
-        {
-            throw File.Exists(input)
-                ? CliErrors.FileLocked(input)
-                : CliErrors.FileNotFound(input);
-        }
-    }
-
-    private static void EnsureTargetUnchanged(PublicationEntry entry, FilePublicationSnapshot? captured)
+    private static void EnsureTargetUnchanged(PublicationEntry entry, FileVersion? captured)
     {
         OutputPathValidator.EnsureParentUnchanged(
             entry.Target,
             entry.TargetParentIdentity);
-        FilePublicationSnapshot actual =
+        FileVersion actual =
             captured ?? AtomicOutputSetWriter.CaptureTarget(entry.Target);
-        if (!entry.Original.VersionEquals(actual))
+        if (entry.Original.Change(actual) is { } change)
         {
             throw PublicationErrors.OutputConflict(
                 entry.Target,
                 entry.Original,
-                actual);
+                actual,
+                change);
         }
     }
 
@@ -212,7 +188,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         items.Reverse();
         bool complete = items.All(static item =>
             item.Status is "restored" or "unchanged"
-            && item.ContentVerified
+            && item.IsOriginal
             && item.MetadataVerified);
         plan.State = complete
             ? PublicationTransactionState.RolledBack
@@ -232,7 +208,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
         try
         {
-            return entry.Original.VersionEquals(FilePublicationSnapshot.Capture(entry.Displaced))
+            return entry.Original.IsSameFile(FileVersion.Capture(entry.Displaced))
                 ? item with { OriginalPath = entry.Displaced }
                 : item;
         }
@@ -264,7 +240,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 entry.Original.Exists,
                 Published: true,
                 "unknown",
-                ContentVerified: false,
+                IsOriginal: false,
                 MetadataVerified: false,
                 Failure: exception is CliException cli
                     ? cli.Code.Name
@@ -275,14 +251,14 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
     private PublicationRecoveryItem RestoreEntry(
         PublicationEntry entry)
     {
-        FilePublicationSnapshot current =
-            FilePublicationSnapshot.Capture(entry.Target);
+        FileVersion current =
+            FileVersion.Capture(entry.Target);
         if (SwapNeverStarted(entry, current))
         {
             return Unchanged(entry);
         }
 
-        if (entry.Original.VersionEquals(current))
+        if (entry.Original.IsSameFile(current))
         {
             if (!MetadataMatches(entry))
             {
@@ -293,29 +269,29 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 entry,
                 published: true,
                 "restored",
-                contentVerified: true,
+                isOriginal: true,
                 metadataVerified,
                 metadataVerified ? null : "metadata-mismatch");
         }
 
-        FilePublicationSnapshot published = entry.PublishedSnapshot
+        FileVersion published = entry.PublishedSnapshot
             ?? RecognizeInterruptedPublication(entry, current);
-        if (!published.VersionEquals(current))
+        if (!published.IsSameFile(current))
         {
             throw new IOException(
-                $"Target '{entry.Target}' has content that belongs to neither the original nor staged transaction.");
+                $"Target '{entry.Target}' is neither the original nor the file this transaction published.");
         }
 
         RestoreOriginal(entry, current);
         entry.Original.Metadata?.Apply(entry.Target);
-        bool contentVerified = entry.Original.VersionEquals(FilePublicationSnapshot.Capture(entry.Target));
+        bool isOriginal = entry.Original.IsSameFile(FileVersion.Capture(entry.Target));
         bool restoredMetadata = MetadataMatches(entry);
-        bool restored = contentVerified && restoredMetadata;
+        bool restored = isOriginal && restoredMetadata;
         return RecoveryItem(
             entry,
             published: true,
             restored ? "restored" : "unknown",
-            contentVerified,
+            isOriginal,
             restoredMetadata,
             restored ? null : "verification-failed");
     }
@@ -325,27 +301,25 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry,
             published: false,
             "unchanged",
-            contentVerified: true,
+            isOriginal: true,
             metadataVerified: true);
 
     /// <summary>
     /// Every swap first moves the target to its displaced path or moves the staged file onto
     /// the target. With no displaced file and the staged path still occupied, the target was
-    /// never touched by this transaction when it is still the original file (as when the swap
-    /// refused a replaced stage), or when the staged file is still the admitted one and the
-    /// target does not hold its content. That content check keeps a copying move that was
-    /// interrupted before it removed its source from passing for an untouched target.
+    /// never touched by this transaction when it is still the original file, or when the staged
+    /// path still holds the staged file, which a move never leaves at both paths: the staging
+    /// directory is beside the target, on its volume, so the move is a rename and never a copy.
     /// </summary>
-    private static bool SwapNeverStarted(PublicationEntry entry, FilePublicationSnapshot current)
+    private static bool SwapNeverStarted(PublicationEntry entry, FileVersion current)
     {
         if ((entry.Displaced is not null && FilePublicationOwnedDelete.TryGetAttributesNoFollow(entry.Displaced) is not null)
             || !File.Exists(entry.Staged))
         {
             return false;
         }
-        return entry.Original.VersionEquals(current)
-            || (entry.StagedSnapshot.VersionEquals(FilePublicationSnapshot.Capture(entry.Staged))
-                && !entry.StagedSnapshot.ContentEquals(current));
+        return entry.Original.IsSameFile(current)
+            || entry.StagedSnapshot.IsSameFile(FileVersion.Capture(entry.Staged));
     }
 
     /// <summary>
@@ -353,19 +327,19 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
     /// staged file in its place, as ReplaceFile does when it fails with Win32 error 1177: the
     /// target is gone and the staged file is still the admitted one.
     /// </summary>
-    private static bool ReplacementStoppedHalfway(PublicationEntry entry, FilePublicationSnapshot current) =>
+    private static bool ReplacementStoppedHalfway(PublicationEntry entry, FileVersion current) =>
         !entry.DeleteTarget
         && !current.Exists
-        && entry.StagedSnapshot.VersionEquals(FilePublicationSnapshot.Capture(entry.Staged));
+        && entry.StagedSnapshot.IsSameFile(FileVersion.Capture(entry.Staged));
 
-    private static FilePublicationSnapshot RecognizeInterruptedPublication(
+    private static FileVersion RecognizeInterruptedPublication(
         PublicationEntry entry,
-        FilePublicationSnapshot current)
+        FileVersion current)
     {
         bool displacedOriginal = entry.Original.Exists
             && entry.Displaced is not null
-            && entry.Original.VersionEquals(
-                FilePublicationSnapshot.Capture(entry.Displaced));
+            && entry.Original.IsSameFile(
+                FileVersion.Capture(entry.Displaced));
         if (displacedOriginal && ReplacementStoppedHalfway(entry, current))
         {
             // Nothing was published, so no published snapshot is recorded.
@@ -374,7 +348,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
 
         bool recognized = entry.DeleteTarget
             ? !current.Exists && displacedOriginal
-            : entry.StagedSnapshot.VersionEquals(current)
+            : entry.StagedSnapshot.IsSameFile(current)
                 && (!entry.Original.Exists || displacedOriginal);
         if (!recognized)
         {
@@ -388,7 +362,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
 
     private void RestoreOriginal(
         PublicationEntry entry,
-        FilePublicationSnapshot publishedTarget)
+        FileVersion publishedTarget)
     {
         plan.Faults.Hit(new PublicationFaultPoint(
             PublicationFaultKind.Rollback,
@@ -397,7 +371,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         if (!entry.Original.Exists)
         {
             // The target is the user's path: what is deleted there is the file this publication put there.
-            if (publishedTarget.PhysicalIdentity is not { } published
+            if (publishedTarget.Identity is not { } published
                 || !FilePublicationOwnedDelete.TryDelete(entry.Target, published))
             {
                 throw new IOException(
@@ -407,8 +381,8 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         }
 
         if (entry.Displaced is null
-            || !entry.Original.VersionEquals(
-                FilePublicationSnapshot.Capture(entry.Displaced)))
+            || !entry.Original.IsSameFile(
+                FileVersion.Capture(entry.Displaced)))
         {
             throw new IOException(
                 $"Verified displaced target is unavailable for '{entry.Target}'.");
@@ -441,9 +415,8 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Target,
             overwrite: true,
             expectedTarget: publishedTarget,
-            metadataSource: entry.Original,
-            displacedPath: entry.Staged,
-            expectedStage: entry.Original);
+            metadata: entry.Original.Metadata,
+            displacedPath: entry.Staged);
     }
 
     private static bool MetadataMatches(PublicationEntry entry) =>
@@ -455,7 +428,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         PublicationEntry entry,
         bool published,
         string status,
-        bool contentVerified,
+        bool isOriginal,
         bool metadataVerified,
         string? failure = null) =>
         new(
@@ -463,7 +436,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             entry.Original.Exists,
             published,
             status,
-            contentVerified,
+            isOriginal,
             metadataVerified,
             failure);
 }

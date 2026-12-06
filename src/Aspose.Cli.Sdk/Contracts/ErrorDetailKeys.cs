@@ -18,7 +18,6 @@ public static class ErrorDetailKeys
     {
         ("actual", "The measured amount of a budget, in unit."),
         ("actualExists", "Whether the output existed when publication found it changed."),
-        ("actualSha256", "The SHA-256 the file had when the command found it changed."),
         ("actualSizeBytes", "The size the file had when the command found it changed."),
         ("argument", "The positional argument the error is about, such as file."),
         ("at", "The object table address the error is about, such as slide/256/shape/3."),
@@ -31,7 +30,6 @@ public static class ErrorDetailKeys
         ("engineMessage", "The document engine's own message."),
         ("errors", "Every problem of an object table batch, when there are several, each as an error with its code, message and details. The check stops at a spent budget, so no problem after it is listed."),
         ("expectedExists", "Whether the output existed when the command read it."),
-        ("expectedSha256", "The SHA-256 the file had when the command read it."),
         ("expectedSizeBytes", "The size the file had when the command read it."),
         ("extension", "The file extension the error is about."),
         ("field", "The operation field the error is about."),

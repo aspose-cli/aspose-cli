@@ -156,7 +156,7 @@ public static class LicenseInstaller
             foreach (string destination in destinations)
             {
                 resourceBudgets.Cancellation.ThrowIfCancellationRequested();
-                FilePublicationSnapshot original = AtomicOutputSetWriter.CaptureTarget(destination);
+                FileVersion original = AtomicOutputSetWriter.CaptureTarget(destination);
                 if (!original.Exists)
                 {
                     continue;

@@ -10,31 +10,22 @@ internal static class FilePublicationAtomicSwap
     /// <summary>
     /// Moves <paramref name="temporary"/> onto <paramref name="target"/>: a new target by a move
     /// that never replaces a file, an existing one by <c>ReplaceFile</c>, which keeps the replaced
-    /// target at <paramref name="displacedPath"/>, a path the caller owns.
+    /// target at <paramref name="displacedPath"/>, a path the caller owns. The staged file first
+    /// takes the attributes of <paramref name="metadata"/>.
     /// </summary>
     public static void Publish(
         string temporary,
         string target,
         bool overwrite,
-        FilePublicationSnapshot expectedTarget,
-        FilePublicationSnapshot metadataSource,
-        string? displacedPath,
-        FilePublicationSnapshot expectedStage)
+        FileVersion expectedTarget,
+        FilePublicationMetadata? metadata,
+        string? displacedPath)
     {
         ArgumentException.ThrowIfNullOrEmpty(temporary);
         ArgumentException.ThrowIfNullOrEmpty(target);
         ArgumentNullException.ThrowIfNull(expectedTarget);
-        ArgumentNullException.ThrowIfNull(metadataSource);
-        ArgumentNullException.ThrowIfNull(expectedStage);
         OutputPathValidator.EnsureSafeFile(target);
-        metadataSource.Metadata?.Apply(temporary);
-        FilePublicationSnapshot staged = FilePublicationSnapshot.Capture(temporary);
-        if (!expectedStage.VersionEquals(staged))
-        {
-            throw new IOException(
-                $"Staged file '{temporary}' changed after verification.");
-        }
-
+        metadata?.Apply(temporary);
         if (!expectedTarget.Exists)
         {
             File.Move(temporary, target, overwrite: false);

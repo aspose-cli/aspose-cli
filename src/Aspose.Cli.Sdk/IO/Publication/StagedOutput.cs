@@ -1,4 +1,3 @@
-using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Sdk.IO.Publication;
@@ -17,24 +16,13 @@ public sealed class StagedOutput
     /// <summary>The facts of the file this output publishes.</summary>
     public PublishedFile Published => new(TargetPath, SizeBytes);
 
-    internal FilePublicationSnapshot Snapshot => _entry.StagedSnapshot;
-
-    /// <summary>Inspects the bound candidate while preventing Windows writers from replacing it.</summary>
+    /// <summary>
+    /// Inspects the staged file before it is published, such as by opening it again with the
+    /// engine. It is in the transaction's private directory, so it is not compared before or after.
+    /// </summary>
     public T Read<T>(Func<string, T> inspect)
     {
         ArgumentNullException.ThrowIfNull(inspect);
-        using var lease = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        EnsureUnchanged();
-        T result = inspect(Path);
-        EnsureUnchanged();
-        return result;
-    }
-
-    internal void EnsureUnchanged()
-    {
-        if (!_entry.StagedSnapshot.VersionEquals(FilePublicationSnapshot.Capture(Path)))
-        {
-            throw new IOException($"Staged output '{TargetPath}' changed after production.");
-        }
+        return inspect(Path);
     }
 }

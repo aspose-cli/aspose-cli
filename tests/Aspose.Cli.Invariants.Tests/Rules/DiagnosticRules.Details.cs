@@ -18,9 +18,9 @@ internal static partial class ContractRules
     /// <c>requestedSheet</c>, <c>firstSheet</c>); collections state <c>available</c> (not
     /// <c>supported</c>); an error of an operation with an id states <c>id</c> and <c>op</c>, and
     /// one of an object table's batch, whose operations have no id, states their position
-    /// <c>index</c> in the batch, from 0 as <c>ops[0]</c> counts; a changed file states <c>expectedSizeBytes</c>, <c>actualSizeBytes</c>,
-    /// <c>expectedSha256</c> and <c>actualSha256</c> (not <c>expectedBytes</c>, <c>observedBytes</c>,
-    /// <c>observedSha256</c>); a stage of processing is <c>phase</c> (not <c>stage</c>).
+    /// <c>index</c> in the batch, from 0 as <c>ops[0]</c> counts; a changed file states <c>expectedSizeBytes</c> and
+    /// <c>actualSizeBytes</c> (not <c>expectedBytes</c>, <c>observedBytes</c>, <c>observedSha256</c>); a stage of
+    /// processing is <c>phase</c> (not <c>stage</c>).
     /// </summary>
     private static readonly string[] ReplacedDetailsKeys =
     [

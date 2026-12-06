@@ -32,59 +32,6 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Fact]
-    public void Commit_RejectsAStageReplacedAfterStaging()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        File.WriteAllText(target, "original");
-        using var set = new AtomicOutputSetWriter(
-            TestBudgets.Writer(),
-            temp.Path);
-        set.Stage(
-            target,
-            overwrite: true,
-            staged => File.WriteAllText(staged, "verified"));
-        string transaction = Assert.Single(Directory.GetDirectories(temp.Path));
-        string staged = AtomicPublicationPlan.StagedPath(
-            transaction,
-            target,
-            index: 0);
-        Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
-        File.Delete(staged);
-        File.WriteAllText(staged, "replacement");
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-
-        Assert.Equal(ErrorCodes.OutputPublicationFailed, error.Code);
-        Assert.Equal("original", File.ReadAllText(target));
-        // The swap refused the stage before it touched the target, so nothing was published.
-        JsonObject state = Assert.IsType<JsonObject>(Assert.Single(Assert.IsType<JsonArray>(error.Details!["targets"])));
-        Assert.Equal("unchanged", state["status"]!.GetValue<string>());
-        Assert.False(state["published"]!.GetValue<bool>());
-    }
-
-    [Fact]
-    public void Commit_ReportsANewTargetWhoseStageWasReplacedAsNotPublished()
-    {
-        using var temp = new TempDirectory();
-        string target = temp.File("target.txt");
-        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
-        set.Stage(target, overwrite: false, staged => File.WriteAllText(staged, "verified"));
-        string transaction = Assert.Single(Directory.GetDirectories(temp.Path));
-        string staged = AtomicPublicationPlan.StagedPath(transaction, target, index: 0);
-        File.Delete(staged);
-        File.WriteAllText(staged, "replacement");
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-
-        Assert.Equal(ErrorCodes.OutputPublicationFailed, error.Code);
-        Assert.False(File.Exists(target));
-        JsonObject state = Assert.IsType<JsonObject>(Assert.Single(Assert.IsType<JsonArray>(error.Details!["targets"])));
-        Assert.Equal("unchanged", state["status"]!.GetValue<string>());
-        Assert.False(state["published"]!.GetValue<bool>());
-    }
-
-    [Fact]
     public void CommitFailureRestoresEarlierOverwrittenTargets()
     {
         using var temp = new TempDirectory();
@@ -112,6 +59,36 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("original", File.ReadAllText(first));
     }
 
+    /// <summary>
+    /// A recovered set says it restored every target, and each target's state names what the
+    /// recovery knows: whether it was published, its status, its attributes, a failure and where an
+    /// original is. The rollback recognizes the original by its identity, so no item claims its
+    /// content was verified.
+    /// </summary>
+    [Fact]
+    public void RecoveredSetReport_ClaimsNoContentCheck()
+    {
+        using var temp = new TempDirectory();
+        string first = temp.File("first.txt");
+        string second = temp.File("second.txt");
+        File.WriteAllText(first, "original");
+        File.WriteAllText(second, "original-two");
+        var faults = new SelectiveFaultInjector(
+            point => point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1
+                ? new IOException("publish fault")
+                : null);
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
+        set.Stage(first, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
+        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal("The output set could not be published; every target was restored.", error.Message);
+        Assert.All(Assert.IsType<JsonArray>(error.Details!["targets"]), static item => Assert.Equal(
+            ["target", "originalExisted", "published", "status", "metadataVerified", "failure", "originalPath"],
+            item!.AsObject().Select(static member => member.Key)));
+    }
+
     [Fact]
     public void CommitFailureRestoresAnEarlierDeletion()
     {
@@ -131,7 +108,7 @@ public sealed class AtomicOutputSetWriterTests
             faults);
         set.StageDeletionPrepared(
             deleted,
-            FilePublicationSnapshot.Capture(deleted));
+            FileVersion.Capture(deleted));
         set.Stage(
             replaced,
             overwrite: true,
@@ -158,7 +135,7 @@ public sealed class AtomicOutputSetWriterTests
             temp.Path);
         set.StageDeletionPrepared(
             deleted,
-            FilePublicationSnapshot.Capture(deleted));
+            FileVersion.Capture(deleted));
         set.Stage(
             replaced,
             overwrite: true,
@@ -238,7 +215,7 @@ public sealed class AtomicOutputSetWriterTests
         JsonArray targets = Assert.IsType<JsonArray>(error.Details["targets"]);
         JsonObject firstState = Assert.IsType<JsonObject>(targets[0]);
         Assert.Equal("unknown", firstState["status"]!.GetValue<string>());
-        Assert.False(firstState["contentVerified"]!.GetValue<bool>());
+        Assert.Null(firstState["contentVerified"]);
         Assert.Equal("original-one", File.ReadAllText(firstState["originalPath"]!.GetValue<string>()));
         Assert.Null(Assert.IsType<JsonObject>(targets[1])["originalPath"]);
         Assert.Equal("replacement-one", File.ReadAllText(first));
@@ -278,36 +255,6 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("original-one", File.ReadAllText(first));
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void RollbackKeepsATargetChangedAfterItsSwap(bool existed)
-    {
-        using var temp = new TempDirectory();
-        string first = temp.File("first.txt");
-        string second = temp.File("second.txt");
-        if (existed) { File.WriteAllText(first, "original-one"); }
-        File.WriteAllText(second, "original-two");
-        var faults = new SelectiveFaultInjector(point =>
-        {
-            if (point.Kind != PublicationFaultKind.Publish || point.EntryIndex != 1) { return null; }
-            File.WriteAllText(first, "changed by someone else");
-            return new IOException("publish fault");
-        });
-        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
-        set.Stage(first, overwrite: existed, staged => File.WriteAllText(staged, "replacement-one"));
-        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
-
-        CliException error = Assert.Throws<CliException>(() => set.Commit());
-
-        Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
-        Assert.Equal("changed by someone else", File.ReadAllText(first));
-        Assert.Equal("original-two", File.ReadAllText(second));
-        JsonNode? originalPath = error.Details!["targets"]![0]!["originalPath"];
-        if (existed) { Assert.Equal("original-one", File.ReadAllText(originalPath!.GetValue<string>())); }
-        else { Assert.Null(originalPath); }
-    }
-
     [Fact]
     public void RollbackKeepsAnotherFileOfTheSameContentThatTookAPublishedTargetsPlace()
     {
@@ -318,13 +265,13 @@ public sealed class AtomicOutputSetWriterTests
         string second = temp.File("second.txt");
         File.WriteAllText(first, "original-one");
         File.WriteAllText(second, "original-two");
-        FilePublicationSnapshot? replacement = null;
+        FileVersion? replacement = null;
         var faults = new SelectiveFaultInjector(point =>
         {
             if (point.Kind != PublicationFaultKind.Publish || point.EntryIndex != 1) { return null; }
             string other = temp.File("other.txt");
             File.WriteAllText(other, "replacement-one");
-            replacement = FilePublicationSnapshot.Capture(other);
+            replacement = FileVersion.Capture(other);
             File.Move(other, first, overwrite: true);
             return new IOException("publish fault");
         });
@@ -335,7 +282,7 @@ public sealed class AtomicOutputSetWriterTests
         CliException error = Assert.Throws<CliException>(() => set.Commit());
 
         Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
-        Assert.True(replacement!.VersionEquals(FilePublicationSnapshot.Capture(first)));
+        Assert.True(replacement!.IsSameFile(FileVersion.Capture(first)));
         Assert.Equal("original-one", File.ReadAllText(error.Details!["targets"]![0]!["originalPath"]!.GetValue<string>()));
         Assert.Equal("original-two", File.ReadAllText(second));
     }
@@ -608,6 +555,52 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal(["target.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
     }
 
+    /// <summary>
+    /// The commit compares a target with the file it read before the first swap by its identity,
+    /// length and last write time, and a conflict says which of them differs.
+    /// </summary>
+    [Theory]
+    [InlineData("created", "it was created")]
+    [InlineData("deleted", "it was deleted")]
+    [InlineData("replaced", "it was replaced by another file")]
+    [InlineData("rewritten", "its length changed")]
+    [InlineData("touched", "its last write time changed")]
+    public void ConflictBeforeCommit_SaysWhatChanged(string change, string clause)
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("target.txt");
+        if (change != "created") { File.WriteAllText(target, "original"); }
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
+        set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
+        switch (change)
+        {
+            case "created":
+                File.WriteAllText(target, "created");
+                break;
+            case "deleted":
+                File.Delete(target);
+                break;
+            case "replaced":
+                string other = temp.File("other.txt");
+                File.WriteAllText(other, "original");
+                File.SetLastWriteTimeUtc(other, File.GetLastWriteTimeUtc(target));
+                File.Move(other, target, overwrite: true);
+                break;
+            case "rewritten":
+                File.WriteAllText(target, "rewritten by someone else");
+                break;
+            default:
+                File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(target).AddSeconds(-10));
+                break;
+        }
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        Assert.Equal($"Output changed while the operation was preparing to publish it: {target} ({clause})", error.Message);
+        Assert.DoesNotContain(error.Details!, static member => member.Key.EndsWith("Sha256", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void StagedDeletionOfATargetChangedBeforeCommit_IsAConflictAndKeepsTheTarget()
     {
@@ -615,7 +608,7 @@ public sealed class AtomicOutputSetWriterTests
         string deleted = temp.File("deleted.txt");
         File.WriteAllText(deleted, "obsolete");
         using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
-        set.StageDeletionPrepared(deleted, FilePublicationSnapshot.Capture(deleted));
+        set.StageDeletionPrepared(deleted, FileVersion.Capture(deleted));
         File.WriteAllText(deleted, "written by someone else");
 
         CliException error = Assert.Throws<CliException>(() => set.Commit());

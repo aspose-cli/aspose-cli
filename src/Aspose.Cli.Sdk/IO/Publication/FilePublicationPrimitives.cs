@@ -1,6 +1,7 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Sdk.IO.Publication;
 
@@ -189,19 +190,18 @@ internal sealed record PublicationEntry
 
     public bool DeleteTarget { get; init; }
 
-    public required FilePublicationSnapshot Original { get; init; }
+    public required FileVersion Original { get; init; }
 
-    public required FilePublicationSnapshot StagedSnapshot { get; init; }
+    public required FileVersion StagedSnapshot { get; init; }
 
-    public string? InputPath { get; init; }
-
-    public FilePublicationSnapshot? InputSnapshot { get; init; }
+    /// <summary>The input the output is made from, compared before the first swap; null when there is none.</summary>
+    public FileWritePrecondition? Input { get; init; }
 
     public FilePhysicalIdentity? TargetParentIdentity { get; init; }
 
     public string? Displaced { get; init; }
 
-    public FilePublicationSnapshot? PublishedSnapshot { get; set; }
+    public FileVersion? PublishedSnapshot { get; set; }
 
     public bool PublicationAttempted { get; set; }
 
@@ -209,15 +209,17 @@ internal sealed record PublicationEntry
 }
 
 /// <summary>
-/// What a rollback did to one target. <see cref="OriginalPath"/> is where the original of a
-/// target that was not put back now is, when the publication moved it aside.
+/// What a rollback did to one target. <see cref="IsOriginal"/> is whether the target is again
+/// what it was before the publication, the original file by its identity or no file when there
+/// was none; <see cref="OriginalPath"/> is where the original of a target that was not put back
+/// now is, when the publication moved it aside.
 /// </summary>
 internal sealed record PublicationRecoveryItem(
     string Target,
     bool OriginalExisted,
     bool Published,
     string Status,
-    bool ContentVerified,
+    bool IsOriginal,
     bool MetadataVerified,
     string? Failure,
     string? OriginalPath = null);

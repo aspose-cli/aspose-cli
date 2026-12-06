@@ -58,9 +58,8 @@ public sealed partial class DecisionOwnershipTests
 
     /// <summary>
     /// A file's extension is read only by the SDK, which matches it against a product's format
-    /// declarations (<c>FormatDescriptorExtensions.NamedBy</c>, the SDK error factories, an
-    /// <c>OwnedTemporaryFile</c> named like its source). No source file of a product, in any
-    /// folder, reads one.
+    /// declarations (<c>FormatDescriptorExtensions.NamedBy</c>, the SDK error factories). No
+    /// source file of a product, in any folder, reads one.
     /// </summary>
     [Fact]
     public void D1_Products_DeriveNoFormatFromAnExtension()

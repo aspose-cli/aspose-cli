@@ -106,7 +106,7 @@ public sealed class ExtractionGuard : IDisposable
             string target = Path.Combine(_root, name);
             long reserved = Math.Max(0, sizeBytes);
             long limit = _budget.WriteLimit(reserved);
-            FilePublicationSnapshot original = AtomicOutputSetWriter.CaptureTarget(target);
+            FileVersion original = AtomicOutputSetWriter.CaptureTarget(target);
             StagedOutput output = _transaction.StagePrepared(target, _overwrite, original, staged =>
             {
                 using var file = new FileStream(staged, FileMode.Truncate, FileAccess.ReadWrite, FileShare.None);
