@@ -20,9 +20,9 @@ public static class LicenseInstaller
     /// one recoverable output set that replaces existing targets. A saved license that cannot be
     /// read, such as one another program has open without sharing it, is
     /// <c>OUTPUT_UNWRITABLE</c> for that license; what else the operating system refuses before
-    /// the commit and the publication does not report itself is <c>OUTPUT_UNWRITABLE</c> for
-    /// the directory the destinations share; the publication's own errors, the commit's among
-    /// them, pass unchanged.
+    /// the commit and the publication does not report itself is the error
+    /// <see cref="SystemRefusals"/> names for writing an output, for the directory the
+    /// destinations share; the publication's own errors, the commit's among them, pass unchanged.
     /// </summary>
     public static IReadOnlyList<string> InstallMany(
         ResourceBudgetLedger resourceBudgets,
@@ -104,7 +104,7 @@ public static class LicenseInstaller
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                throw CliErrors.OutputUnwritable(directory, "the license could not be installed", exception);
+                throw SystemRefusals.Of(FileStep.WriteOutput, directory, exception, "the license could not be installed");
             }
         }
         finally
@@ -121,8 +121,9 @@ public static class LicenseInstaller
     /// Removes existing licenses as one recoverable output set. Missing files are a no-op. A license that cannot be read, such as
     /// one another program has open without sharing it, is <c>OUTPUT_UNWRITABLE</c> for that
     /// license; what else the operating system refuses before the commit and the publication
-    /// does not report itself is <c>OUTPUT_UNWRITABLE</c> for the directory the licenses share;
-    /// the publication's own errors, the commit's among them, pass unchanged.
+    /// does not report itself is the error <see cref="SystemRefusals"/> names for writing an
+    /// output, for the directory the licenses share; the publication's own errors, the commit's
+    /// among them, pass unchanged.
     /// </summary>
     public static void RemoveMany(
         ResourceBudgetLedger resourceBudgets,
@@ -167,7 +168,7 @@ public static class LicenseInstaller
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CliErrors.OutputUnwritable(directory, "the license could not be removed", exception);
+            throw SystemRefusals.Of(FileStep.WriteOutput, directory, exception, "the license could not be removed");
         }
     }
 

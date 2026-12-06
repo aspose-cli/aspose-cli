@@ -77,5 +77,15 @@ public sealed class SystemRefusalsTests
         Assert.Equal(32, SystemRefusalSitesTests.Os(error));
     }
 
+    [Fact]
+    public void AnErrorWithoutDetails_GetsDetailsWithTheRefusalOnly()
+    {
+        CliException error = SystemRefusals.Of(CliErrors.FileOperationFailed("Sample", new IOException("x")), Refusal(112));
+
+        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
+        Assert.Equal(["os"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(112, SystemRefusalSitesTests.Os(error));
+    }
+
     private static IOException Refusal(int error) => new($"System error {error}.", unchecked((int)0x80070000) | error);
 }

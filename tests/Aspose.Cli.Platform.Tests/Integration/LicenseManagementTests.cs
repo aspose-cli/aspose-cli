@@ -108,12 +108,13 @@ public sealed class LicenseManagementTests
         Assert.True(read.ExitCode == 7, read.StdErr);
         JsonNode error = JsonNode.Parse(read.StdErr)!["error"]!;
         Assert.Equal("LICENSE_INVALID", error["code"]!.GetValue<string>());
-        Assert.StartsWith("The license configured via user:cells was rejected: the license file could not be read (",
-            error["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Equal("The license configured via user:cells was rejected: the license file could not be read",
+            error["message"]!.GetValue<string>());
+        Assert.Equal(32, error["details"]!["os"]!["error"]!.GetValue<int>());
         Assert.True(status.ExitCode == 0, status.StdErr);
         JsonNode cells = Assert.Single(JsonNode.Parse(status.StdOut)!["products"]!.AsArray())!;
         Assert.Equal("invalid", cells["mode"]!.GetValue<string>());
-        Assert.StartsWith("the license file could not be read (", cells["problem"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Equal("the license file could not be read", cells["problem"]!.GetValue<string>());
     }
 
     /// <summary>

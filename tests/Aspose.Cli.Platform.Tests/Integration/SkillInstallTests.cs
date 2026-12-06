@@ -193,7 +193,8 @@ public sealed class SkillInstallTests : IDisposable
         JsonNode error = Parse(failed.StdErr)["error"]!;
         Assert.Equal("OUTPUT_UNWRITABLE", error["code"]!.GetValue<string>());
         Assert.Equal($"Output file could not be written: {installed} (the Skill could not be installed)", error["message"]!.GetValue<string>());
-        Assert.Equal(["path", "phase"], error["details"]!.AsObject().Select(static member => member.Key));
+        Assert.Equal(["path", "phase", "os"], error["details"]!.AsObject().Select(static member => member.Key));
+        Assert.Equal(32, error["details"]!["os"]!["error"]!.GetValue<int>());
     }
 
     [Fact]

@@ -201,7 +201,8 @@ internal sealed record BundledSkill(
     /// Publishes the Skill at <paramref name="directory"/>, replacing a Skill this CLI installed
     /// there, as one directory publication: a replacement that fails or is interrupted puts the
     /// installed Skill back. A target the operating system refuses to read or to replace, such
-    /// as a file of the installed Skill another program has open, is <c>OUTPUT_UNWRITABLE</c>.
+    /// as a file of the installed Skill another program has open, is the error
+    /// <see cref="SystemRefusals"/> names for writing an output.
     /// </summary>
     public SkillInstallResult InstallInto(
         ResourceBudgetLedger resourceBudgets,
@@ -227,7 +228,7 @@ internal sealed record BundledSkill(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CliErrors.OutputUnwritable(target, "the Skill could not be installed", exception);
+            throw SystemRefusals.Of(FileStep.WriteOutput, target, exception, "the Skill could not be installed");
         }
 
         return new SkillInstallResult
@@ -338,9 +339,11 @@ internal sealed record BundledSkill(
         {
             throw;
         }
-        catch (Exception exception) when (exception is IOException
-            or UnauthorizedAccessException
-            or JsonException
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw SystemRefusals.Of(ManagedSkillConflict(target, "the Skill could not be read", exception), exception);
+        }
+        catch (Exception exception) when (exception is JsonException
             or InvalidDataException
             or InvalidOperationException
             or KeyNotFoundException)

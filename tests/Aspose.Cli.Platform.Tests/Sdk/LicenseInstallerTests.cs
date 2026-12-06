@@ -272,6 +272,7 @@ public sealed class LicenseInstallerTests
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
         Assert.Equal(occupied, error.Details!["path"]!.GetValue<string>());
+        Assert.Equal(183, Aspose.Cli.Sdk.Tests.IO.SystemRefusalSitesTests.Os(error));
         Assert.Equal("user file", File.ReadAllText(occupied));
     }
 
@@ -300,8 +301,9 @@ public sealed class LicenseInstallerTests
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
         Assert.Equal(ExitCode.OutputError, error.ExitCode);
         Assert.Equal($"Output file could not be written: {directory} (the license could not be installed)", error.Message);
-        Assert.Equal(["path", "phase"], error.Details!.Select(static member => member.Key));
+        Assert.Equal(["path", "phase", "os"], error.Details!.Select(static member => member.Key));
         Assert.Equal("prepare", error.Details!["phase"]!.GetValue<string>());
+        Assert.Equal(5, Aspose.Cli.Sdk.Tests.IO.SystemRefusalSitesTests.Os(error));
         Assert.Empty(Directory.EnumerateFileSystemEntries(closed));
     }
 

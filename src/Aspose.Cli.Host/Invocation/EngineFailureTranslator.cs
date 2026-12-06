@@ -57,7 +57,8 @@ internal sealed class EngineFailureTranslator
         if (exception is UnauthorizedAccessException
             || exception is IOException and not (FileNotFoundException or FileLoadException))
         {
-            return CliErrors.FileOperationFailed(product, exception);
+            // No path and no one wrapped call: the refusal, when the system raised it, is all it states.
+            return SystemRefusals.Of(CliErrors.FileOperationFailed(product, exception), exception);
         }
 
         return null;
