@@ -72,18 +72,6 @@ public sealed class AtomicOutputSetWriter : IDisposable
     }
 
     /// <summary>
-    /// Stages a target the caller has already read as <paramref name="expectedTarget"/>, which the
-    /// commit compares the target with before it is replaced.
-    /// </summary>
-    internal StagedOutput StagePrepared(string targetPath, bool overwrite,
-        FileVersion expectedTarget, Action<string> write,
-        FileWritePrecondition? inputPrecondition = null)
-    {
-        ThrowIfDisposed();
-        return _staging.StagePrepared(Path.GetFullPath(targetPath), overwrite, expectedTarget, write, inputPrecondition);
-    }
-
-    /// <summary>
     /// Stages the deletion of a target the caller has read as <paramref name="expectedTarget"/>,
     /// which the commit compares the target with before it is moved aside.
     /// </summary>
