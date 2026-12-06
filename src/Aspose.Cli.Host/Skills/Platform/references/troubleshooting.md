@@ -69,6 +69,14 @@ with a `code`, a `message` and, when there are any, `details`.
   extensions it reads.
 - `FILE_CORRUPT`: the engine could not read the file as a format the product
   reads; the message gives the engine's reason.
+- An image file an operation takes, such as an `image` argument, is checked
+  by the CLI from its content, whatever its extension, before the engine sees
+  it. Markup with an svg tag is `FORMAT_UNSUPPORTED`, and a gzip-compressed
+  file `FEATURE_UNSUPPORTED` with `details.reason` `resource-refused`. A PNG,
+  JPEG, GIF, BMP, WebP or ICO must decode in full; TIFF, EMF, WMF, JPEG 2000,
+  PICT and DICOM are recognized by their signature alone. An empty file, a
+  decode that fails, or content in none of these formats is `FILE_CORRUPT`,
+  with the reason in the message.
 - A file that needs a password (`PASSWORD_REQUIRED`, `PASSWORD_INVALID`) takes
   it from `--password-env <VAR>` or `--password-stdin`.
 - `INPUT_CHANGED`: the file changed while the command read it.
@@ -77,8 +85,12 @@ with a `code`, a `message` and, when there are any, `details`.
 
 **The output.**
 
-- `OUTPUT_EXISTS`: the output exists and `--overwrite` was not given. Commands
-  that write several files refuse the whole run when one exists.
+- `OUTPUT_EXISTS`: the output exists. A command that takes `--overwrite`
+  replaces an existing output only with it, and one that writes several files
+  refuses the whole run when one exists. `skill install` takes no
+  `--overwrite`: it replaces a Skill directory only when the directory is
+  empty or holds exactly the files an earlier `skill install` of that Skill
+  recorded in it; otherwise the message says why.
 - `OUTPUT_UNWRITABLE`: the operating system refused the write, as for a file
   another application holds open. The input is untouched.
 - `OUTPUT_BUDGET_EXCEEDED`: the output is over a resource budget;
