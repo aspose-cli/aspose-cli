@@ -105,15 +105,13 @@ Tasks, as the table does them:
   when it comes from the workbook; set `value` on that `…/data/<worksheet>/<row>/<column>`. A
   series' name is read only: set the cell its `name.source` names.
 - Footers: set `footerVisible` (or `slideNumberVisible`, `dateTimeVisible`) first, then the text
-  of `placeholder/Footer`. The engine shows a footer only where the slide's layout has the
-  placeholder; making it visible copies the placeholder again, so text set before is lost.
+  of `placeholder/Footer`. On a slide whose layout has no such placeholder, setting it to true
+  changes nothing: the row still reads false.
 - Speaker notes: `add notes` on a slide without them, then set `text` on `slide/<id>/notes`.
 
 ## Evaluation mode
 
-Without a Slides license the result says `"license": {"mode": "evaluation"}`. The engine then
-reads text longer than five characters as its first characters and a notice, and adds a watermark
-text box to every slide of every file it saves; reads and counts show it as a shape.
+Without a Slides license the result says `"license": {"mode": "evaluation"}`.
 
 ## More
 
