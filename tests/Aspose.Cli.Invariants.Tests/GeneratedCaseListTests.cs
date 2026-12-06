@@ -25,7 +25,7 @@ public sealed class GeneratedCaseListTests
         string[] generated = [.. InvariantCases.All.Keys.Order(StringComparer.Ordinal)];
         if (Environment.GetEnvironmentVariable(UpdateVariable) == "1")
         {
-            File.WriteAllText(ListPath, string.Join('\n', generated) + "\n");
+            SnapshotFile.Update(ListPath, string.Join('\n', generated) + "\n");
             return;
         }
 
