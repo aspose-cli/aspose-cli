@@ -433,16 +433,6 @@ public sealed class CommandDefinitionTests : IDisposable
         Assert.Equal(ErrorCodes.OptionInvalid, RunFailing(sign, "report.test", "--out", "copy.png").Code);
     }
 
-    [Fact]
-    public void ResolvedOutput_NamesItsPartsBesideIt()
-    {
-        var output = new ResolvedOutput(FormatDescriptor.Declare("png", FormatUse.Render, ".png"), _temp.File("deck.png"));
-
-        Assert.Equal([_temp.File("deck.png")], output.Parts([3]));
-        Assert.Equal([_temp.File("deck.3.png"), _temp.File("deck.4.png")], output.Parts([3, 4]));
-        Assert.Equal(_temp.File("deck.Summary.png"), output.Part("Summary"));
-    }
-
     [Theory]
     [InlineData("--encrypt", "secret")]
     [InlineData("--encrypt-env", "MISSING")]

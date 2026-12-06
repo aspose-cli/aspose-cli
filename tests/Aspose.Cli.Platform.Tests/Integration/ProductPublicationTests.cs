@@ -137,7 +137,7 @@ public sealed class ProductPublicationTests
     }
 
     [Fact]
-    public void AllSheetsFailureDoesNotLeaveEarlierOutputFiles()
+    public void SheetsIntoADirectoryThatExists_AreRefusedAndWriteNothing()
     {
         using var workspace = new TempWorkspace();
         workspace.Run("cells", "create", "input.xlsx").Succeeded();
@@ -145,11 +145,12 @@ public sealed class ProductPublicationTests
             {"ops":[{"add":"sheet","in":"workbook","args":{"index":1,"sheetType":"Worksheet","sheetName":"Second"}},
             {"set":"sheet/Sheet1/cell/A1","props":{"value":1}},{"set":"sheet/Second/cell/A1","props":{"value":2}}]}
             """).Succeeded();
-        File.WriteAllText(workspace.File("render.Second.png"), "existing second sheet");
-        CliResult result = workspace.Run(["cells", "render", "input.xlsx", "--sheet", "Sheet1", "--sheet", "Second", "--out", "render.png", "--output-format", "json"]);
+        Directory.CreateDirectory(workspace.File("render"));
+        File.WriteAllText(workspace.File(Path.Combine("render", "input.Second.png")), "existing second sheet");
+        CliResult result = workspace.Run(["cells", "render", "input.xlsx", "--sheet", "Sheet1", "--sheet", "Second", "--out-dir", "render", "--output-format", "json"]);
         Assert.Equal(5, result.ExitCode);
-        Assert.False(File.Exists(workspace.File("render.Sheet1.png")));
-        Assert.Equal("existing second sheet", File.ReadAllText(workspace.File("render.Second.png")));
+        Assert.Equal(["input.Second.png"], Directory.GetFiles(workspace.File("render")).Select(Path.GetFileName));
+        Assert.Equal("existing second sheet", File.ReadAllText(workspace.File(Path.Combine("render", "input.Second.png"))));
     }
 
     [Fact]

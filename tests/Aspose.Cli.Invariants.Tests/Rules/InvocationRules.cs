@@ -279,7 +279,7 @@ internal static partial class ContractRules
         string? omit = command.Option("--to")?.AllowedValues.Contains("pdf") == true
             ? "--to"
             : new[] { "--by", "--every", "--what" }.FirstOrDefault(command.Has);
-        Invocation invocation = Invocation.For(command, omit);
+        Invocation invocation = Invocation.ForEveryUnit(command, omit);
         if (omit == "--to")
         {
             // PDF, or for a PDF input, whose own PDF output is the whole document, TIFF, a page per image.

@@ -33,7 +33,7 @@ public sealed class SlidesConvertCliTests : IDisposable
         Deck(hidden: 2);
         string[] selection = slides is null ? [] : ["--slides", slides];
 
-        JsonNode result = Run(["slides", "render", "deck.pptx", .. selection, "--out", "slide.png"]);
+        JsonNode result = Run(["slides", "render", "deck.pptx", .. selection, "--out-dir", "slides"]);
 
         Assert.Equal(drawn, result["outputs"]!.AsArray().Count);
     }

@@ -11,7 +11,7 @@ aspose-cli slides create deck.pptx --output-format json
 aspose-cli slides read deck.pptx --kind slide --kind layout --output-format json
 aspose-cli slides edit deck.pptx --ops add-ops.json --out deck.1.pptx --output-format json
 aspose-cli slides edit deck.1.pptx --ops fill-ops.json --out deck.2.pptx --output-format json
-aspose-cli slides render deck.2.pptx --slides 1-2 --out deck.png --output-format json
+aspose-cli slides render deck.2.pptx --slides 1-2 --out-dir deck-images --output-format json
 ```
 
 The engine's new deck has one slide, `slide/256`, on the Blank layout, and the layouts the read

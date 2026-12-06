@@ -11,8 +11,8 @@ public sealed record CellsRenderResult() : EngineResultEnvelope("render-result")
     public required InputInfo Input { get; init; }
 
     /// <summary>
-    /// The image of each rendered sheet, in the order --sheet named them: the <c>--out</c> path
-    /// itself for one sheet, <c>&lt;stem&gt;.&lt;sheet&gt;.&lt;ext&gt;</c> for each of several.
+    /// The image of each rendered sheet, in the order --sheet named them: the <c>--out</c> file
+    /// for one sheet, or <c>&lt;stem&gt;.&lt;sheet&gt;.&lt;ext&gt;</c> in the <c>--out-dir</c> directory, the stem the input's.
     /// </summary>
     [JsonPropertyOrder(-49)]
     [MinItems(1)]

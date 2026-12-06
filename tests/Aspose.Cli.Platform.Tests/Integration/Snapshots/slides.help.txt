@@ -202,8 +202,9 @@ Options:
   --slides <slides>              Slides to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every slide; at most 20 per run.
   --dpi <dpi>                    Raster resolution; refused for vector output such as svg. Range: 36-1200. [default: 192]
   --width <width>                Exact raster width in pixels; replaces --dpi and is refused for vector output such as svg. Range: 64-20000.
-  -o, --out <out>                Output path. Default: the input path with the image extension. Several slides write <stem>.<slide>.<ext> beside it.
-  --overwrite                    Replace the output file if it already exists.
+  -o, --out <out>                Output file, for a selection of one slide. Default: the input path with the image extension.
+  --out-dir <out-dir>            Directory to create for the images, one per selected slide named <stem>.<slide>.<ext> after the input; it must not exist yet, so do not create it first.
+  --overwrite                    Replace the --out file if it already exists; not with --out-dir.
   --password <password>          Password for the presentation. Discouraged: visible in the process list; prefer --password-env.
   --password-env <password-env>  Name of an environment variable holding the password for the presentation.
   --password-stdin               Read the password for the presentation from the first line of stdin.
@@ -213,7 +214,7 @@ Global options:
   -h/--help, --output-format, -v/--verbose, --license, --license-mode, --workdir, --max-input-bytes (see aspose-cli --help)
 
 Examples:
-  aspose-cli slides render deck.pptx --slides 1-3 --out slide.png
+  aspose-cli slides render deck.pptx --slides 1-3 --out-dir slides
   aspose-cli slides render deck.pptx --slides 2 --width 1920 --out hero.png
 
 Learn more:

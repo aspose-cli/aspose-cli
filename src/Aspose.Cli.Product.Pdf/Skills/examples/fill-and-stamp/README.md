@@ -11,7 +11,7 @@ aspose-cli pdf convert body.html --out body.pdf --output-format json
 aspose-cli pdf merge cover.pdf body.pdf --out report.pdf --output-format json
 aspose-cli pdf read report.pdf --kind field --output-format json
 aspose-cli pdf edit report.pdf --ops ops.json --out report.filled.pdf --output-format json
-aspose-cli pdf render report.filled.pdf --out report.png --output-format json
+aspose-cli pdf render report.filled.pdf --out-dir report-pages --output-format json
 ```
 
 The engine imports each HTML page as one PDF page and names a text input's field after its

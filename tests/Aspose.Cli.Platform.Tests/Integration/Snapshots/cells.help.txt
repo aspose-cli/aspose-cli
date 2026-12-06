@@ -176,11 +176,12 @@ Arguments:
 
 Options:
   --to <jpeg|png|svg>            Image format. Default: the --out extension's format, else png.
-  --sheet <sheet>                A sheet to render, by its name; repeat for several. Default: every sheet of the workbook. Several sheets are each written to <stem>.<sheet>.<ext>.
+  --sheet <sheet>                A sheet to render, by its name; repeat for several. Default: every sheet of the workbook.
   --area <area>                  An area of the one sheet named, such as A1:G20, set as its print area and drawn alone. Default: the whole sheet.
   --dpi <dpi>                    Raster resolution; refused for vector output such as svg. Range: 36-1200. [default: 192]
-  -o, --out <out>                Output path. Default: the input path with the image extension. Several sheets write <stem>.<sheet>.<ext> beside it.
-  --overwrite                    Replace the output file if it already exists.
+  -o, --out <out>                Output file, for one sheet. Default: the input path with the image extension.
+  --out-dir <out-dir>            Directory to create for the images, one per sheet named <stem>.<sheet>.<ext> after the input; it must not exist yet, so do not create it first.
+  --overwrite                    Replace the --out file if it already exists; not with --out-dir.
   --password <password>          Password for the workbook. Discouraged: visible in the process list; prefer --password-env.
   --password-env <password-env>  Name of an environment variable holding the password for the workbook.
   --password-stdin               Read the password for the workbook from the first line of stdin.
@@ -190,9 +191,9 @@ Global options:
   -h/--help, --output-format, -v/--verbose, --license, --license-mode, --workdir, --max-input-bytes (see aspose-cli --help)
 
 Examples:
-  aspose-cli cells render book.xlsx --out book.png
+  aspose-cli cells render book.xlsx --out-dir book-sheets
   aspose-cli cells render book.xlsx --sheet Dashboard --area A1:H30 --out dashboard.png
-  aspose-cli cells render book.xlsx --sheet Data --sheet Summary --out check.png
+  aspose-cli cells render book.xlsx --sheet Data --sheet Summary --out-dir check
 
 Learn more:
   aspose-cli schema v3/cells/render-result  the fields of the render result

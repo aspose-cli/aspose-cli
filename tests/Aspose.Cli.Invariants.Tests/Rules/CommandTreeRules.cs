@@ -306,12 +306,15 @@ internal static partial class ContractRules
 
     private static bool RemovesInstalled(TreeCommand command) => command.Product is null && command.Verb == "remove";
 
-    // ----- C-R12 (declared): --out or --out-dir, never both ---------------------------------------
+    // ----- C-R12 (declared): --out names one file and --out-dir a new directory; a command may have
+    // both and refuses them together ----------------------------------------------------------------
 
     /// <summary>
-    /// The host commands that name an output. A product command gets <c>--out</c> or
-    /// <c>--out-dir</c> only from the one kind of its <c>OutputTarget</c> trait, and analyzer
-    /// <c>APCLI008</c> keeps it from declaring either itself, so it cannot have both.
+    /// The host commands that name an output each name one: <c>--out</c> or <c>--out-dir</c>. A
+    /// product command gets them only from its <c>OutputTarget</c> trait, one of the two or, for
+    /// a command that writes one file or a set, both; analyzer <c>APCLI008</c> keeps it from
+    /// declaring either itself. That a command with both refuses them together, and how the files
+    /// of a set are named, is the run part (<c>R12Run</c>).
     /// </summary>
     private static IEnumerable<InvariantCase> R12Declared(CliCatalog catalog)
     {

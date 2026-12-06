@@ -36,7 +36,7 @@ public sealed class SlidesResultContractTests : IDisposable
         CreateDeck(_workspace.File("deck.pptx"));
 
         JsonNode byDpi = _workspace.Run(
-            "slides", "render", "deck.pptx", "--slides", "1-2", "--dpi", "36", "--out", "dpi.png", "--output-format", "json").Json();
+            "slides", "render", "deck.pptx", "--slides", "1-2", "--dpi", "36", "--out-dir", "dpi", "--output-format", "json").Json();
         JsonNode byWidth = _workspace.Run(
             "slides", "render", "deck.pptx", "--slides", "1", "--width", "64", "--out", "width.png", "--output-format", "json").Json();
 

@@ -9,6 +9,12 @@ public sealed record SlidesRenderRequest
     public required string Input { get; init; }
     /// <summary>The resolved output: its format, path and overwrite permission.</summary>
     public required ResolvedOutput Output { get; init; }
+
+    /// <summary>
+    /// The new directory <c>--out-dir</c> names, which takes an image of every slide selected;
+    /// null to write the one slide selected to <see cref="Output"/>.
+    /// </summary>
+    public ResolvedDirectory? Directory { get; init; }
     /// <summary>The slides to render, or null for every slide.</summary>
     public PageRange? Slides { get; init; }
     public int? Dpi { get; init; }

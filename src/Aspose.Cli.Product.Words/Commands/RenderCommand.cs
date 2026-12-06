@@ -15,8 +15,9 @@ internal static class RenderCommand
             new CommandTraits
             {
                 Input = WordsInputs.Document,
-                Output = OutputTarget.File("Output path. Default: the input path with the image extension. "
-                    + "Several pages write <stem>.<page>.<ext> beside it."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file, for a selection of one page. Default: the input path with the image extension.",
+                    "Directory to create for the images, one per selected page named <stem>.<page>.<ext> after the input; it must not exist yet, so do not create it first."),
                 UsesFonts = true,
                 Target = TargetFormat.Render(WordsFormats.Definitions),
             },
@@ -30,6 +31,7 @@ internal static class RenderCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputIfGiven),
                     Pages = selection,
                     Dpi = resolution,
                     Password = standard.InputPassword,
@@ -38,8 +40,8 @@ internal static class RenderCommand
         {
             Examples =
             [
-                "words render contract.docx --pages 1-2 --out review.png",
-                "words render contract.docx --dpi 192 --out review.png",
+                "words render contract.docx --pages 1-2 --out-dir review",
+                "words render contract.docx --pages 1 --dpi 192 --out review.png",
             ],
             Links =
             [

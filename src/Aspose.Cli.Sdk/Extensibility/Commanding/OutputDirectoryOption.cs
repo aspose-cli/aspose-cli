@@ -70,6 +70,13 @@ internal sealed class OutputDirectoryOption
         return path;
     }
 
+    /// <summary>Whether the caller gave the option.</summary>
+    public bool IsGiven(ParseResult parse)
+    {
+        ArgumentNullException.ThrowIfNull(parse);
+        return parse.GetValue(_directory) is not null;
+    }
+
     /// <summary>Resolves a required directory.</summary>
     public string ResolveRequired(ParseResult parse, PathResolver paths) =>
         Resolve(parse, paths)

@@ -69,6 +69,18 @@ internal sealed class Invocation
         return invocation;
     }
 
+    /// <summary>
+    /// The smallest valid invocation (<see cref="For"/>) that writes every unit it selects: a
+    /// command whose <c>--out-dir</c> is optional, as a render's is, writes one file without it,
+    /// so the invocation names a new <c>output</c> directory. Any other command is as
+    /// <see cref="For"/> gives it.
+    /// </summary>
+    public static Invocation ForEveryUnit(CliCommand command, string? omit = null)
+    {
+        Invocation invocation = For(command, omit);
+        return command.Option("--out-dir") is { Required: false } ? invocation.Add("--out-dir", "output") : invocation;
+    }
+
     /// <summary>Appends arguments.</summary>
     public Invocation Add(params string[] args)
     {

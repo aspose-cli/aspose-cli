@@ -22,7 +22,7 @@ internal static partial class ContractRules
                 CliCommand? command = catalog.Commands.FirstOrDefault(item => item.Words == $"{product.Id} {verb}");
                 if (command is not null)
                 {
-                    Invocation invocation = Invocation.For(command);
+                    Invocation invocation = Invocation.ForEveryUnit(command);
                     yield return Check("C-R31", $"{command} paths", () => RelativePaths(invocation), shard: InvariantCases.ShardOf(command));
                 }
             }

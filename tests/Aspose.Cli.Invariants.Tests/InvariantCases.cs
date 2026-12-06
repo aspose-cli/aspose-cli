@@ -394,6 +394,11 @@ internal static class InvariantCases
     {
         string input = InputName(product, source);
         var invocation = new Invocation([product, verb, input, "--to", target, .. TextInputOptions.GetValueOrDefault($"{product} {source}", []), .. TargetOptions.GetValueOrDefault($"{product} {target}", [])]);
+        if (verb == "render")
+        {
+            // A render writes every unit of a fixture that holds several only into a new --out-dir.
+            invocation.Add("--out-dir", "rendered");
+        }
         invocation.Files[input] = new ScenarioFile { Fixture = $"{product}.{source}" };
         if (verb == "convert" && TextInputOptions.TryGetValue($"{product} {target}", out string[]? text))
         {
@@ -442,7 +447,7 @@ internal static class InvariantCases
                 bool encrypts = option.Name.StartsWith("--encrypt", StringComparison.Ordinal);
                 foreach (bool right in encrypts ? [true] : new[] { true, false })
                 {
-                    Invocation invocation = Invocation.For(command, option.Name);
+                    Invocation invocation = Invocation.ForEveryUnit(command, option.Name);
                     string? refusal = encrypts ? null : Protect(invocation, option);
                     string secret = right ? ScenarioFixtures.Password : WrongPassword;
                     string? stdin = Pass(invocation, option, secret);
@@ -629,7 +634,7 @@ internal static class InvariantCases
         {
             yield break;
         }
-        Invocation invocation = Invocation.For(command);
+        Invocation invocation = Invocation.ForEveryUnit(command);
         if (command.Has("--out") && !command.Has("--to") && !invocation.Args.Contains("--out", StringComparer.Ordinal))
         {
             // Without --to, an optional --out is what makes the command write: an edit writes a new

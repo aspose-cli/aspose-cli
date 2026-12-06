@@ -190,29 +190,41 @@ C-R10 | words read declared
 C-R10 | words render declared
 C-R10 | words search declared
 C-R11 | cells create declared
+C-R11 | cells render --out-dir that exists
 C-R11 | license install declared
 C-R11 | license remove declared
 C-R11 | pdf create declared
 C-R11 | pdf extract --out-dir that exists
 C-R11 | pdf extract declared
+C-R11 | pdf render --out-dir that exists
 C-R11 | pdf split --out-dir that exists
 C-R11 | pdf split declared
 C-R11 | skill install declared
 C-R11 | slides create declared
 C-R11 | slides extract --out-dir that exists
 C-R11 | slides extract declared
+C-R11 | slides render --out-dir that exists
 C-R11 | words create declared
 C-R11 | words extract --out-dir that exists
 C-R11 | words extract declared
+C-R11 | words render --out-dir that exists
+C-R12 | cells render --out with --out-dir
 C-R12 | cells render of every unit by default
+C-R12 | cells render of every unit with --out
 C-R12 | cells render one unit
+C-R12 | pdf render --out with --out-dir
 C-R12 | pdf render of every unit by default
+C-R12 | pdf render of every unit with --out
 C-R12 | pdf render one unit
 C-R12 | pdf split --by pages --every 1
 C-R12 | pdf split --by pages --every 1 of ten pages
+C-R12 | slides render --out with --out-dir
 C-R12 | slides render of every unit by default
+C-R12 | slides render of every unit with --out
 C-R12 | slides render one unit
+C-R12 | words render --out with --out-dir
 C-R12 | words render of every unit by default
+C-R12 | words render of every unit with --out
 C-R12 | words render one unit
 C-R13 | cells convert --out out.pdf without --to
 C-R13 | cells convert --to pdf --out out.xlsx
@@ -2593,6 +2605,7 @@ unknown-option | cells render --area as --areaa
 unknown-option | cells render --dpi as --dpii
 unknown-option | cells render --font-dir as --fnot-dir
 unknown-option | cells render --out as --outt
+unknown-option | cells render --out-dir as --otu-dir
 unknown-option | cells render --overwrite as --oevrwrite
 unknown-option | cells render --password as --psasword
 unknown-option | cells render --password-env as --psasword-env
@@ -2662,6 +2675,7 @@ unknown-option | pdf read --password-stdin as --psasword-stdin
 unknown-option | pdf render --dpi as --dpii
 unknown-option | pdf render --font-dir as --fnot-dir
 unknown-option | pdf render --out as --outt
+unknown-option | pdf render --out-dir as --otu-dir
 unknown-option | pdf render --overwrite as --oevrwrite
 unknown-option | pdf render --pages as --pagess
 unknown-option | pdf render --password as --psasword
@@ -2755,6 +2769,7 @@ unknown-option | slides read --password-stdin as --psasword-stdin
 unknown-option | slides render --dpi as --dpii
 unknown-option | slides render --font-dir as --fnot-dir
 unknown-option | slides render --out as --outt
+unknown-option | slides render --out-dir as --otu-dir
 unknown-option | slides render --overwrite as --oevrwrite
 unknown-option | slides render --password as --psasword
 unknown-option | slides render --password-env as --psasword-env
@@ -2837,6 +2852,7 @@ unknown-option | words read --password-stdin as --psasword-stdin
 unknown-option | words render --dpi as --dpii
 unknown-option | words render --font-dir as --fnot-dir
 unknown-option | words render --out as --outt
+unknown-option | words render --out-dir as --otu-dir
 unknown-option | words render --overwrite as --oevrwrite
 unknown-option | words render --pages as --pagess
 unknown-option | words render --password as --psasword

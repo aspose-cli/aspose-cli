@@ -169,32 +169,26 @@ internal static class SlidesExport
                 request.Width is null ? request.Dpi ?? RenderPixelGuard.DefaultDpi : null);
         }
 
-        string directory = request.Output.Directory;
-        using OutputSet transaction = session.Outputs.BeginSet([directory]);
-        var targets = new List<int>(slides.Count);
         ImageFormat? image = SlidesEngineFormats.SlideImageOf(request.Output.Format.Id);
         var options = new RenderingOptions { WarningCallback = new SlidesWarnings(log) };
-        foreach ((int number, string path) in slides.Zip(request.Output.Parts(slides)))
-        {
-            ISlide slide = presentation.Slides[number - 1];
-            targets.Add(number);
-            transaction.Stage(path, request.Output.Format, request.Output.Overwrite, temp =>
+        IReadOnlyList<PublishedFile> files = session.Outputs.WriteParts(request.Output, request.Directory, request.Input, slides, "slide", "--slides",
+            (index, temp) =>
             {
+                ISlide slide = presentation.Slides[slides[index] - 1];
                 if (image is not { } bitmap)
                 {
                     using FileStream stream = File.Create(temp);
                     slide.WriteAsSvg(stream);
-                    return;
+                }
+                else
+                {
+                    using IImage drawn = slide.GetImage(options, scale, scale);
+                    using FileStream outputStream = File.Create(temp);
+                    drawn.Save(outputStream, bitmap, quality: 92);
                 }
 
-                using IImage drawn = slide.GetImage(options, scale, scale);
-                using FileStream outputStream = File.Create(temp);
-                drawn.Save(outputStream, bitmap, quality: 92);
+                loaded.Resources.ThrowIfFailed();
             });
-        }
-
-        loaded.Resources.ThrowIfFailed();
-        IReadOnlyList<PublishedFile> files = transaction.Commit();
-        return [.. targets.Select((number, index) => new SlidesSlideOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false)) { Slide = number })];
+        return [.. slides.Select((number, index) => new SlidesSlideOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false)) { Slide = number })];
     }
 }

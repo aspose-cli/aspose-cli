@@ -1,6 +1,7 @@
 using Aspose.Cli.Product.Slides.Contracts;
 using Aspose.Cli.Sdk.Addressing;
 using Aspose.Cli.Sdk.Errors;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Tables;
 using Xunit;
 
@@ -39,6 +40,7 @@ public sealed class SlidesHardeningTests
             {
                 Input = input,
                 Output = TestOutput.At(fixture.File("bounded.png"), format: "png"),
+                Directory = new ResolvedDirectory(fixture.File("bounded")),
                 Slides = PageRange.Parse("1,12"),
                 Width = 320,
             });

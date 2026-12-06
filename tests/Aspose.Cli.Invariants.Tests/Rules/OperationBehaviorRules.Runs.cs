@@ -356,8 +356,9 @@ internal static partial class OperationRuns
     private static IEnumerable<string> Rendered(RuleWorkspace workspace, string product, string file, string[] open)
     {
         CliCommand render = CliCatalog.Current.Command($"{product} render");
-        string output = "rendered-" + Path.GetFileNameWithoutExtension(file) + ".png";
-        List<string> args = [.. render.Tokens, file, .. open, "--to", "png", "--out", output, "--overwrite"];
+        // A new directory for every run, as one render of the same file may follow another.
+        string output = "rendered-" + Path.GetFileNameWithoutExtension(file) + "-" + Guid.NewGuid().ToString("N")[..8];
+        List<string> args = [.. render.Tokens, file, .. open, "--to", "png", "--out-dir", output];
         args.AddRange(render.Options.Select(static option => option.Name).Where(static name => name.StartsWith("--all-", StringComparison.Ordinal)));
         RuleRun run = workspace.Json([.. args]);
         if (run.ExitCode != 0)

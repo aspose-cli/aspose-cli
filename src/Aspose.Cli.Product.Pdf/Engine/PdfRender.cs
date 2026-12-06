@@ -14,33 +14,24 @@ internal static class PdfRender
         LicenseState state = session.Outputs.License;
         using LoadedPdf loaded = session.Loader.Open(filePath, request.Password);
         IReadOnlyList<int> pages = RenderSelection.Resolve(request.Pages, loaded.Document.Pages.Count, ErrorCodes.PageNotFound, "page");
-        IReadOnlyList<string> paths = request.Output.Parts(pages);
-        string outputDirectory = request.Output.Directory;
-        using OutputSet writer = session.Outputs.BeginSet([outputDirectory]);
-        var staged = new List<(int Page, string Path)>();
-        foreach ((int pageNumber, string path) in pages.Zip(paths))
-        {
-            writer.Stage(path, request.Output.Format, request.Output.Overwrite, stagedPath =>
+        IReadOnlyList<PublishedFile> files = session.Outputs.WriteParts(request.Output, request.Directory, filePath, pages, "page", "--pages",
+            (index, path) =>
             {
-                using FileStream stream = File.Create(stagedPath);
+                using FileStream stream = File.Create(path);
                 PdfRaster.RenderPage(
                     session.Budgets,
                     loaded.Document,
-                    pageNumber,
+                    pages[index],
                     request.Output.Format.Id,
                     request.Dpi,
                     stream);
             });
-            staged.Add((pageNumber, path));
-        }
-
-        IReadOnlyList<PublishedFile> files = writer.Commit();
         return new PdfRenderResult
         {
             Input = FileObjects.Input(filePath, loaded.FormatId, loaded.Protection.Encrypted),
-            Outputs = staged.Select((item, index) => new PdfPageOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false))
+            Outputs = pages.Select((page, index) => new PdfPageOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false))
             {
-                Page = item.Page,
+                Page = page,
             }).ToArray(),
             Dpi = request.Output.Format.Raster ? request.Dpi : null,
             License = EnvelopeParts.License(state),
