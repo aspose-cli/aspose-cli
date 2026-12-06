@@ -230,6 +230,58 @@ public sealed class SlidesTableRoundTripTests
     }
 
     /// <summary>
+    /// replace_text leaves the text of notes, without includeNotes, and of a chart, a layout and a
+    /// master as it is: the saved deck still holds the text there.
+    /// </summary>
+    [Theory]
+    [InlineData("notes")]
+    [InlineData("chart")]
+    [InlineData("layout")]
+    [InlineData("master")]
+    public void ReplaceText_LeavesTheTextOfNotesChartsLayoutsAndMasters(string place)
+    {
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.File("places.pptx");
+        using (var presentation = new Presentation())
+        {
+            ISlide slide = presentation.Slides[0];
+            switch (place)
+            {
+                case "notes":
+                    slide.NotesSlideManager.AddNotesSlide().NotesTextFrame.Text = "OLD";
+                    break;
+                case "chart":
+                    IChart chart = slide.Shapes.AddChart(ChartType.ClusteredColumn, 300, 10, 300, 200);
+                    chart.HasTitle = true;
+                    chart.ChartTitle.AddTextFrameForOverriding("OLD");
+                    break;
+                case "layout":
+                    slide.LayoutSlide.Shapes.AddAutoShape(ShapeType.Rectangle, 10, 400, 100, 40).TextFrame.Text = "OLD";
+                    break;
+                case "master":
+                    slide.LayoutSlide.MasterSlide.Shapes.AddAutoShape(ShapeType.Rectangle, 200, 400, 100, 40).TextFrame.Text = "OLD";
+                    break;
+            }
+
+            presentation.Save(input, SaveFormat.Pptx);
+        }
+
+        string output = fixture.File("out.pptx");
+        SlidesEdit.Run(fixture.Session, Request(input, output, """{"ops":[{"do":"replace_text","args":{"oldText":"OLD","newText":"NEW"}}]}"""));
+
+        using var saved = new Presentation(output);
+        ISlide first = saved.Slides[0];
+        string text = place switch
+        {
+            "notes" => first.NotesSlideManager.NotesSlide.NotesTextFrame.Text,
+            "chart" => first.Shapes.OfType<IChart>().Single().ChartTitle.TextFrameForOverriding.Text,
+            "layout" => first.LayoutSlide.Shapes.OfType<IAutoShape>().Last().TextFrame.Text,
+            _ => first.LayoutSlide.MasterSlide.Shapes.OfType<IAutoShape>().Last().TextFrame.Text,
+        };
+        Assert.Equal("OLD", text);
+    }
+
+    /// <summary>
     /// A read gives each shape the rows its engine type has: a group shape has no line, as the
     /// engine's <c>IGroupShape.LineFormat</c> is null, so a deck with a group, SmartArt and a
     /// connector reads whole, and only the group lacks the <c>line</c> rows.
