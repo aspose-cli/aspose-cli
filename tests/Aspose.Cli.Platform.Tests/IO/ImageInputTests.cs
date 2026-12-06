@@ -70,6 +70,7 @@ public sealed class ImageInputTests : IDisposable
 
         Assert.Equal(ErrorCodes.FeatureUnsupported, input.Code);
         Assert.Equal($"The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: {path}.", input.Message);
+        Assert.Equal(path, input.Details!["path"]!.GetValue<string>());
     }
 
     public static TheoryData<string, byte[]> EngineFormats() => new()

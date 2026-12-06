@@ -13,6 +13,7 @@
           { "path": "error.message", "startsWith": "ops[0]: The image is gzip-compressed, and a compressed image is not taken, since the references of an SVG in it cannot be removed: " },
           { "path": "error.message", "contains": "notes.txt.gz." },
           { "path": "error.details.reason", "equals": "resource-refused" },
+          { "path": "error.details.path", "contains": "notes.txt.gz" },
           { "path": "error.details.index", "equals": 0 }
         ],
         "files": { "nothingWritten": true }
