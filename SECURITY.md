@@ -21,7 +21,14 @@ Each boundary names the tests that check it, and `SecurityClaimsTests` keeps tho
   `SlidesResourceLoadingTests`, `WordsResourceTests`, `SvgReferencesTests`,
   `NetworkGateTests`, `LocalDocumentResourceLoaderTests`, `VerifiedResourceReadTests`,
   `IsolationMatrixTests`, `OutputScanTests`.
-- **Files.** Publication is atomic, extraction and inputs are
+- **Files.** A write goes to a private staging directory beside its target and replaces the
+  target only when it is complete. A write that fails puts each target back as it was; when it
+  cannot, the error says where each target stands: `OUTPUT_PUBLICATION_PARTIAL` for files, and
+  `OUTPUT_UNWRITABLE` with the original's path for the Skill directory `skill install` replaces.
+  While a file is being replaced, another process can find it missing for an instant. A change
+  another process makes to a target after the last check before its replacement is not detected
+  and can be lost, whether the write completes or is put back. A run that is killed can leave
+  its staging directory, named `.aspose-publication-*`. Extraction and inputs are
   bounded by resource budgets, and the per-user install and PATH state are guarded by
   interprocess locks. No command writes over its own input unless asked to edit in place.
   Checked by: `AtomicOutputSetWriterTests`, `AtomicNewDirectoryWriterTests`,
