@@ -171,6 +171,31 @@ public sealed class SkillInstallTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_workspace.ConfigDirectory, "process-errors.log")));
     }
 
+    /// <summary>
+    /// An installed Skill whose manifest another program holds without sharing it: the system
+    /// refuses to read the manifest, and the install says the Skill could not be installed.
+    /// </summary>
+    [Fact]
+    public void Install_OverASkillWhoseManifestAnotherProgramHolds_SaysTheSkillCouldNotBeInstalled()
+    {
+        Requires.Windows();
+        string skill = FirstSkill();
+        Assert.Equal(0, _workspace.Run("skill", "install", skill, "--target", "skills-root").ExitCode);
+        string installed = Path.Combine(_workspace.File("skills-root"), skill);
+
+        CliResult failed;
+        using (new FileStream(Path.Combine(installed, ".aspose-skill-manifest.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            failed = _workspace.Run("skill", "install", skill, "--target", "skills-root", "--output-format", "json");
+        }
+
+        Assert.True(failed.ExitCode == 5, failed.StdErr);
+        JsonNode error = Parse(failed.StdErr)["error"]!;
+        Assert.Equal("OUTPUT_UNWRITABLE", error["code"]!.GetValue<string>());
+        Assert.Equal($"Output file could not be written: {installed} (the Skill could not be installed)", error["message"]!.GetValue<string>());
+        Assert.Equal(["path", "phase"], error["details"]!.AsObject().Select(static member => member.Key));
+    }
+
     [Fact]
     public void Install_OverASkillWithAReadOnlyFile_SucceedsEachTime()
     {
