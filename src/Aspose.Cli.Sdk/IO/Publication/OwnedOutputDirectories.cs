@@ -33,6 +33,28 @@ internal sealed class OwnedOutputDirectories
         }
     }
 
+    /// <summary>
+    /// Creates <paramref name="directory"/>, whose parent exists, and owns it; false, creating
+    /// nothing, when a file or a directory is already at its path.
+    /// </summary>
+    internal bool CreateNew(string directory)
+    {
+        string path = Path.GetFullPath(directory);
+        if (File.Exists(path) || Directory.Exists(path)) { return false; }
+        OutputPathValidator.EnsureSafeDirectory(path);
+        if (_declared.Count >= PublicationLimits.MaximumDirectories)
+        { throw CliErrors.OutputBudgetExceeded(ResourceBudgetKinds.OutputSetDirectories, _declared.Count + 1, PublicationLimits.MaximumDirectories, "items", "output-set-admission"); }
+        if (!CreateDirectory(@"\\?\" + path, IntPtr.Zero))
+        {
+            int error = Marshal.GetLastPInvokeError();
+            if (error == 183) { return false; }
+            throw new IOException($"The output directory could not be created: '{path}'.", new Win32Exception(error));
+        }
+        _declared.Add(path);
+        _created.Add(path, FilePublicationOwnedDelete.TryGetDirectoryIdentity(path));
+        return true;
+    }
+
     internal void CleanUp()
     {
         foreach ((string path, FilePhysicalIdentity? identity) in _created.OrderByDescending(item => item.Key.Length))
