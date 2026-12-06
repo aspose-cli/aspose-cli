@@ -1,8 +1,7 @@
 # Licensing and evaluation mode
 
 The Aspose engines run in evaluation mode until a license applies. Each
-product (`cells`, `pdf`, `slides`, `words`) is licensed on its own: a Cells
-license does not license Words, while a Total license covers every product.
+product (`cells`, `pdf`, `slides`, `words`) is licensed on its own.
 
 ## Status
 
@@ -21,8 +20,7 @@ document commands refuse that source with exit 7.
 A document command that ran without a license carries `license` in its result,
 with `mode` `evaluation`; a licensed result has no `license`. In evaluation
 mode the engines change what they read and write as the Aspose SDKs decide:
-watermarks or added content in the files written, inputs read in part. The
-product Skill lists what its engine changes.
+watermarks or added content in the files written, inputs read in part.
 
 - Text a read returns can be the engine's evaluation replacement rather than
   what the file holds: check the text in rendered images, and do not report
