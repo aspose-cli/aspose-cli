@@ -77,7 +77,7 @@ public sealed class PublicationOwnershipTests
     }
 
     [Fact]
-    public void AnExtractedFileNamedLikeItsInput_IsRefusedAndTheInputKept()
+    public void AnExtractionIntoTheDirectoryOfItsInput_IsRefusedAndTheInputKept()
     {
         using var temp = new TempDirectory();
         string input = temp.File("attachment-0001.pdf");
@@ -85,11 +85,12 @@ public sealed class PublicationOwnershipTests
         ResourceBudgetLedger budgets = TestBudgets.Create();
         budgets.AdmitFile(input);
 
-        using var extraction = new ExtractionGuard(budgets, temp.Path, overwrite: true);
-        CliException error = Assert.Throws<CliException>(() => extraction.StageAllBytes("attachment-0001.pdf", "replaced"u8.ToArray()));
+        // An extraction creates its directory, so the directory an input is in is never one.
+        CliException error = Assert.Throws<CliException>(() => new ExtractionGuard(budgets, temp.Path));
 
-        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal(ErrorCodes.OutputExists, error.Code);
         Assert.Equal("input", File.ReadAllText(input));
+        Assert.Equal([input], Directory.EnumerateFileSystemEntries(temp.Path));
     }
 
     [Fact]

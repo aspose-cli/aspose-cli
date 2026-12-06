@@ -5,10 +5,9 @@ using Xunit;
 namespace Aspose.Cli.IntegrationTests;
 
 /// <summary>
-/// Every command that publishes a set of files into <c>--out-dir</c> treats a file already
-/// there as file outputs do: without <c>--overwrite</c> it is refused with
-/// <c>OUTPUT_EXISTS</c> and nothing is published, not even the files that did not exist;
-/// with it, the file is replaced.
+/// Every command that writes a set of files into <c>--out-dir</c> creates that directory: a
+/// directory already there, even an empty one, or a file at its path is refused with
+/// <c>OUTPUT_EXISTS</c> and stays as it was, and <c>--overwrite</c> is no option of the command.
 /// </summary>
 public sealed class DirectoryOutputContractTests
 {
@@ -71,11 +70,10 @@ public sealed class DirectoryOutputContractTests
     [Category(TestCategory.Slow)]
     [Theory]
     [MemberData(nameof(Commands))]
-    public void AnExistingFileIsReplacedOnlyWithOverwrite(string command)
+    public void AnythingAtTheDirectoryIsRefusedAndKept(string command)
     {
         using var workspace = new TempWorkspace();
         File.WriteAllText(workspace.File("content.html"), "<html><body><p>Directory output fixture</p></body></html>");
-        File.WriteAllText(workspace.File("content.md"), "# Directory output fixture\n\n- One point\n");
         (string[][] create, string[] publish) = Cases[command];
         Create(workspace, create);
         CliResult first = workspace.Run([.. publish, "--output-format", "json"]);
@@ -87,16 +85,36 @@ public sealed class DirectoryOutputContractTests
             File.WriteAllText(file, "kept");
         }
 
-        CliResult refused = workspace.Run([.. publish, "--output-format", "json"]);
-        Assert.True(refused.ExitCode != 0, refused.StdOut);
-        Assert.Equal("OUTPUT_EXISTS", JsonNode.Parse(refused.StdErr)!["error"]!["code"]!.GetValue<string>());
+        AssertExists(workspace.Run([.. publish, "--output-format", "json"]), workspace.File("parts"));
         Assert.Equal(published.Order(), Directory.GetFiles(workspace.File("parts")).Order());
         Assert.All(published, static file => Assert.Equal("kept", File.ReadAllText(file)));
 
-        CliResult replaced = workspace.Run([.. publish, "--overwrite", "--output-format", "json"]);
-        Assert.True(replaced.ExitCode == 0, replaced.StdErr);
-        Assert.Equal(published.Order(), Directory.GetFiles(workspace.File("parts")).Order());
-        Assert.All(published, static file => Assert.NotEqual("kept", File.ReadAllText(file)));
+        foreach (string file in published)
+        {
+            File.Delete(file);
+        }
+
+        AssertExists(workspace.Run([.. publish, "--output-format", "json"]), workspace.File("parts"));
+        Assert.Empty(Directory.GetFileSystemEntries(workspace.File("parts")));
+
+        Directory.Delete(workspace.File("parts"));
+        File.WriteAllText(workspace.File("parts"), "a file");
+        AssertExists(workspace.Run([.. publish, "--output-format", "json"]), workspace.File("parts"));
+        Assert.Equal("a file", File.ReadAllText(workspace.File("parts")));
+
+        File.Delete(workspace.File("parts"));
+        CliResult overwrite = workspace.Run([.. publish, "--overwrite", "--output-format", "json"]);
+        Assert.Equal(2, overwrite.ExitCode);
+        Assert.Equal("USAGE_ERROR", JsonNode.Parse(overwrite.StdErr)!["error"]!["code"]!.GetValue<string>());
+        Assert.False(Directory.Exists(workspace.File("parts")));
+    }
+
+    private static void AssertExists(CliResult result, string path)
+    {
+        Assert.Equal(5, result.ExitCode);
+        JsonNode error = JsonNode.Parse(result.StdErr)!["error"]!;
+        Assert.Equal("OUTPUT_EXISTS", error["code"]!.GetValue<string>());
+        Assert.Equal(path, error["details"]!["path"]!.GetValue<string>());
     }
 
     /// <summary>
@@ -139,39 +157,24 @@ public sealed class DirectoryOutputContractTests
         Assert.True(result.ExitCode == 0, result.StdErr);
     }
 
-    private static readonly Dictionary<string, (string[][] Create, string[] Publish)> MultiFileCases = new(StringComparer.Ordinal)
-    {
-        ["words extract"] = (WordsWithTwoPictures,
-            ["words", "extract", "input.docx", "--what", "images", "--out-dir", "parts"]),
-        ["slides extract"] = (SlidesWithTwoPictures,
-            ["slides", "extract", "input.pptx", "--what", "media", "--out-dir", "parts"]),
-    };
-
-    public static TheoryData<string> MultiFileCommands => [.. MultiFileCases.Keys];
-
+    /// <summary>
+    /// An extraction that finds nothing writes nothing: neither the directory nor the parents it
+    /// would have created.
+    /// </summary>
     [Theory]
-    [MemberData(nameof(MultiFileCommands))]
-    public void AnExistingLastFileRollsBackTheNewFilesBeforeIt(string command)
+    [InlineData("words create input.docx", "words extract input.docx --what images --out-dir parts/deep")]
+    [InlineData("pdf convert content.html --out input.pdf", "pdf extract input.pdf --what images --out-dir parts/deep")]
+    public void AnExtractionOfNothing_CreatesNoDirectory(string create, string extract)
     {
         using var workspace = new TempWorkspace();
-        File.WriteAllText(workspace.File("content.md"), "# First\n\nOne\n\n# Second\n\nTwo\n");
-        (string[][] create, string[] publish) = MultiFileCases[command];
-        Create(workspace, create);
-        CliResult first = workspace.Run([.. publish, "--output-format", "json"]);
-        Assert.True(first.ExitCode == 0, first.StdErr);
-        string[] published = [.. Directory.GetFiles(workspace.File("parts")).Order(StringComparer.Ordinal)];
-        Assert.True(published.Length > 1, first.StdOut);
-        string kept = published[^1];
-        foreach (string file in published[..^1])
-        {
-            File.Delete(file);
-        }
+        File.WriteAllText(workspace.File("content.html"), "<html><body><p>Directory output fixture</p></body></html>");
+        CliResult created = workspace.Run([.. create.Split(' '), "--output-format", "json"]);
+        Assert.True(created.ExitCode == 0, created.StdErr);
 
-        File.WriteAllText(kept, "kept");
-        CliResult refused = workspace.Run([.. publish, "--output-format", "json"]);
-        Assert.True(refused.ExitCode != 0, refused.StdOut);
-        Assert.Equal("OUTPUT_EXISTS", JsonNode.Parse(refused.StdErr)!["error"]!["code"]!.GetValue<string>());
-        Assert.Equal([kept], Directory.GetFileSystemEntries(workspace.File("parts")));
-        Assert.Equal("kept", File.ReadAllText(kept));
+        CliResult result = workspace.Run([.. extract.Split(' '), "--output-format", "json"]);
+
+        Assert.True(result.ExitCode == 0, result.StdErr);
+        Assert.Empty(JsonNode.Parse(result.StdOut)!["outputs"]!.AsArray());
+        Assert.False(Directory.Exists(workspace.File("parts")));
     }
 }

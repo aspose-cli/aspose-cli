@@ -52,20 +52,34 @@ public sealed class OutputPipeline : ILicenseState
     private SafeFileWriter Writer { get; }
 
     /// <summary>
-    /// Starts an extraction into <paramref name="root"/>, published when the guard commits. Files
-    /// the documents embed, copied byte for byte as the document stores them
-    /// (<see cref="ExtractionContent.EmbeddedFiles"/>), keep a byte order mark they start with.
+    /// Starts an extraction into the new directory <paramref name="directory"/>, which the guard
+    /// creates with its first file. Files the documents embed, copied byte for byte as the
+    /// document stores them (<see cref="ExtractionContent.EmbeddedFiles"/>), keep a byte order
+    /// mark they start with.
     /// </summary>
-    /// <param name="root">The extraction directory, which may not exist yet.</param>
-    /// <param name="overwrite">Whether an existing file in the directory may be replaced (<c>--overwrite</c>).</param>
+    /// <param name="directory">The extraction directory, which does not exist yet.</param>
     /// <param name="content">What the extraction writes.</param>
     /// <param name="byteOrderMark">Whether a derived file keeps the UTF-8 byte order mark its write starts it with (<see cref="ByteOrderMarks"/>).</param>
-    public ExtractionGuard BeginExtraction(string root, bool overwrite, ExtractionContent content = ExtractionContent.Derived,
-        bool byteOrderMark = false) =>
-        new(Writer.ResourceBudgets, root, overwrite)
+    public ExtractionGuard BeginExtraction(ResolvedDirectory directory, ExtractionContent content = ExtractionContent.Derived,
+        bool byteOrderMark = false)
+    {
+        ArgumentNullException.ThrowIfNull(directory);
+        return new(Writer.ResourceBudgets, directory.Path)
         {
             KeepsByteOrderMark = content == ExtractionContent.EmbeddedFiles || byteOrderMark,
         };
+    }
+
+    /// <summary>
+    /// Starts a set of files in the new directory <paramref name="directory"/>, which the set
+    /// creates with its first file and deletes again unless it commits.
+    /// </summary>
+    /// <param name="directory">The directory, which does not exist yet.</param>
+    public DirectorySet BeginDirectory(ResolvedDirectory directory)
+    {
+        ArgumentNullException.ThrowIfNull(directory);
+        return new(this, new DirectoryOutput(Writer.ResourceBudgets, directory.Path));
+    }
 
     /// <summary>
     /// Records that the command opened a document whose content its outputs keep: the input it
@@ -335,6 +349,54 @@ public sealed class OutputSet : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => _transaction.Dispose();
+}
+
+/// <summary>
+/// A set of files written into a new directory through the product's <see cref="OutputPipeline"/>
+/// (<see cref="DirectoryOutput"/>). Disposing a set that did not commit deletes what it wrote.
+/// </summary>
+public sealed class DirectorySet : IDisposable
+{
+    private readonly OutputPipeline _pipeline;
+    private readonly DirectoryOutput _output;
+    private readonly List<OutputPipeline.Copy> _copies = [];
+
+    internal DirectorySet(OutputPipeline pipeline, DirectoryOutput output)
+    {
+        _pipeline = pipeline;
+        _output = output;
+    }
+
+    /// <summary>Writes one file of the set under a name the command chose.</summary>
+    /// <param name="name">A plain file name, unique in the set.</param>
+    /// <param name="format">The format the file is written in, as the product declares it, never one the file's extension suggests.</param>
+    /// <param name="write">Writes the file.</param>
+    /// <param name="encrypted">
+    /// Whether the written file is encrypted. A file in a document, workbook or presentation
+    /// format is a copy of the documents the command opened, and an unencrypted copy of an
+    /// encrypted one is disclosed; an image or a data file never is.
+    /// </param>
+    /// <param name="byteOrderMark">Whether the file keeps the UTF-8 byte order mark <paramref name="write"/> starts it with (<see cref="ByteOrderMarks"/>).</param>
+    public PublishedFile Write(string name, FormatDescriptor format, Action<string> write, bool encrypted = false, bool byteOrderMark = false)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        PublishedFile file = _output.Write(name, ByteOrderMarks.Unless(byteOrderMark, write));
+        _copies.Add(new OutputPipeline.Copy(format.Id, format.Image, encrypted));
+        return file;
+    }
+
+    /// <summary>Keeps the set and records the copies it wrote.</summary>
+    public void Commit()
+    {
+        _output.Commit();
+        foreach (OutputPipeline.Copy copy in _copies)
+        {
+            _pipeline.RecordCopy(copy);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _output.Dispose();
 }
 
 /// <summary>What an extraction writes, which decides whether a file keeps the byte order mark it starts with.</summary>

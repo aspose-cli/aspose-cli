@@ -293,7 +293,7 @@ public sealed class PdfArtifactWorkflowTests
     }
 
     [Fact]
-    public void ExtractAttachments_LaterBudgetFailureRollsBackTheWholeSet()
+    public void ExtractAttachments_LaterBudgetFailureDeletesWhatItWrote()
     {
         using var fixture = new PdfEngineFixture();
         string input = fixture.File("attachment-budget.pdf");
@@ -311,17 +311,16 @@ public sealed class PdfArtifactWorkflowTests
         budgets.Consume(ResourceBudgetKinds.OutputBytes,
             budgets.Remaining(ResourceBudgetKinds.OutputBytes) - 2, "bytes", "test-reservation");
         var session = PdfActivation.Session(fixture.Outputs(new SafeFileWriter(budgets)), budgets);
-        string output = fixture.File("extracted");
-        Directory.CreateDirectory(output);
-        string unrelated = Path.Combine(output, "keep.txt");
-        File.WriteAllText(unrelated, "Unrelated original file");
+        string output = fixture.File(Path.Combine("extracted", "attachments"));
 
         CliException error = Assert.Throws<CliException>(() => PdfExtract.Run(session, new PdfExtractRequest { Input = input, Output = new ResolvedDirectory(output), What = "attachments" }));
 
+        // The first attachment was written before the second went over the budget; both are gone,
+        // with the directory and the parent the extraction created.
         Assert.Equal(ErrorCodes.ExtractBudgetExceeded, error.Code);
         Assert.Equal(original, File.ReadAllBytes(input));
-        Assert.Equal("Unrelated original file", File.ReadAllText(unrelated));
-        Assert.Equal([unrelated], Directory.GetFiles(output));
+        Assert.False(Directory.Exists(fixture.File("extracted")));
+        Assert.Empty(budgets.RetainedStaging);
     }
 
     private static string PageText(Page page)

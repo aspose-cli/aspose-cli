@@ -26,7 +26,7 @@ internal static class PdfExtract
         IReadOnlyList<int> pages = request.Pages?.Resolve(loaded.Document.Pages.Count)
             ?? Enumerable.Range(1, loaded.Document.Pages.Count).ToArray();
         // An attachment is copied as the PDF stores it, so it carries nothing evaluation mode adds.
-        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output.Path, request.Output.Overwrite,
+        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output,
             request.What == PdfExtractKinds.Attachments ? ExtractionContent.EmbeddedFiles : ExtractionContent.Derived, request.ByteOrderMark);
         IReadOnlyList<PdfExtractOutput> outputs = request.What == PdfExtractKinds.Attachments
             ? ExtractAttachments(loaded.Document, guard)

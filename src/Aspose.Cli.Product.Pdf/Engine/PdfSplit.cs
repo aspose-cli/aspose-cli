@@ -8,8 +8,8 @@ namespace Aspose.Cli.Product.Pdf.Engine;
 
 /// <summary>
 /// <c>pdf split</c>: each part is a new document, new Document(), and Pages.Add(pages) of the part's
-/// pages; what the engine copies with a page is what the part holds. The parts are written all or
-/// none, and encrypted only with --encrypt.
+/// pages; what the engine copies with a page is what the part holds. The parts go into a new
+/// directory, a split that fails deletes those it wrote, and they are encrypted only with --encrypt.
 /// </summary>
 internal static class PdfSplit
 {
@@ -23,7 +23,8 @@ internal static class PdfSplit
         IReadOnlyList<string> paths = request.Output.Parts(Path.GetFileNameWithoutExtension(request.Input), "pdf", numbers);
         OutputProtection protection = OutputProtection.For(PdfFormats.Document[0], request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
         var documents = new PdfDocuments(session.Loader);
-        using OutputSet writer = session.Outputs.BeginSet([request.Output.Path]);
+        using DirectorySet writer = session.Outputs.BeginDirectory(request.Output);
+        var files = new List<PublishedFile>();
         var parts = new List<Document>();
         try
         {
@@ -32,10 +33,10 @@ internal static class PdfSplit
                 var part = new Document();
                 parts.Add(part);
                 part.Pages.Add([.. pages.Select(number => source.Pages[number])]);
-                writer.Stage(path, PdfFormats.Document[0], request.Output.Overwrite, staged => documents.Save(part, staged, protection), encrypted: protection.Encrypted);
+                files.Add(writer.Write(Path.GetFileName(path), PdfFormats.Document[0], staged => documents.Save(part, staged, protection), encrypted: protection.Encrypted));
             }
 
-            IReadOnlyList<PublishedFile> files = writer.Commit();
+            writer.Commit();
             return new PdfSplitResult
             {
                 Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),

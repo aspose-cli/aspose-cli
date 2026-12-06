@@ -9,11 +9,11 @@ internal static class SplitCommand
         var split = new SplitOptions([SplitBy.Pages], groups: true);
         return new(
             "split",
-            "Split a PDF by page ranges, each part a new document with Pages.Add of its pages; every part is written or none.",
+            "Split a PDF by page ranges, each part a new document with Pages.Add of its pages; a split that fails deletes the parts it wrote.",
             new CommandTraits
             {
                 Input = PdfInputs.Document,
-                Output = OutputTarget.Directory("Directory that receives the parts, named <stem>.<n>.pdf.", PdfFormats.Document),
+                Output = OutputTarget.Directory("Directory to create for the parts, named <stem>.<n>.pdf; it must not exist yet, so do not create it first.", PdfFormats.Document),
                 Encrypt = new EncryptedOutput("every output PDF"),
             },
             [.. split.Options],

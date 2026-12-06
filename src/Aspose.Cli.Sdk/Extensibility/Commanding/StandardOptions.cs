@@ -218,9 +218,10 @@ public sealed class OutputTarget
         new(OutputKind.File, Help(description), null, required, Declared(writes), derivedMarker);
 
     /// <summary>
-    /// A set of files in the directory named by the required <c>--out-dir</c>, beside
-    /// <c>--overwrite</c>, in one of <paramref name="writes"/> when the command declares them, as
-    /// a command that can encrypt its parts (<c>--encrypt</c>) must.
+    /// A set of files in the new directory named by the required <c>--out-dir</c>, which must
+    /// not exist and is never replaced, so the command has no <c>--overwrite</c>; in one of
+    /// <paramref name="writes"/> when the command declares them, as a command that can encrypt
+    /// its parts (<c>--encrypt</c>) must.
     /// </summary>
     public static OutputTarget Directory(string description, IReadOnlyList<FormatDescriptor>? writes = null) =>
         new(OutputKind.Directory, null, Help(description), required: true, writes);
@@ -358,10 +359,15 @@ public sealed class StandardOptions
                 OutputFile = new OutputFileOption(file, output.Required);
             }
 
-            Overwrite = new Option<bool>(StandardOptionNames.Overwrite)
+            // A set of files goes into a new directory, which nothing replaces.
+            if (output.Kind != OutputKind.Directory)
             {
-                Description = "Replace the output file if it already exists.",
-            };
+                Overwrite = new Option<bool>(StandardOptionNames.Overwrite)
+                {
+                    Description = "Replace the output file if it already exists.",
+                };
+            }
+
             if (output.Kind == OutputKind.Mutation)
             {
                 InPlace = new Option<bool>(StandardOptionNames.InPlace)

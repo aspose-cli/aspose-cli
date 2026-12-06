@@ -238,7 +238,8 @@ internal static partial class ContractRules
         : name.EndsWith("-stdin", StringComparison.Ordinal) ? name[..^"-stdin".Length]
         : name;
 
-    // ----- C-R11 (declared): every command that writes files has --overwrite ---------------------
+    // ----- C-R11 (declared): a command that writes a file has --overwrite, one whose output is a new
+    // --out-dir directory has none ------------------------------------------------------------------
 
     // rule-exemptions: begin
     /// <summary>The writing commands that have no <c>--overwrite</c>, each with its reason.</summary>
@@ -250,11 +251,14 @@ internal static partial class ContractRules
     // rule-exemptions: end
 
     /// <summary>
-    /// The writing commands that declare their own output options: the host's, and a product's
-    /// <c>create</c>, which writes the file its argument names. A product command that names an
-    /// output gets <c>--out</c> or <c>--out-dir</c> only from its <c>OutputTarget</c> trait, which
-    /// adds <c>--overwrite</c> beside it (<c>StandardOptions</c>), and analyzer
-    /// <c>APCLI008</c> keeps it from declaring any of them itself, so its declaration is not judged.
+    /// The writing commands that declare their own output options, the host's and a product's
+    /// <c>create</c>, which writes the file its argument names, have <c>--overwrite</c>; and a
+    /// product command whose only output is <c>--out-dir</c>, a directory it creates and never
+    /// replaces, has none. A product command that names an output gets <c>--out</c>,
+    /// <c>--out-dir</c> and <c>--overwrite</c> only from its <c>OutputTarget</c> trait
+    /// (<c>StandardOptions</c>), and analyzer <c>APCLI008</c> keeps it from declaring any of them
+    /// itself; what the trait gives a command with <c>--out</c> is not judged here. The run part,
+    /// that a <c>--out-dir</c> that exists is refused, is <c>R11Run</c>.
     /// </summary>
     private static IEnumerable<InvariantCase> R11Declared(CliCatalog catalog)
     {
@@ -275,6 +279,14 @@ internal static partial class ContractRules
             ]);
         }
 
+        foreach (TreeCommand command in CommandTree.Of(catalog).Where(static command => command.Product is not null
+            && command.Has("--out-dir") && !command.Has("--out")))
+        {
+            yield return Check("C-R11", $"{command} declared", () => command.Has("--overwrite")
+                ? [$"{command} writes into a new --out-dir directory, which nothing replaces, but has --overwrite."]
+                : []);
+        }
+
         string[] commands = [.. CommandTree.Of(catalog).Select(static command => command.ToString())];
         foreach ((string command, _) in OverwriteExemptions.Where(exemption => !commands.Contains(exemption.Command)))
         {
@@ -286,8 +298,8 @@ internal static partial class ContractRules
     /// <summary>
     /// A command that writes files: it names an output (<c>--out</c>, <c>--out-dir</c>), creates
     /// the file its argument names (a product's <c>create</c>), or installs into or removes from
-    /// an installation directory (a service's <c>install</c> or <c>remove</c>). C-R11 holds each but
-    /// a removal and the exempt installations to <c>--overwrite</c>.
+    /// an installation directory (a service's <c>install</c> or <c>remove</c>). C-R11 holds the
+    /// host's and <c>create</c>, but a removal and the exempt installations, to <c>--overwrite</c>.
     /// </summary>
     internal static bool Writes(TreeCommand command) =>
         command.Has("--out") || command.Has("--out-dir") || command.ProductVerb == "create" || command.Product is null && command.Verb is "install" or "remove";

@@ -1,7 +1,6 @@
 using System.Collections.Frozen;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
-using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
@@ -9,11 +8,10 @@ using Aspose.Cli.Sdk.IO.Publication;
 namespace Aspose.Cli.Sdk.IO.Extraction;
 
 /// <summary>
-/// Bounds extracted files and publishes them through the shared transaction, each under a
-/// plain file name the command chooses and never under one a document gives: a file the
-/// document names, such as an attachment, is numbered by its kind instead. A file already in
-/// the directory is replaced only when the caller allows it, and is otherwise refused as every
-/// output is; the transaction refuses one that is an input either way.
+/// Bounds extracted files and writes them into a new directory (<see cref="DirectoryOutput"/>),
+/// each under a plain file name the command chooses and never under one a document gives: a
+/// file the document names, such as an attachment, is numbered by its kind instead. The
+/// directory is created with the first file, so an extraction of nothing creates none.
 /// </summary>
 public sealed class ExtractionGuard : IDisposable
 {
@@ -30,31 +28,26 @@ public sealed class ExtractionGuard : IDisposable
     }.ToFrozenSet(StringComparer.Ordinal);
 
     private readonly ExtractionBudgetLedger _budget;
-    private readonly string _root;
-    private readonly AtomicOutputSetWriter _transaction;
-    private readonly bool _overwrite;
+    private readonly DirectoryOutput _output;
     private readonly Dictionary<string, int> _numbers = new(StringComparer.Ordinal);
     private bool _disposed;
 
-    /// <summary>Creates a guarded extraction into <paramref name="root"/>.</summary>
+    /// <summary>Creates a guarded extraction into the new directory <paramref name="root"/>.</summary>
     /// <param name="resourceBudgets">The invocation's resource budgets.</param>
-    /// <param name="root">The extraction directory, which may not exist yet.</param>
-    /// <param name="overwrite">Whether an existing file in the directory may be replaced (<c>--overwrite</c>).</param>
+    /// <param name="root">The extraction directory, which does not exist yet.</param>
     /// <param name="maxItems">The most files the extraction may create.</param>
     /// <param name="maxBytes">The most bytes the extraction may write.</param>
-    public ExtractionGuard(ResourceBudgetLedger resourceBudgets, string root, bool overwrite,
+    public ExtractionGuard(ResourceBudgetLedger resourceBudgets, string root,
         int maxItems = PublicationLimits.MaximumEntries, long maxBytes = 512L * 1024 * 1024)
-        : this(resourceBudgets, root, overwrite, maxItems, maxBytes, NoPublicationFaultInjector.Instance) { }
+        : this(resourceBudgets, root, maxItems, maxBytes, NoPublicationFaultInjector.Instance) { }
 
-    internal ExtractionGuard(ResourceBudgetLedger resourceBudgets, string root, bool overwrite,
+    internal ExtractionGuard(ResourceBudgetLedger resourceBudgets, string root,
         int maxItems, long maxBytes, IPublicationFaultInjector faults)
     {
         ArgumentNullException.ThrowIfNull(resourceBudgets);
-        _overwrite = overwrite;
         _budget = new ExtractionBudgetLedger(maxItems,
             Math.Min(maxBytes, resourceBudgets.Remaining(ResourceBudgetKinds.OutputBytes)));
-        _root = Path.GetFullPath(root);
-        _transaction = new AtomicOutputSetWriter(new SafeFileWriter(resourceBudgets), _root, faults);
+        _output = new DirectoryOutput(resourceBudgets, Path.GetFullPath(root), faults);
     }
 
     /// <summary>
@@ -86,8 +79,7 @@ public sealed class ExtractionGuard : IDisposable
     }
 
     /// <summary>
-    /// Writes one file named <paramref name="name"/> into the directory and returns the facts of
-    /// the file it publishes, taken from the staged copy.
+    /// Writes one file named <paramref name="name"/> into the directory and returns its facts.
     /// </summary>
     /// <param name="name">The plain file name the command chose, never one from the document.</param>
     /// <param name="sizeBytes">The expected size, reserved against the budget.</param>
@@ -103,20 +95,17 @@ public sealed class ExtractionGuard : IDisposable
         try
         {
             _budget.ReserveFile(sizeBytes);
-            string target = Path.Combine(_root, name);
             long reserved = Math.Max(0, sizeBytes);
             long limit = _budget.WriteLimit(reserved);
-            FileVersion original = AtomicOutputSetWriter.CaptureTarget(target);
-            StagedOutput output = _transaction.StagePrepared(target, _overwrite, original, staged =>
+            return _output.Write(name, path =>
             {
-                using var file = new FileStream(staged, FileMode.Truncate, FileAccess.ReadWrite, FileShare.None);
+                using var file = new FileStream(path, FileMode.Truncate, FileAccess.ReadWrite, FileShare.None);
                 using Stream bounded = _budget.Bound(file, limit, name);
                 write(bounded);
                 bounded.Flush();
                 ByteOrderMarks.Unless(KeepsByteOrderMark, file);
                 _budget.Reconcile(reserved, bounded.Length);
             });
-            return output.Published;
         }
         catch { Dispose(); throw; }
     }
@@ -130,14 +119,14 @@ public sealed class ExtractionGuard : IDisposable
     public void Commit()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _transaction.Commit();
+        _output.Commit();
     }
 
     public void Dispose()
     {
         if (_disposed) { return; }
         _disposed = true;
-        _transaction.Dispose();
+        _output.Dispose();
     }
 
     // The extension of a name the document gave, when it is a safe one; .bin otherwise.

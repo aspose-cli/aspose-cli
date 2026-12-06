@@ -207,6 +207,24 @@ internal static partial class ContractRules
     }
 
     /// <summary>
+    /// C-R11, run: every command with <c>--out-dir</c> writes into a directory it creates, so a
+    /// <c>--out-dir</c> that exists and holds a file is refused with <c>OUTPUT_EXISTS</c> and
+    /// nothing changes. The declared part is <c>R11Declared</c>.
+    /// </summary>
+    private static IEnumerable<InvariantCase> R11Run(CliCatalog catalog)
+    {
+        int[] exists = [catalog.Diagnostics["OUTPUT_EXISTS"].ExitCode!.Value];
+        foreach (CliCommand command in catalog.Commands.Where(static command => command.Product is { } product
+            && ScenarioFixtures.Products.Contains(product) && command.Has("--out-dir")))
+        {
+            Invocation invocation = Invocation.For(command, "--out-dir").Add("--out-dir", "output");
+            invocation.Files["output/kept.txt"] = new ScenarioFile { Text = "a file the command never wrote" };
+            yield return InvariantCases.Case("C-R11", $"{command} --out-dir that exists", command.Product!, slow: false, invocation,
+                new ScenarioExpectation { ExitCode = exists, Error = ["OUTPUT_EXISTS"], Files = new ScenarioFiles { NothingWritten = true } });
+        }
+    }
+
+    /// <summary>
     /// Every selection option of a command that reads a document: a unit beyond the document is
     /// a <c>*_NOT_FOUND</c> error (exit 4) with <c>requested</c> and <c>availableCount</c>, never
     /// a truncation; <c>all</c> selects everything; a malformed value is <c>OPTION_INVALID</c>

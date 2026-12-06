@@ -17,7 +17,7 @@ internal static class WordsExtract
         LicenseState state = session.Outputs.License;
         var log = new EngineWarningLog();
         using LoadedDocument loaded = session.Loader.Open(request.Input, request.Password, log);
-        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output.Path, request.Output.Overwrite, ExtractionContent.EmbeddedFiles, byteOrderMark: false);
+        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output, ExtractionContent.EmbeddedFiles, byteOrderMark: false);
         var outputs = new List<WordsExtractedOutput>();
         int number = 0;
         // A linked image stores no bytes: reading them would fetch the link.
