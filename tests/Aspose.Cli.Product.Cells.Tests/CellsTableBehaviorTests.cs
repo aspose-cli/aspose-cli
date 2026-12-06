@@ -122,6 +122,54 @@ public sealed class CellsTableBehaviorTests
         Assert.Equal(Color.FromArgb(255, 255, 0).ToArgb(), style.ForegroundColor.ToArgb());
     }
 
+    /// <summary>A fill color set without a pattern is no fill: the saved style's pattern stays None.</summary>
+    [Fact]
+    public void SetForegroundColor_WithoutAPattern_SavesNoFill()
+    {
+        using var fixture = new CellsFixture();
+        string input = CellsTableRoundTripTests.Book(fixture);
+        string output = fixture.File("filled.xlsx");
+
+        Edit(fixture, input, output, """{"ops":[{"set":"sheet/Data/cell/A1/style","props":{"foregroundColor":"#FF0000"}}]}""");
+
+        using var saved = new Workbook(output);
+        Assert.Equal(BackgroundType.None, saved.Worksheets["Data"].Cells["A1"].GetStyle().Pattern);
+    }
+
+    /// <summary>
+    /// One add series adds a series for each column of its area, with isVertical true, or for each
+    /// row, and the edit reports the first of them.
+    /// </summary>
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 4)]
+    public void AddSeries_AddsOneSeriesPerColumnOrRow_AndReportsTheFirst(bool isVertical, int series)
+    {
+        using var fixture = new CellsFixture();
+        string input = CellsTableRoundTripTests.Book(fixture);
+        string charted = fixture.File("charted.xlsx");
+        string output = fixture.File("series.xlsx");
+        string chart = Assert.Single(Edit(fixture, input, charted,
+            """{"ops":[{"add":"chart","in":"sheet/Data","args":{"type":"Column","area":"F2:L15"}}]}""").Ops).At!;
+        string ops = new JsonObject
+        {
+            ["ops"] = new JsonArray(new JsonObject
+            {
+                ["add"] = "series",
+                ["in"] = chart,
+                ["args"] = new JsonObject { ["area"] = "Data!B2:C5", ["isVertical"] = isVertical },
+            }),
+        }.ToJsonString();
+
+        TableOpReport added = Assert.Single(Edit(fixture, charted, output, ops).Ops);
+
+        using var saved = new Workbook(output);
+        var charts = saved.Worksheets["Data"].Charts;
+        int count = Enumerable.Range(0, charts.Count).Select(index => charts[index])
+            .Single(found => $"sheet/Data/chart/{found.ChartObject.Id}" == chart).NSeries.Count;
+        Assert.Equal(($"{chart}/series/0", series), (added.At, count));
+    }
+
     [Fact]
     public void ApplyStyle_WithNoFlag_IsRefusedSayingTheListIsEmpty()
     {

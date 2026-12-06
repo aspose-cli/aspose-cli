@@ -4146,7 +4146,7 @@
               "properties": {
                 "range": {
                   "$ref": "#/$defs/value.address",
-                  "description": "The range whose cells the style applies to; a whole column such as C:C or row such as 5:5 sets that column's or row's style.",
+                  "description": "The range whose cells the style applies to.",
                   "x-addresses": [
                     "sheet/<name>/range/<area>"
                   ]
