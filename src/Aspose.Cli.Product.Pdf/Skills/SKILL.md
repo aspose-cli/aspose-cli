@@ -146,8 +146,7 @@ aspose-cli pdf sign contract.pdf --page 1 --certificate signer.pfx --certificate
 
 Without a PDF license the result says `"license": {"mode": "evaluation"}`. The engine then gives
 only the first four objects of any collection: read lists four pages while `pages` counts all
-of them, and an address past the fourth, such as `page/5`, is `EVALUATION_LIMIT`. It prints a line
-of notice on every page it saves and adds XMP entries to the file.
+of them, and an address past the fourth, such as `page/5`, is `EVALUATION_LIMIT`.
 
 ## More
 

@@ -81,6 +81,50 @@ public sealed partial class PdfTableBehaviorTests
         Assert.Equal("40,690,240,710", result.Ops[0].Now!["rect"]!.GetValue<string>());
     }
 
+    /// <summary>
+    /// A check box, combo or list field takes any text as its value, also one it does not list:
+    /// the saved field holds the text as it was set.
+    /// </summary>
+    [Theory]
+    [InlineData("ok")]
+    [InlineData("size")]
+    [InlineData("fruit")]
+    public void AFieldWithStatesOrOptions_TakesAnyTextAsItsValue(string field)
+    {
+        PdfEngineFixture.RequireLicense();
+        using var fixture = new PdfEngineFixture();
+        string output = fixture.File("out.pdf");
+
+        PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(fixture.CreateRich(), output,
+            $$$"""{"ops":[{"set":"field/{{{field}}}","props":{"value":"Zebra 42"}}]}"""));
+
+        using var saved = new Document(output);
+        Assert.Equal("Zebra 42", ((Field)saved.Form[field]).Value);
+    }
+
+    /// <summary>
+    /// resize_page scales the page's content: the text at x 72 of a 612 point wide page is at x 36
+    /// once the page is half as wide. Setting mediaBox or cropBox leaves the text where it was.
+    /// </summary>
+    [Theory]
+    [InlineData("""{"do":"resize_page","args":{"page":"page/1","width":306,"height":396}}""", 36)]
+    [InlineData("""{"set":"page/1","props":{"mediaBox":"0,0,306,396"}}""", 72)]
+    [InlineData("""{"set":"page/1","props":{"cropBox":"0,0,306,396"}}""", 72)]
+    public void ResizePage_ScalesTheContent_AndABoxDoesNot(string op, double x)
+    {
+        PdfEngineFixture.RequireLicense();
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.CreateRawDocument("page.pdf", pages: 1);
+        string output = fixture.File("out.pdf");
+
+        PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(input, output, $$"""{"ops":[{{op}}]}"""));
+
+        using var saved = new Document(output);
+        var text = new Aspose.Pdf.Text.TextFragmentAbsorber("Portable");
+        saved.Pages[1].Accept(text);
+        Assert.Equal(x, Math.Round(text.TextFragments[1].Rectangle.LLX));
+    }
+
     [Fact]
     public void Encrypt_SavesAndReadsBackWithItsPassword_AndDecryptWithout()
     {

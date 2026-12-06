@@ -8,13 +8,13 @@ unchanged; the ones that are engine defects are entries of `KNOWN-ISSUES.md`.
 - `add page` with a `page` copies it within the document (`Pages.Insert`); the copy has the
   page's content and annotations. Deleting the original leaves links that led to it leading
   nowhere; bookmarks and other links are renumbered.
-- A new empty page has the engine's default size, A4, and no font.
+- A new empty page has no font.
 - `resize_page` scales the content; setting `mediaBox` or `cropBox` does not.
 
 ## Forms
 
 - A text, check box, combo or list field takes any text as `value`, also a state a check box
-  does not list. A radio group's `value` is one of its options' names.
+  does not list.
 - `flatten_form` and `flatten_field` make the values page content; the fields are gone.
 - Merging two documents with fields of one name renames the later ones (`name1`).
 - Copying a page that holds form controls within its own document leaves the field count as it
