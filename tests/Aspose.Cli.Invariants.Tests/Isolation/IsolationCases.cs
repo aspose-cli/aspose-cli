@@ -257,7 +257,7 @@ internal static class IsolationCases
                 .FirstOrDefault();
             return Invocation.For(item.Command, implied).Add(option, input);
         }
-        Invocation invocation = Invocation.For(item.Command);
+        Invocation invocation = Invocation.ForEveryUnit(item.Command);
         if (item.Command.Has("--in-place") && item.Command.Has("--out"))
         {
             // An edit keeps its input's format without --out, and not every format it reads is one it

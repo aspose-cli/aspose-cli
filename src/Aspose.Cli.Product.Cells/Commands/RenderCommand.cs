@@ -13,7 +13,7 @@ internal static class RenderCommand
     {
         var sheets = new Option<string[]>(CellsOptionNames.Sheet)
         {
-            Description = "A sheet to render, by its name; repeat for several. Default: every sheet of the workbook. Several sheets are each written to <stem>.<sheet>.<ext>.",
+            Description = "A sheet to render, by its name; repeat for several. Default: every sheet of the workbook.",
         }.WithInput(InputKind.None);
         var area = new Option<string?>(CellsOptionNames.Area)
         {
@@ -26,8 +26,9 @@ internal static class RenderCommand
             new CommandTraits
             {
                 Input = CellsInputs.Workbook,
-                Output = OutputTarget.File("Output path. Default: the input path with the image extension. "
-                    + "Several sheets write <stem>.<sheet>.<ext> beside it."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file, for one sheet. Default: the input path with the image extension.",
+                    "Directory to create for the images, one per sheet named <stem>.<sheet>.<ext> after the input; it must not exist yet, so do not create it first."),
                 UsesFonts = true,
                 Target = TargetFormat.Render(CellsFormats.Definitions),
             },
@@ -52,6 +53,7 @@ internal static class RenderCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputIfGiven),
                     Sheets = named.Length == 0 ? null : named,
                     Area = drawn,
                     Dpi = resolution,
@@ -61,9 +63,9 @@ internal static class RenderCommand
         {
             Examples =
             [
-                "cells render book.xlsx --out book.png",
+                "cells render book.xlsx --out-dir book-sheets",
                 "cells render book.xlsx --sheet Dashboard --area A1:H30 --out dashboard.png",
-                "cells render book.xlsx --sheet Data --sheet Summary --out check.png",
+                "cells render book.xlsx --sheet Data --sheet Summary --out-dir check",
             ],
             Links =
             [

@@ -15,6 +15,7 @@ public partial class StandardInvocation
 {
     private ResolvedOutput? _output;
     private ResolvedDirectory? _directoryOutput;
+    private bool _directoryOutputResolved;
 
     /// <summary>
     /// The file the command publishes, resolved once. Its format is the one <c>--to</c> names
@@ -80,6 +81,49 @@ public partial class StandardInvocation
     /// </exception>
     public ResolvedDirectory DirectoryOutput => _directoryOutput ??=
         new(Declared(_options.OutputDirectory, "output directory").ResolveRequired(_parse, Paths));
+
+    /// <summary>
+    /// The new directory named by <c>--out-dir</c> of a command that writes one file to
+    /// <c>--out</c> or a set of files to <c>--out-dir</c>; null when <c>--out-dir</c> was not given.
+    /// </summary>
+    /// <exception cref="CliException">
+    /// <c>OPTION_INVALID</c> when <c>--out-dir</c> comes with <c>--out</c> or <c>--overwrite</c>;
+    /// <c>OUTPUT_EXISTS</c> when something is at its path.
+    /// </exception>
+    public ResolvedDirectory? DirectoryOutputIfGiven
+    {
+        get
+        {
+            if (!_directoryOutputResolved)
+            {
+                _directoryOutput = ResolveDirectoryIfGiven();
+                _directoryOutputResolved = true;
+            }
+
+            return _directoryOutput;
+        }
+    }
+
+    private ResolvedDirectory? ResolveDirectoryIfGiven()
+    {
+        OutputDirectoryOption directory = Declared(_options.OutputDirectory, "output directory");
+        if (!directory.IsGiven(_parse))
+        {
+            return null;
+        }
+
+        if (_options.OutputFile is { } file && _parse.GetValue(file.Option) is not null)
+        {
+            throw CliErrors.OptionInvalid(StandardOptionNames.OutDir, $"cannot be combined with {StandardOptionNames.Out}");
+        }
+
+        if (_options.Overwrite is { } overwrite && _parse.GetValue(overwrite))
+        {
+            throw CliErrors.OptionInvalid(StandardOptionNames.Overwrite, $"cannot be combined with {StandardOptionNames.OutDir}");
+        }
+
+        return new(directory.ResolveRequired(_parse, Paths));
+    }
 
     /// <summary>Whether the caller named the format with <c>--to</c>.</summary>
     public bool TargetRequested => _options.To is { } to && _parse.GetResult(to) is { Implicit: false };

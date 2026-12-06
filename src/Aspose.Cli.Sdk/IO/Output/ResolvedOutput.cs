@@ -5,9 +5,8 @@ namespace Aspose.Cli.Sdk.IO.Output;
 /// <summary>
 /// The one file a command publishes, resolved once per invocation by the command template:
 /// its format, its absolute path, whether an existing file may be replaced and, for an edit, the
-/// in-place mode. The path always carries one of the format's extensions. A
-/// product writes the output as given and names the files of an output written in parts with
-/// <see cref="Parts(IReadOnlyList{int})"/> or <see cref="Part(string)"/>.
+/// in-place mode. The path always carries one of the format's extensions, and a
+/// product writes the output as given.
 /// </summary>
 public sealed record ResolvedOutput
 {
@@ -40,34 +39,4 @@ public sealed record ResolvedOutput
 
     /// <summary>The directory the output is published in.</summary>
     public string Directory => System.IO.Path.GetDirectoryName(Path)!;
-
-    /// <summary>
-    /// The paths of an output written in parts numbered <paramref name="numbers"/>, such as the
-    /// page numbers rendered: the output itself for a single part, and otherwise one file per
-    /// number beside it, <c>&lt;stem&gt;.&lt;n&gt;.&lt;ext&gt;</c> with <c>n</c> padded to the digits of
-    /// the highest number, as <c>report.09.png</c> through <c>report.12.png</c>.
-    /// </summary>
-    public IReadOnlyList<string> Parts(IReadOnlyList<int> numbers)
-    {
-        ArgumentNullException.ThrowIfNull(numbers);
-        if (numbers.Count == 1)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numbers[0], nameof(numbers));
-            return [Path];
-        }
-
-        return PartNames.Numbered(numbers).Select(Part).ToArray();
-    }
-
-    /// <summary>
-    /// The path of a part named <paramref name="label"/>, such as a sheet name the product has
-    /// made safe for a file name: <c>report.png</c> becomes <c>report.Summary.png</c>.
-    /// </summary>
-    public string Part(string label)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(label);
-        return System.IO.Path.Combine(
-            Directory,
-            $"{System.IO.Path.GetFileNameWithoutExtension(Path)}.{label}{System.IO.Path.GetExtension(Path)}");
-    }
 }

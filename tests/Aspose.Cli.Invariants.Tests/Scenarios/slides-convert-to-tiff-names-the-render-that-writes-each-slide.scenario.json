@@ -1,5 +1,5 @@
 {
-  "name": "slides convert does not write TIFF, which render writes one slide to a file: --to tiff, or an --out ending in .tiff, is refused before anything is written, as png is, with the render to run, which keeps the selection and the input's password either way and run as written writes each selected slide; a multi-page TIFF is a convert to PDF and a pdf convert to TIFF, and convert to gif still writes one file",
+  "name": "slides convert does not write TIFF, which render writes one slide to a file: --to tiff, or an --out ending in .tiff, is refused before anything is written, as png is, with the render to run, which keeps the selection and the input's password either way and run as written writes each selected slide, several into a new --out-dir; a multi-page TIFF is a convert to PDF and a pdf convert to TIFF, and convert to gif still writes one file",
   "files": {
     "deck.pptx": { "fixture": "slides.pptx" },
     "locked.pptx": { "fixture": "slides.encrypted" }
@@ -17,14 +17,14 @@
       }
     },
     {
-      "args": ["slides", "render", "deck.pptx", "--to", "tiff", "--out", "x.tiff"],
+      "args": ["slides", "render", "deck.pptx", "--to", "tiff", "--out-dir", "x"],
       "expect": {
         "exitCode": 0,
         "json": [
           { "path": "outputs[1].slide", "equals": 2 },
           { "path": "outputs[2]", "exists": false }
         ],
-        "files": { "present": ["x.1.tiff", "x.2.tiff"] },
+        "files": { "present": ["x/deck.1.tiff", "x/deck.2.tiff"], "absent": ["x.tiff"] },
         "reopens": ["@result"]
       }
     },

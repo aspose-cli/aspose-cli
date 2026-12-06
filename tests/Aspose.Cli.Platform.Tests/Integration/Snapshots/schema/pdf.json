@@ -2959,13 +2959,18 @@
             "-o"
           ],
           "type": "string",
-          "description": "Output path. Default: the input path with the image extension. Several pages write <stem>.<page>.<ext> beside it."
+          "description": "Output file, for a selection of one page. Default: the input path with the image extension."
+        },
+        {
+          "name": "--out-dir",
+          "type": "string",
+          "description": "Directory to create for the images, one per selected page named <stem>.<page>.<ext> after the input; it must not exist yet, so do not create it first."
         },
         {
           "name": "--overwrite",
           "type": "boolean",
           "default": "false",
-          "description": "Replace the output file if it already exists."
+          "description": "Replace the --out file if it already exists; not with --out-dir."
         },
         {
           "name": "--pages",

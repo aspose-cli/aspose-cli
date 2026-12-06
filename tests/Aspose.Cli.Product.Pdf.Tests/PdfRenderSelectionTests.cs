@@ -8,9 +8,9 @@ using Xunit;
 namespace Aspose.Cli.Product.Pdf.Tests;
 
 /// <summary>
-/// What <c>pdf render</c> and <c>split</c> write: every page by default,
-/// at most 20 per render, as <c>&lt;stem&gt;.&lt;n&gt;.&lt;ext&gt;</c> numbered by page or part and padded
-/// to the digits of the highest number, and a single page as the output itself.
+/// What <c>pdf render</c> and <c>split</c> write: every page by default, at most 20 per render,
+/// into a new directory as <c>&lt;stem&gt;.&lt;n&gt;.&lt;ext&gt;</c> after the input, numbered by page
+/// or part and padded to the digits of the highest number; a single page as the output itself.
 /// </summary>
 public sealed class PdfRenderSelectionTests
 {
@@ -26,13 +26,34 @@ public sealed class PdfRenderSelectionTests
         PdfRenderResult result = PdfRender.Run(fixture.Session, new PdfRenderRequest
         {
             Input = input,
-            Output = TestOutput.At(fixture.File("out/page.png"), format: "png"),
+            Output = TestOutput.At(fixture.File("page.png"), format: "png"),
+            Directory = new ResolvedDirectory(fixture.File("out")),
             Dpi = 36,
         });
 
         Assert.Equal([1, 2], result.Outputs.Select(static output => output.Page));
-        Assert.Equal(["page.1.png", "page.2.png"], Names(result.Outputs.Select(static output => output.Path)));
-        Assert.Equal(["page.1.png", "page.2.png"], Names(Directory.GetFiles(fixture.File("out"))));
+        Assert.Equal(["two.1.png", "two.2.png"], Names(result.Outputs.Select(static output => output.Path)));
+        Assert.Equal(["two.1.png", "two.2.png"], Names(Directory.GetFiles(fixture.File("out"))));
+        Assert.False(File.Exists(fixture.File("page.png")));
+    }
+
+    [Fact]
+    public void Render_OfSeveralPagesWithoutADirectory_IsRefusedAndWritesNothing()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.CreateDocument("two.pdf", pages: 2);
+
+        CliException error = Assert.Throws<CliException>(() => PdfRender.Run(fixture.Session, new PdfRenderRequest
+        {
+            Input = input,
+            Output = TestOutput.At(fixture.File("page.png"), format: "png"),
+            Dpi = 36,
+        }));
+
+        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal("The selection holds 2 pages, and without --out-dir a render writes one file: give --out-dir, or select one page with --pages.", error.Message);
+        Assert.Equal(("--pages", 1, 2), (error.Details!["option"]!.GetValue<string>(), error.Details["limit"]!.GetValue<int>(), error.Details["actual"]!.GetValue<int>()));
+        Assert.Equal(["two.pdf"], Names(Directory.GetFiles(fixture.Temp.Path)));
     }
 
     [Fact]
@@ -62,20 +83,22 @@ public sealed class PdfRenderSelectionTests
         PdfRender.Run(fixture.Session, new PdfRenderRequest
         {
             Input = input,
-            Output = TestOutput.At(fixture.File("late/page.png"), format: "png"),
+            Output = TestOutput.At(fixture.File("page.png"), format: "png"),
+            Directory = new ResolvedDirectory(fixture.File("late")),
             Pages = PageRange.Parse("9-12"),
             Dpi = 36,
         });
         PdfRender.Run(fixture.Session, new PdfRenderRequest
         {
             Input = input,
-            Output = TestOutput.At(fixture.File("all/page.png"), format: "png"),
+            Output = TestOutput.At(fixture.File("page.png"), format: "png"),
+            Directory = new ResolvedDirectory(fixture.File("all")),
             Pages = PageRange.Parse("all"),
             Dpi = 36,
         });
 
-        Assert.Equal(["page.09.png", "page.10.png", "page.11.png", "page.12.png"], Names(Directory.GetFiles(fixture.File("late"))));
-        Assert.Equal([.. Enumerable.Range(1, 12).Select(static page => $"page.{page:00}.png")], Names(Directory.GetFiles(fixture.File("all"))));
+        Assert.Equal(["twelve.09.png", "twelve.10.png", "twelve.11.png", "twelve.12.png"], Names(Directory.GetFiles(fixture.File("late"))));
+        Assert.Equal([.. Enumerable.Range(1, 12).Select(static page => $"twelve.{page:00}.png")], Names(Directory.GetFiles(fixture.File("all"))));
     }
 
     /// <summary>Licensed only: evaluation mode lets the engine build no more than four pages.</summary>

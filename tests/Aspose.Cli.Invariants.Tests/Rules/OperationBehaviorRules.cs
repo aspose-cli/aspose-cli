@@ -37,14 +37,16 @@ internal static partial class ContractRules
     };
 
 
-    // ----- C-R12: one naming scheme for multi-file outputs ---------------------------------------
+    // ----- C-R12: --out is one file, --out-dir a new directory, with one naming scheme -------------
 
     /// <summary>
-    /// Every render, split and image convert of a product writes <c>&lt;stem&gt;.&lt;n&gt;.&lt;ext&gt;</c>,
-    /// <c>n</c> padded to the digits of the file count, or <c>&lt;stem&gt;.&lt;sheet&gt;.&lt;ext&gt;</c>
-    /// per sheet, and a render of one unit writes <c>--out</c> itself. A render without an
-    /// <c>--all-&lt;units&gt;</c> option renders every unit by default. The stem is the <c>--out</c>
-    /// file's, or the input's in an <c>--out-dir</c>.
+    /// Every render, split and image convert of a product writes the files of several units into a
+    /// new <c>--out-dir</c> as <c>&lt;stem&gt;.&lt;n&gt;.&lt;ext&gt;</c>, <c>n</c> padded to the
+    /// digits of the file count, or <c>&lt;stem&gt;.&lt;sheet&gt;.&lt;ext&gt;</c> per sheet, the
+    /// stem the input's; a render of one unit writes <c>--out</c> itself, and a render of several
+    /// through <c>--out</c> is <c>OPTION_INVALID</c> and writes nothing. A render without an
+    /// <c>--all-&lt;units&gt;</c> option renders every unit by default. A command with both
+    /// <c>--out</c> and <c>--out-dir</c> refuses them together.
     /// </summary>
     private static IEnumerable<InvariantCase> R12Run(CliCatalog catalog)
     {
@@ -54,18 +56,15 @@ internal static partial class ContractRules
             if (catalog.Commands.FirstOrDefault(command => command.Words == $"{product} render") is { } render)
             {
                 string[] image = ImageTarget(render);
-                if (render.Options.FirstOrDefault(static option => option.Name.StartsWith("--all-", StringComparison.Ordinal)) is { } all)
-                {
-                    yield return OutputNames(product, $"{render} {all.Name}", units: 2,
-                        [.. render.Tokens, "<two>", all.Name, .. image, "--out", "page.png"],
-                        static names => [.. names.Select(static name => $"page.{name}.png")], perSheet: render.Has("--sheets") || render.Has("--sheet"));
-                }
-                else
-                {
-                    yield return OutputNames(product, $"{render} of every unit by default", units: 2,
-                        [.. render.Tokens, "<two>", .. image, "--out", "page.png"],
-                        static names => [.. names.Select(static name => $"page.{name}.png")], perSheet: render.Has("--sheets") || render.Has("--sheet"));
-                }
+                string[] every = render.Options.FirstOrDefault(static option => option.Name.StartsWith("--all-", StringComparison.Ordinal)) is { } all
+                    ? [all.Name]
+                    : [];
+                string subject = every.Length > 0 ? $"{render} {every[0]}" : $"{render} of every unit by default";
+                yield return OutputNames(product, subject, units: 2,
+                    [.. render.Tokens, "<two>", .. every, .. image, "--out-dir", "pages"],
+                    static names => [.. names.Select(static name => $"pages/two.{name}.png")], perSheet: render.Has("--sheets") || render.Has("--sheet"));
+                yield return SeveralThroughOut(product, $"{render} of every unit with --out",
+                    [.. render.Tokens, "<two>", .. every, .. image, "--out", "page.png"]);
                 // The seed document may hold more than one unit, so a selection names the first.
                 string[] first = render.Options.FirstOrDefault(static option => option.Name is "--pages" or "--slides" or "--sheets" or "--sheet") is { } selection
                     ? [selection.Name, selection.Name == "--sheet" ? "Sheet1" : "1"]
@@ -92,9 +91,56 @@ internal static partial class ContractRules
                 && convert.Option("--to") is { } to && to.AllowedValues.Contains("png"))
             {
                 yield return OutputNames(product, $"{convert} --to png", units: 2,
-                    [.. convert.Tokens, "<two>", "--to", "png", "--out", "page.png"],
-                    static names => [.. names.Select(static name => $"page.{name}.png")]);
+                    [.. convert.Tokens, "<two>", "--to", "png", "--out-dir", "pages"],
+                    static names => [.. names.Select(static name => $"pages/two.{name}.png")]);
             }
+        }
+
+        foreach (CliCommand command in catalog.Commands.Where(static command => command.Product is { } product
+            && ScenarioFixtures.Products.Contains(product) && command.Has("--out") && command.Has("--out-dir")))
+        {
+            string[] directory = ["--out-dir", "together"];
+            Invocation invocation = Invocation.For(command).Add("--out", "output." + ScenarioFixtures.PrimaryFormat(command.Product!)).Add(directory);
+            yield return InvariantCases.Case("C-R12", $"{command} --out with --out-dir", command.Product!, slow: false, invocation,
+                new ScenarioExpectation { ExitCode = [2], Error = ["OPTION_INVALID"], Files = new ScenarioFiles { NothingWritten = true } });
+        }
+    }
+
+    /// <summary>
+    /// A case that runs <paramref name="args"/>, a render of a document of two pages, slides or
+    /// sheets through <c>--out</c>: it is <c>OPTION_INVALID</c> and writes nothing.
+    /// </summary>
+    private static InvariantCase SeveralThroughOut(string product, string subject, string[] args) =>
+        Check("C-R12", subject, () => SeveralThroughOutProblems(product, args), shard: product);
+
+    private static IEnumerable<string> SeveralThroughOutProblems(string product, string[] args)
+    {
+        using var workspace = new RuleWorkspace();
+        string input = OperationRuns.SeedInput(workspace, product);
+        (string? document, _, string? failure) = MultiUnit(workspace, product, input, 2);
+        if (failure is not null)
+        {
+            yield return failure;
+            yield break;
+        }
+        if (document is null)
+        {
+            yield break;
+        }
+        IReadOnlyDictionary<string, string> before = workspace.Snapshot();
+        RuleRun run = workspace.Json([.. args.Select(arg => arg == "<two>" ? document : arg)]);
+        if (run.Unjudged)
+        {
+            yield break;
+        }
+        if (run.ExitCode != 2 || run.Error != "OPTION_INVALID")
+        {
+            yield return "a render of two units through --out: " + run.Describe();
+        }
+        string[] written = [.. RuleWorkspace.Written(before, workspace.Snapshot())];
+        if (written.Length > 0)
+        {
+            yield return $"wrote {string.Join(", ", written)}";
         }
     }
 

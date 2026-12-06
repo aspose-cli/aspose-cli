@@ -218,6 +218,15 @@ public sealed class OutputTarget
         new(OutputKind.File, Help(description), null, required, Declared(writes), derivedMarker);
 
     /// <summary>
+    /// One file named by <c>--out</c>, or a set of files in the new directory named by
+    /// <c>--out-dir</c>, in the format the command's <c>--to</c> chooses. <c>--overwrite</c>
+    /// replaces only the <c>--out</c> file, and the two options are refused together. Without
+    /// <c>--out-dir</c>, an omitted <c>--out</c> is derived from the input.
+    /// </summary>
+    public static OutputTarget FileOrDirectory(string fileDescription, string directoryDescription) =>
+        new(OutputKind.File, Help(fileDescription), Help(directoryDescription), required: false);
+
+    /// <summary>
     /// A set of files in the new directory named by the required <c>--out-dir</c>, which must
     /// not exist and is never replaced, so the command has no <c>--overwrite</c>; in one of
     /// <paramref name="writes"/> when the command declares them, as a command that can encrypt
@@ -364,7 +373,9 @@ public sealed class StandardOptions
             {
                 Overwrite = new Option<bool>(StandardOptionNames.Overwrite)
                 {
-                    Description = "Replace the output file if it already exists.",
+                    Description = output.DirectoryDescription is null
+                        ? "Replace the output file if it already exists."
+                        : $"Replace the {StandardOptionNames.Out} file if it already exists; not with {StandardOptionNames.OutDir}.",
                 };
             }
 
@@ -465,8 +476,8 @@ public sealed class StandardOptions
             }
         }
 
-        OutputDirectory?.AddTo(command);
         OutputFile?.AddTo(command);
+        OutputDirectory?.AddTo(command);
         AddOption(command, Overwrite);
         AddOption(command, InPlace);
         InputPassword?.AddTo(command);

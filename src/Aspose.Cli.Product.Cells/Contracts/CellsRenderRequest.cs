@@ -12,6 +12,12 @@ public sealed record CellsRenderRequest
     /// <summary>The resolved output: its format, path and overwrite permission.</summary>
     public required ResolvedOutput Output { get; init; }
 
+    /// <summary>
+    /// The new directory <c>--out-dir</c> names, which takes an image of every sheet selected;
+    /// null to write the one sheet selected to <see cref="Output"/>.
+    /// </summary>
+    public ResolvedDirectory? Directory { get; init; }
+
     /// <summary>The sheets to render, by name (<c>--sheet</c>), each to its own image when there are several; null renders every sheet.</summary>
     public IReadOnlyList<string>? Sheets { get; init; }
 

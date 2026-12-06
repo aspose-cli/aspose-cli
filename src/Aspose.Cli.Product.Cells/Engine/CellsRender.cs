@@ -6,7 +6,6 @@ using Aspose.Cli.Product.Cells.Engine.Mapping;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk;
-using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Rendering;
@@ -60,32 +59,23 @@ internal static class CellsRender
             }
         }
 
-        IReadOnlyList<string> paths = Paths(request.Output, sheets);
         log.During = "save";
-        using OutputSet set = session.Outputs.BeginSet([request.Output.Directory]);
-        var outputs = new List<CellsSheetOutput>();
-        for (int i = 0; i < sheets.Length; i++)
-        {
-            SheetRender render = renders[i];
-            if (request.Output.Format.Raster)
+        IReadOnlyList<PublishedFile> files = session.Outputs.WriteParts(request.Output, request.Directory, request.Input, Labels(sheets), "sheet", "--sheet",
+            (index, temp) =>
             {
-                EnsureRenderable(session.Budgets, render, request.Dpi);
-            }
-
-            StagedOutput staged = set.Stage(paths[i], request.Output.Format, request.Output.Overwrite,
-                temp =>
+                SheetRender render = renders[index];
+                if (request.Output.Format.Raster)
                 {
-                    render.ToImage(0, temp);
-                    loaded.Resources.ThrowIfFailed();
-                });
-            outputs.Add(new CellsSheetOutput(FileObjects.Output(staged.Published, request.Output.Format, encrypted: false)) { Sheet = sheets[i].Name });
-        }
+                    EnsureRenderable(session.Budgets, render, request.Dpi);
+                }
 
-        set.Commit();
+                render.ToImage(0, temp);
+                loaded.Resources.ThrowIfFailed();
+            });
         return new CellsRenderResult
         {
             Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Encrypted),
-            Outputs = outputs,
+            Outputs = [.. sheets.Select((sheet, index) => new CellsSheetOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false)) { Sheet = sheet.Name })],
             Area = request.Area,
             Dpi = request.Output.Format.Raster ? request.Dpi : null,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
@@ -102,18 +92,13 @@ internal static class CellsRender
     }
 
     /// <summary>
-    /// One output per sheet: the output path itself for one sheet; for several,
-    /// <c>&lt;stem&gt;.&lt;sheet&gt;&lt;ext&gt;</c>, with each character no file system takes
-    /// replaced by one underscore (a run of them by one), and the sheet's position from 1 added
-    /// after a name another sheet already took.
+    /// The label of each sheet's image in an <c>--out-dir</c>, as in
+    /// <c>&lt;stem&gt;.&lt;sheet&gt;&lt;ext&gt;</c>: its name with each character no file system
+    /// takes replaced by one underscore (a run of them by one), and the sheet's position from 1
+    /// added after a name another sheet already took.
     /// </summary>
-    private static IReadOnlyList<string> Paths(ResolvedOutput output, IReadOnlyList<Worksheet> sheets)
+    private static IReadOnlyList<string> Labels(IReadOnlyList<Worksheet> sheets)
     {
-        if (sheets.Count == 1)
-        {
-            return [output.Path];
-        }
-
         var paths = new string[sheets.Count];
         var taken = new HashSet<string>(FilePaths.Comparer);
         for (int i = 0; i < sheets.Count; i++)
@@ -124,7 +109,7 @@ internal static class CellsRender
                 label = $"{FileNamePart(sheets[i].Name)}{sheets[i].Index + 1}{(suffix > 1 ? $"-{suffix}" : string.Empty)}";
             }
 
-            paths[i] = output.Part(label);
+            paths[i] = label;
         }
 
         return paths;

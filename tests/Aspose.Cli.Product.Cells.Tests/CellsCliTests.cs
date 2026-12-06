@@ -96,7 +96,7 @@ public sealed class CellsCliTests : IDisposable
         WriteSales("sales.xlsx");
 
         CliResult rendered = _workspace.Run("cells", "render", "sales.xlsx", "--sheet", "Sales", "--area", "A1:B2", "--out", "sales.png");
-        CliResult every = _workspace.Run("cells", "render", "sales.xlsx", "--out", "all.png");
+        CliResult every = _workspace.Run("cells", "render", "sales.xlsx", "--out-dir", "all");
 
         Assert.True(rendered.ExitCode == 0, rendered.StdErr);
         JsonNode output = Assert.Single(JsonNode.Parse(rendered.StdOut)!["outputs"]!.AsArray())!;
@@ -105,7 +105,7 @@ public sealed class CellsCliTests : IDisposable
         string[] sheets = [.. JsonNode.Parse(every.StdOut)!["outputs"]!.AsArray().Select(static item => item!["sheet"]!.GetValue<string>())];
         Assert.Contains("Sales", sheets);
         Assert.Contains("Summary", sheets);
-        Assert.True(File.Exists(_workspace.File("all.Sales.png")));
+        Assert.True(File.Exists(_workspace.File(Path.Combine("all", "sales.Sales.png"))));
     }
 
     /// <summary>

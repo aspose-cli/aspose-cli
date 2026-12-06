@@ -239,6 +239,67 @@ public sealed class OutputPipeline : ILicenseState
         new(this, new AtomicOutputSetWriter(Writer, targetDirectories));
 
     /// <summary>
+    /// Writes the images of a render: the one part selected to the <c>--out</c> file of
+    /// <paramref name="output"/>, or every part selected into the new directory
+    /// <paramref name="directory"/>, each named <c>&lt;stem&gt;.&lt;n&gt;&lt;ext&gt;</c> with the
+    /// input's stem and the part's number, padded to the digits of the highest. Without a
+    /// directory, a selection of more than one part is refused before anything is written.
+    /// </summary>
+    /// <param name="output">The resolved output: its format, and the file of one part.</param>
+    /// <param name="directory">The new directory, or null when <c>--out-dir</c> was not given.</param>
+    /// <param name="input">The input document, whose stem names the files in the directory.</param>
+    /// <param name="numbers">The numbers of the parts selected, in order.</param>
+    /// <param name="part">What one part is called, such as <c>page</c>.</param>
+    /// <param name="option">The selection option, such as <c>--pages</c>.</param>
+    /// <param name="write">Writes the image of the part at an index of <paramref name="numbers"/> to a path.</param>
+    /// <exception cref="CliException"><c>OPTION_INVALID</c> for several parts without a directory.</exception>
+    public IReadOnlyList<PublishedFile> WriteParts(ResolvedOutput output, ResolvedDirectory? directory, string input,
+        IReadOnlyList<int> numbers, string part, string option, Action<int, string> write) =>
+        WriteParts(output, directory, input, PartNames.Numbered(numbers), part, option, write);
+
+    /// <summary>
+    /// Writes the images of a render as <see cref="WriteParts(ResolvedOutput, ResolvedDirectory, string, IReadOnlyList{int}, string, string, Action{int, string})"/>
+    /// does, each part in the directory named by its label, such as a sheet's name made safe for
+    /// a file name: <c>&lt;stem&gt;.&lt;label&gt;&lt;ext&gt;</c>.
+    /// </summary>
+    /// <param name="output">The resolved output: its format, and the file of one part.</param>
+    /// <param name="directory">The new directory, or null when <c>--out-dir</c> was not given.</param>
+    /// <param name="input">The input document, whose stem names the files in the directory.</param>
+    /// <param name="labels">The labels of the parts selected, in order, unique as file names.</param>
+    /// <param name="part">What one part is called, such as <c>sheet</c>.</param>
+    /// <param name="option">The selection option, such as <c>--sheet</c>.</param>
+    /// <param name="write">Writes the image of the part at an index of <paramref name="labels"/> to a path.</param>
+    /// <exception cref="CliException"><c>OPTION_INVALID</c> for several parts without a directory.</exception>
+    public IReadOnlyList<PublishedFile> WriteParts(ResolvedOutput output, ResolvedDirectory? directory, string input,
+        IReadOnlyList<string> labels, string part, string option, Action<int, string> write)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(labels);
+        ArgumentNullException.ThrowIfNull(write);
+        if (directory is null)
+        {
+            if (labels.Count != 1)
+            {
+                throw CliErrors.RenderOfSeveralParts(option, part, labels.Count);
+            }
+
+            return [Write(output.Path, output.Format, output.Overwrite, path => write(0, path))];
+        }
+
+        string stem = PartNames.SafeStem(Path.GetFileNameWithoutExtension(input));
+        using DirectorySet set = BeginDirectory(directory);
+        var files = new List<PublishedFile>(labels.Count);
+        for (int index = 0; index < labels.Count; index++)
+        {
+            int current = index;
+            files.Add(set.Write($"{stem}.{labels[index]}{output.Format.PreferredExtension}", output.Format, path => write(current, path)));
+        }
+
+        set.Commit();
+        return files;
+    }
+
+    /// <summary>
     /// Publishes an edited document: stages <paramref name="output"/> with the input
     /// precondition, reads the staged file back through <paramref name="verify"/> before
     /// anything is published, and commits. When saving, verifying or

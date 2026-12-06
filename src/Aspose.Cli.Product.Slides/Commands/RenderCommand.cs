@@ -22,8 +22,9 @@ internal static class RenderCommand
             new CommandTraits
             {
                 Input = SlidesInputs.Presentation,
-                Output = OutputTarget.File("Output path. Default: the input path with the image extension. "
-                    + "Several slides write <stem>.<slide>.<ext> beside it."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file, for a selection of one slide. Default: the input path with the image extension.",
+                    "Directory to create for the images, one per selected slide named <stem>.<slide>.<ext> after the input; it must not exist yet, so do not create it first."),
                 UsesFonts = true,
                 Target = TargetFormat.Render(SlidesFormats.Definitions),
             },
@@ -46,6 +47,7 @@ internal static class RenderCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputIfGiven),
                     Slides = selection,
                     Dpi = pixelWidth is null ? resolution : null,
                     Width = pixelWidth,
@@ -55,7 +57,7 @@ internal static class RenderCommand
         {
             Examples =
             [
-                "slides render deck.pptx --slides 1-3 --out slide.png",
+                "slides render deck.pptx --slides 1-3 --out-dir slides",
                 "slides render deck.pptx --slides 2 --width 1920 --out hero.png",
             ],
             Links =

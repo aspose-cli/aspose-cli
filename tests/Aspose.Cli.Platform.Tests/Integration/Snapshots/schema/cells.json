@@ -5248,13 +5248,18 @@
             "-o"
           ],
           "type": "string",
-          "description": "Output path. Default: the input path with the image extension. Several sheets write <stem>.<sheet>.<ext> beside it."
+          "description": "Output file, for one sheet. Default: the input path with the image extension."
+        },
+        {
+          "name": "--out-dir",
+          "type": "string",
+          "description": "Directory to create for the images, one per sheet named <stem>.<sheet>.<ext> after the input; it must not exist yet, so do not create it first."
         },
         {
           "name": "--overwrite",
           "type": "boolean",
           "default": "false",
-          "description": "Replace the output file if it already exists."
+          "description": "Replace the --out file if it already exists; not with --out-dir."
         },
         {
           "name": "--password",
@@ -5280,7 +5285,7 @@
         {
           "name": "--sheet",
           "type": "string[]",
-          "description": "A sheet to render, by its name; repeat for several. Default: every sheet of the workbook. Several sheets are each written to <stem>.<sheet>.<ext>."
+          "description": "A sheet to render, by its name; repeat for several. Default: every sheet of the workbook."
         },
         {
           "name": "--to",
@@ -5329,7 +5334,7 @@
           "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
         },
         "outputs": {
-          "description": "The image of each rendered sheet, in the order --sheet named them: the --out path itself for one sheet, <stem>.<sheet>.<ext> for each of several.",
+          "description": "The image of each rendered sheet, in the order --sheet named them: the --out file for one sheet, or <stem>.<sheet>.<ext> in the --out-dir directory, the stem the input's.",
           "type": "array",
           "minItems": 1,
           "items": {

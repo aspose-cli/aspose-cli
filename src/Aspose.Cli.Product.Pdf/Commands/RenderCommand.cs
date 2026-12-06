@@ -15,8 +15,9 @@ internal static class RenderCommand
             new CommandTraits
             {
                 Input = PdfInputs.Document,
-                Output = OutputTarget.File("Output path. Default: the input path with the image extension. "
-                    + "Several pages write <stem>.<page>.<ext> beside it."),
+                Output = OutputTarget.FileOrDirectory(
+                    "Output file, for a selection of one page. Default: the input path with the image extension.",
+                    "Directory to create for the images, one per selected page named <stem>.<page>.<ext> after the input; it must not exist yet, so do not create it first."),
                 UsesFonts = true,
                 Target = TargetFormat.Render(PdfFormats.Definitions),
             },
@@ -30,6 +31,7 @@ internal static class RenderCommand
                 {
                     Input = standard.Input,
                     Output = output,
+                    Directory = standard.Check(() => standard.DirectoryOutputIfGiven),
                     Pages = selection,
                     Dpi = resolution,
                     Password = standard.InputPassword,
@@ -38,7 +40,7 @@ internal static class RenderCommand
         {
             Examples =
             [
-                "pdf render report.pdf --pages 1-2 --out page.png",
+                "pdf render report.pdf --pages 1-2 --out-dir pages",
                 "pdf render report.pdf --to svg --pages 3 --out page.svg",
             ],
             Links =
