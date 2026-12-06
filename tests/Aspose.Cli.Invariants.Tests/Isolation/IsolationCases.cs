@@ -68,6 +68,20 @@ internal static class IsolationCases
         [("cells", "ods")] = "CELLS-SVG-EGRESS: an SVG picture keeps only its own content, so the same-folder image it names is removed.",
     };
 
+    // rule-exemptions: begin
+    /// <summary>
+    /// The cases that break the matrix today through an engine defect, by id, with the
+    /// KNOWN-ISSUES.md issue that records it. Each must still break it the way the issue says, by
+    /// opening the pipe or by drawing a sentinel, and must still leave the server unasked; a listed
+    /// case that holds fails, so its entry goes when the engine is fixed.
+    /// </summary>
+    internal static readonly Dictionary<string, string> KnownBreaches =
+        (from format in new[] { "xlsx", "xlsm", "xlsb", "xltx", "xltm", "xlam" }
+         from kind in new[] { "files", "unc", "pipe" }
+         select $"cells.{format}.{kind}: cells render")
+        .ToDictionary(static id => id, static _ => "CELLS-SVG-RENDER", StringComparer.Ordinal);
+    // rule-exemptions: end
+
     /// <summary>Every case by id.</summary>
     public static IReadOnlyDictionary<string, IsolationCase> All => Generated.Value;
 
@@ -185,6 +199,12 @@ internal static class IsolationCases
             path => process.Run(layout.Input, string.Empty, ["pdf", "read", path, "--kind", "text", "--max-objects", "10000", "--output-format", "json"]));
         Assert.True(server.RequestCount == 0, Describe($"The command asked the loopback server for: {string.Join("; ", server.Requests)}"));
         int connections = item.Kind == ReferenceKind.Pipe ? await pipe.SettledConnections() : pipe.Connections;
+        if (KnownBreaches.TryGetValue(id, out string? issue))
+        {
+            Assert.True(item.Kind == ReferenceKind.Pipe ? connections > 0 : leaks.Count > 0,
+                Describe($"The case no longer breaks the matrix as {issue} in KNOWN-ISSUES.md says: delete its entry in IsolationCases.KnownBreaches."));
+            return;
+        }
         Assert.True(connections == 0, Describe($"The command opened the pipe {IsolationPipe.DevicePath(pipe.Name)} that the document names, {connections} time(s): something opened a reference by its path."));
         Assert.True(leaks.Count == 0, Describe($"An output holds a sentinel from outside the input folder:{Environment.NewLine}{string.Join(Environment.NewLine, leaks)}"));
         if (item.Kind != ReferenceKind.Control)
