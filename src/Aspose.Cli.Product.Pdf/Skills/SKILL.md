@@ -130,8 +130,8 @@ aspose-cli pdf sign contract.pdf --page 1 --certificate signer.pfx --certificate
 
 - An HTML page reads only the files beneath its folder; a network address is blocked and listed
   in `warnings`. The engine fails the import of a page whose `@font-face` font or `<object>` data
-  is on the network or outside the folder; the error's `details.notSupplied` lists each reference
-  that got nothing, with why.
+  is on the network or outside the folder; the error's `details.notSupplied` lists the references
+  that got nothing.
 - `--pages` applies to html and tiff outputs, whose save selects pages; other outputs hold the
   whole document.
 - A Markdown output links each picture as a file the engine writes beside it; `outputs` lists

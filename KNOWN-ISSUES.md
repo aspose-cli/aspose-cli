@@ -434,8 +434,7 @@ against the base path the load options give and ignores the page's `<base href>`
 
 The CLI's network gate blocks the request, and does not list it when its loader then reads the
 file. An image the page's folder does not hold is named in both REMOTE_RESOURCES_BLOCKED warnings:
-among the requests the gate blocked, and among the resources the loader supplied nothing for, with
-its reason.
+among the requests the gate blocked, and among the resources the loader supplied nothing for.
 
 ### PDF-HTML-BASE-PATH
 

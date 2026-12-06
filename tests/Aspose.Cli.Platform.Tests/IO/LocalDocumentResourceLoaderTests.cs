@@ -94,9 +94,7 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.Equal([6], Read("sub/p%20q.png"));
         Assert.Empty(Read("x.png?v=1"));
         Assert.Empty(Read("x.png#f"));
-        Assert.Equal(
-            [("x.png#f", "not found"), ("x.png?v=1", "not found")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+        Assert.Equal(["x.png#f", "x.png?v=1"], loader.Omitted);
     }
 
     /// <summary>
@@ -125,18 +123,16 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.Equal([1], Read(Path.Combine(_root, "x%41.png").Replace('\\', '/')));
         Assert.Equal([3], Read(Path.Combine(_root, "%E4%B8%AD.png")));
         Assert.Empty(Read(Path.Combine(_root, "y%41.png")));
-        Assert.Equal(
-            [("y%41.png", "not found")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+        Assert.Equal([Path.Combine(_root, "y%41.png")], loader.Omitted);
     }
 
     /// <summary>
-    /// A Windows path on a drive is read and named as one path: white space before it is no part
-    /// of it, and a trailing dot is, which the boundary refuses as an alias, so the name is the
-    /// file looked for and not one beside it. One that holds a NUL names no file.
+    /// A Windows path on a drive is read as one path: white space before it is no part of it, and
+    /// a trailing dot is, which the boundary refuses as an alias, so the file beside it is not
+    /// read. One that holds a NUL names no file. Each left out is recorded as given.
     /// </summary>
     [Fact]
-    public void TryRead_OfAWindowsPath_NamesTheFileItReads()
+    public void TryRead_OfAWindowsPath_ReadsTheFileItNames()
     {
         Directory.CreateDirectory(_root);
         string document = Path.Combine(_root, "input.xlsx");
@@ -155,17 +151,17 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.Empty(Read(Path.Combine(_root, "x.png.")));
         Assert.Empty(Read(_root + Path.DirectorySeparatorChar + "\0.png"));
         Assert.Equal(
-            [("(unreadable reference)", "not a file reference"), ("x.png.", "not an ordinary file"), ("z%41.png", "not found")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+            new[] { " " + Path.Combine(_root, "z%41.png"), Path.Combine(_root, "x.png."), _root + Path.DirectorySeparatorChar + "\0.png" }.Order(StringComparer.Ordinal),
+            loader.Omitted);
     }
 
     /// <summary>
-    /// A file URI and a Windows path that name one file are one resource, named by the path read,
-    /// whose trailing dot or device name the boundary refuses: the engine gives an HTML page's
-    /// relative image as the one and its full path as the other.
+    /// A file URI and a Windows path that name one file, whose trailing dot or device name the
+    /// boundary refuses, are each left out and recorded by the address given: the engine gives an
+    /// HTML page's relative image as the one and its full path as the other.
     /// </summary>
     [Fact]
-    public void TryRead_OfAFileUriAndAWindowsPathToOneFile_ListsItOnce()
+    public void TryRead_OfAFileUriAndAWindowsPathToOneFile_RecordsEachAddress()
     {
         Directory.CreateDirectory(_root);
         string document = Path.Combine(_root, "input.html");
@@ -181,16 +177,17 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         }
 
         Assert.Equal(
-            [("nul.png", "not found"), ("x.png.", "not an ordinary file")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+            new[] { "x.png.", "nul.png" }.SelectMany(name => new[] { uri + name, Path.Combine(_root, name) }).Order(StringComparer.Ordinal),
+            loader.Omitted);
     }
 
     /// <summary>
-    /// A path rooted on no drive and a file URI are named by the path read: an empty segment kept
-    /// before "..", and the escapes a URI reference decodes decoded in the name too.
+    /// A path rooted on no drive and a file URI are read as the path they resolve to: an empty
+    /// segment kept before "..", and the escapes a URI reference decodes decoded. Each left out is
+    /// recorded as given.
     /// </summary>
     [Fact]
-    public void TryRead_OfAPathRootedOnNoDriveOrAFileUri_NamesTheFileItReads()
+    public void TryRead_OfAPathRootedOnNoDriveOrAFileUri_ReadsTheFileItResolvesTo()
     {
         Directory.CreateDirectory(Path.Combine(_root, "sub"));
         string document = Path.Combine(_root, "input.pptx");
@@ -207,17 +204,18 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.Equal([2], data);
         Assert.False(loader.TryRead("file:///" + _root.Replace('\\', '/') + "/%00.png", out _));
 
+        string uri = "file:///" + _root.Replace('\\', '/');
         Assert.Equal(
-            [("(unreadable reference)", "not found"), ("p q.png", "not found"), (Path.Combine("sub", "x.png"), "not found"), (Path.Combine("sub", "y.png"), "not found")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+            new[] { rooted + "/sub//../x.png", uri + "/sub//../y.png", rooted + "/p%20q.png", uri + "/%00.png" }.Order(StringComparer.Ordinal),
+            loader.Omitted);
     }
 
     /// <summary>
     /// A Windows path's dot segments are removed as a URI removes them, an empty segment kept
-    /// before "..", and the name is the file looked for so.
+    /// before "..", and the file looked for so is read.
     /// </summary>
     [Fact]
-    public void TryRead_OfAWindowsPathWithAnEmptySegment_NamesTheFileItLooksFor()
+    public void TryRead_OfAWindowsPathWithAnEmptySegment_ReadsTheFileItLooksFor()
     {
         Directory.CreateDirectory(Path.Combine(_root, "sub"));
         string document = Path.Combine(_root, "input.xlsx");
@@ -229,9 +227,7 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.True(loader.TryRead(root + "/sub/../pic.png", out byte[] data));
         Assert.Equal([1], data);
         Assert.False(loader.TryRead(root + "/sub//../pic.png", out _));
-        Assert.Equal(
-            [(Path.Combine("sub", "pic.png"), "not found")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+        Assert.Equal([root + "/sub//../pic.png"], loader.Omitted);
     }
 
     /// <summary>
@@ -259,24 +255,28 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
 
     /// <summary>
     /// An engine asks for resources on several threads, so the loader lists what it left out by
-    /// reference, whatever order it was asked in, and its warning names the first ten of them.
+    /// address, whatever order it was asked in, and its warning lists the first 20 of them and
+    /// counts them all.
     /// </summary>
     [Fact]
-    public void Omitted_AreListedByReference()
+    public void Omitted_AreListedByAddress()
     {
         Directory.CreateDirectory(_root);
         string document = Path.Combine(_root, "input.html");
         File.WriteAllText(document, "document");
         using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
 
-        foreach (int index in Enumerable.Range(0, 12).Reverse())
+        foreach (int index in Enumerable.Range(0, 25).Reverse())
         {
             Assert.False(loader.TryRead($"{index:D2}.png", out _));
         }
 
-        Assert.Equal(Enumerable.Range(0, 12).Select(static index => $"{index:D2}.png"), loader.Omitted.Select(static item => item.Reference));
-        string listed = string.Join(", ", Enumerable.Range(0, 10).Select(static index => $"{index:D2}.png (not found)"));
-        Assert.Equal($"12 resource(s) the document references were omitted: {listed}, and 2 more.", Assert.IsType<Warning>(loader.Warning).Message);
+        Assert.Equal(Enumerable.Range(0, 25).Select(static index => $"{index:D2}.png"), loader.Omitted);
+        Warning warning = Assert.IsType<Warning>(loader.Warning);
+        Assert.Equal(WarningCodes.RemoteResourcesBlocked, warning.Code);
+        Assert.True(warning.AffectsCompleteness);
+        Assert.Equal(Enumerable.Range(0, 20).Select(static index => $"{index:D2}.png"), warning.Resources!);
+        Assert.Equal(25, warning.Count);
     }
 
     /// <summary>
@@ -301,7 +301,7 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
             [Html(page + "sub/x.png", "x.png"), Html(page + "x.png", page + "x.png")],
             [Markdown("a b.png", "a%20b.png"), Markdown("a b.png", "a%20b.png"), Markdown("a%20b.png", "a%2520b.png")],
         ];
-        string[][] expected = [["a b.png", "a%20b.png"], [Path.Combine("sub", "x.png"), "x.png"], ["a b.png", "a%20b.png"]];
+        string[][] expected = [[page + "a b.png", page + "a%20b.png", page + "a%2520b.png"], [page + "sub/x.png", page + "x.png"], ["a b.png", "a%20b.png"]];
 
         for (int index = 0; index < pages.Length; index++)
         {
@@ -318,7 +318,7 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
                     Assert.False(loader.TryRead("", out _, original: saved));
                 }
 
-                Assert.Equal(expected[index], loader.Omitted.Select(static item => item.Reference));
+                Assert.Equal(expected[index], loader.Omitted);
             }
         }
 
@@ -327,14 +327,14 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
     }
 
     /// <summary>
-    /// A resource is named by the address the engine asks for it by, and by the other address it
-    /// gives only when it gives none, and a later request by any address it gave for the resource
-    /// is that resource, listed once with the reason of the first: Aspose.Words asks again at the
-    /// save with no address (WORDS-RESOURCE-EMPTY-URI), and as its OriginalUri the address it
-    /// resolved at the load from HTML, and the OriginalUri of the load from Markdown.
+    /// A resource is recorded by the address the engine asks for it by, and by the other address
+    /// it gives only when it gives none, and a later request with no address by any address it
+    /// gave for the resource is that resource, listed once: Aspose.Words asks again at the save
+    /// with no address (WORDS-RESOURCE-EMPTY-URI), and as its OriginalUri the address it resolved
+    /// at the load from HTML, and the OriginalUri of the load from Markdown.
     /// </summary>
     [Fact]
-    public void Omitted_AreNamedByTheAddressTheEngineAskedBy()
+    public void Omitted_AreRecordedByTheAddressTheEngineAskedBy()
     {
         Directory.CreateDirectory(_root);
         string document = Path.Combine(_root, "input.html");
@@ -348,111 +348,35 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
         Assert.False(loader.TryRead("", out _, original: "a%20b.png"));
         Assert.False(loader.TryRead(null, out _, original: "linked.png"));
 
-        Assert.Equal(
-            [("a b.png", "not found"), (Path.Combine("img", "sub.png"), "not found"), ("linked.png", "no address from the engine")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
+        Assert.Equal(new[] { resolved, "a b.png", "linked.png" }.Order(StringComparer.Ordinal), loader.Omitted);
     }
 
     /// <summary>
-    /// A local resource outside the input folder is named by its full path, so two references that
-    /// share a file name are two resources, each with its reason; a share is named by its path too.
+    /// A resource is recorded by the address the engine gave, whole: a local one outside the input
+    /// folder, a share and a path rooted on no drive as given, and two whose addresses share their
+    /// first 120 characters as two.
     /// </summary>
     [Fact]
-    public void Omitted_OutsideTheInputFolder_AreNamedByTheirFullPaths()
+    public void Omitted_AreRecordedAsGiven()
     {
         Directory.CreateDirectory(_root);
         string document = Path.Combine(_root, "input.html");
         File.WriteAllText(document, "document");
-        string elsewhere = Path.Combine(Path.GetDirectoryName(_root)!, "elsewhere", "x.png");
-        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
-
-        Assert.False(loader.TryRead("x.png", out _));
-        Assert.False(loader.TryRead(new Uri(elsewhere).AbsoluteUri, out _));
-        Assert.False(loader.TryRead("//example.invalid/proto.png", out _));
-
-        Assert.Equal(
-            new[] { (elsewhere, "outside the input folder"), (@"\\example.invalid\proto.png", "network address"), ("x.png", "not found") }
-                .OrderBy(static item => item.Item1, StringComparer.Ordinal),
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
-    }
-
-    /// <summary>
-    /// A path rooted on no drive, such as /img/x.png, is named on the input folder's drive, where
-    /// the loader resolves it and judges it, whatever drive the process's current directory is on.
-    /// </summary>
-    [Fact]
-    public void Omitted_OnNoDrive_AreNamedOnTheInputFoldersDrive()
-    {
-        char drive = char.ToUpperInvariant(Environment.CurrentDirectory[0]) == 'Z' ? 'Y' : 'Z';
-        Assert.Equal($@"{drive}:\img\x.png", LocalDocumentResourceLoader.NameOf("/img/x.png", $@"{drive}:\in"));
-        Assert.Equal(Path.Combine("img", "x.png"), LocalDocumentResourceLoader.NameOf(@"\in\img\x.png", $@"{drive}:\in"));
-
-        Directory.CreateDirectory(_root);
-        string document = Path.Combine(_root, "input.html");
-        File.WriteAllText(document, "document");
-        using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
-
-        Assert.False(loader.TryRead("/img/x.png", out _));
-
-        Assert.Equal(
-            [(Path.Combine(Path.GetPathRoot(_root)!, "img", "x.png"), "outside the input folder")],
-            loader.Omitted.Select(static item => (item.Reference, item.Reason)));
-    }
-
-    /// <summary>
-    /// Two resources outside the input folder whose full paths share their first 120 characters
-    /// are two: they are told apart by their whole names, and only the warning shortens them,
-    /// each to its first and last 60 characters, so each keeps its file name.
-    /// </summary>
-    [Fact]
-    public void Omitted_ThatShareALongPrefix_AreTwo()
-    {
-        Directory.CreateDirectory(_root);
-        string document = Path.Combine(_root, "input.html");
-        File.WriteAllText(document, "document");
+        string elsewhere = new Uri(Path.Combine(Path.GetDirectoryName(_root)!, "elsewhere", "x.png")).AbsoluteUri;
         string folder = Path.Combine(Path.GetDirectoryName(_root)!, new string('d', 120));
         string region = Path.Combine(folder, "chart-revenue-by-region.png");
         string product = Path.Combine(folder, "chart-revenue-by-product.png");
         using var loader = new LocalDocumentResourceLoader(document, new ResourceBudgetLedger());
 
-        Assert.False(loader.TryRead(region, out _));
-        Assert.False(loader.TryRead(product, out _));
+        foreach (string reference in new[] { "x.png", elsewhere, "//example.invalid/proto.png", "/img/x.png", region, product })
+        {
+            Assert.False(loader.TryRead(reference, out _));
+        }
 
-        Assert.Equal([product, region], loader.Omitted.Select(static item => item.Reference));
         Assert.Equal(
-            $"2 resource(s) the document references were omitted: {product[..60]}...{product[^60..]} (outside the input folder), {region[..60]}...{region[^60..]} (outside the input folder).",
-            Assert.IsType<Warning>(loader.Warning).Message);
-    }
-
-    /// <summary>
-    /// A name longer than 120 characters is written as its first 60 and its last 60 with "..."
-    /// between them, so its file name stays; one of 120 is written whole.
-    /// </summary>
-    [Fact]
-    public void Shortened_KeepsTheStartAndTheEndOfALongName()
-    {
-        string name = $@"D:\reports\{new string('d', 100)}\quarterly-2026\figures\revenue-by-region.png";
-        string whole = new('w', 120);
-
-        string shown = LocalDocumentResourceLoader.Shortened(name);
-
-        Assert.Equal($@"D:\reports\{new string('d', 49)}...{new string('d', 15)}\quarterly-2026\figures\revenue-by-region.png", shown);
-        Assert.Equal(whole, LocalDocumentResourceLoader.Shortened(whole));
-    }
-
-    /// <summary>
-    /// A cut that would fall inside a surrogate pair, such as an emoji's, leaves the pair out
-    /// whole, so no half of a character is written: that side keeps one character fewer.
-    /// </summary>
-    [Fact]
-    public void Shortened_LeavesOutASurrogatePairACutWouldSplit()
-    {
-        const string Emoji = "\U0001F600";
-        string atHead = new string('h', 59) + Emoji + new string('t', 89);
-        string atTail = new string('h', 89) + Emoji + new string('t', 59);
-
-        Assert.Equal(new string('h', 59) + "..." + new string('t', 60), LocalDocumentResourceLoader.Shortened(atHead));
-        Assert.Equal(new string('h', 60) + "..." + new string('t', 59), LocalDocumentResourceLoader.Shortened(atTail));
+            new[] { "x.png", elsewhere, "//example.invalid/proto.png", "/img/x.png", region, product }.Order(StringComparer.Ordinal),
+            loader.Omitted);
+        Assert.Equal(6, loader.Warning!.Count);
     }
 
     public void Dispose()

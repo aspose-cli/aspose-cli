@@ -245,7 +245,7 @@ public sealed class PdfCliTests : IDisposable
 
     /// <summary>
     /// An HTML import the engine fails (KNOWN-ISSUES PDF-HTML-EMPTY-FONT) is the engine's error, and
-    /// its details list each reference the loader supplied nothing for, with why, and nothing else.
+    /// its details list each reference the loader supplied nothing for, by address, and nothing else.
     /// </summary>
     [Fact]
     public void ConvertHtml_ThatTheEngineFails_ListsTheReferencesTheLoaderSuppliedNothingFor()
@@ -260,11 +260,10 @@ public sealed class PdfCliTests : IDisposable
 
         JsonNode error = Error(result);
         Assert.Equal("ENGINE_ERROR", error["code"]!.GetValue<string>());
-        Assert.Equal(
-            [("http://127.0.0.1:9/f.woff2", "a network address"), ("missing.png", "not found")],
-            error["details"]!["notSupplied"]!.AsArray()
-                .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>()))
-                .Order());
+        string[] notSupplied = [.. error["details"]!["notSupplied"]!.AsArray().Select(static item => item!.GetValue<string>())];
+        Assert.True(notSupplied is [var missing, "http://127.0.0.1:9/f.woff2"] && missing.StartsWith("file:///", StringComparison.Ordinal)
+            && missing.EndsWith("/missing.png", StringComparison.Ordinal), string.Join(", ", notSupplied));
+        Assert.Equal(2, error["details"]!["notSuppliedCount"]!.GetValue<int>());
         Assert.False(File.Exists(_workspace.File("fonts.pdf")));
     }
 
