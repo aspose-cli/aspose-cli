@@ -526,6 +526,80 @@ public sealed class AtomicOutputSetWriterTests
         Assert.Equal("external-update", File.ReadAllText(target));
     }
 
+    /// <summary>
+    /// A target that another program rewrote or created after it was staged is a conflict that
+    /// names the target, whether it existed and its size as the command read it and as it found it.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ConflictBeforeCommit_NamesTheTargetAndItsSizes(bool existed)
+    {
+        using var temp = new TempDirectory();
+        string target = temp.File("target.txt");
+        if (existed) { File.WriteAllText(target, "original"); }
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
+        set.Stage(target, overwrite: true, staged => File.WriteAllText(staged, "replacement"));
+        File.WriteAllText(target, "external-update");
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        JsonObject details = error.Details!;
+        Assert.Equal(target, details["path"]!.GetValue<string>());
+        Assert.Equal(existed, details["expectedExists"]!.GetValue<bool>());
+        Assert.Equal(existed ? 8 : null, details["expectedSizeBytes"]?.GetValue<long>());
+        Assert.True(details["actualExists"]!.GetValue<bool>());
+        Assert.Equal(15, details["actualSizeBytes"]!.GetValue<long>());
+        Assert.Equal("external-update", File.ReadAllText(target));
+        Assert.Equal(["target.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public void StagedDeletionOfATargetChangedBeforeCommit_IsAConflictAndKeepsTheTarget()
+    {
+        using var temp = new TempDirectory();
+        string deleted = temp.File("deleted.txt");
+        File.WriteAllText(deleted, "obsolete");
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
+        set.StageDeletionPrepared(deleted, FilePublicationSnapshot.Capture(deleted));
+        File.WriteAllText(deleted, "written by someone else");
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal("written by someone else", File.ReadAllText(deleted));
+        Assert.Equal(["deleted.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public void CommitFailureRemovesAnEarlierNewTargetAndLeavesNoTransaction()
+    {
+        using var temp = new TempDirectory();
+        string first = temp.File("first.txt");
+        string second = temp.File("second.txt");
+        File.WriteAllText(second, "original-two");
+        var faults = new SelectiveFaultInjector(
+            point => point.Kind == PublicationFaultKind.Publish && point.EntryIndex == 1
+                ? new IOException("publish fault")
+                : null);
+        using var set = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path, faults);
+        set.Stage(first, overwrite: false, staged => File.WriteAllText(staged, "new-one"));
+        set.Stage(second, overwrite: true, staged => File.WriteAllText(staged, "replacement-two"));
+
+        CliException error = Assert.Throws<CliException>(() => set.Commit());
+
+        Assert.Equal(ErrorCodes.OutputPublicationFailed, error.Code);
+        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
+        Assert.Equal(
+            ["restored", "unchanged"],
+            Assert.IsType<JsonArray>(error.Details["targets"]).Select(static item => item!["status"]!.GetValue<string>()));
+        Assert.False(File.Exists(first));
+        Assert.Equal("original-two", File.ReadAllText(second));
+        Assert.Equal(["second.txt"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
+    }
+
     [Theory]
     [InlineData(FileShare.Read)]
     [InlineData(FileShare.None)]
