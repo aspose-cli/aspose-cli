@@ -104,6 +104,38 @@ public partial class StandardInvocation
         }
     }
 
+    /// <summary>
+    /// The new directory an output in <paramref name="format"/> goes into: for a format that
+    /// writes a set of files (<see cref="FormatDescriptor.CompanionFiles"/>), the one
+    /// <c>--out-dir</c> names, which it requires; for any other format null, as it is written to
+    /// <c>--out</c>.
+    /// </summary>
+    /// <exception cref="CliException">
+    /// <c>OPTION_INVALID</c> for <c>--out</c> with a format that writes a set, for a missing
+    /// <c>--out-dir</c> with one, and for <c>--out-dir</c> with a format that writes one file; what
+    /// <see cref="DirectoryOutputIfGiven"/> refuses.
+    /// </exception>
+    public ResolvedDirectory? DirectoryOutputFor(FormatDescriptor format)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        bool directory = Declared(_options.OutputDirectory, "output directory").IsGiven(_parse);
+        if (format.CompanionFiles)
+        {
+            if (_options.OutputFile is { } file && _parse.GetValue(file.Option) is not null)
+            {
+                throw CliErrors.OptionInvalid(StandardOptionNames.Out, $"{format.Id} writes a directory; give {StandardOptionNames.OutDir}");
+            }
+
+            return directory
+                ? DirectoryOutputIfGiven
+                : throw CliErrors.OptionInvalid(StandardOptionNames.OutDir, $"is required for {format.Id}");
+        }
+
+        return directory
+            ? throw CliErrors.OptionInvalid(StandardOptionNames.OutDir, $"{format.Id} writes one file; give {StandardOptionNames.Out}")
+            : null;
+    }
+
     private ResolvedDirectory? ResolveDirectoryIfGiven()
     {
         OutputDirectoryOption directory = Declared(_options.OutputDirectory, "output directory");

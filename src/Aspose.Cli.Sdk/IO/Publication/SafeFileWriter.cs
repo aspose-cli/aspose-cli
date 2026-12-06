@@ -1,4 +1,3 @@
-using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Output;
@@ -19,45 +18,6 @@ public sealed class SafeFileWriter
     /// <summary>Publishes one file atomically and returns its facts.</summary>
     public PublishedFile Write(string targetPath, bool overwrite, Action<string> writeToTemp) =>
         Write(targetPath, overwrite, inputPrecondition: null, writeToTemp).Published;
-
-    /// <summary>
-    /// Publishes a resolved output atomically and describes every file published, the output
-    /// first. A format with companion files publishes them beside the output as one set; a
-    /// companion is described by its extension.
-    /// </summary>
-    /// <param name="output">The resolved output.</param>
-    /// <param name="encrypted">Whether the written output carries a password.</param>
-    /// <param name="writeToTemp">Writes the staged output.</param>
-    /// <exception cref="CliException">
-    /// <c>OUTPUT_PUBLICATION_FAILED</c> when the engine writes a directory beside the output,
-    /// which is never published; nothing is.
-    /// </exception>
-    public IReadOnlyList<OutputInfo> Write(ResolvedOutput output, bool encrypted, Action<string> writeToTemp)
-    {
-        ArgumentNullException.ThrowIfNull(output);
-        if (!output.Format.CompanionFiles)
-        {
-            PublishedFile written = Write(output.Path, output.Overwrite, inputPrecondition: null, writeToTemp).Published;
-            return [FileObjects.Output(written, output.Format, encrypted)];
-        }
-
-        using var transaction = new AtomicOutputSetWriter(this, output.Directory);
-        IReadOnlyList<StagedOutput> staged;
-        try
-        {
-            staged = transaction.StageFileSet(output.Path, output.Overwrite, writeToTemp);
-        }
-        catch (Exception exception) when (IsOwnFileFailure(exception))
-        {
-            throw CliErrors.OutputUnwritable(output.Path, "the staged output could not be written", exception, "write");
-        }
-
-        _ = transaction.Commit();
-        // A companion, such as a script of an HTML5 deck, is no document of the output's format.
-        return [.. staged.Select((file, index) => index == 0
-            ? FileObjects.Output(file.Published, output.Format, encrypted)
-            : FileObjects.Companion(file.Published))];
-    }
 
     public SafeWriteResult Write(string targetPath, bool overwrite,
         FileWritePrecondition? inputPrecondition, Action<string> writeToTemp)

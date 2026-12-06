@@ -474,15 +474,6 @@ public static partial class CliErrors
         $"Two outputs of this operation resolve to the same path: {path}",
         details: new JsonObject { ["path"] = path });
 
-    /// <summary>
-    /// The engine wrote a directory beside an output published with its companion files. Only
-    /// files are published with an output, so the set is refused and nothing is published.
-    /// </summary>
-    internal static CliException CompanionDirectoryUnpublished(string path, string directory) => CliException.Create(
-        ErrorCodes.OutputPublicationFailed,
-        $"The output set could not be published: the engine wrote the directory '{directory}' beside {path}, and only companion files are published with an output.",
-        details: new JsonObject { ["path"] = path, ["directory"] = directory });
-
     public static CliException OutputUnwritable(
         string path,
         string reason,

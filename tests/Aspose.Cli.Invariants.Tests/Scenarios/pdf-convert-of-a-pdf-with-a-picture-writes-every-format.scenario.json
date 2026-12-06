@@ -33,14 +33,14 @@
         "pic.pdf",
         "--to",
         "md",
-        "--out",
-        "pic.out.md"
+        "--out-dir",
+        "pic.out"
       ],
       "expect": {
         "exitCode": 0,
         "files": {
           "present": [
-            "pic.out.md"
+            "pic.out/pic.md"
           ]
         }
       }

@@ -216,19 +216,38 @@ public sealed class OutputPipeline : ILicenseState
         return published;
     }
 
-    /// <summary>
-    /// Publishes a resolved output, with the companion files its format writes beside it, and
-    /// describes every file published.
-    /// </summary>
+    /// <summary>Publishes a resolved output, one file, and describes it.</summary>
     /// <param name="output">The resolved output.</param>
     /// <param name="encrypted">Whether the written output carries a password.</param>
     /// <param name="write">Writes the staged output.</param>
-    public IReadOnlyList<OutputInfo> Write(ResolvedOutput output, bool encrypted, Action<string> write)
+    public OutputInfo Write(ResolvedOutput output, bool encrypted, Action<string> write)
     {
         ArgumentNullException.ThrowIfNull(output);
-        IReadOnlyList<OutputInfo> written = Writer.Write(output, encrypted, ByteOrderMarks.Unless(declared: false, write));
-        RecordCopy(new Copy(output.Format.Id, output.Format.Image, encrypted));
-        return written;
+        PublishedFile written = Write(output.Path, output.Format, output.Overwrite, write, encrypted);
+        return FileObjects.Output(written, output.Format, encrypted);
+    }
+
+    /// <summary>
+    /// Writes an output in a format whose engine writes companion files beside it, such as an
+    /// HTML5 deck's scripts, into the new directory <paramref name="directory"/>: the output as
+    /// <c>&lt;stem&gt;&lt;ext&gt;</c> after the input, then the files the engine wrote beside it,
+    /// each described by its extension.
+    /// </summary>
+    /// <param name="directory">The new directory, which does not exist yet.</param>
+    /// <param name="format">The output's format.</param>
+    /// <param name="input">The input document, whose stem names the output.</param>
+    /// <param name="encrypted">Whether the written output carries a password.</param>
+    /// <param name="write">Writes the output at the path it is given.</param>
+    public IReadOnlyList<OutputInfo> WriteWithCompanions(ResolvedDirectory directory, FormatDescriptor format, string input, bool encrypted,
+        Action<string> write)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        string name = PartNames.SafeStem(Path.GetFileNameWithoutExtension(input)) + format.PreferredExtension;
+        using DirectorySet set = BeginDirectory(directory);
+        IReadOnlyList<PublishedFile> files = set.WriteWithCompanions(name, format, write, encrypted);
+        set.Commit();
+        // A companion, such as a script of an HTML5 deck, is no document of the output's format.
+        return [.. files.Select((file, index) => index == 0 ? FileObjects.Output(file, format, encrypted) : FileObjects.Companion(file))];
     }
 
     /// <summary>
@@ -444,6 +463,22 @@ public sealed class DirectorySet : IDisposable
         PublishedFile file = _output.Write(name, ByteOrderMarks.Unless(byteOrderMark, write));
         _copies.Add(new OutputPipeline.Copy(format.Id, format.Image, encrypted));
         return file;
+    }
+
+    /// <summary>
+    /// Writes a file whose engine also writes files of its own beside it, and returns every file
+    /// of the set, the file first (<see cref="DirectoryOutput.WriteWithCompanions"/>).
+    /// </summary>
+    /// <param name="name">A plain file name for the file.</param>
+    /// <param name="format">The file's format.</param>
+    /// <param name="write">Writes the file.</param>
+    /// <param name="encrypted">Whether the file is encrypted.</param>
+    public IReadOnlyList<PublishedFile> WriteWithCompanions(string name, FormatDescriptor format, Action<string> write, bool encrypted = false)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        IReadOnlyList<PublishedFile> files = _output.WriteWithCompanions(name, ByteOrderMarks.Unless(declared: false, write));
+        _copies.Add(new OutputPipeline.Copy(format.Id, format.Image, encrypted));
+        return files;
     }
 
     /// <summary>Keeps the set and records the copies it wrote.</summary>

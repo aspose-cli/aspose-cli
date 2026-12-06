@@ -11,6 +11,12 @@ public sealed record PdfConvertRequest
     /// <summary>The resolved output: its format, path and overwrite permission.</summary>
     public required ResolvedOutput Output { get; init; }
 
+    /// <summary>
+    /// The new directory <c>--out-dir</c> names, for a format whose engine writes files beside
+    /// the output, as md does its images; null for a format written to <see cref="Output"/>.
+    /// </summary>
+    public ResolvedDirectory? Directory { get; init; }
+
     /// <summary>The pages an html or tiff output holds, or null for every page.</summary>
     public PageRange? Pages { get; init; }
 

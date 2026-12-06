@@ -1,0 +1,75 @@
+{
+  "name": "a convert to md of a PDF and to html5 of a deck writes into the new directory --out-dir names, the output named after the input first; --out for them, no --out-dir, --out-dir with a format that writes one file, an --out-dir that exists and --overwrite with --out-dir are each refused and write nothing",
+  "files": {
+    "doc.pdf": { "fixture": "pdf.pdf" },
+    "deck.pptx": { "fixture": "slides.pptx" },
+    "taken/kept.txt": { "text": "a file the command never wrote" }
+  },
+  "steps": [
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out-dir", "md"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].format", "equals": "md" }, { "path": "outputs[0].path", "equals": "<workspace>/md/doc.md" }],
+        "files": { "present": ["md/doc.md"], "absent": ["doc.md"] }
+      }
+    },
+    {
+      "args": ["slides", "convert", "deck.pptx", "--to", "html5", "--out-dir", "site"],
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "outputs[0].format", "equals": "html5" }, { "path": "outputs[0].path", "equals": "<workspace>/site/deck.html" }],
+        "files": { "present": ["site/deck.html", "site/animation.js"], "absent": ["deck.html"] }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out", "doc.md"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.message", "startsWith": "Invalid use of --out: md writes a directory; give --out-dir" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--out", "doc.md"],
+      "expect": { "exitCode": 2, "error": "OPTION_INVALID", "json": [{ "path": "error.details.option", "equals": "--out" }], "files": { "nothingWritten": true } }
+    },
+    {
+      "args": ["slides", "convert", "deck.pptx", "--to", "html5"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.message", "startsWith": "Invalid use of --out-dir: is required for html5" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "docx", "--out-dir", "word"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.message", "startsWith": "Invalid use of --out-dir: docx writes one file; give --out" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["pdf", "convert", "doc.pdf", "--to", "md", "--out-dir", "taken"],
+      "expect": {
+        "exitCode": 5,
+        "error": "OUTPUT_EXISTS",
+        "json": [{ "path": "error.details.path", "equals": "<workspace>/taken" }],
+        "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["slides", "convert", "deck.pptx", "--to", "html5", "--out-dir", "site2", "--overwrite"],
+      "expect": {
+        "exitCode": 2,
+        "error": "OPTION_INVALID",
+        "json": [{ "path": "error.details.option", "equals": "--overwrite" }],
+        "files": { "nothingWritten": true }
+      }
+    }
+  ]
+}

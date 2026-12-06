@@ -5,11 +5,11 @@
   },
   "steps": [
     {
-      "args": ["slides", "convert", "deck.pptx", "--to", "html5", "--out", "deck.html"],
+      "args": ["slides", "convert", "deck.pptx", "--to", "html5", "--out-dir", "site"],
       "expect": {
         "exitCode": 0,
-        "json": [{ "path": "outputs[0].format", "equals": "html5" }],
-        "files": { "present": ["deck.html"], "unchanged": ["deck.pptx"] },
+        "json": [{ "path": "outputs[0].format", "equals": "html5" }, { "path": "outputs[0].path", "equals": "<workspace>/site/deck.html" }],
+        "files": { "present": ["site/deck.html"], "unchanged": ["deck.pptx"] },
         "reopens": ["@result"]
       }
     }

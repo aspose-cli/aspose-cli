@@ -27,12 +27,17 @@ internal static class SlidesExport
         SaveFormat format = SlidesEngineFormats.SaveFormatOf(request.Output.Format.Id);
         OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, loaded.Protection, request.Password);
         SlidesOutputProtection.Protect(presentation, protection);
-        IReadOnlyList<OutputInfo> written = session.Outputs.Write(request.Output, protection.Encrypted, temp =>
+        void Write(string temp)
         {
             log.During = "save";
             Save(presentation, temp, format, slides, log);
             loaded.Resources.ThrowIfFailed();
-        });
+        }
+
+        // A format whose save writes files beside the output, such as HTML5's scripts, goes into a new directory with them.
+        IReadOnlyList<OutputInfo> written = request.Directory is { } directory
+            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, protection.Encrypted, Write)
+            : [session.Outputs.Write(request.Output, protection.Encrypted, Write)];
         return new SlidesConvertResult
         {
             Input = Source(request.Input, loaded),
