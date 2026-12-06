@@ -90,7 +90,7 @@ internal static partial class ContractRules
         yield return Check("C-R27", "warning envelope shape", () => EnvelopeShapeProblems(
             catalog, "v3/common/warning", definition: null, "the warning",
             required: ["code", "message"],
-            properties: ["code", "message", "location", "affectsCompleteness"]));
+            properties: ["code", "message", "location", "affectsCompleteness", "resources", "count"]));
     }
 
     private static IEnumerable<InvariantCase> R28(CliCatalog catalog)
