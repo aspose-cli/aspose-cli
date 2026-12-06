@@ -111,7 +111,7 @@ internal static partial class WordsActions
         table.Action(new TableAction<Document>
         {
             Name = "start_track_revisions",
-            Description = "Document.StartTrackRevisions(author, dateTime), or StartTrackRevisions(author) without dateTime, whose revisions take the time they are made: the operations after it in the batch are recorded as revisions. Returns nothing.",
+            Description = "Document.StartTrackRevisions(author, dateTime), or StartTrackRevisions(author) without dateTime: the operations after it in the batch are recorded as revisions. Returns nothing.",
             Arguments =
             [
                 Argument.Of("author", ValueKinds.Text, "The author of the revisions."),
@@ -131,7 +131,7 @@ internal static partial class WordsActions
                 return new ActionResult(null);
             },
         });
-        table.Action(Call("stop_track_revisions", "Document.StopTrackRevisions(): the operations after it are not recorded as revisions. Returns nothing.", static d => d.StopTrackRevisions()));
+        table.Action(Call("stop_track_revisions", "Document.StopTrackRevisions(). Returns nothing.", static d => d.StopTrackRevisions()));
         table.Action(Call("accept_all_revisions", "Document.Revisions.AcceptAll(). Returns nothing.", static d => d.Revisions.AcceptAll()));
         table.Action(Call("reject_all_revisions", "Document.Revisions.RejectAll(). Returns nothing.", static d => d.Revisions.RejectAll()));
         table.Action(new TableAction<Document>

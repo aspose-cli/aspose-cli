@@ -49,7 +49,7 @@ internal static partial class WordsTable
         table.Adds(SectionKind, HeaderFooterKind, new Adder<Section, HeaderFooter>
         {
             Name = "headerFooter",
-            Description = "new HeaderFooter(document, headerFooterType), then Section.HeadersFooters.Add; it holds no paragraph",
+            Description = "new HeaderFooter(document, headerFooterType), then Section.HeadersFooters.Add",
             Arguments = [Argument.Of("headerFooterType", ValueKinds.Enum<HeaderFooterType>(), "The engine's HeaderFooterType.")],
             Create = static (s, a) =>
             {
@@ -181,11 +181,11 @@ internal static partial class WordsTable
         table.Adds(ParagraphKind, FieldKind, new Adder<Paragraph, Field>
         {
             Name = "field",
-            Description = "Paragraph.AppendField(fieldCode), which updates the new field, or Paragraph.AppendField(fieldCode, fieldValue), whose result is fieldValue; the field ends the paragraph",
+            Description = "Paragraph.AppendField(fieldCode), which updates the new field, or Paragraph.AppendField(fieldCode, fieldValue); the field ends the paragraph",
             Arguments =
             [
                 Argument.Of("fieldCode", ValueKinds.Text, "The field's code, such as PAGE, TOC \\o \"1-3\" \\h or HYPERLINK \"https://example.com\"."),
-                Argument.Optional("fieldValue", ValueKinds.Text, "The field's result as the document shows it until the field is updated."),
+                Argument.Optional("fieldValue", ValueKinds.Text, "The field's result."),
             ],
             Create = static (p, a) => a.Has("fieldValue")
                 ? p.AppendField(a.Get<string>("fieldCode"), a.Get<string>("fieldValue"))
@@ -235,7 +235,7 @@ internal static partial class WordsTable
         table.Adds(DocumentKind, CommentKind, new Adder<Document, Comment>
         {
             Name = "comment",
-            Description = "new Comment(document, author, initial, dateTime), then Paragraph.AppendChild(comment); it holds no paragraph",
+            Description = "new Comment(document, author, initial, dateTime), then Paragraph.AppendChild(comment)",
             Arguments =
             [
                 Argument.Address("paragraph", ParagraphKind, "The paragraph the comment is anchored at the end of."),
@@ -249,7 +249,7 @@ internal static partial class WordsTable
         table.Adds(DocumentKind, FootnoteKind, new Adder<Document, Footnote>
         {
             Name = "footnote",
-            Description = "new Footnote(document, footnoteType), then Paragraph.AppendChild(footnote); it holds no paragraph",
+            Description = "new Footnote(document, footnoteType), then Paragraph.AppendChild(footnote)",
             Arguments =
             [
                 Argument.Address("paragraph", ParagraphKind, "The paragraph whose end the reference mark goes at."),
@@ -367,7 +367,7 @@ internal static partial class WordsTable
         where TParent : CompositeNode => new()
         {
             Name = "paragraph",
-            Description = "new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal",
+            Description = "new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before)",
             Arguments = [Before([ParagraphKind, TableKind, SdtKind])],
             Create = static (parent, a) => parent.InsertBefore(new Paragraph(parent.Document), BeforeOf(a)),
         };
@@ -376,7 +376,7 @@ internal static partial class WordsTable
         where TParent : CompositeNode => new()
         {
             Name = "table",
-            Description = "new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves",
+            Description = "new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves",
             Arguments = [Before([ParagraphKind, TableKind, SdtKind])],
             Create = static (parent, a) => parent.InsertBefore(new Table(parent.Document), BeforeOf(a)),
         };
@@ -385,7 +385,7 @@ internal static partial class WordsTable
         where TParent : CompositeNode => new()
         {
             Name = "run",
-            Description = "new Run(document, text), then CompositeNode.InsertBefore(run, before); it takes the paragraph's formatting",
+            Description = "new Run(document, text), then CompositeNode.InsertBefore(run, before)",
             Arguments =
             [
                 Argument.Of("text", ValueKinds.Text, "The run's text."),
@@ -398,7 +398,7 @@ internal static partial class WordsTable
         where TParent : CompositeNode => new()
         {
             Name = "row",
-            Description = "new Row(document), then CompositeNode.InsertBefore(row, before); it holds no cell, and the engine keeps no row without cells when it saves",
+            Description = "new Row(document), then CompositeNode.InsertBefore(row, before); the engine keeps no row without cells when it saves",
             Arguments = [Before([RowKind, SdtKind])],
             Create = static (parent, a) => parent.InsertBefore(new WordRow(parent.Document), BeforeOf(a)),
         };
@@ -407,7 +407,7 @@ internal static partial class WordsTable
         where TParent : CompositeNode => new()
         {
             Name = "cell",
-            Description = "new Cell(document), then CompositeNode.InsertBefore(cell, before); it holds no paragraph",
+            Description = "new Cell(document), then CompositeNode.InsertBefore(cell, before)",
             Arguments = [Before([CellKind, SdtKind])],
             Create = static (parent, a) => parent.InsertBefore(new Cell(parent.Document), BeforeOf(a)),
         };
