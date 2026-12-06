@@ -1173,7 +1173,10 @@
               "description": "The budget's limit, in unit."
             },
             "notSupplied": {
-              "description": "The resources a document names that the CLI's resource loader supplied no bytes for, each as {reference, reason}: the address the engine asked for the resource by and why nothing was supplied, such as a network address."
+              "description": "The resources a document names that the CLI's resource loader supplied no bytes for, listed as a REMOTE_RESOURCES_BLOCKED warning's resources are."
+            },
+            "notSuppliedCount": {
+              "description": "How many distinct resources notSupplied reports: all of them, however many it lists."
             },
             "option": {
               "description": "The option the error is about, such as --pages."
@@ -2422,6 +2425,19 @@
         "affectsCompleteness": {
           "description": "Whether this condition leaves the output incomplete, or different from the input.",
           "type": "boolean"
+        },
+        "resources": {
+          "description": "The resources a REMOTE_RESOURCES_BLOCKED warning reports, each by the address the engine asked for it by, or the reference the CLI removed from an image, as given: distinct, in ordinal order, at most 20; an address longer than 120 characters is written as its first and its last 60 with \"...\" between them. Omitted on every other warning.",
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string"
+          }
+        },
+        "count": {
+          "description": "How many distinct resources the warning reports: all of them, however many resources lists. Omitted when resources is.",
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

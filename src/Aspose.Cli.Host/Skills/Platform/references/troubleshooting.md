@@ -27,7 +27,8 @@ changing the request is the caller's.
   `OPS_INVALID` about one field names its path in `details.field`.
 
 Warnings do not fail a command. They appear in the result's `warnings` array
-with a `code`, a `message` and, when there are any, `details`.
+with a `code`, a `message` and the fields its code adds; `aspose-cli schema
+v3/common/warning` describes every field.
 
 ## Exit codes
 

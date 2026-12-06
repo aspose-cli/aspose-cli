@@ -72,7 +72,7 @@ public sealed class PdfResourceLoadingTests
         Assert.True(result.ExitCode == 0, result.StdErr);
         JsonNode blocked = Assert.Single(JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray(),
             warning => warning!["code"]!.GetValue<string>() == "REMOTE_RESOURCES_BLOCKED")!;
-        Assert.Contains(server.Url, blocked["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Contains(blocked["resources"]!.AsArray(), address => address!.GetValue<string>().StartsWith(server.Url + "/", StringComparison.Ordinal));
         Assert.True(blocked["affectsCompleteness"]!.GetValue<bool>());
     }
 
@@ -194,9 +194,9 @@ public sealed class PdfResourceLoadingTests
     }
 
     // The engine requests resources on several threads, so the references the loader supplied
-    // nothing for are listed by reference whatever order they came in: network addresses first.
+    // nothing for are listed by address, as given, in ordinal order whatever order they came in.
     [Fact]
-    public void HtmlImport_ListsTheReferencesItSuppliedNothingForByReference()
+    public void HtmlImport_ListsTheReferencesItSuppliedNothingForByAddress()
     {
         using var fixture = new PdfEngineFixture();
         string input = fixture.File("input.html");
@@ -208,13 +208,14 @@ public sealed class PdfResourceLoadingTests
             resources.Load(reference);
         }
 
+        JsonObject details = resources.NotSupplied()!;
         Assert.Equal(
-            [("https://example.invalid/a.png", "a network address"), ("https://example.invalid/z.png", "a network address"), ("a.png", "not found"), ("z.png", "not found")],
-            resources.NotSupplied()!["notSupplied"]!.AsArray()
-                .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>())));
+            ["a.png", "https://example.invalid/a.png", "https://example.invalid/z.png", "z.png"],
+            details["notSupplied"]!.AsArray().Select(static item => item!.GetValue<string>()));
+        Assert.Equal(4, details["notSuppliedCount"]!.GetValue<int>());
     }
 
-    // Two local references whose full paths share their first 120 characters are two, each
+    // Two local references whose addresses share their first 120 characters are two, each
     // written shortened as the warning writes it, its file name kept.
     [Fact]
     public void HtmlImport_ListsTwoReferencesThatShareALongPrefix_AsTwo()
@@ -225,15 +226,16 @@ public sealed class PdfResourceLoadingTests
         string folder = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(input)!)!, new string('d', 120));
         using var resources = new HtmlImportResources(input, ProductTestBudgets.Create<PdfModule>());
 
-        resources.Load(new Uri(Path.Combine(folder, "region.png")).AbsoluteUri);
-        resources.Load(new Uri(Path.Combine(folder, "product.png")).AbsoluteUri);
+        string region = new Uri(Path.Combine(folder, "region.png")).AbsoluteUri;
+        string product = new Uri(Path.Combine(folder, "product.png")).AbsoluteUri;
+        resources.Load(region);
+        resources.Load(product);
 
-        string product = Path.Combine(folder, "product.png");
-        string region = Path.Combine(folder, "region.png");
+        JsonObject details = resources.NotSupplied()!;
         Assert.Equal(
-            [(product[..60] + "..." + product[^60..], "outside the input folder"), (region[..60] + "..." + region[^60..], "outside the input folder")],
-            resources.NotSupplied()!["notSupplied"]!.AsArray()
-                .Select(static item => (item!["reference"]!.GetValue<string>(), item["reason"]!.GetValue<string>())));
+            [product[..60] + "..." + product[^60..], region[..60] + "..." + region[^60..]],
+            details["notSupplied"]!.AsArray().Select(static item => item!.GetValue<string>()));
+        Assert.Equal(2, details["notSuppliedCount"]!.GetValue<int>());
     }
 
     /// <summary>
@@ -253,10 +255,10 @@ public sealed class PdfResourceLoadingTests
         CliResult result = workspace.Run(["pdf", "convert", input, "--out", workspace.File("page/out.pdf")]);
 
         Assert.True(result.ExitCode == 0, result.StdErr);
-        string listed = string.Join(", ", new[] { $"{elsewhere} (outside the input folder)", "x.png (not found)" }.Order(StringComparer.Ordinal));
-        Assert.Contains(
-            $"2 resource(s) the document references were omitted: {listed}.",
-            JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray().Select(static warning => warning!["message"]!.GetValue<string>()));
+        Assert.Contains(JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray(), warning =>
+            warning!["count"]?.GetValue<int>() == 2
+            && warning["resources"]!.AsArray().Select(static address => address!.GetValue<string>()).ToArray() is [var first, var second]
+            && first.EndsWith("/elsewhere/x.png", StringComparison.Ordinal) && second.EndsWith("/page/x.png", StringComparison.Ordinal));
     }
 
     /// <summary>

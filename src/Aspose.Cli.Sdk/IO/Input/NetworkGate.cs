@@ -15,16 +15,14 @@ namespace Aspose.Cli.Sdk.IO.Input;
 /// </summary>
 public static class NetworkGate
 {
-    private const int ListedAddresses = 20;
-
     // A proxy no connection can reach: Windows refuses a connection to the unspecified address
     // at once, before any packet is sent, so a blocked HttpClient request fails immediately.
     private static readonly Uri Refusing = new("http://0.0.0.0:9/");
     private static readonly object Sync = new();
-    private static readonly List<string> Blocked = [];
+    // Each blocked request's address, by the address the engine gave, once.
+    private static readonly Dictionary<string, Uri> Blocked = new(StringComparer.Ordinal);
     private static readonly HashSet<string> Permitted = new(FilePaths.Comparer);
     private static readonly List<string> Withheld = [];
-    private static string? _inputFolder;
     private static IWebProxy? _system;
     private static bool _installed;
 
@@ -45,7 +43,6 @@ public static class NetworkGate
             Blocked.Clear();
             Permitted.Clear();
             Withheld.Clear();
-            _inputFolder = null;
         }
     }
 
@@ -65,20 +62,6 @@ public static class NetworkGate
     }
 
     /// <summary>
-    /// Names the local files the warning lists relative to <paramref name="folder"/>, the input's
-    /// folder, when they are below it; any other is named by its full path.
-    /// </summary>
-    /// <param name="folder">The folder of the input a resource loader reads for.</param>
-    public static void NameFilesBelow(string folder)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(folder);
-        lock (Sync)
-        {
-            _inputFolder = Path.GetFullPath(folder);
-        }
-    }
-
-    /// <summary>
     /// Lists references the CLI removed from content before the invocation's engine read it, such
     /// as those of an SVG image (<see cref="SvgReferences"/>), beside the addresses the gate blocks.
     /// </summary>
@@ -88,22 +71,14 @@ public static class NetworkGate
         ArgumentNullException.ThrowIfNull(references);
         lock (Sync)
         {
-            foreach (string reference in references)
-            {
-                if (!Withheld.Contains(reference, StringComparer.Ordinal))
-                {
-                    Withheld.Add(reference);
-                }
-            }
+            Withheld.AddRange(references);
         }
     }
 
     /// <summary>
     /// The completeness warning for the addresses the gate blocked since the invocation was
     /// admitted, apart from the files a resource loader permitted later, and for the references
-    /// withheld from the engine, or null when there are none. The blocked addresses come first,
-    /// then the withheld references, each by the name the warning gives it in ordinal order:
-    /// an engine requests resources on several threads, so the order of its requests varies.
+    /// withheld from the engine, or null when there are none.
     /// </summary>
     public static Warning? Warning
     {
@@ -111,27 +86,10 @@ public static class NetworkGate
         {
             lock (Sync)
             {
-                string[] omitted = [.. Named(Blocked.Where(static address => !Permitted.Contains(address))), .. Named(Withheld)];
-                if (omitted.Length == 0)
-                {
-                    return null;
-                }
-
-                string listed = string.Join(", ", omitted.Take(ListedAddresses).Select(LocalDocumentResourceLoader.Shortened));
-                string more = omitted.Length > ListedAddresses ? $", and {omitted.Length - ListedAddresses} more" : "";
-                return new Warning(WarningCodes.RemoteResourcesBlocked,
-                    $"{omitted.Length} resource(s) outside the input were blocked or removed before the document engine could read them: {listed}{more}.")
-                {
-                    AffectsCompleteness = true,
-                };
+                return OmittedResources.Report([.. Blocked.Where(static blocked => !IsPermitted(blocked.Value)).Select(static blocked => blocked.Key), .. Withheld]);
             }
         }
     }
-
-    // Each is listed once by what it resolves to, named and ordered as the loaders name it, whole.
-    private static IEnumerable<string> Named(IEnumerable<string> references) => references
-        .Select(static reference => LocalDocumentResourceLoader.NameOf(reference, _inputFolder))
-        .Order(StringComparer.Ordinal);
 
     private static void Install()
     {
@@ -159,34 +117,26 @@ public static class NetworkGate
         _installed = true;
     }
 
-    // Whether the request may pass; a blocked address is listed once.
+    // Whether the request may pass; a blocked address is listed once, as the engine gave it.
     private static bool Pass(Uri address)
     {
         lock (Sync)
         {
-            string listed = Listed(address);
-            if (address.IsFile && Permitted.Contains(listed))
+            if (IsPermitted(address))
             {
                 return true;
             }
 
-            if (!Blocked.Contains(listed, StringComparer.Ordinal))
-            {
-                Blocked.Add(listed);
-            }
-
+            Blocked.TryAdd(address.OriginalString, address);
             return false;
         }
     }
 
-    // A file by its full path, as loaders permit it; any other address without its query.
-    private static string Listed(Uri address)
-    {
-        if (!address.IsFile)
-        {
-            return address.GetLeftPart(UriPartial.Path);
-        }
+    // A file a resource loader permitted, by its full path, as loaders permit it.
+    private static bool IsPermitted(Uri address) => address.IsFile && Permitted.Contains(FullPath(address));
 
+    private static string FullPath(Uri address)
+    {
         try
         {
             return Path.GetFullPath(address.LocalPath);

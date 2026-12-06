@@ -174,7 +174,7 @@ public sealed class VerifiedResourceReadTests
         Assert.Equal(3, results.Count(static accepted => accepted));
         // Nine refused requests for one reference leave out one resource.
         Assert.Single(resources.Omitted);
-        Assert.Contains("data (over the total size limit for resources)", resources.Warning!.Message, StringComparison.Ordinal);
+        Assert.Equal(["data"], resources.Warning!.Resources);
     }
 
     [Fact]

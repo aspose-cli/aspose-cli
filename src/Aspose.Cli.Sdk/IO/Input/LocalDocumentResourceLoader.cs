@@ -5,22 +5,9 @@ using Aspose.Cli.Sdk.IO.Budgets;
 
 namespace Aspose.Cli.Sdk.IO.Input;
 
-/// <summary>A resource a document names that was left out of the output, and why.</summary>
-/// <param name="Reference">
-/// The address the engine asked for the resource by. A local path below the input folder is named
-/// relative to it, and any other one by its full path. The name is whole: a warning or an error's
-/// details write a long one shortened (<see cref="LocalDocumentResourceLoader.Shortened"/>).
-/// </param>
-/// <param name="Reason">Why it was left out, such as <c>not found</c> or <c>outside the input folder</c>.</param>
-public sealed record OmittedResource(string Reference, string Reason);
-
 /// <summary>Owns one document's external resource policy, budgets and callback lifetime.</summary>
 public sealed class LocalDocumentResourceLoader : IDisposable
 {
-    /// <summary>The most omitted resources an omission warning names; it counts the rest.</summary>
-    public const int ListedResources = 10;
-
-    private const int ReferenceLength = 120;
     private readonly Uri _baseUri;
     private readonly string _root;
     private readonly VerifiedFileBoundary _boundary;
@@ -29,9 +16,9 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     private readonly long _maximumItemBytes;
     private readonly long _maximumTotalBytes;
     private readonly object _gate = new();
-    private readonly SortedDictionary<string, string> _omitted = new(StringComparer.Ordinal);
-    // The name of every address the engine gave when it asked for an omitted resource, which a
-    // request with no address is matched against.
+    private readonly SortedSet<string> _omitted = new(StringComparer.Ordinal);
+    // Every address the engine gave when it asked for an omitted resource, which a request with no
+    // address is matched against.
     private readonly HashSet<string> _addresses = new(StringComparer.Ordinal);
     private int _items;
     private long _totalBytes;
@@ -56,8 +43,6 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         _root = Path.GetDirectoryName(Path.GetFullPath(documentPath))!;
         _baseUri = FolderUri(_root);
         _boundary = new VerifiedFileBoundary(_root);
-        // The gate names the files it blocks for this document as this loader names them.
-        NetworkGate.NameFilesBelow(_root);
         _maximumItems = maximumItems;
         _maximumItemBytes = maximumItemBytes;
         _maximumTotalBytes = maximumTotalBytes;
@@ -70,44 +55,12 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     public string BaseUri => _baseUri.AbsoluteUri;
 
     /// <summary>
-    /// The resources left out so far, in ordinal order of their names, each once with the first
-    /// reason it was left out for: an engine that asks for one resource again, by its name or with
-    /// no address by an address it gave for it before, leaves it out once, and one that asks on
-    /// several threads asks in no fixed order.
+    /// The addresses of the resources left out so far, in ordinal order, each once (see
+    /// <see cref="TryRead"/>): an engine that asks on several threads asks in no fixed order.
     /// </summary>
-    public IReadOnlyList<OmittedResource> Omitted
+    public IReadOnlyList<string> Omitted
     {
-        get { lock (_gate) { return [.. _omitted.Select(static item => new OmittedResource(item.Key, item.Value))]; } }
-    }
-
-    /// <summary>
-    /// The completeness warning naming the resources left out and why, at most
-    /// <see cref="ListedResources"/> of them, or null when none were. Every product reports
-    /// omitted resources through this one warning.
-    /// </summary>
-    public static Warning? OmissionWarning(IReadOnlyCollection<OmittedResource> omitted)
-    {
-        ArgumentNullException.ThrowIfNull(omitted);
-        if (omitted.Count == 0)
-        {
-            return null;
-        }
-
-        return new Warning(WarningCodes.RemoteResourcesBlocked, $"{omitted.Count} resource(s) the document references were omitted: {Describe(omitted)}.")
-        {
-            AffectsCompleteness = true,
-        };
-    }
-
-    /// <summary>
-    /// Names the first <see cref="ListedResources"/> omitted resources with their reasons, as
-    /// the omission warning does, and counts the rest.
-    /// </summary>
-    public static string Describe(IReadOnlyCollection<OmittedResource> omitted)
-    {
-        ArgumentNullException.ThrowIfNull(omitted);
-        string listed = string.Join(", ", omitted.Take(ListedResources).Select(static item => $"{Shortened(item.Reference)} ({item.Reason})"));
-        return omitted.Count > ListedResources ? $"{listed}, and {omitted.Count - ListedResources} more" : listed;
+        get { lock (_gate) { return [.. _omitted]; } }
     }
 
     /// <summary>The completeness warning for this document's omitted resources, after any fatal callback failure.</summary>
@@ -116,7 +69,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         get
         {
             ThrowIfFailed();
-            return OmissionWarning(Omitted);
+            return OmittedResources.Report(Omitted);
         }
     }
 
@@ -140,8 +93,8 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     }
 
     /// <summary>
-    /// Reads a verified local resource in full. Rejected resources return an empty result and
-    /// are recorded with their reason; shared budget failures and cancellation abort
+    /// Reads a verified local resource in full. A rejected resource returns an empty result and
+    /// is recorded by its address; shared budget failures and cancellation abort
     /// the operation. An image that
     /// <see cref="ImageInput"/> refuses, when the caller reads an image, fails the load that
     /// reads it: it is thrown here and once more by the next <see cref="ThrowIfFailed"/>, in case
@@ -150,16 +103,16 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     /// </summary>
     /// <param name="reference">
     /// The address the engine asks for the resource by, resolved against the input folder: it is
-    /// read, and it names an omitted resource.
+    /// read, and an omitted resource is recorded by it, as given.
     /// </param>
     /// <param name="data">The resource's bytes, or empty when it was rejected.</param>
     /// <param name="image">Whether the document embeds the resource as an image, which must then be intact.</param>
     /// <param name="original">
     /// The other address the engine gives for the resource, such as Aspose.Words' OriginalUri,
-    /// which is never read. When <paramref name="reference"/> is empty it names an omitted
-    /// resource, and the request is the resource an earlier request gave that address for.
-    /// Given beside a reference, it is kept for such a later request, so a caller gives it only
-    /// when the engine asks again by it.
+    /// which is never read. When <paramref name="reference"/> is empty an omitted resource is
+    /// recorded by it, unless an earlier request gave that address for an omitted resource, which
+    /// the request is then. Given beside a reference, it is kept for such a later request, so a
+    /// caller gives it only when the engine asks again by it.
     /// </param>
     /// <param name="asPath">
     /// Whether the engine gives <paramref name="reference"/> as a file path rather than a URI
@@ -177,29 +130,29 @@ public sealed class LocalDocumentResourceLoader : IDisposable
             try
             {
                 ThrowIfFailed();
-                if (_items >= _maximumItems) { return Omit(reference, original, asPath, $"over the limit of {_maximumItems} resources"); }
+                if (_items >= _maximumItems) { return Omit(reference, original); }
                 _items++;
-                if (Resolve(reference, asPath, out string? path) is { } unresolved)
+                if (Resolve(reference, asPath, out string? path) is not null)
                 {
-                    return Omit(reference, original, asPath, unresolved);
+                    return Omit(reference, original);
                 }
                 if (!FilePaths.IsWithin(_root, path!, allowEqual: false))
                 {
-                    return Omit(reference, original, asPath, "outside the input folder");
+                    return Omit(reference, original);
                 }
                 using VerifiedReadLease? stream = _boundary.TryOpenRead(path!);
                 if (stream is null)
                 {
-                    return Omit(reference, original, asPath, File.Exists(path) || Directory.Exists(path) ? "not an ordinary file" : "not found");
+                    return Omit(reference, original);
                 }
                 long length = stream.Length;
                 if (length > _maximumItemBytes || length > Array.MaxLength)
                 {
-                    return Omit(reference, original, asPath, "too large");
+                    return Omit(reference, original);
                 }
                 if (length > _maximumTotalBytes - _totalBytes)
                 {
-                    return Omit(reference, original, asPath, "over the total size limit for resources");
+                    return Omit(reference, original);
                 }
                 _totalBytes += length;
                 // Reserve before allocating or reading; failed attempts cannot reclaim a budget.
@@ -213,21 +166,21 @@ public sealed class LocalDocumentResourceLoader : IDisposable
                     int read = stream.Read(buffer, offset, Math.Min(64 * 1024, buffer.Length - offset));
                     if (read == 0)
                     {
-                        return Omit(reference, original, asPath, "changed while it was read");
+                        return Omit(reference, original);
                     }
                     offset += read;
                 }
                 _budgets.Cancellation.ThrowIfCancellationRequested();
                 if (stream.ReadByte() != -1 || stream.Length != length)
                 {
-                    return Omit(reference, original, asPath, "changed while it was read");
+                    return Omit(reference, original);
                 }
                 refused = image ? ImageInput.Refusal(buffer, _budgets, path!, ImageInput.Corrupt) : null;
                 byte[]? content = image && refused is null ? ImageInput.KeepInternal(buffer) : buffer;
                 if (content is null)
                 {
                     // An SVG that cannot be cleaned is left out like any refused resource.
-                    return Omit(reference, original, asPath, "not a supported image");
+                    return Omit(reference, original);
                 }
 
                 if (refused is null)
@@ -244,7 +197,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                return Omit(reference, original, asPath, "unreadable");
+                return Omit(reference, original);
             }
 
             _refusedImage = refused;
@@ -282,14 +235,12 @@ public sealed class LocalDocumentResourceLoader : IDisposable
     }
 
     /// <summary>
-    /// The local path a reference names, which the loader reads and a local address that is
-    /// absolute is named by, or why it names none: a Windows path on a drive as the path it is
-    /// (<see cref="IsDrivePath"/>), any other reference as a URI reference against
-    /// <paramref name="baseUri"/>, the input folder's file URI, and a relative path given as one
-    /// (<paramref name="asPath"/>) as the URI reference that spells it. With no base, only an
-    /// absolute reference names a path.
+    /// The local path a reference names, which the loader reads, or why it names none: a Windows
+    /// path on a drive as the path it is (<see cref="IsDrivePath"/>), any other reference as a URI
+    /// reference against <paramref name="baseUri"/>, the input folder's file URI, and a relative
+    /// path given as one (<paramref name="asPath"/>) as the URI reference that spells it.
     /// </summary>
-    private static string? Locate(string reference, Uri? baseUri, bool asPath, out string? path)
+    private static string? Locate(string reference, Uri baseUri, bool asPath, out string? path)
     {
         path = null;
         if (IsDrivePath(reference, out string? local))
@@ -301,7 +252,7 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         // A path is spelled with its '%', '#' and '?' escaped, which keeps them in the file's
         // name: unescaped, the first starts an escape and the others end it.
         string address = asPath && !Uri.TryCreate(reference, UriKind.Absolute, out _) ? Escaped(reference) : reference;
-        if (!(baseUri is null ? Uri.TryCreate(address, UriKind.Absolute, out Uri? resolved) : Uri.TryCreate(baseUri, address, out resolved)))
+        if (!Uri.TryCreate(baseUri, address, out Uri? resolved))
         {
             return "not a file reference";
         }
@@ -323,93 +274,32 @@ public sealed class LocalDocumentResourceLoader : IDisposable
 
     /// <summary>
     /// Leaves out the resource the engine asked for by <paramref name="reference"/>, or by
-    /// <paramref name="original"/> when that is empty, which names it. A resource is listed once,
-    /// with the first reason. A request with an address is the resource of its name. One with
-    /// none is the resource an earlier request gave its other address for, as Aspose.Words asks
-    /// again at the save with no address and an address of the load (WORDS-RESOURCE-EMPTY-URI);
-    /// only such a request is matched so, since another address, as an HTML reference relative to
-    /// the page or its base, can be the name of another resource.
+    /// <paramref name="original"/> when that is empty, and records it by that address once. A
+    /// request with an address is the resource of that address. One with none is the resource an
+    /// earlier request gave its other address for, as Aspose.Words asks again at the save with no
+    /// address and an address of the load (WORDS-RESOURCE-EMPTY-URI); only such a request is
+    /// matched so, since another address, as an HTML reference relative to the page or its base,
+    /// can be the address of another resource.
     /// </summary>
-    private bool Omit(string? reference, string? original, bool asPath, string reason)
+    private bool Omit(string? reference, string? original)
     {
         bool addressed = !string.IsNullOrWhiteSpace(reference);
-        string name = addressed ? ReferenceName(reference!, asPath) : ReferenceName(original ?? string.Empty);
-        if (addressed || !_addresses.Contains(name))
+        string address = addressed ? reference! : original ?? string.Empty;
+        if (addressed || !_addresses.Contains(address))
         {
-            _omitted.TryAdd(name, reason);
+            _omitted.Add(address);
         }
 
         if (addressed)
         {
-            _addresses.Add(name);
+            _addresses.Add(address);
         }
         if (!string.IsNullOrWhiteSpace(original))
         {
-            _addresses.Add(ReferenceName(original));
+            _addresses.Add(original);
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// How a warning names a reference: a local address that is absolute (a Windows path, a file
-    /// URI, a path rooted on no drive) by the path the loader reads for it (<see cref="Locate"/>),
-    /// relative to the input folder when below it and whole otherwise; any other as given, but a
-    /// network address loses its query. The name is whole; only what writes it shortens it
-    /// (<see cref="Shortened"/>).
-    /// </summary>
-    /// <param name="reference">The address the engine asked for a resource by.</param>
-    /// <param name="asPath">Whether the engine gives the address as a file path, as <see cref="TryRead"/> takes it.</param>
-    public string ReferenceName(string reference, bool asPath = false) => NameOf(reference, _root, asPath);
-
-    /// <inheritdoc cref="ReferenceName(string, bool)"/>
-    /// <param name="reference">The address the engine asked for a resource by.</param>
-    /// <param name="root">The input folder, or null when there is none: a local file is then named by its full path.</param>
-    /// <param name="asPath">Whether the engine gives the address as a file path.</param>
-    internal static string NameOf(string reference, string? root, bool asPath = false)
-    {
-        ArgumentNullException.ThrowIfNull(reference);
-        string named = reference.Trim();
-        if (named.Length == 0)
-        {
-            return "(empty)";
-        }
-
-        try
-        {
-            if ((Path.IsPathRooted(named) || Uri.TryCreate(named, UriKind.Absolute, out _))
-                && Locate(reference, root is null ? null : FolderUri(root), asPath, out string? path) is null)
-            {
-                // A path that holds a NUL, which no Windows path can, is named as unreadable.
-                return path!.Contains('\0', StringComparison.Ordinal) ? "(unreadable reference)"
-                    : root is not null && FilePaths.IsWithin(root, path, allowEqual: false)
-                        ? path[(Path.EndsInDirectorySeparator(root) ? root.Length : root.Length + 1)..]
-                    : path;
-            }
-
-            // What names no path the loader reads is named as before.
-            string? local = Uri.TryCreate(named, UriKind.Absolute, out Uri? uri)
-                ? uri.IsFile ? uri.LocalPath : null
-                : Path.IsPathFullyQualified(named) || named.StartsWith('\\') || named.StartsWith('/') ? named : null;
-            if (local is not null)
-            {
-                // A path rooted on no drive is on the input folder's, as the loader resolves it.
-                string full = root is null ? Path.GetFullPath(local) : Path.GetFullPath(local, root);
-                named = root is not null && FilePaths.IsWithin(root, full, allowEqual: false)
-                    ? Path.GetRelativePath(root, full)
-                    : full;
-            }
-            else if (uri is not null && !string.IsNullOrEmpty(uri.Query))
-            {
-                named = uri.GetLeftPart(UriPartial.Path);
-            }
-        }
-        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            named = "(unreadable reference)";
-        }
-
-        return named;
     }
 
     /// <summary>
@@ -456,26 +346,6 @@ public sealed class LocalDocumentResourceLoader : IDisposable
         .Replace("%", "%25", StringComparison.Ordinal)
         .Replace("#", "%23", StringComparison.Ordinal)
         .Replace("?", "%3F", StringComparison.Ordinal);
-
-    /// <summary>
-    /// A resource's name as a warning or an error's details writes it: when it is longer than 120
-    /// characters, its first 60 and its last 60 with "..." between them, so its file name stays.
-    /// A cut that would fall inside a surrogate pair leaves the pair out whole. Resources are
-    /// listed and told apart by their whole names.
-    /// </summary>
-    public static string Shortened(string name)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        if (name.Length <= ReferenceLength)
-        {
-            return name;
-        }
-
-        const int Half = ReferenceLength / 2;
-        int head = char.IsHighSurrogate(name[Half - 1]) ? Half - 1 : Half;
-        int tail = char.IsLowSurrogate(name[^Half]) ? Half - 1 : Half;
-        return name[..head] + "..." + name[^tail..];
-    }
 
     public void Dispose()
     {

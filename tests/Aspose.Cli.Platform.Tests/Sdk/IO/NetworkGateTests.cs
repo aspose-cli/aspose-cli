@@ -40,9 +40,8 @@ public sealed class NetworkGateTests
                 Assert.False(listener.Pending(), "An ftp request reached the network.");
                 Warning warning = Assert.IsType<Warning>(NetworkGate.Warning);
                 Assert.Equal(WarningCodes.RemoteResourcesBlocked, warning.Code);
-                Assert.Contains(ftp.GetLeftPart(UriPartial.Path), warning.Message, StringComparison.Ordinal);
-                // With no input folder, a file is named by its full path.
-                Assert.Contains(outside, warning.Message, StringComparison.Ordinal);
+                Assert.Equal([outside, ftp.OriginalString], warning.Resources);
+                Assert.Equal(2, warning.Count);
             }
 
             NetworkGate.Permit(outside);
@@ -52,9 +51,7 @@ public sealed class NetworkGateTests
                 Assert.Equal("OUTSIDE-SENTINEL", reader.ReadToEnd());
             }
             // A permitted file is no longer reported as omitted; the blocked ftp request still is.
-            string listed = Assert.IsType<Warning>(NetworkGate.Warning).Message;
-            Assert.DoesNotContain("outside.txt", listed, StringComparison.Ordinal);
-            Assert.Contains(ftp.GetLeftPart(UriPartial.Path), listed, StringComparison.Ordinal);
+            Assert.Equal([ftp.OriginalString], Assert.IsType<Warning>(NetworkGate.Warning).Resources);
         }
         finally
         {
@@ -99,8 +96,7 @@ public sealed class NetworkGateTests
 
             await Task.Delay(250);
             Assert.False(connected.IsCompleted, "A blocked file request opened the pipe it names.");
-            string listed = Assert.IsType<Warning>(NetworkGate.Warning).Message;
-            Assert.Contains(name, listed, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(Assert.IsType<Warning>(NetworkGate.Warning).Resources!, address => address.Contains(name, StringComparison.OrdinalIgnoreCase));
         }
         finally
         {
@@ -108,74 +104,31 @@ public sealed class NetworkGateTests
             NetworkGate.Admit();
         }
     }
+
     /// <summary>
-    /// The warning names a blocked file as the input's resource loader names it: relative to the
-    /// input's folder below it and by its full path elsewhere, so two files that share a name are two.
+    /// The warning lists each blocked request and each withheld reference once by the address the
+    /// engine gave, its query and fragment kept, in ordinal order whatever order the engine's
+    /// threads asked in, and counts all of them past the 20 it lists.
     /// </summary>
     [Fact]
-    public void BlockedFiles_AreNamedBelowTheInputFolderOrByTheirFullPaths()
+    public void BlockedAndWithheldAddresses_AreListedAsGiven()
     {
         using var workspace = new TempWorkspace();
-        string input = workspace.File("in/input.html");
-        Directory.CreateDirectory(Path.GetDirectoryName(input)!);
-        File.WriteAllText(input, "<html></html>");
-        string below = workspace.File("in/images/below.png");
-        string first = workspace.File("one/same.png");
-        string second = workspace.File("two/same.png");
-        // Two whose full paths share their first 120 characters: two names, each written shortened.
-        string region = workspace.File(Path.Combine(new string('d', 120), "region.png"));
-        string product = workspace.File(Path.Combine(new string('d', 120), "product.png"));
-        foreach (string file in new[] { below, first, second, region, product })
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, "png");
-        }
         try
         {
             NetworkGate.Admit();
-            using var loader = new LocalDocumentResourceLoader(input, TestBudgets.Create());
-
-            foreach (string file in new[] { below, first, second, region, product })
-            {
-                Assert.Throws<WebException>(() => WebRequest.Create(new Uri(file)).GetResponse());
-            }
-
-            string[] named = [.. new[] { Path.Combine("images", "below.png"), Path.GetFullPath(first), Path.GetFullPath(second), region, product }
-                .Order(StringComparer.Ordinal).Select(static name => name.Length <= 120 ? name : name[..60] + "..." + name[^60..])];
-            Assert.Equal(
-                $"5 resource(s) outside the input were blocked or removed before the document engine could read them: {string.Join(", ", named)}.",
-                Assert.IsType<Warning>(NetworkGate.Warning).Message);
-        }
-        finally
-        {
-            NetworkGate.Admit();
-        }
-    }
-
-    /// <summary>
-    /// An engine requests resources on several threads, so the warning lists what the gate
-    /// blocked by the names it gives, whatever order the requests came in, and then what was
-    /// withheld, by name too; of more than it names, it names the first by name.
-    /// </summary>
-    [Fact]
-    public void BlockedAndWithheldReferences_AreListedByName()
-    {
-        using var workspace = new TempWorkspace();
-        string input = workspace.File("input.html");
-        File.WriteAllText(input, "<html></html>");
-        try
-        {
-            NetworkGate.Admit();
-            using var loader = new LocalDocumentResourceLoader(input, TestBudgets.Create());
-            foreach (Uri uri in new Uri[] { new("ftp://example.invalid/z.png"), new(workspace.File("m.png")), new("ftp://example.invalid/a.png"), new(workspace.File("b.png")) })
+            foreach (Uri uri in new Uri[] { new("ftp://example.invalid/z.png?token=t#f"), new(workspace.File("m.png")), new("ftp://example.invalid/a.png"), new(workspace.File("b.png")), new("ftp://example.invalid/a.png") })
             {
                 Assert.Throws<WebException>(() => WebRequest.Create(uri).GetResponse());
             }
-            NetworkGate.Withhold(["https://example.invalid/y.png", "https://example.invalid/c.png"]);
+            NetworkGate.Withhold(["https://example.invalid/y.png?sig=s", "https://example.invalid/c.png", "https://example.invalid/c.png"]);
 
+            Warning warning = Assert.IsType<Warning>(NetworkGate.Warning);
             Assert.Equal(
-                "6 resource(s) outside the input were blocked or removed before the document engine could read them: b.png, ftp://example.invalid/a.png, ftp://example.invalid/z.png, m.png, https://example.invalid/c.png, https://example.invalid/y.png.",
-                Assert.IsType<Warning>(NetworkGate.Warning).Message);
+                new[] { workspace.File("b.png"), workspace.File("m.png"), "ftp://example.invalid/a.png", "ftp://example.invalid/z.png?token=t#f", "https://example.invalid/c.png", "https://example.invalid/y.png?sig=s" }
+                    .Order(StringComparer.Ordinal),
+                warning.Resources!);
+            Assert.Equal(6, warning.Count);
 
             NetworkGate.Admit();
             foreach (int index in Enumerable.Range(0, 22).Reverse())
@@ -183,10 +136,9 @@ public sealed class NetworkGateTests
                 Assert.Throws<WebException>(() => WebRequest.Create(new Uri($"ftp://example.invalid/{index:D2}.png")).GetResponse());
             }
 
-            string listed = string.Join(", ", Enumerable.Range(0, 20).Select(static index => $"ftp://example.invalid/{index:D2}.png"));
-            Assert.Equal(
-                $"22 resource(s) outside the input were blocked or removed before the document engine could read them: {listed}, and 2 more.",
-                Assert.IsType<Warning>(NetworkGate.Warning).Message);
+            warning = Assert.IsType<Warning>(NetworkGate.Warning);
+            Assert.Equal(Enumerable.Range(0, 20).Select(static index => $"ftp://example.invalid/{index:D2}.png"), warning.Resources);
+            Assert.Equal(22, warning.Count);
         }
         finally
         {

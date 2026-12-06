@@ -100,13 +100,14 @@ public sealed class WordsResourceTests
     }
 
     /// <summary>
-    /// Which of a page's missing images are one resource does not depend on their order: an HTML
-    /// load gives as OriginalUri the reference relative to the page or its base, which can be the
-    /// name of another image, and is not matched. A page and the page written backwards list the
-    /// same images, and each once although the engine asks for it again at the save.
+    /// Which of a page's missing images are listed does not depend on their order: an HTML load
+    /// gives as OriginalUri the reference relative to the page or its base, which can be the name
+    /// of another image, and is not matched. A page and the page written backwards list the same
+    /// addresses, each once although the engine asks for it again at the save; two spellings of
+    /// one file are two addresses.
     /// </summary>
     [Theory]
-    [InlineData("", "a b.png|a%20b.png|a%2520b.png", 2)]
+    [InlineData("", "a b.png|a%20b.png|a%2520b.png", 3)]
     [InlineData("<base href=\"sub/\">", "x.png|{page}x.png", 2)]
     public void HtmlToPdf_ListsTheSameImages_WhateverTheirOrder(string head, string images, int count)
     {
@@ -121,8 +122,8 @@ public sealed class WordsResourceTests
 
         Assert.True(forwards.ExitCode == 0, forwards.StdErr);
         Assert.True(backwards.ExitCode == 0, backwards.StdErr);
-        Assert.StartsWith($"{count} resource(s)", Assert.Single(OmissionMessages(forwards)), StringComparison.Ordinal);
-        Assert.Equal(OmissionMessages(forwards), OmissionMessages(backwards));
+        Assert.Equal(count, Omitted(forwards).Length);
+        Assert.Equal(Omitted(forwards), Omitted(backwards));
 
         string Page(string[] written) =>
             $"<html><head>{head}</head><body>{string.Concat(written.Select(static source => $"<img src=\"{source}\">"))}</body></html>";
@@ -132,7 +133,7 @@ public sealed class WordsResourceTests
     /// Converting Markdown to PDF, the engine asks once more at the save for each image it was
     /// refused at the load, by the reference with its space and other characters percent-encoded,
     /// the OriginalUri it gave at the load beside the decoded Uri (WORDS-RESOURCE-EMPTY-URI): each
-    /// missing image is listed once, by the decoded reference, with the reason of the load.
+    /// missing image is listed once, by the decoded reference the load asked by.
     /// </summary>
     [Fact]
     public void MarkdownToPdf_ListsEachMissingImageOnce_ThoughItsNameIsEncoded()
@@ -144,9 +145,7 @@ public sealed class WordsResourceTests
         CliResult convert = workspace.Run(["words", "convert", input, "--encoding", "utf-8", "--to", "pdf", "--out", workspace.File("page.pdf")]);
 
         Assert.True(convert.ExitCode == 0, convert.StdErr);
-        Assert.Equal(
-            ["2 resource(s) the document references were omitted: sp ace.png (not found), 缺失 图.png (not found)."],
-            OmissionMessages(convert));
+        Assert.Equal(["sp ace.png", "缺失 图.png"], Omitted(convert));
     }
 
     /// <summary>
@@ -217,7 +216,7 @@ public sealed class WordsResourceTests
     /// <summary>
     /// Converting HTML to PDF, the engine asks once more at the save for each image it was refused
     /// at the load, by the address it resolved there (WORDS-RESOURCE-EMPTY-URI): each missing image
-    /// is listed once, by that address, with the reason of the load.
+    /// is listed once, by that address.
     /// </summary>
     [Fact]
     public void HtmlToPdf_ListsEachMissingImageOnce_ByTheAddressTheEngineResolved()
@@ -229,15 +228,14 @@ public sealed class WordsResourceTests
         CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("page.pdf")]);
 
         Assert.True(convert.ExitCode == 0, convert.StdErr);
-        Assert.Equal(
-            [$"2 resource(s) the document references were omitted: {Path.Combine("img", "sub.png")} (not found), up.png (not found)."],
-            OmissionMessages(convert));
+        string page = new Uri(workspace.Path + Path.DirectorySeparatorChar).AbsoluteUri;
+        Assert.Equal([page + "img/../up.png", page + "img/sub.png"], Omitted(convert, whole: true));
     }
 
     /// <summary>
     /// The engine asks for a linked image of a DOCX with no address (WORDS-RESOURCE-EMPTY-URI): it
-    /// is named by the target the package writes and left out with no address from the engine,
-    /// whether a file of that name is beside the document or not.
+    /// is listed by the target the package writes, and left out whether a file of that name is
+    /// beside the document or not.
     /// </summary>
     [Fact]
     public void LinkedImage_IsLeftOutWithNoAddressFromTheEngine()
@@ -259,23 +257,21 @@ public sealed class WordsResourceTests
         CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("linked.pdf")]);
 
         Assert.True(convert.ExitCode == 0, convert.StdErr);
-        Assert.Equal(
-            ["2 resource(s) the document references were omitted: beside.png (no address from the engine), missing.png (no address from the engine)."],
-            OmissionMessages(convert));
+        Assert.Equal(["beside.png", "missing.png"], Omitted(convert));
     }
 
     /// <summary>
     /// A DOCX's linked image, asked for with no address and the target its package spells
-    /// (WORDS-RESOURCE-EMPTY-URI), and an image of its altChunk HTML spelled alike are two resources
-    /// when the HTML's base resolves its image elsewhere or the two name two files, each listed with
-    /// its reason. They are one when that target is the name of the HTML image's file, as a bare
-    /// file name beside the input is.
+    /// (WORDS-RESOURCE-EMPTY-URI), and an image of its altChunk HTML spelled alike are each listed
+    /// by the address the engine gave: the linked one by that target, and the HTML one by the
+    /// address it resolves against the document's folder, or the HTML's base, even when the two
+    /// name one file.
     /// </summary>
     [Theory]
-    [InlineData("<base href=\"sub/\">", "miss.png", "2 resource(s) the document references were omitted: miss.png (no address from the engine), {sub} (not found).")]
-    [InlineData("", "other.png", "2 resource(s) the document references were omitted: miss.png (no address from the engine), other.png (not found).")]
-    [InlineData("", "miss.png", "1 resource(s) the document references were omitted: miss.png (not found).")]
-    public void LinkedImage_AndAnAltChunkImage_AreListedApart_UnlessNamedAlike(string head, string source, string listed)
+    [InlineData("<base href=\"sub/\">", "miss.png", "{page}sub/miss.png|miss.png")]
+    [InlineData("", "other.png", "{page}other.png|miss.png")]
+    [InlineData("", "miss.png", "{page}miss.png|miss.png")]
+    public void LinkedImage_AndAnAltChunkImage_AreListedApart(string head, string source, string listed)
     {
         using var workspace = new TempWorkspace();
         var document = new Document();
@@ -297,7 +293,8 @@ public sealed class WordsResourceTests
         CliResult convert = workspace.Run(["words", "convert", input, "--to", "pdf", "--out", workspace.File("linked.pdf")]);
 
         Assert.True(convert.ExitCode == 0, convert.StdErr);
-        Assert.Equal([listed.Replace("{sub}", Path.Combine("sub", "miss.png"), StringComparison.Ordinal)], OmissionMessages(convert));
+        string page = new Uri(workspace.Path + Path.DirectorySeparatorChar).AbsoluteUri;
+        Assert.Equal(listed.Replace("{page}", page, StringComparison.Ordinal).Split('|'), Omitted(convert, whole: true));
 
         static void Rewrite(ZipArchive package, string part, Func<string, string> change)
         {
@@ -333,10 +330,17 @@ public sealed class WordsResourceTests
         Assert.Equal(0, server.RequestCount);
     }
 
-    private static string[] OmissionMessages(CliResult result) =>
-    [
-        .. JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray()
-            .Where(static warning => warning!["code"]!.GetValue<string>() == WarningCodes.RemoteResourcesBlocked.Name)
-            .Select(static warning => warning!["message"]!.GetValue<string>()),
-    ];
+    /// <summary>
+    /// The resources the one REMOTE_RESOURCES_BLOCKED warning of a result lists, which are all it
+    /// counts; <paramref name="whole"/> asks that none is written shortened.
+    /// </summary>
+    private static string[] Omitted(CliResult result, bool whole = false)
+    {
+        JsonNode warning = Assert.Single(JsonNode.Parse(result.StdOut)!["warnings"]!.AsArray(),
+            static warning => warning!["code"]!.GetValue<string>() == WarningCodes.RemoteResourcesBlocked.Name)!;
+        string[] listed = [.. warning["resources"]!.AsArray().Select(static address => address!.GetValue<string>())];
+        Assert.Equal(listed.Length, warning["count"]!.GetValue<int>());
+        Assert.True(!whole || listed.All(static address => !address.Contains("...", StringComparison.Ordinal)), "The workspace path is too long to list addresses whole.");
+        return listed;
+    }
 }

@@ -44,10 +44,9 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
     }
 
     /// <summary>
-    /// The references the loader supplied no bytes for, each with why, once each: network
-    /// addresses, and then local references the local loader left out, each part in ordinal
-    /// order of its whole references; a long local one is written shortened, as the warning writes
-    /// it. Null when there are none.
+    /// The addresses the loader supplied no bytes for, network addresses and the local references
+    /// the local loader left out, listed as a warning lists them (<see cref="OmittedResources"/>),
+    /// and how many there are; null when there are none.
     /// </summary>
     internal JsonObject? NotSupplied()
     {
@@ -57,21 +56,13 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
             network = [.. _network];
         }
 
-        OmittedResource[] all =
-        [
-            .. network.Select(static reference => new OmittedResource(reference, "a network address")),
-            .. _local.Omitted,
-        ];
-        OmittedResource[] distinct = [.. all.DistinctBy(static item => item.Reference, StringComparer.Ordinal)];
-        return distinct.Length == 0
+        (IReadOnlyList<string> listed, int count) = OmittedResources.List([.. network, .. _local.Omitted]);
+        return count == 0
             ? null
             : new JsonObject
             {
-                ["notSupplied"] = new JsonArray([.. distinct.Select(item => (JsonNode)new JsonObject
-                {
-                    ["reference"] = network.Contains(item.Reference, StringComparer.Ordinal) ? item.Reference : LocalDocumentResourceLoader.Shortened(item.Reference),
-                    ["reason"] = item.Reason,
-                })]),
+                ["notSupplied"] = new JsonArray([.. listed.Select(static address => JsonValue.Create(address))]),
+                ["notSuppliedCount"] = count,
             };
     }
 

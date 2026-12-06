@@ -38,12 +38,25 @@ public sealed record Warning
     /// <summary>Whether this condition leaves the output incomplete, or different from the input.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool AffectsCompleteness { get; init; }
+
+    /// <summary>
+    /// The resources a REMOTE_RESOURCES_BLOCKED warning reports, each by the address the engine
+    /// asked for it by, or the reference the CLI removed from an image, as given: distinct, in
+    /// ordinal order, at most 20; an address longer than 120 characters is written as its first
+    /// and its last 60 with "..." between them. Omitted on every other warning.
+    /// </summary>
+    [MaxItems(OmittedResources.Listed)]
+    public IReadOnlyList<string>? Resources { get; init; }
+
+    /// <summary>How many distinct resources the warning reports: all of them, however many resources lists. Omitted when resources is.</summary>
+    [Minimum(1)]
+    public int? Count { get; init; }
 }
 
 /// <summary>The warning codes the SDK's shared mechanisms emit.</summary>
 public static class WarningCodes
 {
-    /// <summary>A document referenced remote resources, which the CLI did not load.</summary>
+    /// <summary>A document names resources its engine was given nothing for, which the warning lists.</summary>
     public static readonly WarningCode RemoteResourcesBlocked = new("REMOTE_RESOURCES_BLOCKED");
 
     /// <summary>The input was encrypted and the output is not: its format cannot hold the encryption.</summary>
