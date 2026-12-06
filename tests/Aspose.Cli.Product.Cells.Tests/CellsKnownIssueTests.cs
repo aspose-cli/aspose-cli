@@ -231,6 +231,32 @@ public sealed class CellsKnownIssueTests
             $"the parser's text #N/A loads as {loaded.Type}, and #DIV/0! put without conversion as {put.Type}");
     }
 
+    /// <summary>
+    /// Without a license, a CSV save writes the first sheet and then a line of notice, whatever
+    /// sheet is active. It runs only without a license: a licensed run sets the license for the
+    /// whole process.
+    /// </summary>
+    [Fact]
+    public void EvaluationCsvSave_WritesTheFirstSheetWhateverSheetIsActive()
+    {
+        Assert.SkipWhen(TestLicense.Path is not null, "Evaluation mode only: a licensed run sets the license for the whole process.");
+        using var workbook = new Workbook();
+        workbook.Worksheets[0].Cells["A1"].PutValue("first");
+        Worksheet active = workbook.Worksheets.Add("Active");
+        active.Cells["A1"].PutValue("active");
+        workbook.Worksheets.ActiveSheetIndex = active.Index;
+        using var csv = new MemoryStream();
+        workbook.Save(csv, new TxtSaveOptions(SaveFormat.Csv));
+        csv.Position = 0;
+        using var reader = new StreamReader(csv);
+        string[] lines = reader.ReadToEnd().Split("\r\n");
+
+        KnownIssue.Reproduces(
+            "CELLS-EVALUATION-CSV-FIRST-SHEET",
+            lines[0] == "first" && lines[1].StartsWith("Evaluation Only.", StringComparison.Ordinal),
+            $"with the sheet Active active, the CSV reads '{lines[0]}', then '{lines[1]}'");
+    }
+
     [LicensedFact]
     public void OdsSave_DropsTheSettingToPrintComments()
     {

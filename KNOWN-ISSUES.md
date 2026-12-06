@@ -216,6 +216,22 @@ that error even where the load's `ICustomParser` returns the text as the string 
 Excel itself opens such a csv with the error values; the defect is only that the engine overrides
 what the parser returns.
 
+### CELLS-EVALUATION-CSV-FIRST-SHEET
+
+Without a license, saving a workbook as CSV writes its first sheet and then a line of notice,
+whatever sheet `WorksheetCollection.ActiveSheetIndex` makes active.
+
+  ```csharp
+  var workbook = new Workbook();   // no license set
+  workbook.Worksheets[0].Cells["A1"].PutValue("first");
+  workbook.Worksheets.ActiveSheetIndex = workbook.Worksheets.Add("Active").Index;
+  workbook.Save("out.csv", SaveFormat.Csv);
+  // out.csv holds first, then Evaluation Only. Created with Aspose.Cells for .NET. ...
+  ```
+
+`cells convert` to CSV writes the sheet `--sheet` names by making it active, so without a
+license it writes the first sheet whatever `--sheet` names.
+
 ### CELLS-MARKDOWN-DETECTION
 
 `FileFormatUtil.DetectFileFormat` takes lines of plain data for Markdown by their line ends and

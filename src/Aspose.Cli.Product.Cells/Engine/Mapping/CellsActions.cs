@@ -34,7 +34,7 @@ internal static partial class CellsActions
             Description = "Range.ApplyStyle(Style style, StyleFlag flag), with style a new Workbook.CreateStyle() with the members given set: applies to every cell of the range the members flag names. CellShading applies Pattern, ForegroundColor and BackgroundColor together; NumberFormat applies Number and Custom together. Returns nothing.",
             Arguments =
             [
-                Argument.Address("range", CellsTable.RangeKind, "The range whose cells the style applies to; a whole column such as C:C or row such as 5:5 sets that column's or row's style."),
+                Argument.Address("range", CellsTable.RangeKind, "The range whose cells the style applies to."),
                 Argument.Of("style", CellsStyles.Settings, "The members of the new style, by the names of a cell's style rows."),
                 Argument.Of("flag", CellsStyleFlags.Kind, "The StyleFlag properties set to true."),
             ],
