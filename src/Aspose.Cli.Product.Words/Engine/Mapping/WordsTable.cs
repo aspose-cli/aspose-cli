@@ -64,7 +64,7 @@ internal static partial class WordsTable
     };
 
     /// <summary>A section's header or footer, addressed by its type: <c>section/0/headerFooter/FooterPrimary</c>.</summary>
-    internal static readonly ObjectKind<HeaderFooter> HeaderFooterKind = new("headerFooter", "A header or footer of a section, a story: Section.HeadersFooters[HeaderFooterType]. A section without one of a type shows the previous section's.")
+    internal static readonly ObjectKind<HeaderFooter> HeaderFooterKind = new("headerFooter", "A header or footer of a section, a story: Section.HeadersFooters[HeaderFooterType].")
     {
         Row.Enum<HeaderFooter, HeaderFooterType>("headerFooterType", "HeaderFooter.HeaderFooterType", static h => h.HeaderFooterType),
         Row.Boolean<HeaderFooter>("isLinkedToPrevious", "HeaderFooter.IsLinkedToPrevious: the engine gives true for one that holds no paragraph", static h => h.IsLinkedToPrevious),
@@ -112,7 +112,7 @@ internal static partial class WordsTable
     };
 
     /// <summary>A run of text: <c>…/paragraph/3/run/0</c>.</summary>
-    internal static readonly ObjectKind<Run> RunKind = new("run", "A run of text with one formatting: its paragraph's runs, GetChildNodes(NodeType.Run, false)[i], which hold those in content controls. A paragraph without text has no run.")
+    internal static readonly ObjectKind<Run> RunKind = new("run", "A run of text with one formatting: its paragraph's runs, GetChildNodes(NodeType.Run, false)[i], which hold those in content controls.")
     {
         Row.Text<Run>("text", "Run.Text", static r => r.Text, static (r, v) => r.Text = v),
         Row.Text<Run>("font.name", "Run.Font.Name; setting it sets the ASCII, other and East Asian names alike, the engine's setter", static r => r.Font.Name, static (r, v) => r.Font.Name = v),
@@ -174,7 +174,7 @@ internal static partial class WordsTable
     };
 
     /// <summary>A cell of a row: <c>…/row/1/cell/2</c>.</summary>
-    internal static readonly ObjectKind<Cell> CellKind = new("cell", "A cell of a row, a story: Row.Cells[i]. An empty cell holds one paragraph without a run.")
+    internal static readonly ObjectKind<Cell> CellKind = new("cell", "A cell of a row, a story: Row.Cells[i].")
     {
         Row.Number<Cell>("cellFormat.width", "Cell.CellFormat.Width, in points", static c => c.CellFormat.Width, static (c, v) => c.CellFormat.Width = v),
         Row.Enum<Cell, CellVerticalAlignment>("cellFormat.verticalAlignment", "Cell.CellFormat.VerticalAlignment", static c => c.CellFormat.VerticalAlignment, static (c, v) => c.CellFormat.VerticalAlignment = v),

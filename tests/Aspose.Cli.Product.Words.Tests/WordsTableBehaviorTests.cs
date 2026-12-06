@@ -75,6 +75,46 @@ public sealed class WordsTableBehaviorTests
         Assert.False(read.Inventory.Read.ContainsKey("pages") || read.Inventory.NotRead.ContainsKey("pages"));
     }
 
+    /// <summary>The paragraph of an empty table cell has no run; a run added into it holds the text.</summary>
+    [Fact]
+    public void AnEmptyCellsParagraph_HasNoRun_UntilOneIsAdded()
+    {
+        using var fixture = new WordsFixture();
+        WordsFixture.RequireLicense();
+        string input = fixture.CreateProposal();
+        string paragraph = $"{Body}/table/0/row/2/cell/1/paragraph/0";
+
+        WordsReadResult runs = WordsRead.Run(fixture.Session, new TableReadRequest { Input = input, At = paragraph, Kinds = ["run"] });
+        WordsEditResult added = WordsEdit.Run(fixture.Session, WordsFixture.Edit(input, fixture.File("out.docx"),
+            $$$"""{"ops":[{"add":"run","in":"{{{paragraph}}}","args":{"text":"2026-05-15"}}]}"""));
+
+        Assert.Empty(runs.Objects);
+        Assert.Equal("2026-05-15", added.Ops[0].Now!["text"]!.GetValue<string>());
+    }
+
+    /// <summary>A paragraph's text and a range's text hold the text of a tracked deletion.</summary>
+    [Theory]
+    [InlineData(Body + "/paragraph/0")]
+    [InlineData(Body + "/range")]
+    public void Text_HoldsTheTextOfATrackedDeletion(string at)
+    {
+        using var fixture = new WordsFixture();
+        WordsFixture.RequireLicense();
+        string input = fixture.File("tracked.docx");
+        var document = new Document();
+        var builder = new DocumentBuilder(document);
+        builder.Write("Keep ");
+        builder.Write("gone");
+        document.StartTrackRevisions("Ann", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified));
+        document.FirstSection.Body.FirstParagraph.Runs[1].Remove();
+        document.StopTrackRevisions();
+        document.Save(input);
+
+        WordsReadResult read = WordsRead.Run(fixture.Session, new TableReadRequest { Input = input, At = at });
+
+        Assert.Contains("Keep gone", read.Objects[0].Props["text"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Read_WithoutKind_ListsTheStructure_AndNamesWhatItLeftOut()
     {

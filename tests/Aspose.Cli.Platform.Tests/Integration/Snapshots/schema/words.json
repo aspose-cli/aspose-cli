@@ -1610,7 +1610,7 @@
         },
         "headerFooter": {
           "type": "object",
-          "description": "A header or footer of a section, a story: Section.HeadersFooters[HeaderFooterType]. A section without one of a type shows the previous section's.",
+          "description": "A header or footer of a section, a story: Section.HeadersFooters[HeaderFooterType].",
           "x-addresses": [
             "section/<index>/headerFooter/<name>"
           ],
@@ -1880,7 +1880,7 @@
         },
         "run": {
           "type": "object",
-          "description": "A run of text with one formatting: its paragraph's runs, GetChildNodes(NodeType.Run, false)[i], which hold those in content controls. A paragraph without text has no run.",
+          "description": "A run of text with one formatting: its paragraph's runs, GetChildNodes(NodeType.Run, false)[i], which hold those in content controls.",
           "x-addresses": [
             "{paragraph}/run/<index>",
             "{sdt}/run/<index>"
@@ -2071,7 +2071,7 @@
         },
         "cell": {
           "type": "object",
-          "description": "A cell of a row, a story: Row.Cells[i]. An empty cell holds one paragraph without a run.",
+          "description": "A cell of a row, a story: Row.Cells[i].",
           "x-addresses": [
             "{row}/cell/<index>",
             "{sdt}/cell/<index>"
@@ -2342,7 +2342,7 @@
         },
         "add.headerFooter": {
           "type": "object",
-          "description": "Adds a headerFooter to a section: new HeaderFooter(document, headerFooterType), then Section.HeadersFooters.Add; it holds no paragraph",
+          "description": "Adds a headerFooter to a section: new HeaderFooter(document, headerFooterType), then Section.HeadersFooters.Add",
           "required": [
             "add",
             "in",
@@ -2380,7 +2380,7 @@
         },
         "add.paragraph": {
           "type": "object",
-          "description": "Adds a paragraph to a body: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal. Adds a paragraph to a headerFooter: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal. Adds a paragraph to a comment: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal. Adds a paragraph to a footnote: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal. Adds a paragraph to a cell: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal. Adds a paragraph to a sdt: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before); it holds no run, and its style is the engine's default, Normal.",
+          "description": "Adds a paragraph to a body: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before). Adds a paragraph to a headerFooter: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before). Adds a paragraph to a comment: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before). Adds a paragraph to a footnote: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before). Adds a paragraph to a cell: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before). Adds a paragraph to a sdt: new Paragraph(document), then CompositeNode.InsertBefore(paragraph, before).",
           "required": [
             "add",
             "in"
@@ -2440,7 +2440,7 @@
         },
         "add.table": {
           "type": "object",
-          "description": "Adds a table to a body: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves. Adds a table to a headerFooter: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves. Adds a table to a comment: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves. Adds a table to a footnote: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves. Adds a table to a cell: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves. Adds a table to a sdt: new Table(document), then CompositeNode.InsertBefore(table, before); it holds no row, and the engine keeps no empty table when it saves.",
+          "description": "Adds a table to a body: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves. Adds a table to a headerFooter: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves. Adds a table to a comment: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves. Adds a table to a footnote: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves. Adds a table to a cell: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves. Adds a table to a sdt: new Table(document), then CompositeNode.InsertBefore(table, before); the engine keeps no table without rows when it saves.",
           "required": [
             "add",
             "in"
@@ -2500,7 +2500,7 @@
         },
         "add.run": {
           "type": "object",
-          "description": "Adds a run to a paragraph: new Run(document, text), then CompositeNode.InsertBefore(run, before); it takes the paragraph's formatting. Adds a run to a sdt: new Run(document, text), then CompositeNode.InsertBefore(run, before); it takes the paragraph's formatting.",
+          "description": "Adds a run to a paragraph: new Run(document, text), then CompositeNode.InsertBefore(run, before). Adds a run to a sdt: new Run(document, text), then CompositeNode.InsertBefore(run, before).",
           "required": [
             "add",
             "in",
@@ -2557,7 +2557,7 @@
         },
         "add.field": {
           "type": "object",
-          "description": "Adds a field to a paragraph: Paragraph.AppendField(fieldCode), which updates the new field, or Paragraph.AppendField(fieldCode, fieldValue), whose result is fieldValue; the field ends the paragraph",
+          "description": "Adds a field to a paragraph: Paragraph.AppendField(fieldCode), which updates the new field, or Paragraph.AppendField(fieldCode, fieldValue); the field ends the paragraph",
           "required": [
             "add",
             "in",
@@ -2583,7 +2583,7 @@
                 },
                 "fieldValue": {
                   "$ref": "#/$defs/value.text",
-                  "description": "The field's result as the document shows it until the field is updated."
+                  "description": "The field's result."
                 }
               },
               "required": [
@@ -2637,7 +2637,7 @@
         },
         "add.row": {
           "type": "object",
-          "description": "Adds a row to a table: new Row(document), then CompositeNode.InsertBefore(row, before); it holds no cell, and the engine keeps no row without cells when it saves. Adds a row to a sdt: new Row(document), then CompositeNode.InsertBefore(row, before); it holds no cell, and the engine keeps no row without cells when it saves.",
+          "description": "Adds a row to a table: new Row(document), then CompositeNode.InsertBefore(row, before); the engine keeps no row without cells when it saves. Adds a row to a sdt: new Row(document), then CompositeNode.InsertBefore(row, before); the engine keeps no row without cells when it saves.",
           "required": [
             "add",
             "in"
@@ -2685,7 +2685,7 @@
         },
         "add.cell": {
           "type": "object",
-          "description": "Adds a cell to a row: new Cell(document), then CompositeNode.InsertBefore(cell, before); it holds no paragraph. Adds a cell to a sdt: new Cell(document), then CompositeNode.InsertBefore(cell, before); it holds no paragraph.",
+          "description": "Adds a cell to a row: new Cell(document), then CompositeNode.InsertBefore(cell, before). Adds a cell to a sdt: new Cell(document), then CompositeNode.InsertBefore(cell, before).",
           "required": [
             "add",
             "in"
@@ -2733,7 +2733,7 @@
         },
         "add.comment": {
           "type": "object",
-          "description": "Adds a comment to a document: new Comment(document, author, initial, dateTime), then Paragraph.AppendChild(comment); it holds no paragraph",
+          "description": "Adds a comment to a document: new Comment(document, author, initial, dateTime), then Paragraph.AppendChild(comment)",
           "required": [
             "add",
             "in",
@@ -2795,7 +2795,7 @@
         },
         "add.footnote": {
           "type": "object",
-          "description": "Adds a footnote to a document: new Footnote(document, footnoteType), then Paragraph.AppendChild(footnote); it holds no paragraph",
+          "description": "Adds a footnote to a document: new Footnote(document, footnoteType), then Paragraph.AppendChild(footnote)",
           "required": [
             "add",
             "in",
@@ -3373,7 +3373,7 @@
         },
         "do.start_track_revisions": {
           "type": "object",
-          "description": "Document.StartTrackRevisions(author, dateTime), or StartTrackRevisions(author) without dateTime, whose revisions take the time they are made: the operations after it in the batch are recorded as revisions. Returns nothing.",
+          "description": "Document.StartTrackRevisions(author, dateTime), or StartTrackRevisions(author) without dateTime: the operations after it in the batch are recorded as revisions. Returns nothing.",
           "required": [
             "do",
             "args"
@@ -3406,7 +3406,7 @@
         },
         "do.stop_track_revisions": {
           "type": "object",
-          "description": "Document.StopTrackRevisions(): the operations after it are not recorded as revisions. Returns nothing.",
+          "description": "Document.StopTrackRevisions(). Returns nothing.",
           "required": [
             "do"
           ],

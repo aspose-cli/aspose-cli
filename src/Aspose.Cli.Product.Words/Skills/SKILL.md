@@ -69,9 +69,8 @@ aspose-cli words search contract.docx --pattern "Contoso"
   `window.next.from`. read lists objects in the document's order: a table among the paragraphs
   around it.
 - Text is as the engine gives it: `\r` ends a paragraph, `\a` ends a cell, `\f` a section or page,
-  `\u0013`, `\u0014`, `\u0015` surround a field's code and result. While changes are tracked, a
-  paragraph's `text` holds its deleted text too; each run says whether it is an insertion or a
-  deletion.
+  `\u0013`, `\u0014`, `\u0015` surround a field's code and result. A paragraph's `text` holds the
+  text of tracked deletions too; each run says whether it is an insertion or a deletion.
 - The engine's collections hold a content control's content as its parent's own: read lists the
   control, then its paragraphs, rows, cells or runs among its parent's. The same content can also
   be named by its position in the control: `section/0/body/sdt/0/paragraph/1`, which an add in the
@@ -124,17 +123,15 @@ Tasks, as the table does them:
 - A heading or paragraph: `add paragraph` with `before`, `paragraphFormat.styleName` in its
   `props`, then `add run` in it.
 - A table: `add table`, `add row` in it, `add cell` in each row, `add paragraph` in each cell. The
-  engine does not keep a table without rows, or a row without cells, when it saves; it then
-  leaves an empty paragraph where the table was. To add a row like an existing one,
+  engine does not keep a table without rows, or a row without cells, when it saves; a table that
+  ended its story leaves an empty paragraph there. To add a row like an existing one,
   `{"do": "clone", "args": {"node": "…/table/0/row/1", "parent": "…/table/0", "isCloneChildren": true}}`
   copies it with its formatting and text.
 - A page number: `add headerFooter` of type `FooterPrimary` in the section, `add paragraph` in it,
-  `add field` with `fieldCode` `PAGE`. A section without a header or footer of a type shows the
-  previous section's.
+  `add field` with `fieldCode` `PAGE`.
 - A content control: an add `in` it adds to its content. `delete` removes the control with its
   content; `remove_self_only` keeps the content.
-- Tracked changes: `start_track_revisions` records the operations after it as revisions; without
-  `dateTime` they take the time they are made, so two runs of the same batch differ.
+- Tracked changes: `start_track_revisions` records the operations after it as revisions.
   `accept_revision`, `reject_revision` and the `_all_` forms accept and reject them.
 - Merging cells: set `cellFormat.verticalMerge` to `First` on one cell and `Previous` on the cells
   below it. The engine saves a horizontal merge as one wider cell.
@@ -160,12 +157,9 @@ aspose-cli words render contract.docx --pages 1-2 --out page.png
 
 ## Evaluation mode
 
-Without a Words license the result says `"license": {"mode": "evaluation"}`. The engine then adds
-a paragraph of notice at the start of every document it opens and a line to its headers and
-footers, which reads list and counts include: the body's paragraphs are each one position later
-than with a license. It cuts a long document short. It does not save a document while
-`start_track_revisions` is in effect (`ENGINE_ERROR`); a batch that ends with
-`stop_track_revisions` keeps its revisions and saves.
+Without a Words license the result says `"license": {"mode": "evaluation"}`. The engine then does
+not save a document that holds revisions while `start_track_revisions` is in effect
+(`ENGINE_ERROR`); a batch that ends with `stop_track_revisions` saves.
 
 ## More
 
