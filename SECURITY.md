@@ -33,7 +33,7 @@ Each boundary names the tests that check it, and `SecurityClaimsTests` keeps tho
   interprocess locks. No command writes over its own input unless asked to edit in place.
   Checked by: `AtomicOutputSetWriterTests`, `AtomicNewDirectoryWriterTests`,
   `SafeFileWriterTests`, `ResourceBudgetLedgerTests`,
-  `PdfArtifactWorkflowTests.ExtractAttachments_LaterBudgetFailureRollsBackTheWholeSet`,
+  `PdfArtifactWorkflowTests.ExtractAttachments_LaterBudgetFailureDeletesWhatItWrote`,
   `CustomerInstallerPowerShellTests.Install_WhileAnotherProcessHoldsTheDirectoryLock_ChangesNothingUntilItIsReleased`,
   `OutputIsInputContractTests`, `PublicationOwnershipTests`, `OwnershipMatrixTests`.
 - **Secrets.** License contents and passwords never enter logs or results, and an installed

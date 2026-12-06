@@ -73,12 +73,13 @@ public partial class StandardInvocation
     }
 
     /// <summary>
-    /// The directory the command publishes its files in, named by <c>--out-dir</c>, with
-    /// <c>--overwrite</c>.
+    /// The new directory the command writes its files into, named by <c>--out-dir</c>.
     /// </summary>
-    /// <exception cref="CliException"><c>OPTION_INVALID</c> when it is missing or a file occupies the path.</exception>
+    /// <exception cref="CliException">
+    /// <c>OPTION_INVALID</c> when it is missing; <c>OUTPUT_EXISTS</c> when something is at its path.
+    /// </exception>
     public ResolvedDirectory DirectoryOutput => _directoryOutput ??=
-        new(Declared(_options.OutputDirectory, "output directory").ResolveRequired(_parse, Paths), Overwrite);
+        new(Declared(_options.OutputDirectory, "output directory").ResolveRequired(_parse, Paths));
 
     /// <summary>Whether the caller named the format with <c>--to</c>.</summary>
     public bool TargetRequested => _options.To is { } to && _parse.GetResult(to) is { Implicit: false };

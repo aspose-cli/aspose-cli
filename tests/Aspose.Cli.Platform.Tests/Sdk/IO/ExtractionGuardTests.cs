@@ -1,7 +1,5 @@
-using System.Text;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Extraction;
-using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.TestKit;
 using Xunit;
@@ -36,7 +34,7 @@ public sealed class ExtractionGuardTests
         using var temp = new TempDirectory();
         string root = Path.Combine(temp.Path, "minutes", "2026", "text");
 
-        using (var extraction = new ExtractionGuard(TestBudgets.Create(), root, overwrite: false))
+        using (var extraction = new ExtractionGuard(TestBudgets.Create(), root))
         {
             extraction.Stage("slide-1.txt", sizeBytes: 5, output => output.Write("notes"u8));
             extraction.Commit();
@@ -45,22 +43,18 @@ public sealed class ExtractionGuardTests
         Assert.Equal("notes", File.ReadAllText(Path.Combine(root, "slide-1.txt")));
     }
 
+    /// <summary>A drive root always exists, so an extraction, which creates its directory, refuses it.</summary>
     [Fact]
-    public void Commit_IntoADriveRoot_WritesTheFilesBelowIt()
+    public void Constructor_ForADriveRoot_IsOutputExists()
     {
         Requires.Windows();
         using var temp = new TempDirectory();
         using var drive = SubstitutedDrive.Map(temp.Path);
 
-        using (var extraction = new ExtractionGuard(TestBudgets.Create(), drive.Root, overwrite: false))
-        {
-            extraction.Stage("document.txt", sizeBytes: 4, output => output.Write("text"u8));
-            extraction.Stage("slide-1.txt", sizeBytes: 5, output => output.Write("notes"u8));
-            extraction.Commit();
-        }
+        CliException error = Assert.Throws<CliException>(() => new ExtractionGuard(TestBudgets.Create(), drive.Root));
 
-        Assert.Equal("text", File.ReadAllText(temp.File("document.txt")));
-        Assert.Equal("notes", File.ReadAllText(temp.File("slide-1.txt")));
+        Assert.Equal(ErrorCodes.OutputExists, error.Code);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(temp.Path));
     }
 
     /// <summary>A free drive letter that <c>subst</c> maps to a directory, so a test can use a drive root it owns.</summary>
@@ -97,71 +91,5 @@ public sealed class ExtractionGuardTests
             process.WaitForExit();
             return process.ExitCode;
         }
-    }
-
-    /// <summary>
-    /// A file in the directory that another application holds open without sharing it cannot be
-    /// read before it is replaced: the extraction names that file and the reason, and the file
-    /// stays as it was.
-    /// </summary>
-    [Fact]
-    public void Stage_OverAFileAnotherApplicationHolds_IsUnwritableForThatFile()
-    {
-        Requires.Windows();
-
-        using var temp = new TempDirectory();
-        string held = temp.File("image-001.png");
-        File.WriteAllText(held, "old");
-        CliException error;
-        using (var extraction = new ExtractionGuard(TestBudgets.Create(), temp.Path, overwrite: true))
-        using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
-        {
-            error = Assert.Throws<CliException>(() =>
-                extraction.Stage("image-001.png", sizeBytes: 3, output => output.Write("new"u8)));
-        }
-
-        Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.Equal($"Output file could not be written: {held} (another application has the file open)", error.Message);
-        Assert.Equal("old", File.ReadAllText(held));
-        Assert.Equal([held], Directory.EnumerateFileSystemEntries(temp.Path));
-    }
-
-    [Fact]
-    public void Write_TargetIdentityChangesDuringProduction_PreservesExternalFile()
-    {
-        Requires.Windows();
-
-        using var temp = new TempDirectory();
-        string target = temp.File("report.txt");
-        string external = temp.File("external.txt");
-        File.WriteAllText(target, "same-content");
-        File.WriteAllText(external, "same-content");
-        FilePublicationSnapshot expectedExternal =
-            FilePublicationSnapshot.Capture(external);
-        using var extraction = new ExtractionGuard(
-            TestBudgets.Create(),
-            temp.Path,
-            overwrite: true);
-
-        extraction.Stage(
-            "report.txt",
-            sizeBytes: 11,
-            output =>
-            {
-                output.Write(Encoding.UTF8.GetBytes("replacement"));
-                File.Move(external, target, overwrite: true);
-            });
-
-        // The commit compares the file with the one the extraction read before it replaces it.
-        CliException error = Assert.Throws<CliException>(extraction.Commit);
-        Assert.Equal(ErrorCodes.OutputConflict, error.Code);
-        Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
-        Assert.Equal("same-content", File.ReadAllText(target));
-        Assert.True(expectedExternal.VersionEquals(
-            FilePublicationSnapshot.Capture(target)));
-        Assert.DoesNotContain(
-            Directory.EnumerateFiles(temp.Path),
-            path => path.EndsWith(".extracting", StringComparison.Ordinal)
-                || path.EndsWith(".rollback", StringComparison.Ordinal));
     }
 }

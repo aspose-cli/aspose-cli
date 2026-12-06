@@ -193,9 +193,17 @@ C-R11 | cells create declared
 C-R11 | license install declared
 C-R11 | license remove declared
 C-R11 | pdf create declared
+C-R11 | pdf extract --out-dir that exists
+C-R11 | pdf extract declared
+C-R11 | pdf split --out-dir that exists
+C-R11 | pdf split declared
 C-R11 | skill install declared
 C-R11 | slides create declared
+C-R11 | slides extract --out-dir that exists
+C-R11 | slides extract declared
 C-R11 | words create declared
+C-R11 | words extract --out-dir that exists
+C-R11 | words extract declared
 C-R12 | cells render of every unit by default
 C-R12 | cells render one unit
 C-R12 | pdf render of every unit by default
@@ -2631,7 +2639,6 @@ unknown-option | pdf edit --password-stdin as --psasword-stdin
 unknown-option | pdf extract --bom as --bomm
 unknown-option | pdf extract --form-format as --from-format
 unknown-option | pdf extract --out-dir as --otu-dir
-unknown-option | pdf extract --overwrite as --oevrwrite
 unknown-option | pdf extract --pages as --pagess
 unknown-option | pdf extract --password as --psasword
 unknown-option | pdf extract --password-env as --psasword-env
@@ -2692,7 +2699,6 @@ unknown-option | pdf split --encrypt-stdin as --ecnrypt-stdin
 unknown-option | pdf split --every as --everyy
 unknown-option | pdf split --groups as --gorups
 unknown-option | pdf split --out-dir as --otu-dir
-unknown-option | pdf split --overwrite as --oevrwrite
 unknown-option | pdf split --pages as --pagess
 unknown-option | pdf split --password as --psasword
 unknown-option | pdf split --password-env as --psasword-env
@@ -2734,7 +2740,6 @@ unknown-option | slides edit --password as --psasword
 unknown-option | slides edit --password-env as --psasword-env
 unknown-option | slides edit --password-stdin as --psasword-stdin
 unknown-option | slides extract --out-dir as --otu-dir
-unknown-option | slides extract --overwrite as --oevrwrite
 unknown-option | slides extract --password as --psasword
 unknown-option | slides extract --password-env as --psasword-env
 unknown-option | slides extract --password-stdin as --psasword-stdin
@@ -2818,7 +2823,6 @@ unknown-option | words edit --password as --psasword
 unknown-option | words edit --password-env as --psasword-env
 unknown-option | words edit --password-stdin as --psasword-stdin
 unknown-option | words extract --out-dir as --otu-dir
-unknown-option | words extract --overwrite as --oevrwrite
 unknown-option | words extract --password as --psasword
 unknown-option | words extract --password-env as --psasword-env
 unknown-option | words extract --password-stdin as --psasword-stdin

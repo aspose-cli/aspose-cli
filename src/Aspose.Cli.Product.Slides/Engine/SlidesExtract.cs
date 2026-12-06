@@ -19,7 +19,7 @@ internal static class SlidesExtract
         using LoadedPresentation loaded = session.Loader.OpenTable(request.Input, request.Password, log);
         IReadOnlyList<int>? slides = request.Slides is null ? null : ResolveSlideRange(request.Slides, loaded.Presentation.Slides.Count);
         // Media is copied as the presentation stores it.
-        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output.Path, request.Output.Overwrite, ExtractionContent.EmbeddedFiles);
+        using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output, ExtractionContent.EmbeddedFiles);
         var items = new List<SlidesExtractedOutput>();
         ExtractMedia(loaded.Presentation, slides, guard, items);
         loaded.Resources.ThrowIfFailed();

@@ -86,7 +86,7 @@ public static partial class ErrorCodes
     public static readonly ErrorCode ExtractBudgetExceeded = new("EXTRACT_BUDGET_EXCEEDED", ExitCode.ValidationError);
     // -- Output problems (exit 5) --------------------------------------------
 
-    /// <summary>The output file already exists and --overwrite was not given.</summary>
+    /// <summary>The output already exists: a file that --overwrite was not given for, or anything where --out-dir names a new directory.</summary>
     public static readonly ErrorCode OutputExists = new("OUTPUT_EXISTS", ExitCode.OutputError);
 
     /// <summary>The output file could not be written.</summary>

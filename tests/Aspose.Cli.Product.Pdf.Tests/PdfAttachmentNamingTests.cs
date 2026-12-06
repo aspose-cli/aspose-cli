@@ -30,16 +30,15 @@ public sealed class PdfAttachmentNamingTests
     public void AnAttachment_IsWrittenUnderASequenceNumberAndReportsItsOwnName(string name, string written)
     {
         using var fixture = new PdfEngineFixture();
-        string directory = fixture.File("work");
-        Directory.CreateDirectory(directory);
-        string input = Path.Combine(directory, "report.pdf");
+        string input = fixture.File("report.pdf");
+        string directory = fixture.File("files");
         WriteAttachment(input, name, "attached");
         byte[] original = File.ReadAllBytes(input);
 
         PdfExtractResult result = PdfExtract.Run(fixture.Session, new PdfExtractRequest
         {
             Input = input,
-            Output = new ResolvedDirectory(directory, overwrite: true),
+            Output = new ResolvedDirectory(directory),
             What = PdfExtractKinds.Attachments,
         });
 
@@ -48,9 +47,10 @@ public sealed class PdfAttachmentNamingTests
         Assert.Equal(Path.Combine(directory, written), output.Path);
         Assert.Equal(name, output.Name);
         Assert.Equal("attached", File.ReadAllText(output.Path));
-        Assert.Equal(["attachment-0001" + Path.GetExtension(written), "report.pdf"],
-            Directory.EnumerateFileSystemEntries(directory).Select(Path.GetFileName).Order(StringComparer.Ordinal));
-        Assert.Equal(["work"], Directory.EnumerateFileSystemEntries(fixture.Temp.Path).Select(Path.GetFileName));
+        Assert.Equal(["attachment-0001" + Path.GetExtension(written)],
+            Directory.EnumerateFileSystemEntries(directory).Select(Path.GetFileName));
+        Assert.Equal(["files", "report.pdf"],
+            Directory.EnumerateFileSystemEntries(fixture.Temp.Path).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class PdfAttachmentNamingTests
     }
 
     [Fact]
-    public void AnAttachmentThatWouldReplaceTheInput_IsRefusedAndTheInputKept()
+    public void AnExtractionIntoTheDirectoryOfItsInput_IsRefusedAndTheInputKept()
     {
         using var fixture = new PdfEngineFixture();
         string directory = fixture.File("work");
@@ -85,11 +85,11 @@ public sealed class PdfAttachmentNamingTests
         CliException error = Assert.Throws<CliException>(() => PdfExtract.Run(fixture.Session, new PdfExtractRequest
         {
             Input = input,
-            Output = new ResolvedDirectory(directory, overwrite: true),
+            Output = new ResolvedDirectory(directory),
             What = PdfExtractKinds.Attachments,
         }));
 
-        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        Assert.Equal(ErrorCodes.OutputExists, error.Code);
         Assert.Equal(original, File.ReadAllBytes(input));
         Assert.Equal([input], Directory.EnumerateFileSystemEntries(directory));
     }

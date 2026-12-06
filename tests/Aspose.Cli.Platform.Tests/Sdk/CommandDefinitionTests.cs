@@ -116,19 +116,20 @@ public sealed class CommandDefinitionTests : IDisposable
     }
 
     [Fact]
-    public void Create_PublishesAFileSetOrACreatedFileBesideOverwrite()
+    public void Create_PublishesAFileSetIntoANewDirectoryOrACreatedFileBesideOverwrite()
     {
         Command directory = Create(
             new CommandTraits { Input = Report, Output = OutputTarget.Directory("Parts.") },
-            (_, standard) => Result(standard.DirectoryOutput.Path + "|" + standard.DirectoryOutput.Overwrite));
+            (_, standard) => Result(standard.DirectoryOutput.Path));
         Command created = Create(
             new CommandTraits { Output = OutputTarget.CreatedFile("File to create.", Out) },
             (_, standard) => Result(standard.CreatedPath + "|" + standard.Overwrite));
 
-        Assert.Equal(["--mode", "--out-dir", "--overwrite", "--password", "--password-env", "--password-stdin"],
+        Assert.Equal(["--mode", "--out-dir", "--password", "--password-env", "--password-stdin"],
             directory.Options.Select(static option => option.Name));
         Assert.NotEmpty(directory.Parse(["report.test"]).Errors);
-        Assert.Equal(_temp.File("parts") + "|True", Run(directory, "report.test", "--out-dir", "parts", "--overwrite"));
+        Assert.NotEmpty(directory.Parse(["report.test", "--out-dir", "parts", "--overwrite"]).Errors);
+        Assert.Equal(_temp.File("parts"), Run(directory, "report.test", "--out-dir", "parts"));
         Assert.Equal(["file"], created.Arguments.Select(static argument => argument.Name));
         Assert.Equal(InputKind.None, created.Arguments[0].GetParameterMetadata().InputKind);
         Assert.Equal(["--mode", "--overwrite"], created.Options.Select(static option => option.Name));

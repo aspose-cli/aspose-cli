@@ -15,7 +15,7 @@ internal static class ExtractCommand
             new CommandTraits
             {
                 Input = WordsInputs.Document,
-                Output = OutputTarget.Directory("The directory the images go to."),
+                Output = OutputTarget.Directory("Directory to create for the images; nothing is created when the document stores none. It must not exist yet, so do not create it first."),
             },
             [what],
             (parse, standard) => new WordsExtractRequest

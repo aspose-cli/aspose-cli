@@ -10,17 +10,24 @@ namespace Aspose.Cli.Platform.Tests.Sdk;
 public sealed class OutputDirectoryOptionTests
 {
     [Fact]
-    public void Resolve_ReturnsTheDirectoryAndRejectsAnExistingFile()
+    public void Resolve_ReturnsANewDirectoryAndRefusesAnythingAtThePath()
     {
         using var temp = new TempDirectory();
         File.WriteAllText(temp.File("taken"), "file");
+        Directory.CreateDirectory(temp.File("empty"));
         var paths = new PathResolver(temp.Path);
         (OutputDirectoryOption option, Command command) = Create(required: true);
 
         Assert.Equal(temp.File("parts"), option.ResolveRequired(command.Parse(["--out-dir", "parts"]), paths));
-        CliException error = Assert.Throws<CliException>(
-            () => option.ResolveRequired(command.Parse(["--out-dir", "taken"]), paths));
-        Assert.Equal(ErrorCodes.OptionInvalid, error.Code);
+        foreach ((string name, string message) in new[] { ("taken", "Output file already exists: "), ("empty", "Output directory already exists: ") })
+        {
+            CliException error = Assert.Throws<CliException>(
+                () => option.ResolveRequired(command.Parse(["--out-dir", name]), paths));
+            Assert.Equal(ErrorCodes.OutputExists, error.Code);
+            Assert.Equal(message + temp.File(name), error.Message);
+        }
+
+        Assert.Equal(["empty", "taken"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
     [Fact]

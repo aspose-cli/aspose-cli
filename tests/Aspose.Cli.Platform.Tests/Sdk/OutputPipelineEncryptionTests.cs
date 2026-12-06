@@ -3,6 +3,7 @@ using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Extraction;
 using Aspose.Cli.Sdk.IO.Input;
+using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.TestKit;
@@ -52,6 +53,24 @@ public sealed class OutputPipelineEncryptionTests
     }
 
     [Fact]
+    public void PlainCopyInADirectorySet_IsDisclosed()
+    {
+        using var temp = new TempDirectory();
+        OutputPipeline pipeline = Pipeline();
+        pipeline.Opened(new InputProtection(true));
+
+        using (DirectorySet set = pipeline.BeginDirectory(new ResolvedDirectory(temp.File("parts"))))
+        {
+            set.Write("part.1.pdf", Pdf, Save, encrypted: true);
+            set.Write("part.2.pdf", Pdf, Save);
+            Assert.Null(pipeline.EncryptionRemoved());
+            set.Commit();
+        }
+
+        Assert.Equal(WarningCodes.EncryptionRemoved, pipeline.EncryptionRemoved()?.Code);
+    }
+
+    [Fact]
     public void TextRenderedFromAnEncryptedInput_IsACopy()
     {
         using var temp = new TempDirectory();
@@ -76,7 +95,7 @@ public sealed class OutputPipelineEncryptionTests
         encrypted.Write(temp.File("sheet.png"), Png, false, Save);
         encrypted.Write(temp.File("photo.JPG"), Jpeg, false, Save);
         encrypted.Write(temp.File("pages.TIF"), Tiff, false, Save);
-        using (ExtractionGuard extraction = encrypted.BeginExtraction(temp.File("extracted"), overwrite: false))
+        using (ExtractionGuard extraction = encrypted.BeginExtraction(new ResolvedDirectory(temp.File("extracted"))))
         {
             extraction.StageAllBytes("fields.json", [1]);
             extraction.Commit();

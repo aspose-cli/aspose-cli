@@ -12,7 +12,7 @@ Commands:
   render <file>    Render one or more PDF pages.
   create <file>    Create a document: the engine's new document, or a copy of a template saved in the output's format.
   merge <files>    Merge PDF inputs in order with the engine's PdfFileEditor.Concatenate.
-  split <file>     Split a PDF by page ranges, each part a new document with Pages.Add of its pages; every part is written or none.
+  split <file>     Split a PDF by page ranges, each part a new document with Pages.Add of its pages; a split that fails deletes the parts it wrote.
   extract <file>   Extract a PDF's images, attachments, tables or form data into a directory with the engine's calls for them; the page text is read with 'aspose-cli pdf read --kind text'.
   edit <file>      Apply a batch of set, add, delete and do operations to a PDF; nothing is written when one fails.
   validate <file>  Validate a PDF against a PDF/A profile with Document.Validate; the result holds its return value and its log.
@@ -142,8 +142,7 @@ Options:
   --form-format <fdf|json|xfdf>                        Form data format; required with --what forms, and only with it.
   --pages <pages>                                      Pages to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every page. Only with --what images or tables.
   --bom                                                Start each table's CSV with a UTF-8 byte order mark, so Excel reads its non-English text correctly; only with --what tables. Default: UTF-8 without one.
-  --out-dir <out-dir> (REQUIRED)                       Safe extraction directory.
-  --overwrite                                          Replace the output file if it already exists.
+  --out-dir <out-dir> (REQUIRED)                       Directory to create for the extracted files; nothing is created when nothing is extracted. It must not exist yet, so do not create it first.
   --password <password>                                Password for the PDF. Discouraged: visible in the process list; prefer --password-env.
   --password-env <password-env>                        Name of an environment variable holding the password for the PDF.
   --password-stdin                                     Read the password for the PDF from the first line of stdin.
@@ -328,7 +327,7 @@ Learn more:
 
 ## aspose-cli pdf split --help
 Description:
-  Split a PDF by page ranges, each part a new document with Pages.Add of its pages; every part is written or none.
+  Split a PDF by page ranges, each part a new document with Pages.Add of its pages; a split that fails deletes the parts it wrote.
 
 Usage:
   aspose-cli pdf split <file> --by <by> --out-dir <out-dir> [options]
@@ -341,8 +340,7 @@ Options:
   --every <every>                 Pages per part with --by pages. Default: 1.
   --groups <groups>               A page group with --by pages, one part each; repeat for more, such as --groups 1-3 --groups 4-6.
   --pages <pages>                 Pages to process: 1-based numbers and ranges such as 1-3,7,9-, or all. Default: every page. Only with --by pages.
-  --out-dir <out-dir> (REQUIRED)  Directory that receives the parts, named <stem>.<n>.pdf.
-  --overwrite                     Replace the output file if it already exists.
+  --out-dir <out-dir> (REQUIRED)  Directory to create for the parts, named <stem>.<n>.pdf; it must not exist yet, so do not create it first.
   --password <password>           Password for the PDF. Discouraged: visible in the process list; prefer --password-env.
   --password-env <password-env>   Name of an environment variable holding the password for the PDF.
   --password-stdin                Read the password for the PDF from the first line of stdin.

@@ -188,11 +188,12 @@ public sealed class PublicationBoundaryTests
     public void ExtractionSupportsOneThousandFiles()
     {
         using var temp = new TempDirectory();
-        using var extraction = new ExtractionGuard(TestBudgets.Create(), temp.Path, overwrite: false);
+        string directory = temp.File("items");
+        using var extraction = new ExtractionGuard(TestBudgets.Create(), directory);
         for (int i = 0; i < 1000; i++) { extraction.StageAllBytes($"item-{i}.bin", [1]); }
         extraction.Commit();
-        Assert.Equal(1000, Directory.EnumerateFiles(temp.Path, "*.bin").Count());
-        Assert.Empty(Directory.EnumerateDirectories(temp.Path, ".aspose-publication-*"));
+        Assert.Equal(1000, Directory.EnumerateFiles(directory, "*.bin").Count());
+        Assert.Equal(["items"], Directory.EnumerateFileSystemEntries(temp.Path).Select(Path.GetFileName));
     }
 
     [Fact]

@@ -188,8 +188,7 @@ Arguments:
 
 Options:
   --what <images> (REQUIRED)      What to extract: images, the bytes of each image the document stores.
-  --out-dir <out-dir> (REQUIRED)  The directory the images go to.
-  --overwrite                     Replace the output file if it already exists.
+  --out-dir <out-dir> (REQUIRED)  Directory to create for the images; nothing is created when the document stores none. It must not exist yet, so do not create it first.
   --password <password>           Password for the document. Discouraged: visible in the process list; prefer --password-env.
   --password-env <password-env>   Name of an environment variable holding the password for the document.
   --password-stdin                Read the password for the document from the first line of stdin.

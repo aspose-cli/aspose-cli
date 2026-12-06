@@ -2,15 +2,16 @@ using System.CommandLine;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Paths;
+using Aspose.Cli.Sdk.IO.Publication;
 
 namespace Aspose.Cli.Sdk.Extensibility.Commanding;
 
 /// <summary>
-/// The one <c>--out-dir</c> option of commands that publish a set of files into a directory
-/// that may exist. It has no alias: <c>--out</c> always names one output file. The directory is
-/// never <c>-</c>, and a directory to be created is never named like a file of a format some
-/// command of the tree writes, such as <c>parts.html</c>, which is most likely a file name given
-/// where a directory belongs.
+/// The one <c>--out-dir</c> option of commands that write a set of files into a new directory.
+/// It has no alias: <c>--out</c> always names one output file. The directory is never <c>-</c>,
+/// nothing may be at its path, and it is never named like a file of a format some command of the
+/// tree writes, such as <c>parts.html</c>, which is most likely a file name given where a
+/// directory belongs.
 /// </summary>
 internal sealed class OutputDirectoryOption
 {
@@ -37,12 +38,12 @@ internal sealed class OutputDirectoryOption
 
     /// <summary>
     /// Resolves the directory against the invocation directory, or returns null when the
-    /// option was omitted. The directory may not exist yet; an existing directory is taken as it
-    /// is named, and an existing file is refused.
+    /// option was omitted. Nothing may be at its path: the command creates it.
     /// </summary>
     /// <exception cref="CliException">
-    /// <c>OPTION_INVALID</c> for <c>-</c>, for a path where nothing exists yet whose extension is
-    /// that of a format a command of the tree writes, and when a file occupies the path.
+    /// <c>OPTION_INVALID</c> for <c>-</c> and for a path whose extension is that of a format a
+    /// command of the tree writes; <c>OUTPUT_EXISTS</c> when a file or a directory is at the
+    /// path; <c>OUTPUT_UNWRITABLE</c> for a path through a link or a device.
     /// </exception>
     public string? Resolve(ParseResult parse, PathResolver paths)
     {
@@ -65,9 +66,8 @@ internal sealed class OutputDirectoryOption
                 $"'{value}' names a directory, but {extension} is the extension of {format.Id} files");
         }
 
-        return File.Exists(path)
-            ? throw CliErrors.OptionInvalid(Name, $"a file already exists at '{path}'")
-            : path;
+        DirectoryOutput.EnsureAbsent(path);
+        return path;
     }
 
     /// <summary>Resolves a required directory.</summary>

@@ -29,7 +29,7 @@ internal static class ExtractCommand
             new CommandTraits
             {
                 Input = PdfInputs.Document,
-                Output = OutputTarget.Directory("Safe extraction directory."),
+                Output = OutputTarget.Directory("Directory to create for the extracted files; nothing is created when nothing is extracted. It must not exist yet, so do not create it first."),
             },
             [what, formFormat, .. pages.Options, .. bom.Options],
             (parse, standard) =>
