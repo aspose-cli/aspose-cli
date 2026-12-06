@@ -389,27 +389,19 @@ public sealed class WordsKnownIssueTests
     }
 
     [Fact]
-    public void PdfLoad_GuessesHeadersAndFootersAndTurnsTheirNumbersIntoPageFields()
+    public void PdfLoad_OfOnePage_WritesItsFooterIntoTheBodyOnAPageOfItsOwn()
     {
         WordsFixture.RequireLicense();
         using var fixture = new WordsFixture();
 
-        // One page: the footer becomes the last body paragraph, on a page of its own.
-        (int onePageSource, Document onePage) = LoadThroughPdf(clauses: 30, HeaderFooterType.FooterPrimary);
-        string last = onePage.FirstSection.Body.LastParagraph!.GetText().Trim();
-        // Two pages: the header stays a header, and its version number becomes a PAGE field too.
-        // (A header, because evaluation mode writes a sentence of its own into the footer.)
-        (int twoPageSource, Document twoPages) = LoadThroughPdf(clauses: 80, HeaderFooterType.HeaderPrimary);
-        HeaderFooter header = twoPages.FirstSection.HeadersFooters[HeaderFooterType.HeaderPrimary];
-        int pageFields = header?.Range.Fields.Cast<Aspose.Words.Fields.Field>()
-            .Count(static field => field.Type == Aspose.Words.Fields.FieldType.FieldPage) ?? 0;
+        // The footer becomes the last body paragraph, on a page of its own.
+        (int source, Document loaded) = LoadThroughPdf(clauses: 30, HeaderFooterType.FooterPrimary);
+        string last = loaded.FirstSection.Body.LastParagraph!.GetText().Trim();
 
         KnownIssue.Reproduces(
             "WORDS-PDF-HEADER-FOOTER",
-            onePageSource == 1 && onePage.PageCount > onePageSource && last.EndsWith('1')
-                && twoPageSource == 2 && pageFields >= 2,
-            $"one page: {onePage.PageCount} pages, last body paragraph '{last}'; "
-                + $"two pages: header '{header?.GetText().Trim()}' with {pageFields} PAGE fields");
+            source == 1 && loaded.PageCount > source && last.EndsWith('1'),
+            $"a PDF of {source} page loads as {loaded.PageCount} pages, its last body paragraph '{last}'");
     }
 
     [Fact]

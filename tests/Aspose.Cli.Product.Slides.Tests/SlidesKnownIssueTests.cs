@@ -285,65 +285,6 @@ public sealed class SlidesKnownIssueTests
             $"alternative text saved as \"a  b\\tc\" reads back as \"{read.Replace("\t", "\\t", StringComparison.Ordinal)}\"");
     }
 
-    /// <summary>
-    /// A chart added without sample data is saved with no categories for one series: alone, the
-    /// series loses them, from cells or from literals; beside a second series, one has none.
-    /// </summary>
-    [LicensedFact]
-    public void ChartAddedWithoutSampleData_SavesNoCategoriesForOneSeries()
-    {
-        using var fixture = new SlidesEngineFixture();
-        (int Series, int Categories, int Reopened) fromCells = Chart(literal: false, seriesCount: 1);
-        (int Series, int Categories, int Reopened) fromLiterals = Chart(literal: true, seriesCount: 1);
-        (int Series, int Categories, int Reopened) twoSeries = Chart(literal: false, seriesCount: 2);
-
-        KnownIssue.Reproduces(
-            "SLIDES-CHART-NO-SAMPLE-CATEGORIES",
-            fromCells is (1, 0, 0) && fromLiterals is (1, 0, 0) && twoSeries is (2, 1, 2),
-            $"(c:ser, c:cat, categories reopened) of two categories: one series from cells {fromCells}, from literals {fromLiterals}; two series {twoSeries}");
-
-        static (int Series, int Categories, int Reopened) Chart(bool literal, int seriesCount)
-        {
-            using var presentation = new Presentation();
-            IChart chart = presentation.Slides[0].Shapes.AddChart(ChartType.ClusteredColumn, 10, 10, 300, 200, false);
-            IChartDataWorkbook cells = chart.ChartData.ChartDataWorkbook;
-            if (literal)
-            {
-                chart.ChartData.Categories.UseCells = false;
-                chart.ChartData.Categories.Add("A");
-                chart.ChartData.Categories.Add("B");
-            }
-            else
-            {
-                chart.ChartData.Categories.Add(cells.GetCell(0, 1, 0, "A"));
-                chart.ChartData.Categories.Add(cells.GetCell(0, 2, 0, "B"));
-            }
-
-            for (int index = 0; index < seriesCount; index++)
-            {
-                IChartSeries series;
-                if (literal)
-                {
-                    series = chart.ChartData.Series.Add($"S{index}", ChartType.ClusteredColumn);
-                    series.DataPoints.DataSourceTypeForValues = DataSourceType.DoubleLiterals;
-                    series.DataPoints.AddDataPointForBarSeries(10.0);
-                    series.DataPoints.AddDataPointForBarSeries(20.0);
-                }
-                else
-                {
-                    series = chart.ChartData.Series.Add(cells.GetCell(0, 0, 1 + index, $"S{index}"), ChartType.ClusteredColumn);
-                    series.DataPoints.AddDataPointForBarSeries(cells.GetCell(0, 1, 1 + index, 10));
-                    series.DataPoints.AddDataPointForBarSeries(cells.GetCell(0, 2, 1 + index, 20));
-                }
-            }
-
-            byte[] saved = Saved(presentation);
-            string xml = Part(saved, "ppt/charts/chart1.xml");
-            using Presentation reopened = Opened(saved);
-            return (Occurrences(xml, "<c:ser>"), Occurrences(xml, "<c:cat>"), ((IChart)reopened.Slides[0].Shapes[0]).ChartData.Categories.Count);
-        }
-    }
-
     [LicensedFact]
     public void ChartAddedWithoutSampleData_FailsToSaveASeriesWithoutANameCell()
     {
@@ -1068,8 +1009,6 @@ public sealed class SlidesKnownIssueTests
 
         return output.ToArray();
     }
-
-    private static int Occurrences(string text, string value) => text.Split(value).Length - 1;
 
     /// <summary>The colour of the pixel at the centre of the slide, drawn at its size.</summary>
     private static (byte Red, byte Green, byte Blue) CenterPixel(ISlide slide)

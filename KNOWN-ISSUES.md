@@ -7,7 +7,7 @@ keeps this file true. When an SDK is updated, run the `Full` test scope, delete 
 reproduction now fails together with its test, then update the heading. The last section, on
 memory, is a limit no single SDK version owns, and has no id.
 
-## Aspose.Cells 26.9.0
+## Aspose.Cells 26.11.0
 
 Reproductions: [CellsKnownIssueTests](tests/Aspose.Cli.Product.Cells.Tests/CellsKnownIssueTests.cs),
 [CellsConvertKnownIssueTests](tests/Aspose.Cli.Product.Cells.Tests/CellsConvertKnownIssueTests.cs).
@@ -325,7 +325,7 @@ as `(a+)+$` on a cell of `a` that ends in another character, runs until it finis
 
 The CLI's Cells `replace` action makes this call with `regexKey: true`, and returns when it does.
 
-## Aspose.PDF.Drawing 26.8.0
+## Aspose.PDF.Drawing 26.11.0
 
 Reproductions: [PdfKnownIssueTests](tests/Aspose.Cli.Product.Pdf.Tests/PdfKnownIssueTests.cs).
 
@@ -559,13 +559,6 @@ stream of its own. `Document.Convert` to PDF/A returns success and leaves it, an
 the saved file then fails the clause on annotation appearances, 6.3.3 in PDF/A-2 and PDF/A-3 and
 6.5.3 in PDF/A-1 (the appearance of a button field must be a subdictionary of states).
 
-### PDF-PDFA-LOG-REPEATS
-
-The PDF/A log that `Document.Validate` writes lists a problem once for every use of the object it
-concerns, and marks it convertible (`Convertable="True"`) on only one of those entries: a font
-that is not embedded is reported as both fixable and not on the same page, although converting
-to the profile embeds it.
-
 ### PDF-TEXT-GAP-SPACE
 
 Text extraction and `TextFragmentAbsorber` read a horizontal gap of about a sixth of an em or more
@@ -731,7 +724,7 @@ as `RemoveLabel(2)`, removes it.
 The CLI deletes `pageLabel/0` with this call, and the read-back of the saved file reports the
 label as still there (`exists: true`).
 
-## Aspose.Slides.NET6.CrossPlatform 26.9.0
+## Aspose.Slides.NET6.CrossPlatform 26.12.0
 
 Reproductions: [SlidesKnownIssueTests](tests/Aspose.Cli.Product.Slides.Tests/SlidesKnownIssueTests.cs),
 [SlidesConvertKnownIssueTests](tests/Aspose.Cli.Product.Slides.Tests/SlidesConvertKnownIssueTests.cs).
@@ -815,13 +808,6 @@ loading the file reads the text without the tab.
   }
   using var loaded = new Presentation("alt.pptx");  // Shapes[0].AlternativeText is "a  bc"
   ```
-
-### SLIDES-CHART-NO-SAMPLE-CATEGORIES
-
-A chart added without sample data (`IShapeCollection.AddChart(…, initWithSample: false)`) is saved
-as PPTX without categories (`c:cat`) for one of its series. With one series, the reopened chart
-has no categories, whether they came from worksheet cells or from literals; with two series, the
-file gives the categories to one series only.
 
 ### SLIDES-CHART-NO-SAMPLE-NAME
 
@@ -1008,7 +994,7 @@ Saving a presentation as Markdown (`SaveFormat.Md`) drops a line break inside a 
 frame whose text is `First line\vSecond line` is written as `First lineSecond line`, the two lines
 joined with nothing between them.
 
-## Aspose.Words 26.9.0
+## Aspose.Words 26.11.0
 
 Reproductions: [WordsKnownIssueTests](tests/Aspose.Cli.Product.Words.Tests/WordsKnownIssueTests.cs).
 
@@ -1088,11 +1074,8 @@ layout.
 
 Loading a PDF guesses its headers and footers. In a PDF of one page they are written into the body
 as ordinary paragraphs, and the rebuilt layout can push them onto a page of their own: a one-page
-PDF with a footer page number loads as two pages. In a longer PDF, text repeated at the top or
-bottom of the pages becomes a real header or footer, but a number in it that matches a page number
-becomes a `PAGE` field, so a footer reading "Version 1  Page 1" turns into two page fields and
-reads "Version 2" on the second page. `PdfLoadOptions` has only `PageIndex`, `PageCount` and
-`SkipPdfImages`, so no option keeps headers and footers as text.
+PDF with a footer page number loads as two pages. `PdfLoadOptions` has only `PageIndex`,
+`PageCount` and `SkipPdfImages`, so no option keeps headers and footers as text.
 
 ### WORDS-PDF-CJK-LINE-END
 
