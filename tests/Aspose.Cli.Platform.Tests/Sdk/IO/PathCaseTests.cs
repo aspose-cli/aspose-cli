@@ -41,11 +41,12 @@ public sealed class PathCaseTests : IDisposable
             StagedSnapshot = FilePublicationSnapshot.Capture(staged),
         });
 
-        plan.EnsureTarget(Upper(target));
-        plan.EnsureNoUnknownArtifacts();
+        plan.StagedFiles.Add(Upper(staged));
 
-        File.WriteAllText(Path.Combine(Path.GetDirectoryName(staged)!, "unknown.txt"), "unknown");
-        Assert.Throws<IOException>(plan.EnsureNoUnknownArtifacts);
+        plan.EnsureTarget(Upper(target));
+        plan.CleanUp();
+
+        Assert.False(Directory.Exists(plan.StagingDirectory));
     }
 
     [Fact]

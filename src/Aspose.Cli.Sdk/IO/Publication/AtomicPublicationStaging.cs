@@ -38,7 +38,7 @@ internal sealed class AtomicPublicationStaging(
 
         int index = plan.Entries.Count;
         string staged = plan.StagedPath(target, index);
-        plan.CreatedStagingDirectories.Add(Path.GetDirectoryName(staged)!);
+        plan.StagedFiles.Add(staged);
         Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
         using var temporary = OwnedTemporaryFile.Create(staged);
         write(staged);
@@ -67,7 +67,6 @@ internal sealed class AtomicPublicationStaging(
                 : null,
             Size = size,
         });
-        temporary.MarkPublished();
         return new StagedOutput(plan.Entries[^1]);
     }
 
@@ -90,7 +89,7 @@ internal sealed class AtomicPublicationStaging(
             ? OutputPathValidator.CaptureParentIdentity(target) : null;
         int index = plan.Entries.Count;
         string staged = plan.StagedPath(target, index);
-        plan.CreatedStagingDirectories.Add(Path.GetDirectoryName(staged)!);
+        plan.StagedFiles.Add(staged);
         Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
         using var temporary = OwnedTemporaryFile.Create(staged);
         temporary.BindAndVerify(verify: null);
@@ -113,7 +112,6 @@ internal sealed class AtomicPublicationStaging(
             DeleteTarget = true,
             Size = 0,
         });
-        temporary.MarkPublished();
     }
 
     private void EnsureUnique(string target)

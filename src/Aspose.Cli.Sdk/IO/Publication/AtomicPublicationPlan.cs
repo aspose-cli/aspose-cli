@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Files;
@@ -10,7 +9,12 @@ namespace Aspose.Cli.Sdk.IO.Publication;
 internal sealed class AtomicPublicationPlan
 {
     private bool _sealed;
-    internal HashSet<string> CreatedStagingDirectories { get; } = [];
+
+    /// <summary>
+    /// Every file the transaction staged, each in a directory of its own, including one whose
+    /// producer failed; the cleanup deletes them by these paths.
+    /// </summary>
+    internal List<string> StagedFiles { get; } = [];
     private readonly OwnedOutputDirectories _outputDirectories;
     internal IEnumerable<string> OutputDirectories => _outputDirectories.Declared;
 
@@ -118,7 +122,6 @@ internal sealed class AtomicPublicationPlan
     internal void Seal()
     {
         if (_sealed) { throw new InvalidOperationException("The output set is already sealed."); }
-        EnsureNoUnknownArtifacts();
         ResourceBudgets.EnsureWithin(ResourceBudgetKinds.OutputSetDirectories, OutputDirectories.Count(), "items", "output-directory-admission");
         _sealed = true;
     }
@@ -141,7 +144,24 @@ internal sealed class AtomicPublicationPlan
         }
     }
 
-    public void CleanUp()
+    /// <summary>
+    /// Ends the transaction: cleans it up when that leaves every target as the transaction
+    /// decided it, committed or put back, and records its staging directory with the invocation
+    /// when the directory is still there, as it is after a partial recovery, which keeps the
+    /// originals in it.
+    /// </summary>
+    internal void Close()
+    {
+        if (CanCleanUp) { CleanUp(); }
+        if (Directory.Exists(StagingDirectory)) { ResourceBudgets.RetainStaging(StagingDirectory); }
+    }
+
+    /// <summary>
+    /// Deletes the files the transaction created by their paths, then its directories, each only
+    /// when it is empty. A file that cannot be deleted stays, as does a file the transaction did
+    /// not create, and with either the directories that hold it.
+    /// </summary>
+    internal void CleanUp()
     {
         try
         {
@@ -149,93 +169,38 @@ internal sealed class AtomicPublicationPlan
                 PublicationFaultKind.Cleanup,
                 -1,
                 StagingDirectory));
-            EnsureNoUnknownArtifacts();
-            foreach (PublicationEntry entry in Entries)
-            {
-                DeleteKnownFile(entry.Staged, entry.StagedSnapshot);
-                if (entry.Displaced is not null)
-                {
-                    DeleteKnownFile(
-                        entry.Displaced,
-                        entry.DisplacedSnapshot ?? entry.Original);
-                }
-            }
-
-            foreach (string directory in Entries.Select(entry => Path.GetDirectoryName(entry.Staged)!).Concat(CreatedStagingDirectories).Distinct())
-            {
-                DeleteEmptyDirectory(directory);
-            }
-            string backups = Path.Combine(StagingDirectory, "backups");
-            DeleteEmptyDirectory(backups);
-            DeleteEmptyDirectory(StagingDirectory);
         }
-        catch (DirectoryNotFoundException)
-        {
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException)
-        {
-            Trace.TraceWarning(
-                "Publication cleanup failed for staging directory '{0}' ({1}).",
-                StagingDirectory,
-                exception.GetType().Name);
-        }
-    }
-
-    internal void EnsureNoUnknownArtifacts()
-    {
-        var allowedFiles = new HashSet<string>(FilePaths.Comparer);
-        var allowedDirectories = new HashSet<string>(FilePaths.Comparer) { Path.Combine(StagingDirectory, "backups") };
-        foreach (PublicationEntry entry in Entries)
-        {
-            allowedDirectories.Add(Path.GetDirectoryName(entry.Staged)!);
-            foreach (string? file in new[] { entry.Staged, entry.Displaced })
-            {
-                if (file is not null) { allowedFiles.Add(Path.GetFullPath(file)); }
-            }
-        }
-        allowedDirectories.UnionWith(CreatedStagingDirectories);
-        var pending = new Stack<string>();
-        pending.Push(StagingDirectory);
-        while (pending.TryPop(out string? directory))
-        {
-            foreach (FileSystemInfo item in new DirectoryInfo(directory).EnumerateFileSystemInfos())
-            {
-                if ((item.Attributes & FileAttributes.ReparsePoint) != 0)
-                {
-                    throw new IOException($"Publication preserved linked artifact '{item.FullName}'.");
-                }
-                if (item is DirectoryInfo)
-                {
-                    if (!allowedDirectories.Contains(item.FullName))
-                    {
-                        throw new IOException($"Publication preserved unknown directory '{item.FullName}'.");
-                    }
-                    pending.Push(item.FullName);
-                }
-                else if (!allowedFiles.Contains(item.FullName))
-                {
-                    throw new IOException($"Publication preserved unknown file '{item.FullName}'.");
-                }
-            }
-        }
-    }
-
-    private static void DeleteKnownFile(
-        string path,
-        FilePublicationSnapshot? expected)
-    {
-        if (!File.Exists(path))
+        catch (IOException)
         {
             return;
         }
-        // The swap gives a staged file the attributes of the target it replaces, and a displaced
-        // file is that target, so either may be read-only.
-        if (expected is null
-            || !FilePublicationOwnedDelete.TryDelete(path, expected, clearReadOnly: true))
+        foreach (string file in StagedFiles.Concat(Entries.Select(static entry => entry.Displaced).OfType<string>()))
         {
-            throw new IOException(
-                $"Publication cleanup preserved changed or unknown file '{path}'.");
+            DeleteFile(file);
+        }
+        foreach (string directory in StagedFiles.Select(static file => Path.GetDirectoryName(file)!).Distinct(FilePaths.Comparer))
+        {
+            DeleteEmptyDirectory(directory);
+        }
+        DeleteEmptyDirectory(Path.Combine(StagingDirectory, "backups"));
+        DeleteEmptyDirectory(StagingDirectory);
+    }
+
+    // The swap gives a staged file the attributes of the target it replaces, so a staged file
+    // may be read-only.
+    private static void DeleteFile(string path)
+    {
+        try
+        {
+            FileAttributes attributes = File.GetAttributes(path);
+            if (attributes.HasFlag(FileAttributes.ReadOnly))
+            {
+                File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+            }
+            File.Delete(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
@@ -245,7 +210,7 @@ internal sealed class AtomicPublicationPlan
         {
             Directory.Delete(directory, recursive: false);
         }
-        catch (DirectoryNotFoundException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
         }
     }

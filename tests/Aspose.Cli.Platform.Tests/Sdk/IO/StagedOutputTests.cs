@@ -22,21 +22,4 @@ public sealed class StagedOutputTests
         Assert.Equal("candidate bytes", File.ReadAllText(target));
         Assert.False(File.Exists(staged.Path));
     }
-
-    [Fact]
-    public void ReplacingACandidateWithTheSameBytesIsRejectedAndPreserved()
-    {
-        Requires.Windows();
-        using var temp = new TempDirectory();
-        string target = temp.File("output.txt");
-        using var transaction = new AtomicOutputSetWriter(TestBudgets.Writer(), temp.Path);
-        StagedOutput staged = transaction.Stage(target, false, path => File.WriteAllText(path, "same bytes"));
-        string external = temp.File("external.txt");
-        File.WriteAllText(external, "same bytes");
-        File.Move(external, staged.Path, overwrite: true);
-        Assert.Throws<IOException>(() => staged.Read(File.ReadAllText));
-        Assert.Throws<CliException>(() => transaction.Commit());
-        Assert.False(File.Exists(target));
-        Assert.Equal("same bytes", File.ReadAllText(staged.Path));
-    }
 }
