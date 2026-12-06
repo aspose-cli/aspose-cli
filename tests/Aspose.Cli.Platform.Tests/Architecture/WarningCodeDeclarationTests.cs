@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.TestKit.Scenarios;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -185,7 +186,7 @@ public sealed partial class WarningCodeDeclarationTests
                 || token.IsKind(SyntaxKind.MultiLineRawStringLiteralToken) || token.IsKind(SyntaxKind.SingleLineRawStringLiteralToken)))
             {
                 string text = token.Text;
-                if (EnvelopeText().IsMatch(text))
+                if (EnvelopeText.IsMatch(text))
                 {
                     problems.Add($"{file.At(token.Parent!, "a hand-written JSON envelope")}");
                 }
@@ -508,9 +509,12 @@ public sealed partial class WarningCodeDeclarationTests
             _ => false,
         };
 
-    /// <summary>JSON text that writes an envelope's schema version, such as <c>"schemaVersion": 3</c>.</summary>
-    [GeneratedRegex("""(?:\\?")schemaVersion(?:\\?")\s*:\s*2\b""")]
-    private static partial Regex EnvelopeText();
+    /// <summary>
+    /// JSON text that writes an envelope's schema version, <c>"schemaVersion": 3</c> under contract 3;
+    /// the version is the envelope's, so a marker or manifest of another version is not matched.
+    /// </summary>
+    private static readonly Regex EnvelopeText =
+        new($$"""(?:\\?")schemaVersion(?:\\?")\s*:\s*{{ResultEnvelope.ContractVersion}}\b""");
 
     [GeneratedRegex(@"\bHOST-[A-Z]+-[0-9]{4}\b")]
     private static partial Regex HostDiagnosticId();
