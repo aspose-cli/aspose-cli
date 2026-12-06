@@ -7,7 +7,9 @@ namespace Aspose.Cli.Sdk.Tests;
 
 /// <summary>
 /// The table of <see cref="SystemRefusals"/>: the code a refusal of each step is, and the system's
-/// error number in <c>details.os</c> for an exception of a system call, never for another.
+/// error number in <c>details.os</c> for an exception of a system call, never for another. The
+/// numbers are given, not asked of this machine's Windows, since versions answer some names
+/// differently: Windows 10 refuses a device name such as CON with 87, a newer Windows with 2.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class SystemRefusalsTests
@@ -24,6 +26,7 @@ public sealed class SystemRefusalsTests
     [InlineData(32, "FILE_LOCKED")]
     [InlineData(33, "FILE_LOCKED")]
     [InlineData(21, "FILE_ACCESS_DENIED")]
+    [InlineData(87, "FILE_ACCESS_DENIED")]
     [InlineData(1920, "FILE_ACCESS_DENIED")]
     public void ReadingAnInput_IsTheCodeOfTheTableWithTheSystemsError(int error, string code)
     {

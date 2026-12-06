@@ -184,23 +184,28 @@ public sealed class SystemRefusalSitesTests : IDisposable
     }
 
     /// <summary>
-    /// A device name given as an input document is not found before any system call:
-    /// <see cref="Aspose.Cli.Sdk.IO.Paths.PathResolver.ResolveInput"/> asks whether the file exists
-    /// and throws itself, so the error states no <c>os</c>. The same name given in an operation
-    /// reaches the system, which refuses it with error 87 (the scenario
-    /// an-operation-path-no-file-can-have-is-refused-as-the-system-says). The step that removes
-    /// this existence check makes both say what the system said: then this test asserts error 87
-    /// and that scenario covers the input document again.
+    /// An input document that is no file, missing or named CON, is not found before any system
+    /// call: <see cref="Aspose.Cli.Sdk.IO.Paths.PathResolver.ResolveInput"/> asks whether the file
+    /// exists and throws itself, so the error states no <c>os</c>. That holds on every Windows,
+    /// whichever reading of CON it makes: Windows 10 reads it as the console device, a newer
+    /// Windows as a file of that name in the folder. The same names given in an operation reach the
+    /// system and state its error (2 for a missing file; for CON, 87 on Windows 10 and 2 on a newer
+    /// Windows). The step that removes this existence check makes an input document state the
+    /// system's error too: then this test asserts that an os is there, and no number for CON.
     /// </summary>
     [Fact]
-    public void AnInputDocumentNamedForADevice_IsNotFoundByTheExistenceCheck()
+    public void AnInputDocumentThatIsNoFile_IsNotFoundByTheExistenceCheck()
     {
         Requires.Windows();
+        var paths = new Aspose.Cli.Sdk.IO.Paths.PathResolver(_temp.Path);
 
-        CliException error = Assert.Throws<CliException>(() => new Aspose.Cli.Sdk.IO.Paths.PathResolver(_temp.Path).ResolveInput("CON", "file"));
+        CliException[] errors = [.. new[] { "missing.doc", "CON" }.Select(name => Assert.Throws<CliException>(() => paths.ResolveInput(name, "file")))];
 
-        Assert.Equal(ErrorCodes.FileNotFound, error.Code);
-        Assert.Null(Os(error));
+        Assert.All(errors, static error =>
+        {
+            Assert.Equal(ErrorCodes.FileNotFound, error.Code);
+            Assert.Null(Os(error));
+        });
     }
 
     [Fact]
