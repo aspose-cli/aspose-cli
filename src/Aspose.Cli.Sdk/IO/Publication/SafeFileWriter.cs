@@ -42,7 +42,7 @@ public sealed class SafeFileWriter
 
     // A file failure the engine raised while it wrote is the engine's (ExceptionOrigin), which
     // passes as it was thrown, as it does from every other command.
-    private static bool IsOwnFileFailure(Exception exception) =>
+    internal static bool IsOwnFileFailure(Exception exception) =>
         exception is IOException or UnauthorizedAccessException && !ExceptionOrigin.FromEngine(exception);
 
     internal void ConsumeOutput(long bytes, string phase) =>
