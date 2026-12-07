@@ -1,3 +1,4 @@
+using System.Drawing;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Rendering;
@@ -162,16 +163,15 @@ internal static class SlidesExport
         EngineWarningLog log)
     {
         Presentation presentation = loaded.Presentation;
-        float scale = RenderScale(presentation, request);
+        Size? exact = request.Width is int pixelWidth ? ExactSize(presentation, pixelWidth) : null;
+        float scale = DpiScale(request);
         if (request.Output.Format.Raster)
         {
-            long width = (long)Math.Ceiling(presentation.SlideSize.Size.Width * scale);
-            long height = (long)Math.Ceiling(presentation.SlideSize.Size.Height * scale);
             EnsureRasterFits(
                 session.Budgets,
-                width,
-                height,
-                request.Width is null ? request.Dpi ?? RenderPixelGuard.DefaultDpi : null);
+                exact?.Width ?? (long)Math.Ceiling(presentation.SlideSize.Size.Width * scale),
+                exact?.Height ?? (long)Math.Ceiling(presentation.SlideSize.Size.Height * scale),
+                exact is null ? request.Dpi ?? RenderPixelGuard.DefaultDpi : null);
         }
 
         ImageFormat? image = SlidesEngineFormats.SlideImageOf(request.Output.Format.Id);
@@ -187,7 +187,9 @@ internal static class SlidesExport
                 }
                 else
                 {
-                    using IImage drawn = slide.GetImage(options, scale, scale);
+                    using IImage drawn = exact is { } size
+                        ? slide.GetImage(options, size)
+                        : slide.GetImage(options, scale, scale);
                     using FileStream outputStream = File.Create(temp);
                     drawn.Save(outputStream, bitmap, quality: 92);
                 }

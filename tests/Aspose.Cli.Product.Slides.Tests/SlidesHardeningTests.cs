@@ -141,6 +141,36 @@ public sealed class SlidesHardeningTests
     }
 
     [Theory]
+    [InlineData(720, 1000, 750)]
+    [InlineData(960, 1000, 562)]
+    [InlineData(960, 1001, 563)]
+    public void Render_AtAWidthWhoseScaleTheEngineTruncates_WritesThatWidth(
+        float slideWidth,
+        int width,
+        int height)
+    {
+        // A scale of width / slide width lost a pixel here: 1000 rendered 999 pixels wide.
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.CreatePresentation("width.pptx", slides: 1);
+        using (var presentation = new Aspose.Slides.Presentation(input))
+        {
+            presentation.SlideSize.SetSize(slideWidth, 540, Aspose.Slides.SlideSizeScaleType.DoNotScale);
+            presentation.Save(input, Aspose.Slides.Export.SaveFormat.Pptx);
+        }
+
+        string output = fixture.File("width.png");
+        SlidesRenderResult result = SlidesExport.Render(fixture.Session, new SlidesRenderRequest
+        {
+            Input = input,
+            Output = TestOutput.At(output, format: "png"),
+            Width = width,
+        });
+
+        Assert.Equal(width, result.Width);
+        Assert.Equal((width, height), PngSize(output));
+    }
+
+    [Theory]
     [MemberData(nameof(MalformedPresentations))]
     public void MalformedPresentation_ReturnsFileCorrupt(
         string extension,
@@ -207,14 +237,19 @@ public sealed class SlidesHardeningTests
         { ".odp", [0x00, 0x01, 0x02, 0x03, 0xFF] },
     };
 
-    private static int PngWidth(string path)
+    private static int PngWidth(string path) => PngSize(path).Width;
+
+    private static (int Width, int Height) PngSize(string path)
     {
         byte[] header = File.ReadAllBytes(path);
         Assert.True(header.Length >= 24);
         Assert.Equal([0x89, 0x50, 0x4E, 0x47], header[..4]);
-        return (header[16] << 24)
-            | (header[17] << 16)
-            | (header[18] << 8)
-            | header[19];
+        return (BigEndian(header, 16), BigEndian(header, 20));
     }
+
+    private static int BigEndian(byte[] bytes, int offset) =>
+        (bytes[offset] << 24)
+        | (bytes[offset + 1] << 16)
+        | (bytes[offset + 2] << 8)
+        | bytes[offset + 3];
 }
