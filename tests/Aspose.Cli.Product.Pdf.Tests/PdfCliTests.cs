@@ -136,6 +136,25 @@ public sealed class PdfCliTests : IDisposable
     }
 
     [Fact]
+    public void Sign_SignsWithACertificateTheEngineOpens_ThoughDotNetsLoaderRefusesIt()
+    {
+        // 400,000 PBKDF2 iterations exceed the MAC iteration limit X509CertificateLoader applies;
+        // the engine opens the file itself and signs with it.
+        WritePdf("doc.pdf", pages: 1);
+        using (var fixture = new PdfEngineFixture())
+        {
+            File.Copy(fixture.CreateCertificate("pfx-pass", iterations: 400_000), _workspace.File("signer.pfx"));
+        }
+
+        CliResult signed = _workspace.RunWithEnv(new Dictionary<string, string?> { ["PFX_PASSWORD"] = "pfx-pass" },
+            "pdf", "sign", "doc.pdf", "--page", "1", "--certificate", "signer.pfx", "--certificate-password-env", "PFX_PASSWORD", "--out", "signed.pdf");
+
+        Assert.True(signed.ExitCode == 0, signed.StdErr);
+        JsonNode signature = Assert.Single(JsonNode.Parse(signed.StdOut)!["signatures"]!.AsArray())!;
+        Assert.True(signature["verify"]!.GetValue<bool>());
+    }
+
+    [Fact]
     public void Validate_ReturnsTheEnginesVerdictAndLog()
     {
         WritePdf("doc.pdf", pages: 1);
