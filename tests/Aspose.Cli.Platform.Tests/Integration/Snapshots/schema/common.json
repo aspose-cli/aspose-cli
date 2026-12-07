@@ -86,6 +86,7 @@
     "v3/common/license-status",
     "v3/common/license-status-command",
     "v3/common/not-found-details",
+    "v3/common/os-refusal",
     "v3/common/output",
     "v3/common/resource-budget",
     "v3/common/result-window",
@@ -1627,6 +1628,10 @@
               "type": "string",
               "minLength": 1
             },
+            "os": {
+              "description": "The operating system's refusal to read the license file; present only when a system call refused the read.",
+              "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json"
+            },
             "userLicenseInstalled": {
               "description": "Whether a user license for this product is installed.",
               "type": "boolean"
@@ -1706,28 +1711,28 @@
         },
         "os": {
           "description": "The operating system's refusal that showed the file missing; present only when a system call refused it.",
-          "$ref": "#/$defs/osRefusal"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json"
         }
-      },
-      "$defs": {
-        "osRefusal": {
-          "description": "The operating system's refusal of a file operation, in the system's own terms (error.details.os).",
-          "type": "object",
-          "required": [
-            "error",
-            "message"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "error": {
-              "description": "The Win32 error number the system call returned, such as 5.",
-              "type": "integer"
-            },
-            "message": {
-              "description": "The system's message for the number, in English, or in the system's language when it has no English one.",
-              "type": "string"
-            }
-          }
+      }
+    },
+    "v3/common/os-refusal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json",
+      "description": "The operating system's refusal of a file operation, in the system's own terms (error.details.os).",
+      "type": "object",
+      "required": [
+        "error",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "description": "The Win32 error number the system call returned, such as 5.",
+          "type": "integer"
+        },
+        "message": {
+          "description": "The system's message for the number, in English, or in the system's language when it has no English one.",
+          "type": "string"
         }
       }
     },
