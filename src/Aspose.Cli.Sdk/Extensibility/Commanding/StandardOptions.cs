@@ -728,7 +728,7 @@ public partial class StandardInvocation
                 when (missing.Code == ErrorCodes.FileNotFound && parameter.GetParameterMetadata().InputKind == InputKind.JsonSource)
             {
                 // The missing file is the option's JSON document, not an input.
-                throw JsonInputSource.NotFound(Paths.ResolveOutput(value), parameter.Name);
+                throw JsonInputSource.NotFound(Paths.ResolveOutput(value), parameter.Name, missing);
             }
         }
     }

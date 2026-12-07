@@ -21,22 +21,18 @@ public sealed class PathResolver
     /// <summary>Absolute base directory for relative paths.</summary>
     public string BaseDirectory { get; }
 
-    /// <summary>Resolves an input path and verifies the file exists.</summary>
+    /// <summary>
+    /// Resolves an input path. Whether the file is there is the system's to say when the input is
+    /// admitted or opened, which reports its refusal, so nothing is asked of the file here.
+    /// </summary>
     /// <param name="path">The path as given.</param>
     /// <param name="parameter">
     /// The option or argument the caller gave the path in, such as <c>--template</c> or
     /// <c>file</c>, which the error for an empty path names; null for a path that does not come
     /// from the command line or was checked already.
     /// </param>
-    /// <exception cref="CliException">
-    /// <c>OPTION_INVALID</c> for an empty path given in <paramref name="parameter"/>;
-    /// <c>FILE_NOT_FOUND</c> when the file does not exist.
-    /// </exception>
-    public string ResolveInput(string path, string? parameter = null)
-    {
-        string full = Resolve(path, parameter);
-        return File.Exists(full) ? full : throw CliErrors.FileNotFound(full);
-    }
+    /// <exception cref="CliException"><c>OPTION_INVALID</c> for an empty path given in <paramref name="parameter"/>.</exception>
+    public string ResolveInput(string path, string? parameter = null) => Resolve(path, parameter);
 
     /// <summary>
     /// The absolute path <paramref name="path"/> names relative to <paramref name="baseDirectory"/>,

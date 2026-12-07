@@ -1,5 +1,5 @@
 {
-  "name": "a path an operation gives that no file can have is refused in every product as the system refuses it: one with a | or a ? is not found, with the system's error 123; one with a NUL character is no path; whatever the kind of the value, an image, a picture or a file",
+  "name": "a path an operation gives that no file can have is refused in every product as the system refuses it, as an input document of that name is: one with a | or a ? is not found, with the system's error 123; one with a NUL character is no path; whatever the kind of the value, an image, a picture or a file",
   "files": {
     "book.xlsx": { "fixture": "cells.xlsx" },
     "doc.pdf": { "fixture": "pdf.pdf" },
@@ -149,6 +149,70 @@
         "error": "OPS_INVALID",
         "json": [{ "path": "error.details.reason", "equals": "invalid-value" }, { "path": "error.details.field", "equals": "args.file" }, { "path": "error.details.index", "equals": 0 }],
         "files": { "nothingWritten": true }
+      }
+    },
+    {
+      "args": ["cells", "read", "a|b.xlsx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["cells", "read", "a?b.xlsx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["pdf", "read", "a|b.pdf"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["pdf", "read", "a?b.pdf"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["slides", "read", "a|b.pptx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["slides", "read", "a?b.pptx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["words", "read", "a|b.docx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
+      }
+    },
+    {
+      "args": ["words", "read", "a?b.docx"],
+      "expect": {
+        "exitCode": 3,
+        "error": "FILE_NOT_FOUND",
+        "json": [{ "path": "error.message", "startsWith": "Input file not found: " }, { "path": "error.details.os.error", "equals": 123 }]
       }
     }
   ]

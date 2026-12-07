@@ -103,17 +103,27 @@ public static class SystemRefusals
             && Win32Error(exception) is not null;
     }
 
-    private static CliException With(CliException error, int? number)
+    /// <summary>
+    /// <paramref name="error"/>, which restates <paramref name="cause"/> in other words, such as a
+    /// missing file a command names after its option, with the refusal <paramref name="cause"/>
+    /// states, so the system's words survive the restatement.
+    /// </summary>
+    public static CliException Restated(CliException error, CliException cause)
     {
-        if (number is not { } code)
-        {
-            return error;
-        }
+        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(cause);
+        return Stated(cause) is { } os ? With(error, os.Error, os.Message) : error;
+    }
 
+    private static CliException With(CliException error, int? number) =>
+        number is { } code ? With(error, code, Message(code)) : error;
+
+    private static CliException With(CliException error, int code, string message)
+    {
         var os = new JsonObject
         {
             ["error"] = code,
-            ["message"] = Message(code),
+            ["message"] = message,
         };
         if (error.Details is not { } details)
         {

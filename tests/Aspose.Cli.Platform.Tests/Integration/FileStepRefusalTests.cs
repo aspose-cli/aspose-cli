@@ -29,12 +29,16 @@ public sealed class FileStepRefusalTests : IDisposable
 
         Assert.Equal("FILE_NOT_FOUND", Code(error));
         Assert.Equal($"Input file not found: {_workspace.File("missing.xlsx")}", Message(error));
-        Assert.Equal(["subject", "requested", "path"], Keys(error));
+        Assert.Equal(["subject", "requested", "path", "os"], Keys(error));
+        Assert.Equal(2, Os(error));
     }
 
-    /// <summary>An input whose folder can be neither listed nor its attributes read.</summary>
+    /// <summary>
+    /// An input whose folder can be neither listed nor its attributes read: the system refuses
+    /// to tell, which is no missing file.
+    /// </summary>
     [Fact]
-    public void AnInputTheSystemCannotSee_IsNotFound()
+    public void AnInputTheSystemCannotSee_IsRefused()
     {
         Requires.Windows();
         string folder = Directory.CreateDirectory(_workspace.File("closed")).FullName;
@@ -48,8 +52,9 @@ public sealed class FileStepRefusalTests : IDisposable
             error = Fail(3, "cells", "read", "closed\\book.xlsx");
         }
 
-        Assert.Equal("FILE_NOT_FOUND", Code(error));
-        Assert.Equal($"Input file not found: {input}", Message(error));
+        Assert.Equal("FILE_ACCESS_DENIED", Code(error));
+        Assert.Equal($"The system refused to read the input file: {input}", Message(error));
+        Assert.Equal(5, Os(error));
     }
 
     [Fact]
@@ -62,6 +67,7 @@ public sealed class FileStepRefusalTests : IDisposable
         Assert.Equal("FILE_NOT_FOUND", Code(error));
         Assert.Equal($"The --ops file was not found: {_workspace.File("missing.json")}", Message(error));
         Assert.Equal("ops file", error["details"]!["subject"]!.GetValue<string>());
+        Assert.Equal(2, Os(error));
     }
 
     [Fact]
@@ -71,6 +77,7 @@ public sealed class FileStepRefusalTests : IDisposable
 
         Assert.Equal("FILE_NOT_FOUND", Code(error));
         Assert.Equal($"Input file not found: {_workspace.File("missing.lic")}", Message(error));
+        Assert.Equal(2, Os(error));
     }
 
     [Fact]
@@ -82,6 +89,7 @@ public sealed class FileStepRefusalTests : IDisposable
 
         Assert.Equal("FILE_NOT_FOUND", Code(error));
         Assert.Equal($"Input file not found: {_workspace.File("missing.pdf")}", Message(error));
+        Assert.Equal(2, Os(error));
     }
 
     /// <summary>A target another program reads without sharing its writing cannot be replaced.</summary>
@@ -173,6 +181,8 @@ public sealed class FileStepRefusalTests : IDisposable
     private static string Code(JsonNode error) => error["code"]!.GetValue<string>();
 
     private static string Message(JsonNode error) => error["message"]!.GetValue<string>();
+
+    private static int? Os(JsonNode error) => error["details"]?["os"]?["error"]?.GetValue<int>();
 
     private static string[] Keys(JsonNode error) => [.. error["details"]!.AsObject().Select(static member => member.Key)];
 }
