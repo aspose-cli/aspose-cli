@@ -25,10 +25,10 @@ public enum LoadFailureKind
 /// The one translation of the failures of loading an input document. A product supplies the
 /// engine call and a classifier of its engine's exceptions; this decides between a required and
 /// an invalid password, reports a read of the input the system refused as
-/// <see cref="InputFiles.Refusal"/> names it, an I/O failure the engine raised as
-/// <c>FILE_NOT_FOUND</c>, <c>FILE_LOCKED</c>, <c>FILE_ACCESS_DENIED</c> or a damaged input, and a
-/// damaged input or a format the engine recognizes but cannot load with one code,
-/// <c>FILE_CORRUPT</c>.
+/// <see cref="InputFiles.Refusal"/> names it, and an I/O failure the engine raised, a damaged
+/// input or a format the engine recognizes but cannot load with one code, <c>FILE_CORRUPT</c>.
+/// The input's own open and reads are the system's, which <see cref="InputFiles"/> reports where
+/// they happen; any other I/O failure is the engine's.
 /// </summary>
 public sealed class InputLoading
 {
@@ -98,10 +98,6 @@ public sealed class InputLoading
         {
             return refused;
         }
-        if (onDisk && EngineAccess(exception, path) is { } access)
-        {
-            return access;
-        }
 
         LoadFailureKind kind = exception is IOException ? LoadFailureKind.Corrupt : _classify(exception);
         switch (kind)
@@ -159,19 +155,6 @@ public sealed class InputLoading
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal));
         return Unreadable(path, $"its content is {content}, but {named} {Document} input; give it one of the extensions {extensions} to import it {importedAs}");
     }
-
-    /// <summary>
-    /// An I/O failure the engine raised while it loaded the input, with no read of the input the
-    /// system refused in it: a missing file, a denied access or a lock, as the input's own error,
-    /// without <c>details.os</c>, since no system call of the CLI's was refused; null for any other.
-    /// </summary>
-    private static CliException? EngineAccess(Exception exception, string path) => exception switch
-    {
-        FileNotFoundException or DirectoryNotFoundException or DriveNotFoundException => CliErrors.FileNotFound(path),
-        UnauthorizedAccessException => CliErrors.FileAccessDenied(path),
-        IOException io when FileAccessProbe.IsSharingViolation(io) => CliErrors.FileLocked(path),
-        _ => null,
-    };
 
     // Engine messages can be multi-line; the first line carries the fact.
     private static string FirstLine(string message)

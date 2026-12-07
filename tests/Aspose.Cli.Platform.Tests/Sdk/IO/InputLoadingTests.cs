@@ -55,27 +55,31 @@ public sealed class InputLoadingTests
     }
 
     /// <summary>
-    /// An access failure the engine raised is the input's, without <c>details.os</c>; an I/O
-    /// failure of no access is the engine's, whether or not the input is still there.
+    /// A file failure the engine raised while it loaded the input, which no read of the input's
+    /// own stream raised, is the engine's: an I/O failure is a damaged input in the engine's words,
+    /// and an access failure goes to the product's classifier, which here leaves it as it was. None
+    /// is named as the input's missing, denied or locked file.
     /// </summary>
     [Fact]
-    public void AnAccessFailure_IsNamedByTheSdk()
+    public void AFileFailureTheEngineRaised_IsTheEnginesNotTheInputFiles()
     {
         using var workspace = new TempWorkspace();
         string present = workspace.File("present.doc");
         File.WriteAllText(present, "x");
         string missing = workspace.File("missing.doc");
 
-        CliException[] access =
+        CliException[] engines =
         [
-            Fail(missing, null, new FileNotFoundException()),
-            Fail(present, null, new UnauthorizedAccessException()),
+            Fail(missing, null, new FileNotFoundException("Could not find file 'linked.png'.")),
             Fail(present, null, new IOException("locked", unchecked((int)0x80070020))),
+            Fail(missing, null, new IOException("gone")),
         ];
+        var denied = new UnauthorizedAccessException("Access to the path 'linked.png' is denied.");
 
-        Assert.Equal([ErrorCodes.FileNotFound, ErrorCodes.FileAccessDenied, ErrorCodes.FileLocked], access.Select(static error => error.Code));
-        Assert.All(access, static error => Assert.Null(error.Details!["os"]));
-        Assert.Equal(ErrorCodes.FileCorrupt, Fail(missing, null, new IOException("gone")).Code);
+        Assert.All(engines, static error => Assert.Equal(ErrorCodes.FileCorrupt, error.Code));
+        Assert.Equal("Could not find file 'linked.png'.", engines[0].Explanation);
+        Assert.All(engines, static error => Assert.Null(error.Details!["os"]));
+        Assert.Same(denied, Assert.Throws<UnauthorizedAccessException>(() => Loading.Load<int>(present, PasswordSource.Option(null), () => throw denied)));
     }
 
     [Fact]
