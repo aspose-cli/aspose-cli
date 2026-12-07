@@ -196,7 +196,7 @@ public static partial class CliErrors
 
     public static CliException FileAccessDenied(string path) => CliException.Create(
         ErrorCodes.FileAccessDenied,
-        $"Access to the input file was denied: {path}",
+        $"The system refused to read the input file: {path}",
         details: new JsonObject { ["path"] = path });
 
     /// <summary>
