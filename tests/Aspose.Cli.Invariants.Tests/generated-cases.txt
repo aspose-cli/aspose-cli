@@ -1951,7 +1951,6 @@ C-R37 | cells read --verbose in json mode
 C-R37 | pdf read --verbose in json mode
 C-R37 | slides read --verbose in json mode
 C-R37 | words read --verbose in json mode
-C-R38 | KNOWN-ISSUES.md
 C-R38 | README.md
 C-R38 | src reading
 C-R38 | src/Aspose.Cli

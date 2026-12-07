@@ -11,7 +11,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Words.Tests;
 
 /// <summary>
-/// The Aspose.Words defects in KNOWN-ISSUES.md, reproduced with the SDK alone. Each passes while
+/// The known Aspose.Words defects, reproduced with the SDK alone. Each passes while
 /// the pinned SDK still has its defect.
 /// </summary>
 public sealed class WordsKnownIssueTests

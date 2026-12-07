@@ -262,7 +262,7 @@ public sealed class PdfResourceLoadingTests
 
     /// <summary>
     /// Each reference of a page the CLI does not let the engine read is left out and named, in the
-    /// loader's warning or the gate's (KNOWN-ISSUES PDF-HTML-FILE-REQUEST), the image beside the
+    /// loader's warning or the gate's (known issue PDF-HTML-FILE-REQUEST), the image beside the
     /// page is read and named in neither, and nothing is fetched.
     /// </summary>
     [Fact]

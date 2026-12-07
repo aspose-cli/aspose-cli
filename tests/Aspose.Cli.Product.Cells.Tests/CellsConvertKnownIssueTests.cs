@@ -7,7 +7,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Cells.Tests;
 
 /// <summary>
-/// The Aspose.Cells conversion defects in KNOWN-ISSUES.md, reproduced with the SDK alone. Each
+/// The known Aspose.Cells conversion defects, reproduced with the SDK alone. Each
 /// passes while the pinned SDK still has its defect.
 /// </summary>
 public sealed class CellsConvertKnownIssueTests

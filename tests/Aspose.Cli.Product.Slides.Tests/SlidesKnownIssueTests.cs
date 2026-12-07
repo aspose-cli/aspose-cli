@@ -15,7 +15,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Slides.Tests;
 
 /// <summary>
-/// The Aspose.Slides defects in KNOWN-ISSUES.md: each reproduced with the SDK alone, passing
+/// The known Aspose.Slides defects: each reproduced with the SDK alone, passing
 /// while the pinned SDK still has it. The class runs alone because one reproduction redirects
 /// standard output.
 /// </summary>

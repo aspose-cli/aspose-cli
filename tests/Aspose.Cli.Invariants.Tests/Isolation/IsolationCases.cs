@@ -71,7 +71,7 @@ internal static class IsolationCases
     // rule-exemptions: begin
     /// <summary>
     /// The cases that break the matrix today through an engine defect, by id, with the
-    /// KNOWN-ISSUES.md issue that records it. Each must still break it the way the issue says, by
+    /// known issue that records it. Each must still break it the way the issue says, by
     /// opening the pipe or by drawing a sentinel, and must still leave the server unasked; a listed
     /// case that holds fails, so its entry goes when the engine is fixed.
     /// </summary>
@@ -202,7 +202,7 @@ internal static class IsolationCases
         if (KnownBreaches.TryGetValue(id, out string? issue))
         {
             Assert.True(item.Kind == ReferenceKind.Pipe ? connections > 0 : leaks.Count > 0,
-                Describe($"The case no longer breaks the matrix as {issue} in KNOWN-ISSUES.md says: delete its entry in IsolationCases.KnownBreaches."));
+                Describe($"The case no longer breaks the matrix as known issue {issue} says: delete its entry in IsolationCases.KnownBreaches."));
             return;
         }
         Assert.True(connections == 0, Describe($"The command opened the pipe {IsolationPipe.DevicePath(pipe.Name)} that the document names, {connections} time(s): something opened a reference by its path."));

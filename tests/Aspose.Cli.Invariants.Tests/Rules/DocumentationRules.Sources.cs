@@ -9,7 +9,7 @@ namespace Aspose.Cli.Invariants.Tests;
 /// by <c>+</c> read as one text and each interpolation hole read as <c>…</c>, and every
 /// documentation comment (<c>///</c>), which the schemas publish as descriptions, with its XML
 /// tags removed. A literal inside an interpolation hole is a text of its own. In Markdown (the
-/// Skills, the README and <c>KNOWN-ISSUES.md</c>), which writes names as code: every inline code
+/// Skills and the README), which writes names as code: every inline code
 /// span outside fenced blocks, and every fenced block of a shell or of JSON, or of any other
 /// label or none that writes an <c>aspose-cli</c> command, as one text, its shell line continuations joined; a
 /// placeholder such as <c>&lt;range&gt;</c> reads as <c>…</c>, like a hole. Markdown prose and the

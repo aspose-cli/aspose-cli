@@ -66,7 +66,7 @@ Sort every report before changing code.
 
 | Kind | What to do |
 |---|---|
-| The engine's behavior | One entry in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) with a minimal SDK-only reproduction, reported to the SDK team. No refusal, workaround or warning in the CLI. This holds when the behavior crosses a boundary of `SECURITY.md` too: the boundary names the exception, and a release waits for the engine's fix or the owner's decision |
+| The engine's behavior | A minimal SDK-only reproduction in the product's `*KnownIssueTests` (`KnownIssue.Reproduces`), reported to the SDK team; the list of these issues is kept outside the repository. No refusal, workaround or warning in the CLI. This holds when the behavior crosses a boundary of `SECURITY.md` too: the boundary names the exception, and a release waits for the engine's fix or the owner's decision |
 | The agent's mistake | No code; at most a sentence of documentation |
 | A promise the CLI broke: a read that differs from the engine's, a write to a member other than the named one, a change nobody named, an error that was not reported | Fix it by correcting or deleting code, never by adding a warning, a hint or a check |
 

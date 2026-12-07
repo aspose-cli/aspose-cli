@@ -242,7 +242,7 @@ internal static partial class PdfTable
             Segment = "attachment",
             Key = [KeyPart.Ordinal],
             Find = static (d, key) => key.Ordinal() <= d.EmbeddedFiles.Count ? new PdfAttachment(d.EmbeddedFiles[key.Ordinal()], key.Ordinal()) : null,
-            // The enumeration: EmbeddedFiles.Keys throws on a document without attachments (KNOWN-ISSUES PDF-ATTACHMENT-KEYS-EMPTY).
+            // The enumeration: EmbeddedFiles.Keys throws on a document without attachments (known issue PDF-ATTACHMENT-KEYS-EMPTY).
             List = static d => Each(d.EmbeddedFiles).Select(static (file, index) => new PdfAttachment(file, index + 1)),
             KeyOf = static (_, attachment) => Key.Of(attachment.Position),
             // Keys holds the name tree's keys in the enumeration's order; with an attachment present it reads.
@@ -266,7 +266,7 @@ internal static partial class PdfTable
                     : new FileSpecification(contents, a.Get<string>("name"));
                 // The engine keys each file in the name tree, whose keys Keys holds in the enumeration's
                 // order; a document without attachments has none, and Keys throws on it
-                // (KNOWN-ISSUES PDF-ATTACHMENT-KEYS-EMPTY). The new attachment is the one under the key
+                // (known issue PDF-ATTACHMENT-KEYS-EMPTY). The new attachment is the one under the key
                 // no attachment had before: a damaged entry, which equals no object the engine gave
                 // before, has its key too.
                 string[] before = d.EmbeddedFiles.Count == 0 ? [] : [.. d.EmbeddedFiles.Keys];

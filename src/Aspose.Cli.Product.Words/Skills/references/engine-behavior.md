@@ -1,7 +1,7 @@
 # Engine behavior
 
 What Aspose.Words does with what an edit or a conversion gives it. The CLI passes each of these on
-unchanged; the ones that are engine defects are entries of `KNOWN-ISSUES.md`.
+unchanged.
 
 ## Text and paragraphs
 
