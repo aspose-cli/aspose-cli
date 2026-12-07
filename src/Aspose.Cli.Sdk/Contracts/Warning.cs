@@ -42,8 +42,8 @@ public sealed record Warning
     /// <summary>
     /// The resources a REMOTE_RESOURCES_BLOCKED warning reports, each by the address the engine
     /// asked for it by, or the reference the CLI removed from an image, as given: distinct, in
-    /// ordinal order, at most 20; an address longer than 120 characters is written as its first
-    /// and its last 60 with "..." between them. Omitted on every other warning.
+    /// ordinal order, at most 20; an address too long to list whole is written as its start and
+    /// its end with "..." between them. Omitted on every other warning.
     /// </summary>
     [MaxItems(OmittedResources.Listed)]
     public IReadOnlyList<string>? Resources { get; init; }

@@ -215,8 +215,7 @@ public sealed class PdfResourceLoadingTests
         Assert.Equal(4, details["notSuppliedCount"]!.GetValue<int>());
     }
 
-    // Two local references whose addresses share their first 120 characters are two, each
-    // written shortened as the warning writes it, its file name kept.
+    // Two local references whose addresses share a long prefix are two, each listed whole.
     [Fact]
     public void HtmlImport_ListsTwoReferencesThatShareALongPrefix_AsTwo()
     {
@@ -233,7 +232,7 @@ public sealed class PdfResourceLoadingTests
 
         JsonObject details = resources.NotSupplied()!;
         Assert.Equal(
-            [product[..60] + "..." + product[^60..], region[..60] + "..." + region[^60..]],
+            [product, region],
             details["notSupplied"]!.AsArray().Select(static item => item!.GetValue<string>()));
         Assert.Equal(2, details["notSuppliedCount"]!.GetValue<int>());
     }

@@ -100,6 +100,23 @@ public sealed class WordsResourceTests
     }
 
     /// <summary>
+    /// A long address the page names, such as a 370-character URL with its query, is listed whole,
+    /// as the engine gave it.
+    /// </summary>
+    [Fact]
+    public void HtmlConversion_ListsALongAddressWhole()
+    {
+        using var workspace = new TempWorkspace();
+        string url = "http://127.0.0.1:9/" + new string('a', 300) + ".png?sig=" + new string('b', 50);
+        File.WriteAllText(workspace.File("page.html"), $"<html><body><p>Page</p><img src=\"{url}\"></body></html>");
+
+        CliResult convert = workspace.Run(["words", "convert", workspace.File("page.html"), "--to", "docx", "--out", workspace.File("page.docx")]);
+
+        Assert.True(convert.ExitCode == 0, convert.StdErr);
+        Assert.Equal([url], Omitted(convert));
+    }
+
+    /// <summary>
     /// Which of a page's missing images are listed does not depend on their order: an HTML load
     /// gives as OriginalUri the reference relative to the page or its base, which can be the name
     /// of another image, and is not matched. A page and the page written backwards list the same

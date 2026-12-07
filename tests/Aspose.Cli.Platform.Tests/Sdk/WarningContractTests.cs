@@ -72,27 +72,33 @@ public sealed class WarningContractTests
     }
 
     /// <summary>
-    /// An address longer than 120 characters is written as its first 60 and its last 60 with
-    /// "..." between them, so its file name stays; one of 120 is written whole. Two that share
-    /// their first 120 characters are two.
+    /// An address of an ordinary length, such as a 370-character URL, is written whole, and so is
+    /// one of the longest length written whole. A longer one is written as its first and its last
+    /// half of that length with "..." between them, so its file name stays; two that share their
+    /// first so many characters are two.
     /// </summary>
     [Fact]
-    public void OmittedResources_WritesALongAddressAsItsStartAndItsEnd()
+    public void OmittedResources_WritesAnAddressWholeUpToItsLimit_AndALongerOneAsItsStartAndItsEnd()
     {
-        string region = $@"D:\reports\{new string('d', 100)}\quarterly-2026\figures\revenue-by-region.png";
-        string product = $@"D:\reports\{new string('d', 100)}\quarterly-2026\figures\revenue-by-product.png";
-        string whole = new('w', 120);
+        const int Half = OmittedResources.Length / 2;
+        string url = "http://127.0.0.1:9/" + new string('a', 300) + ".png?sig=" + new string('b', 50);
+        string longest = "w" + new string('x', OmittedResources.Length - 1);
+        string folder = @"D:\reports\" + new string('d', OmittedResources.Length);
+        string region = folder + @"\revenue-by-region.png";
+        string product = folder + @"\revenue-by-product.png";
 
-        (IReadOnlyList<string> listed, int count) = OmittedResources.List([whole, region, product]);
+        (IReadOnlyList<string> listed, int count) = OmittedResources.List([url, longest, region, product]);
 
         Assert.Equal(
             [
-                $@"D:\reports\{new string('d', 49)}...{new string('d', 14)}\quarterly-2026\figures\revenue-by-product.png",
-                $@"D:\reports\{new string('d', 49)}...{new string('d', 15)}\quarterly-2026\figures\revenue-by-region.png",
-                whole,
+                product[..Half] + "..." + product[^Half..],
+                region[..Half] + "..." + region[^Half..],
+                url,
+                longest,
             ],
             listed);
-        Assert.Equal(3, count);
+        Assert.EndsWith(@"\revenue-by-region.png", listed[1], StringComparison.Ordinal);
+        Assert.Equal(4, count);
     }
 
     /// <summary>
@@ -103,11 +109,12 @@ public sealed class WarningContractTests
     public void OmittedResources_LeavesOutASurrogatePairACutWouldSplit()
     {
         const string Emoji = "\U0001F600";
-        string atHead = new string('h', 59) + Emoji + new string('t', 89);
-        string atTail = new string('h', 89) + Emoji + new string('t', 59);
+        const int Half = OmittedResources.Length / 2;
+        string atHead = new string('h', Half - 1) + Emoji + new string('t', Half + 29);
+        string atTail = new string('h', Half + 29) + Emoji + new string('t', Half - 1);
 
         Assert.Equal(
-            [new string('h', 60) + "..." + new string('t', 59), new string('h', 59) + "..." + new string('t', 60)],
+            [new string('h', Half) + "..." + new string('t', Half - 1), new string('h', Half - 1) + "..." + new string('t', Half)],
             OmittedResources.List([atHead, atTail]).Listed);
     }
 

@@ -10,8 +10,11 @@ public static class OmittedResources
     /// <summary>The most addresses a report lists; its count is the total.</summary>
     public const int Listed = 20;
 
-    /// <summary>The longest address a report writes whole; a document can name an address of any length.</summary>
-    public const int Length = 120;
+    /// <summary>
+    /// The longest address a report writes whole, past any ordinary path or URL: a document can
+    /// name an address of any length.
+    /// </summary>
+    public const int Length = 2048;
 
     /// <summary>
     /// The distinct addresses in ordinal order, the first <see cref="Listed"/> of them as a report
