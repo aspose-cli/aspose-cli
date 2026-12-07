@@ -9,7 +9,8 @@ namespace Aspose.Cli.Sdk.Tests.IO;
 /// <summary>
 /// What a rollback report states as a target's <c>failure</c> when putting it back fails, for each
 /// kind of failure: one of the system, one the CLI raises itself, a CLI error, a target another
-/// process replaced, and a failure of the rollback as a whole.
+/// process replaced, and a failure of the rollback as a whole. It is an error code or a kebab-case
+/// reason, never a .NET type name, and the system's refusal is in the item's <c>os</c>.
 /// </summary>
 public sealed class RecoveryFailureTests
 {
@@ -29,19 +30,21 @@ public sealed class RecoveryFailureTests
     {
         JsonObject item = FirstItem(point => point.Kind == PublicationFaultKind.Rollback && point.EntryIndex == 0 ? PerTarget(kind) : null);
 
-        string expected = kind switch
+        (string failure, int? os) = kind switch
         {
-            "plain" or "system" => "IOException",
-            "denied" => "UnauthorizedAccessException",
-            _ => "OUTPUT_UNWRITABLE",
+            "plain" => ("restore-failed", (int?)null),
+            "system" => ("OUTPUT_UNWRITABLE", 32),
+            "denied" => ("OUTPUT_UNWRITABLE", 5),
+            _ => ("OUTPUT_UNWRITABLE", null),
         };
-        Assert.Equal(expected, item["failure"]!.GetValue<string>());
+        Assert.Equal(failure, item["failure"]!.GetValue<string>());
+        Assert.Equal(os, item["os"]?["error"]?.GetValue<int>());
         Assert.Equal("unknown", item["status"]!.GetValue<string>());
     }
 
-    /// <summary>A target another process replaced after it was published is not put back.</summary>
+    /// <summary>A target another process replaced after it was published is not put back, and says so.</summary>
     [Fact]
-    public void ATargetAnotherProcessReplaced_IsNamedByItsExceptionType()
+    public void ATargetAnotherProcessReplaced_IsNamedForWhatWasFound()
     {
         string? first = null;
         JsonObject item = FirstItem(point =>
@@ -55,7 +58,8 @@ public sealed class RecoveryFailureTests
             return null;
         }, path => first = path);
 
-        Assert.Equal("FileStateException", item["failure"]!.GetValue<string>());
+        Assert.Equal("target-replaced", item["failure"]!.GetValue<string>());
+        Assert.Null(item["os"]);
     }
 
     /// <summary>A failure the rollback as a whole raises is every target's failure.</summary>
@@ -68,7 +72,7 @@ public sealed class RecoveryFailureTests
 
         Assert.Equal(ErrorCodes.OutputPublicationPartial, error.Code);
         Assert.All(Assert.IsType<JsonArray>(error.Details!["targets"]), static item =>
-            Assert.Equal("InvalidOperationException", item!["failure"]!.GetValue<string>()));
+            Assert.Equal("rollback-failed", item!["failure"]!.GetValue<string>()));
     }
 
     private static JsonObject FirstItem(Func<PublicationFaultPoint, Exception?> select, Action<string>? first = null) =>

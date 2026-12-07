@@ -54,7 +54,7 @@ public static class ErrorDetailKeys
         ("source", "The source of a value, such as a variable or file."),
         ("subject", "What was looked up, such as sheet, page or file."),
         ("target", "The target the error is about."),
-        ("targets", "The publication targets and their state; a target whose original was not moved back names where it is (originalPath)."),
+        ("targets", "The publication targets and their state: target, originalExisted, published, status, metadataVerified, failure, os and originalPath. failure says why a target was not put back, as an error code, such as OUTPUT_UNWRITABLE or OUTPUT_EXISTS when the system refused, or as a kebab-case reason: metadata-mismatch, verification-failed, target-replaced, publication-unrecognized, published-target-changed, original-unavailable, target-recreated, staging-occupied, identity-unavailable, restore-failed or rollback-failed; null when it was put back. os, present only when the system refused, is the refusal as error.details.os states one. A target whose original was not moved back names where it is (originalPath)."),
         ("unit", "The unit of a budget's limit and actual."),
         ("variable", "The environment variable the error is about."),
         ("width", "The width of a render, in pixels."),

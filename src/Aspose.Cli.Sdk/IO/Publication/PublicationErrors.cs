@@ -37,7 +37,7 @@ internal static class PublicationErrors
         var items = new JsonArray();
         foreach (PublicationRecoveryItem item in recovery.Items)
         {
-            items.Add(new JsonObject
+            var state = new JsonObject
             {
                 ["target"] = item.Target,
                 ["originalExisted"] = item.OriginalExisted,
@@ -45,8 +45,13 @@ internal static class PublicationErrors
                 ["status"] = item.Status,
                 ["metadataVerified"] = item.MetadataVerified,
                 ["failure"] = item.Failure,
-                ["originalPath"] = item.OriginalPath,
-            });
+            };
+            if (item.Os is { } os)
+            {
+                state["os"] = new JsonObject { ["error"] = os.Error, ["message"] = os.Message };
+            }
+            state["originalPath"] = item.OriginalPath;
+            items.Add(state);
         }
 
         string originalCode = commitFailure is CliException cli

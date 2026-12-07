@@ -1,3 +1,4 @@
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
@@ -180,14 +181,19 @@ public sealed class AtomicOutputSetWriter : IDisposable
             _plan.State = PublicationTransactionState.Partial;
             PublicationRecoveryItem[] items = _plan.Entries
                 .OrderBy(static entry => entry.Index)
-                .Select(entry => AtomicPublicationCommit.Located(new PublicationRecoveryItem(
-                    entry.Target,
-                    entry.Original.Exists,
-                    Published: entry.PublicationAttempted,
-                    Status: "unknown",
-                    IsOriginal: false,
-                    MetadataVerified: false,
-                    Failure: exception.GetType().Name), entry))
+                .Select(entry =>
+                {
+                    (string failure, OsRefusal? os) = AtomicPublicationCommit.RecoveryFailure(exception, entry.Target, "rollback-failed");
+                    return AtomicPublicationCommit.Located(new PublicationRecoveryItem(
+                        entry.Target,
+                        entry.Original.Exists,
+                        Published: entry.PublicationAttempted,
+                        Status: "unknown",
+                        IsOriginal: false,
+                        MetadataVerified: false,
+                        Failure: failure,
+                        Os: os), entry);
+                })
                 .ToArray();
             return (new PublicationRecoveryReport(false, items), exception);
         }

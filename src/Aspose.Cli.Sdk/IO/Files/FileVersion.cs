@@ -36,7 +36,7 @@ internal sealed record FileVersion(
                 FileAccess.Read,
                 FileShare.Read | FileShare.Delete);
             FilePhysicalIdentity identity = FilePublicationOwnedDelete.TryGetIdentity(handle)
-                ?? throw new FileStateException($"Could not establish the physical identity of '{path}'.");
+                ?? throw new FileStateException("identity-unavailable", $"Could not establish the physical identity of '{path}'.");
             return new FileVersion(
                 true,
                 RandomAccess.GetLength(handle),
