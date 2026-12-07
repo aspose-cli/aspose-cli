@@ -115,9 +115,9 @@ aspose-cli words edit proposal.docx --ops ops.json --out proposal.edited.docx
 
 Tasks, as the table does them:
 
-- Text: a paragraph's text is in its runs. Set a run's `text`; a paragraph of several runs keeps
-  the others, so delete the ones you do not want. An empty paragraph, such as the one of an empty
-  table cell, has no run: `add run` into it. `replace` changes every match the engine finds in the
+- Text: set a run's `text`; a paragraph of several runs keeps the others, so delete the ones you
+  do not want. An empty paragraph, such as the one of an empty table cell, has no run: `add run`
+  into it. `replace` changes every match the engine finds in the
   whole document, or in the object `node` names; the engine may split runs to do it, which
   `counts.runs` shows.
 - A heading or paragraph: `add paragraph` with `before`, `paragraphFormat.styleName` in its

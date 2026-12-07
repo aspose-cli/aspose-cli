@@ -5,7 +5,6 @@ unchanged; the ones that are engine defects are entries of `KNOWN-ISSUES.md`.
 
 ## Text and paragraphs
 
-- A paragraph's text is its runs'.
 - `replace` matches across runs and may split them. While changes are tracked, it leaves a deletion and an insertion, and
   the paragraph's text holds both.
 - A paragraph's `text` and a range's `text` hold the deleted text of tracked changes.

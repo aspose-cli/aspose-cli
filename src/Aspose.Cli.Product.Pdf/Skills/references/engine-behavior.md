@@ -31,7 +31,7 @@ unchanged; the ones that are engine defects are entries of `KNOWN-ISSUES.md`.
 
 - `TextAbsorber` reads a page's text as laid out; runs set apart by a small gap read as words
   with a space between them, which a search without the space does not find.
-- `redact_area` removes what lies in the rectangle and draws its fill there. Text after the
+- `redact_area` removes the page text in the rectangle and draws its fill there. Text after the
   removed text on the same line can move left, so a second redaction on that line from a
   rectangle read before the first may cover the wrong text: redact from right to left, or search
   again between them. On a rotated page the engine can leave the text under the fill.

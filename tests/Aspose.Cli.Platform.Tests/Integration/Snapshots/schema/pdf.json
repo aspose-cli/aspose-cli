@@ -2123,7 +2123,7 @@
         },
         "do.redact_area": {
           "type": "object",
-          "description": "Page.Annotations.Add(new RedactionAnnotation(page, rect) { … }), then RedactionAnnotation.Redact(): the engine removes what lies in the rectangle and draws the fill there; FillColor's default is black. The read-back is the text the engine now finds in the rectangle, page/<n>/area/<rect>",
+          "description": "Page.Annotations.Add(new RedactionAnnotation(page, rect) { … }), then RedactionAnnotation.Redact(). The read-back is the text the engine now finds in the rectangle, page/<n>/area/<rect>",
           "required": [
             "do",
             "args"

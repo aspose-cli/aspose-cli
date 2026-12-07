@@ -1,7 +1,8 @@
 # Troubleshooting
 
 A failed command writes one JSON envelope to stderr, leaves stdout empty,
-writes no file and exits non-zero. Its message and details state the fact;
+puts back each file it was writing (`OUTPUT_PUBLICATION_PARTIAL` when it
+cannot) and exits non-zero. Its message and details state the fact;
 changing the request is the caller's.
 
 ## The error envelope

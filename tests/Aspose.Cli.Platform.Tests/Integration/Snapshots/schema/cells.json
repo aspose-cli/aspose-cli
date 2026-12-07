@@ -244,7 +244,7 @@
           }
         },
         "sheets": {
-          "description": "The sheets written, as --sheet named them; omitted when it named none.",
+          "description": "The sheet names --sheet gave, as it gave them; omitted when it gave none.",
           "type": "array",
           "minItems": 1,
           "items": {
