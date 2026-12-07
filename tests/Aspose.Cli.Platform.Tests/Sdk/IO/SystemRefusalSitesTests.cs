@@ -49,7 +49,7 @@ public sealed class SystemRefusalSitesTests : IDisposable
 
         Assert.Equal(ErrorCodes.FileAccessDenied, error.Code);
         Assert.Equal(ExitCode.InputError, error.ExitCode);
-        Assert.Equal($"Access to the input file was denied: {folder}", error.Message);
+        Assert.Equal($"The system refused to read the input file: {folder}", error.Message);
         Assert.Equal(5, Os(error));
     }
 

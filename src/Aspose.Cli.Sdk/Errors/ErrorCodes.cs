@@ -54,7 +54,10 @@ public static partial class ErrorCodes
     public static readonly ErrorCode InputEncodingInvalid =
         new("INPUT_ENCODING_INVALID", ExitCode.InputError);
 
-    /// <summary>The input file exists but the process is not permitted to read it.</summary>
+    /// <summary>
+    /// The system refused to read the input file for a reason other than its absence or a lock,
+    /// such as its access rules; <c>details.os</c> states the system's error when it gave one.
+    /// </summary>
     public static readonly ErrorCode FileAccessDenied = new("FILE_ACCESS_DENIED", ExitCode.InputError);
 
     // -- Domain validation (exit 4) ------------------------------------------
