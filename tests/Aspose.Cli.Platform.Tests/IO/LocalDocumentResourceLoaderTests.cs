@@ -353,8 +353,8 @@ public sealed class LocalDocumentResourceLoaderTests : IDisposable
 
     /// <summary>
     /// A resource is recorded by the address the engine gave, whole: a local one outside the input
-    /// folder, a share and a path rooted on no drive as given, and two whose addresses share their
-    /// first 120 characters as two.
+    /// folder, a share and a path rooted on no drive as given, and two whose addresses share a long
+    /// prefix as two.
     /// </summary>
     [Fact]
     public void Omitted_AreRecordedAsGiven()
