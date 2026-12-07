@@ -302,6 +302,42 @@ public sealed class PdfKnownIssueTests
     }
 
     [Fact]
+    public void Redaction_SavesTheRemovedFieldThatNothingReferences()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("field.pdf"), redacted = fixture.File("field.redacted.pdf"), flattened = fixture.File("field.flattened.pdf");
+        PdfEngineFixture.WriteRawPdf(input,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Tx /T (id) /V (IDSECRET) /Rect [72 500 272 520] /P 3 0 R >>",
+        ]);
+        using (var document = new Document(input))
+        {
+            var redaction = new RedactionAnnotation(document.Pages[1], new Rectangle(62, 490, 282, 530));
+            document.Pages[1].Annotations.Add(redaction);
+            redaction.Redact();
+            document.Save(redacted);
+        }
+
+        using (var document = new Document(redacted))
+        {
+            document.Form.Flatten();
+            document.Save(flattened);
+        }
+
+        using var reopened = new Document(flattened);
+        string bytes = Encoding.Latin1.GetString(File.ReadAllBytes(flattened));
+        System.Text.RegularExpressions.Match field = System.Text.RegularExpressions.Regex.Match(bytes, @"(\d+) 0 obj\s*<<[^>]*/V\s*\(IDSECRET\)");
+        bool referenced = field.Success && System.Text.RegularExpressions.Regex.IsMatch(bytes, $@"(?<!\d){field.Groups[1].Value} 0 R");
+        KnownIssue.Reproduces(
+            "PDF-REDACT-UNREFERENCED-FIELD",
+            reopened.Form.Count == 0 && reopened.Pages[1].Annotations.Count == 0 && field.Success && !referenced,
+            $"{reopened.Form.Count} field(s) and {reopened.Pages[1].Annotations.Count} annotation(s) left; the value is{(field.Success ? "" : " not")} in an object, {(referenced ? "" : "not ")}referenced");
+    }
+
+    [Fact]
     public void Redaction_LeavesARadioGroupCountingTheButtonItTook()
     {
         using var fixture = new PdfEngineFixture();
