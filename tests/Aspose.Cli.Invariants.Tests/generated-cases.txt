@@ -2791,7 +2791,6 @@ unknown-option | slides render --password-env as --psasword-env
 unknown-option | slides render --password-stdin as --psasword-stdin
 unknown-option | slides render --slides as --sildes
 unknown-option | slides render --to as --too
-unknown-option | slides render --width as --widthh
 unknown-option | slides search --case-sensitive as --csae-sensitive
 unknown-option | slides search --max-hits as --mxa-hits
 unknown-option | slides search --password as --psasword

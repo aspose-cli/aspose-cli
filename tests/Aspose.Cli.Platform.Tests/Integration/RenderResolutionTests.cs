@@ -7,42 +7,31 @@ namespace Aspose.Cli.IntegrationTests;
 
 /// <summary>
 /// A pixel size belongs to a raster image. Every product's <c>render</c> refuses an explicit
-/// <c>--dpi</c>, or a pixel-size option such as Slides' <c>--width</c>, for a vector output
-/// such as svg with <c>OPTION_INVALID</c> before it writes anything, rather than ignoring it,
-/// and keeps honoring it for png.
+/// <c>--dpi</c> for a vector output such as svg with <c>OPTION_INVALID</c> before it writes
+/// anything, rather than ignoring it, and keeps honoring it for png.
 /// </summary>
 public sealed class RenderResolutionTests
 {
     /// <summary>Every product of this build, so a new product is covered without changing this test.</summary>
     private static string[] Products => [.. CliCatalog.Current.Products.Select(static product => product.Id)];
 
-    /// <summary>Every product's <c>--dpi</c>, and Slides' <c>--width</c>.</summary>
-    public static TheoryData<string, string, string> VectorPixelSizes()
-    {
-        var sizes = new TheoryData<string, string, string>();
-        foreach (string product in Products)
-        {
-            sizes.Add(product, "--dpi", "150");
-        }
-
-        sizes.Add("slides", "--width", "640");
-        return sizes;
-    }
+    /// <summary>Every product's <c>render</c>.</summary>
+    public static TheoryData<string> RenderingProducts() => [.. Products];
 
     [Theory]
-    [MemberData(nameof(VectorPixelSizes))]
-    public void Render_RefusesAPixelSizeForSvg(string product, string option, string value)
+    [MemberData(nameof(RenderingProducts))]
+    public void Render_RefusesAPixelSizeForSvg(string product)
     {
         using TempWorkspace workspace = Workspace(product, out string input);
 
         CliResult refused = workspace.Run(
-            product, "render", input, "--to", "svg", option, value, "--out", "page.svg", "--output-format", "json");
+            product, "render", input, "--to", "svg", "--dpi", "150", "--out", "page.svg", "--output-format", "json");
 
-        string call = $"{product} render --to svg {option} {value}";
+        string call = $"{product} render --to svg --dpi 150";
         Assert.True(refused.ExitCode == 2, $"{call} exits 2 for an invalid option; it exited {refused.ExitCode}: {refused.StdErr}{refused.StdOut}");
         JsonNode error = JsonNode.Parse(refused.StdErr)!["error"]!;
         Assert.Equal("OPTION_INVALID", error["code"]!.GetValue<string>());
-        Assert.Equal(option, error["details"]!["option"]!.GetValue<string>());
+        Assert.Equal("--dpi", error["details"]!["option"]!.GetValue<string>());
         Assert.Contains("svg", error["message"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
         Assert.True(
             !Directory.EnumerateFiles(workspace.Path, "page*").Any(),

@@ -212,7 +212,7 @@ public static class ScenarioFixtures
         ScenarioLicense.Project(workspace.Path);
         string source = "seed." + primary;
         File.WriteAllBytes(workspace.File(source), Read($"slides.{primary}"));
-        Require(workspace.Run("slides", "render", source, "--slides", "1", "--width", "64", "--out", "picture.png", "--output-format", "json"));
+        Require(workspace.Run("slides", "render", source, "--slides", "1", "--dpi", "36", "--out", "picture.png", "--output-format", "json"));
         string first = Require(workspace.Run("slides", "read", source, "--kind", "slide", "--output-format", "json"))["objects"]![0]!["at"]!.GetValue<string>();
         File.WriteAllText(workspace.File("ops.json"), $$$"""
             {"ops":[{"add":"pictureFrame","in":"{{{first}}}","args":{"image":"picture.png","shapeType":"Rectangle","x":10,"y":10,"width":64,"height":36}},

@@ -23,7 +23,6 @@ public sealed class RenderPixelGuardTests
         (DpiOption dpi, ParseResult parse) = ParseDpi("--dpi", value);
 
         Assert.Equal(expected, dpi.Read(parse, Png));
-        Assert.True(dpi.IsExplicit(parse));
     }
 
     [Theory]
@@ -40,12 +39,11 @@ public sealed class RenderPixelGuardTests
     }
 
     [Fact]
-    public void DpiOption_DefaultsWithoutCountingAsExplicit()
+    public void DpiOption_ReadsTheDefaultWhenOmitted()
     {
         (DpiOption dpi, ParseResult parse) = ParseDpi();
 
         Assert.Equal(RenderPixelGuard.DefaultDpi, dpi.Read(parse, Png));
-        Assert.False(dpi.IsExplicit(parse));
     }
 
     [Fact]

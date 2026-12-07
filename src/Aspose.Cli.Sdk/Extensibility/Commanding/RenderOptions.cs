@@ -19,33 +19,18 @@ public sealed class DpiOption
         DefaultValueFactory = _ => RenderPixelGuard.DefaultDpi,
     }.InRange(RenderPixelGuard.MinimumDpi, RenderPixelGuard.MaximumDpi);
 
-    private readonly IReadOnlyList<Option> _pixelSizes;
-
     /// <summary>Creates the option.</summary>
-    /// <param name="pixelSizes">
-    /// The command's own options that also set a raster's pixel size, such as an exact width,
-    /// which a vector output refuses as it refuses <c>--dpi</c>. The command lists them itself.
-    /// </param>
-    public DpiOption(params Option[] pixelSizes)
+    public DpiOption()
     {
-        ArgumentNullException.ThrowIfNull(pixelSizes);
-        _pixelSizes = pixelSizes;
         Options = [_dpi];
     }
 
     /// <summary>The option, for a product command's option list.</summary>
     public IReadOnlyList<Option> Options { get; }
 
-    /// <summary>Whether the caller typed <c>--dpi</c> rather than accepting the default.</summary>
-    public bool IsExplicit(ParseResult parse)
-    {
-        ArgumentNullException.ThrowIfNull(parse);
-        return parse.GetResult(_dpi) is { Implicit: false };
-    }
-
     /// <summary>
     /// Returns the validated resolution of an output in <paramref name="format"/>. A vector
-    /// format has no pixel size, so a typed <c>--dpi</c> or pixel-size option is refused rather
+    /// format has no pixel size, so a typed <c>--dpi</c> is refused rather
     /// than ignored; the default resolution of a vector output is unused.
     /// </summary>
     /// <exception cref="CliException">
@@ -55,11 +40,10 @@ public sealed class DpiOption
     {
         ArgumentNullException.ThrowIfNull(parse);
         ArgumentNullException.ThrowIfNull(format);
-        if (!format.Raster
-            && _pixelSizes.Prepend(_dpi).FirstOrDefault(option => parse.GetResult(option) is { Implicit: false }) is { } typed)
+        if (!format.Raster && parse.GetResult(_dpi) is { Implicit: false })
         {
             throw CliErrors.OptionInvalid(
-                typed.Name,
+                _dpi.Name,
                 $"{format.Id} output is vector and has no pixel size");
         }
 

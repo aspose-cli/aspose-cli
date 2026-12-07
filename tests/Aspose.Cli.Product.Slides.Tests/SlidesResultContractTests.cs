@@ -31,19 +31,18 @@ public sealed class SlidesResultContractTests : IDisposable
     }
 
     [Fact]
-    public void Render_ReportsTheResolutionOrTheWidth()
+    public void Render_ReportsTheResolution()
     {
         CreateDeck(_workspace.File("deck.pptx"));
 
         JsonNode byDpi = _workspace.Run(
             "slides", "render", "deck.pptx", "--slides", "1-2", "--dpi", "36", "--out-dir", "dpi", "--output-format", "json").Json();
-        JsonNode byWidth = _workspace.Run(
-            "slides", "render", "deck.pptx", "--slides", "1", "--width", "64", "--out", "width.png", "--output-format", "json").Json();
+        JsonNode byDefault = _workspace.Run(
+            "slides", "render", "deck.pptx", "--slides", "1", "--out", "default.png", "--output-format", "json").Json();
 
         Assert.Equal(36, byDpi["dpi"]!.GetValue<int>());
         Assert.Equal(2, byDpi["outputs"]!.AsArray().Count);
-        Assert.Null(byWidth["dpi"]);
-        Assert.Equal(64, byWidth["width"]!.GetValue<int>());
+        Assert.Equal(192, byDefault["dpi"]!.GetValue<int>());
     }
 
     [Fact]

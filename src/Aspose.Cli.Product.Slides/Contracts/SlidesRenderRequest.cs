@@ -1,4 +1,5 @@
 using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.Sdk.Rendering;
 
 namespace Aspose.Cli.Product.Slides.Contracts;
 
@@ -17,7 +18,7 @@ public sealed record SlidesRenderRequest
     public ResolvedDirectory? Directory { get; init; }
     /// <summary>The slides to render, or null for every slide.</summary>
     public PageRange? Slides { get; init; }
-    public int? Dpi { get; init; }
-    public int? Width { get; init; }
+    /// <summary>Raster resolution in dots per inch; unused for a vector format.</summary>
+    public int Dpi { get; init; } = RenderPixelGuard.DefaultDpi;
     public Secret? Password { get; init; }
 }

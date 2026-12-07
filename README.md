@@ -68,6 +68,9 @@ written for 2.0 changes these:
   reports what the system says of it, which depends on the Windows version; a target another
   process creates while the output is moved into place is `OUTPUT_EXISTS`, and another refusal of
   that move `OUTPUT_UNWRITABLE`, where both were `OUTPUT_PUBLICATION_FAILED`.
+- **`slides render` takes no pixel width.** Its exact-width option is gone: `--dpi` sets the size
+  of a raster image, as in the other products, and the result of a raster render always holds
+  `dpi` and no longer `width`.
 
 The 3.0 installer updates a 2.0 installation in place: run it as for a new installation, which
 takes the choices given to it, or with `-Update`, which keeps the choices 2.0 was installed with.
