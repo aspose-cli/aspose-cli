@@ -8,7 +8,7 @@ namespace Aspose.Cli.Invariants.Tests;
 
 /// <summary>
 /// C-R38: the names that error messages, help, the descriptions the schemas publish
-/// (documentation comments), the Skills, the README and <c>KNOWN-ISSUES.md</c> write must exist
+/// (documentation comments), the Skills and the README write must exist
 /// in this build, all read by one reader (DocumentationRules.Sources.cs). The same reading of the
 /// sources finds the public text that names a hidden option or command (C-R04).
 /// <para>
@@ -40,9 +40,6 @@ internal static partial class ContractRules
     private static readonly Dictionary<string, string> NotNames = new(StringComparer.Ordinal)
     {
         ["build_property"] = "the MSBuild property prefix an analyzer reads",
-        ["field_1"] = "a name Aspose.Pdf gives a form field it creates, in a KNOWN-ISSUES.md entry",
-        ["REG_BINARY"] = "a Windows registry value type, in a KNOWN-ISSUES.md entry",
-        ["REG_DWORD"] = "a Windows registry value type, in a KNOWN-ISSUES.md entry",
         ["SCREAMING_SNAKE_CASE"] = "the name of a naming style",
         ["--certificate-password"] = "the prefix of the --certificate-password-env and -stdin option family, as a parameter describes it",
     };
@@ -88,7 +85,6 @@ internal static partial class ContractRules
             }
         }
         documents.Add(new WrittenFiles("README.md", Path.Combine(RepositoryPaths.Root, "README.md"), null));
-        documents.Add(new WrittenFiles("KNOWN-ISSUES.md", Path.Combine(RepositoryPaths.Root, "KNOWN-ISSUES.md"), null));
         foreach (WrittenFiles document in documents)
         {
             yield return Check("C-R38", document.Subject, () => names.Of(document).Names);
@@ -198,7 +194,7 @@ internal static partial class ContractRules
 
     /// <summary>
     /// Markdown files read as one subject: a Skill directory or one file, and the product whose
-    /// operations its JSON names (null for the platform Skill, the README and <c>KNOWN-ISSUES.md</c>).
+    /// operations its JSON names (null for the platform Skill and the README).
     /// </summary>
     private sealed record WrittenFiles(string Subject, string Path, string? Product);
 

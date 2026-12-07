@@ -8,4 +8,4 @@
 
 ## Contract checklist
 
-<!-- Schemas, Skills, docs, KNOWN-ISSUES.md and `scripts/sync.ps1` output updated with the code, or "n/a". -->
+<!-- Schemas, Skills, docs and `scripts/sync.ps1` output updated with the code, or "n/a". -->

@@ -6,7 +6,7 @@ namespace Aspose.Cli.Sdk.IO.Input;
 /// <summary>
 /// The process's one exit to the network. Document engines request the resources a document
 /// names through <see cref="WebRequest"/> and <see cref="HttpClient"/>, some before or without
-/// any resource hook the CLI can install (known issue PDF-HTML-EGRESS in KNOWN-ISSUES.md), so
+/// any resource hook the CLI can install (known issue PDF-HTML-EGRESS), so
 /// no check of the content can tell which requests an engine will make. Instead the host admits
 /// every invocation here before its command runs: the gate takes over the <c>http</c>,
 /// <c>https</c>, <c>ftp</c> and <c>file</c> request prefixes and the default proxy of

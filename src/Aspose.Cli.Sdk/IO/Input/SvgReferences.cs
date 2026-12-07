@@ -7,7 +7,7 @@ namespace Aspose.Cli.Sdk.IO.Input;
 
 /// <summary>
 /// Keeps an SVG to what it holds itself, for a document engine that reads what an SVG names past
-/// any resource hook the CLI can install (see KNOWN-ISSUES.md). The SVG is parsed as XML with any
+/// any resource hook the CLI can install (a known issue). The SVG is parsed as XML with any
 /// document type skipped, and only references inside it survive: a fragment (<c>#id</c>) and a base64
 /// <c>data:</c> URI whose bytes begin as a PNG, JPEG or GIF file, whatever media type it declares.
 /// Every other reference, in an attribute, in CSS or in a processing instruction, is removed, as

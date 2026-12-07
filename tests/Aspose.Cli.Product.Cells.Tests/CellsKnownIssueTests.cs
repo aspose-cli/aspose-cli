@@ -9,7 +9,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Cells.Tests;
 
 /// <summary>
-/// The Aspose.Cells defects in KNOWN-ISSUES.md, reproduced with the SDK alone. Each passes while
+/// The known Aspose.Cells defects, reproduced with the SDK alone. Each passes while
 /// the pinned SDK still has its defect.
 /// </summary>
 public sealed class CellsKnownIssueTests

@@ -12,11 +12,10 @@ Each boundary names the tests that check it, and `SecurityClaimsTests` keeps tho
 - **Network.** Documents never cause network requests. Every command passes one network gate
   before it runs, in every process that runs it, which blocks the http, https, ftp and file
   requests of the document engines. External resources are read only from ordinary local
-  files beneath the input directory, and each omitted or blocked resource is reported; see
-  [KNOWN-ISSUES.md](KNOWN-ISSUES.md). Exception, an engine defect: from Aspose.Cells 26.10.0,
-  `cells render` and `cells convert` to PDF or XPS read the files and paths that an SVG picture
-  stored in the workbook names, wherever they are, and report nothing (CELLS-SVG-RENDER in
-  [KNOWN-ISSUES.md](KNOWN-ISSUES.md)).
+  files beneath the input directory, and each omitted or blocked resource is reported.
+  Exception, an engine defect: from Aspose.Cells 26.10.0, `cells render` and `cells convert` to
+  PDF or XPS read the files and paths that an SVG picture stored in the workbook names, wherever
+  they are, and report nothing (known issue CELLS-SVG-RENDER).
   Checked by: `PdfResourceLoadingTests`, `CellsResourceTests`,
   `SlidesResourceLoadingTests`, `WordsResourceTests`, `SvgReferencesTests`,
   `NetworkGateTests`, `LocalDocumentResourceLoaderTests`, `VerifiedResourceReadTests`,

@@ -20,8 +20,8 @@ Tests marked [Category(Installer)] or [Category(Slow)] are left out of the fast 
   project, and a change to a RepositoryInput to the test projects that list it. Installer inputs
   add the installer tests, other documentation adds nothing, and any other change (build inputs,
   eng/, scripts/) runs everything.
-- Full runs every test with a required license, including the reproductions of the SDK defects
-  in KNOWN-ISSUES.md. Run it before a release and after an SDK update.
+- Full runs every test with a required license, including the reproductions of known SDK
+  defects. Run it before a release and after an SDK update.
 
 Changed and Affected read the change against the merge base of -Base and HEAD, including
 uncommitted and untracked files.

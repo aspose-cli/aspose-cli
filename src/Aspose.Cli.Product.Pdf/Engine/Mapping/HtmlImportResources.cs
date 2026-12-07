@@ -11,7 +11,7 @@ namespace Aspose.Cli.Product.Pdf.Engine.Mapping;
 /// page's folder are supplied, inline data: addresses get the bytes they hold, and every other
 /// reference gets nothing (SECURITY.md); it keeps the references it supplied nothing for. The
 /// importer requests some http(s) resources itself as well, which the process's network gate
-/// blocks and lists (KNOWN-ISSUES PDF-HTML-EGRESS).
+/// blocks and lists (known issue PDF-HTML-EGRESS).
 /// </summary>
 internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger budgets) : IDisposable
 {

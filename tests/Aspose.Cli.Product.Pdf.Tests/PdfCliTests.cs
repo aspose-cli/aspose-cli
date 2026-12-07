@@ -197,7 +197,7 @@ public sealed class PdfCliTests : IDisposable
 
     /// <summary>
     /// In evaluation mode the engine's page enumerator gives the first four pages while
-    /// Pages.Count gives every one (KNOWN-ISSUES PDF-EVALUATION-COLLECTIONS): read lists what the
+    /// Pages.Count gives every one (known issue PDF-EVALUATION-COLLECTIONS): read lists what the
     /// enumerator gives, counts with Count, and reports an address past the fourth as the evaluation limit.
     /// </summary>
     [Fact]
@@ -245,7 +245,7 @@ public sealed class PdfCliTests : IDisposable
     }
 
     /// <summary>
-    /// An HTML import the engine fails (KNOWN-ISSUES PDF-HTML-EMPTY-FONT) is the engine's error, and
+    /// An HTML import the engine fails (known issue PDF-HTML-EMPTY-FONT) is the engine's error, and
     /// its details list each reference the loader supplied nothing for, by address, and nothing else.
     /// </summary>
     [Fact]

@@ -8,7 +8,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Pdf.Tests;
 
 /// <summary>
-/// The Aspose.PDF defects in KNOWN-ISSUES.md, reproduced with the SDK alone. Each passes while
+/// The known Aspose.PDF defects, reproduced with the SDK alone. Each passes while
 /// the pinned SDK still has its defect.
 /// </summary>
 public sealed class PdfKnownIssueTests

@@ -7,7 +7,7 @@ using Xunit;
 namespace Aspose.Cli.Product.Slides.Tests;
 
 /// <summary>
-/// The Aspose.Slides conversion defects in KNOWN-ISSUES.md, each reproduced with the SDK alone and
+/// The known Aspose.Slides conversion defects, each reproduced with the SDK alone and
 /// passing while the pinned SDK still has it.
 /// </summary>
 public sealed class SlidesConvertKnownIssueTests
