@@ -181,7 +181,7 @@ public sealed class CliCatalog
         }),
     ];
 
-    /// <summary>Whether the id names one part of an object table's schema, such as <c>v3/pdf/ops/page</c>.</summary>
+    /// <summary>Whether the id names one part of an object table's schema, such as <c>v4/pdf/ops/page</c>.</summary>
     private static bool IsPart(string id, HashSet<string> ids)
     {
         int slash = id.LastIndexOf('/');

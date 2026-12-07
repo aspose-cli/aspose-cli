@@ -62,10 +62,10 @@ public sealed class CommonSchemaContractTests
     [Fact]
     public void EveryCommonSchema_ParsesAndHasCanonicalIdentity()
     {
-        Assert.Contains("v3/common/error", HostCommonSchemas.Ids);
+        Assert.Contains("v4/common/error", HostCommonSchemas.Ids);
         foreach (string id in HostCommonSchemas.Ids)
         {
-            Assert.StartsWith("v3/common/", id, StringComparison.Ordinal);
+            Assert.StartsWith("v4/common/", id, StringComparison.Ordinal);
             string text = HostCommonSchemas.Read(id);
             Assert.NotNull(CommonSchema(UriPrefix + id + ".schema.json"));
             JsonObject document = JsonNode.Parse(text)!.AsObject();
@@ -110,15 +110,15 @@ public sealed class CommonSchemaContractTests
             "skill-list",
             "version",
         ];
-        const string WarningUri = UriPrefix + "v3/common/warning.schema.json";
+        const string WarningUri = UriPrefix + "v4/common/warning.schema.json";
 
         foreach (string id in results)
         {
-            JsonObject document = JsonNode.Parse(HostCommonSchemas.Read("v3/common/" + id))!.AsObject();
+            JsonObject document = JsonNode.Parse(HostCommonSchemas.Read("v4/common/" + id))!.AsObject();
             Assert.Equal(WarningUri, document["properties"]!["warnings"]!["items"]!["$ref"]!.GetValue<string>());
         }
 
-        JsonObject warning = JsonNode.Parse(SdkSchemaCatalog.Read("v3/common/warning"))!.AsObject();
+        JsonObject warning = JsonNode.Parse(SdkSchemaCatalog.Read("v4/common/warning"))!.AsObject();
         JsonObject properties = warning["properties"]!.AsObject();
         Assert.False(warning["additionalProperties"]!.GetValue<bool>());
         Assert.Equal(1, properties["location"]!["minLength"]!.GetValue<int>());

@@ -43,6 +43,6 @@ public sealed class AddParentSchemaTests
     {
         using JsonDocument instance = JsonDocument.Parse(ops);
 
-        Assert.Equal(valid, PublishedSchemas.Schema("v3/pdf/ops").Evaluate(instance.RootElement).IsValid);
+        Assert.Equal(valid, PublishedSchemas.Schema("v4/pdf/ops").Evaluate(instance.RootElement).IsValid);
     }
 }

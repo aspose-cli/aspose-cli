@@ -510,7 +510,7 @@ public sealed partial class WarningCodeDeclarationTests
         };
 
     /// <summary>
-    /// JSON text that writes an envelope's schema version, <c>"schemaVersion": 3</c> under contract 3;
+    /// JSON text that writes an envelope's schema version, <c>"schemaVersion": 4</c> under contract 4;
     /// the version is the envelope's, so a marker or manifest of another version is not matched.
     /// </summary>
     private static readonly Regex EnvelopeText =

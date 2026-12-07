@@ -10,7 +10,7 @@ aspose-cli license status --output-format json
 ```
 
 `products[]` has one entry per product (`--product <id>` selects one) with its
-`mode` and the effective `source`; `aspose-cli schema v3/common/license-status`
+`mode` and the effective `source`; `aspose-cli schema v4/common/license-status`
 describes every field. A `mode` of `invalid` means a configured source was
 rejected: its `problem` says why, and `os`, when the system refused to read the
 license file, gives the system's error number and message. `license status`

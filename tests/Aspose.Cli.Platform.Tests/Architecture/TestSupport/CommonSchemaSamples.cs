@@ -45,7 +45,7 @@ internal static class CommonSchemaSamples
             },
         ],
         Commands = [new CatalogCommand { Name = "license", Description = "Manage the license." }],
-        Ids = ["v3/common/error", "v3/test/edit-command"],
+        Ids = ["v4/common/error", "v4/test/edit-command"],
     };
 
     public static CommandDocument Command { get; } = new()
@@ -92,7 +92,7 @@ internal static class CommonSchemaSamples
                 Severity = "error",
                 ExitCode = 3,
                 Category = "file",
-                DetailsSchemaId = "v3/common/not-found-details",
+                DetailsSchemaId = "v4/common/not-found-details",
             },
         ],
     };
