@@ -102,13 +102,13 @@ public sealed class VerifiedFileBoundary
                 || (expected is not null && index < expected.Length
                     && info.Identity != expected[index]))
             {
-                throw new UnauthorizedAccessException("The physical resource directory is not authorized.");
+                throw new BoundaryRefusal("The physical resource directory is not authorized.");
             }
             identities.Add(info.Identity);
         }
         if (expected is not null && identities.Count < expected.Length)
         {
-            throw new UnauthorizedAccessException("The resource is outside the authorized directory.");
+            throw new BoundaryRefusal("The resource is outside the authorized directory.");
         }
         return identities.ToArray();
     }
@@ -126,13 +126,19 @@ public sealed class VerifiedFileBoundary
             {
                 return;
             }
-            throw new UnauthorizedAccessException("Only canonical local file paths are authorized.");
+            throw new BoundaryRefusal("Only canonical local file paths are authorized.");
         }
     }
 
     private static bool IsReadRefusal(Exception exception) =>
-        exception is IOException or UnauthorizedAccessException or ArgumentException
+        exception is BoundaryRefusal or IOException or UnauthorizedAccessException or ArgumentException
             or NotSupportedException or System.Security.SecurityException;
+
+    /// <summary>
+    /// The boundary's own refusal of a path, which no system call raised, so it is never read as
+    /// the system's refusal; it never leaves the boundary.
+    /// </summary>
+    private sealed class BoundaryRefusal(string message) : Exception(message);
 
     private static void Release(IEnumerable<SafeFileHandle> handles)
     {
