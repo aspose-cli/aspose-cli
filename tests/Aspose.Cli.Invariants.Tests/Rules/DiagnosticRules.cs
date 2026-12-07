@@ -50,7 +50,7 @@ internal static partial class ContractRules
     /// <summary>UPPER_SNAKE <c>&lt;SUBJECT&gt;_&lt;PROBLEM/STATE&gt;</c>: two words at least.</summary>
     private static readonly Regex CodeName = new("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$");
 
-    private const string NotFoundDetailsSchema = "v3/common/not-found-details";
+    private const string NotFoundDetailsSchema = "v4/common/not-found-details";
 
     private static IEnumerable<InvariantCase> R24Declared(CliCatalog catalog)
     {
@@ -88,7 +88,7 @@ internal static partial class ContractRules
                 .Select(static diagnostic => $"{diagnostic.Code}: a target that does not exist is an error, never a *_NO_MATCH warning"));
         }
         yield return Check("C-R27", "warning envelope shape", () => EnvelopeShapeProblems(
-            catalog, "v3/common/warning", definition: null, "the warning",
+            catalog, "v4/common/warning", definition: null, "the warning",
             required: ["code", "message"],
             properties: ["code", "message", "location", "affectsCompleteness", "resources", "count"]));
     }
@@ -124,7 +124,7 @@ internal static partial class ContractRules
 
     // ----- helpers -------------------------------------------------------------------------
 
-    /// <summary>One entry of the diagnostics catalog, <c>v3/common/diagnostics</c>.</summary>
+    /// <summary>One entry of the diagnostics catalog, <c>v4/common/diagnostics</c>.</summary>
     private sealed record Diagnostic(string Code, string Owner, string Severity, string Category, int? ExitCode, string? DetailsSchemaId)
     {
         public bool IsError => Severity == "error";

@@ -68,9 +68,9 @@
     ]
   },
   "documents": {
-    "v3/slides/convert-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/convert-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides convert",
       "description": "Convert a presentation or selected slides.",
       "options": [
@@ -174,9 +174,9 @@
         }
       ]
     },
-    "v3/slides/convert-result": {
+    "v4/slides/convert-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/convert-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/convert-result.schema.json",
       "description": "Result of slides convert: the file a presentation or its selected slides were converted to.",
       "type": "object",
       "required": [
@@ -189,15 +189,15 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/convert-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/convert-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The converted presentation.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "outputs": {
           "description": "The written files: the one file the presentation was converted to, then any companion files its format needs, as HTML5's scripts, in the --out-dir directory.",
@@ -215,18 +215,18 @@
           "description": "The warnings Aspose.Slides reported while it loaded the presentation and wrote the output, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -262,9 +262,9 @@
         }
       }
     },
-    "v3/slides/create-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/create-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides create",
       "description": "Create a presentation: the engine's new presentation, or a copy of a template saved in the output's format.",
       "options": [
@@ -317,9 +317,9 @@
         }
       ]
     },
-    "v3/slides/create-result": {
+    "v4/slides/create-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/create-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/create-result.schema.json",
       "description": "Result of slides create: the new presentation and the template it was saved from, if any.",
       "type": "object",
       "required": [
@@ -333,15 +333,15 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/create-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/create-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "output": {
           "description": "The created presentation.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/output.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/output.schema.json"
         },
         "slideCount": {
           "description": "How many slides the created presentation holds.",
@@ -352,32 +352,32 @@
           "description": "The template the presentation was saved from; empty for the engine's new presentation.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/source-input.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/source-input.schema.json"
           }
         },
         "engineWarnings": {
           "description": "The warnings Aspose.Slides reported while it loaded the template and saved the presentation, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       }
     },
-    "v3/slides/edit-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/edit-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides edit",
       "description": "Apply a batch of set, add, delete, move and do operations to a presentation; nothing is written when one fails.",
       "options": [
@@ -419,7 +419,7 @@
           "type": "string",
           "required": true,
           "inputKind": "json-source",
-          "description": "The operation document, {\"ops\": [...]}: a path to it, '-' to read it from stdin, or the document itself when the value starts with { (inline). At most 10000 operations; each is a set, add, delete, move or do. The kinds, rows, adds and actions: aspose-cli schema v3/slides/ops/directory; one of them in full: aspose-cli schema v3/slides/ops/<name>."
+          "description": "The operation document, {\"ops\": [...]}: a path to it, '-' to read it from stdin, or the document itself when the value starts with { (inline). At most 10000 operations; each is a set, add, delete, move or do. The kinds, rows, adds and actions: aspose-cli schema v4/slides/ops/directory; one of them in full: aspose-cli schema v4/slides/ops/<name>."
         },
         {
           "name": "--out",
@@ -467,9 +467,9 @@
         }
       ]
     },
-    "v3/slides/edit-result": {
+    "v4/slides/edit-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/edit-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/edit-result.schema.json",
       "description": "Result of slides edit: what each operation left, read from the saved presentation after it was opened again, and the inventory counts that changed.",
       "type": "object",
       "required": [
@@ -484,19 +484,19 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/edit-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/edit-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The edited document.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "output": {
           "description": "The written document.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/output.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/output.schema.json"
         },
         "counts": {
           "description": "The inventory counts that changed, each as [before, after]; the keys are those read reports in inventory.",
@@ -512,32 +512,32 @@
           "description": "The warnings the engine reported while it loaded, saved and reopened the document, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         },
         "ops": {
           "description": "What each operation left, in batch order: the object at its address in the saved file, or what its action returned; last, since it grows with the batch.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/table-op-report.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/table-op-report.schema.json"
           }
         }
       }
     },
-    "v3/slides/extract-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/extract-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides extract",
       "description": "Extract the media a presentation embeds, byte for byte.",
       "options": [
@@ -593,9 +593,9 @@
         }
       ]
     },
-    "v3/slides/extract-result": {
+    "v4/slides/extract-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/extract-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/extract-result.schema.json",
       "description": "Result of slides extract: the files written for the extracted media.",
       "type": "object",
       "required": [
@@ -609,15 +609,15 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/extract-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/extract-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The presentation extracted from.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "what": {
           "description": "What was extracted.",
@@ -637,18 +637,18 @@
           "description": "The warnings Aspose.Slides reported while it loaded the presentation, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -688,9 +688,9 @@
         }
       }
     },
-    "v3/slides/formats": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/format-list.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/formats": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/format-list.schema.json",
+      "schemaVersion": 4,
       "product": "slides",
       "formats": [
         {
@@ -924,9 +924,9 @@
         }
       ]
     },
-    "v3/slides/ops": {
+    "v4/slides/ops": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/ops.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/ops.schema.json",
       "title": "Object table operations",
       "description": "An edit's operations, applied in order to the document in memory; when one fails, nothing is written. Each kind's definition lists its addresses and rows, each add's and action's the engine call it makes.",
       "type": "object",
@@ -3381,9 +3381,9 @@
         }
       }
     },
-    "v3/slides/read-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/read-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides read",
       "description": "Read a presentation's objects, each with every row of the object table, and its inventory.",
       "options": [
@@ -3440,9 +3440,9 @@
         }
       ]
     },
-    "v3/slides/read-result": {
+    "v4/slides/read-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/read-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/read-result.schema.json",
       "description": "Result of slides read: a window of the presentation's objects in document order, each with every row of the table it has, and the whole presentation's inventory.",
       "type": "object",
       "required": [
@@ -3457,54 +3457,54 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/read-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/read-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The document read.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "window": {
           "description": "The window of the read or search: how much it returned and the option values that continue it.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/result-window.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/result-window.schema.json"
         },
         "inventory": {
           "description": "How many objects of each kind of content the document holds: under read the kinds read lists, under notRead the others.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/table-inventory.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/table-inventory.schema.json"
         },
         "engineWarnings": {
           "description": "The warnings the engine reported while it loaded the document, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         },
         "objects": {
           "description": "The objects of the window, in document order, each with its address, kind and rows; last, since it grows with the document.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/table-object.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/table-object.schema.json"
           }
         }
       }
     },
-    "v3/slides/render-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/render-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides render",
       "description": "Render one or more slides for visual verification.",
       "options": [
@@ -3592,9 +3592,9 @@
         }
       ]
     },
-    "v3/slides/render-result": {
+    "v4/slides/render-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/render-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/render-result.schema.json",
       "description": "Result of slides render: one image per rendered slide.",
       "type": "object",
       "required": [
@@ -3607,15 +3607,15 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/render-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/render-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The rendered presentation.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "outputs": {
           "description": "The rendered slides in presentation order.",
@@ -3641,18 +3641,18 @@
           "description": "The warnings Aspose.Slides reported while it loaded the presentation and wrote the output, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -3693,9 +3693,9 @@
         }
       }
     },
-    "v3/slides/search-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/slides/search-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli slides search",
       "description": "Search the text of a presentation's shapes, table cells, notes and chart titles; each hit names the object's address.",
       "options": [
@@ -3761,9 +3761,9 @@
         }
       ]
     },
-    "v3/slides/search-result": {
+    "v4/slides/search-result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/slides/search-result.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/slides/search-result.schema.json",
       "description": "Result of slides search: the matches in the text rows of the presentation's objects.",
       "type": "object",
       "required": [
@@ -3777,43 +3777,43 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/slides/search-result.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/slides/search-result.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "input": {
           "description": "The searched document.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json"
         },
         "window": {
           "description": "The window of the read or search: how much it returned and the option values that continue it.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/result-window.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/result-window.schema.json"
         },
         "engineWarnings": {
           "description": "The warnings the engine reported while it loaded the document, as it reported them; omitted when there were none.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json"
           }
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         },
         "hits": {
           "description": "The hits in document order: the address of the object, the row, the matched text and where the match is, as an offset and length in the row's text or as the rectangle the engine's own search gives; last, since it grows with the document.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/table-hit.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/table-hit.schema.json"
           }
         }
       }

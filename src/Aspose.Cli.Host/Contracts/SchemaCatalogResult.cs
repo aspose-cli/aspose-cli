@@ -8,7 +8,7 @@ namespace Aspose.Cli.Host.Contracts;
 /// </summary>
 public sealed record SchemaCatalogResult() : ResultEnvelope("schema-catalog")
 {
-    /// <summary>CLI version without build metadata, e.g. <c>2.0.0</c>.</summary>
+    /// <summary>CLI version without build metadata, e.g. <c>3.0.0</c>.</summary>
     [MinLength(1)]
     public required string CliVersion { get; init; }
 

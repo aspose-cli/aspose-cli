@@ -1,6 +1,6 @@
 {
-  "schema": "https://schemas.aspose.com/aspose-cli/v3/common/schema-catalog.schema.json",
-  "schemaVersion": 3,
+  "schema": "https://schemas.aspose.com/aspose-cli/v4/common/schema-catalog.schema.json",
+  "schemaVersion": 4,
   "cliVersion": "<build>",
   "products": [
     "cells",
@@ -51,124 +51,124 @@
     }
   ],
   "ids": [
-    "v3/cells/convert-command",
-    "v3/cells/convert-result",
-    "v3/cells/create-command",
-    "v3/cells/create-result",
-    "v3/cells/edit-command",
-    "v3/cells/edit-result",
-    "v3/cells/formats",
-    "v3/cells/ops",
-    "v3/cells/ops/directory",
-    "v3/cells/read-command",
-    "v3/cells/read-result",
-    "v3/cells/render-command",
-    "v3/cells/render-result",
-    "v3/cells/search-command",
-    "v3/cells/search-result",
-    "v3/common/aspose-cli-command",
-    "v3/common/budget-list",
-    "v3/common/budgets",
-    "v3/common/command",
-    "v3/common/diagnostic-details",
-    "v3/common/diagnostic-list",
-    "v3/common/diagnostics",
-    "v3/common/engine-warning",
-    "v3/common/error",
-    "v3/common/error-payload",
-    "v3/common/font-list",
-    "v3/common/fonts-list-command",
-    "v3/common/format-list",
-    "v3/common/input",
-    "v3/common/license",
-    "v3/common/license-install-command",
-    "v3/common/license-remove-command",
-    "v3/common/license-status",
-    "v3/common/license-status-command",
-    "v3/common/not-found-details",
-    "v3/common/os-refusal",
-    "v3/common/output",
-    "v3/common/resource-budget",
-    "v3/common/result-window",
-    "v3/common/schema-catalog",
-    "v3/common/schema-command",
-    "v3/common/skill-install",
-    "v3/common/skill-install-command",
-    "v3/common/skill-list",
-    "v3/common/skill-list-command",
-    "v3/common/source-input",
-    "v3/common/table-hit",
-    "v3/common/table-inventory",
-    "v3/common/table-object",
-    "v3/common/table-op-report",
-    "v3/common/version",
-    "v3/common/warning",
-    "v3/pdf/convert-command",
-    "v3/pdf/convert-result",
-    "v3/pdf/create-command",
-    "v3/pdf/create-result",
-    "v3/pdf/edit-command",
-    "v3/pdf/edit-result",
-    "v3/pdf/extract-command",
-    "v3/pdf/extract-result",
-    "v3/pdf/formats",
-    "v3/pdf/merge-command",
-    "v3/pdf/merge-result",
-    "v3/pdf/ops",
-    "v3/pdf/ops/directory",
-    "v3/pdf/read-command",
-    "v3/pdf/read-result",
-    "v3/pdf/render-command",
-    "v3/pdf/render-result",
-    "v3/pdf/search-command",
-    "v3/pdf/search-result",
-    "v3/pdf/sign-command",
-    "v3/pdf/sign-result",
-    "v3/pdf/split-command",
-    "v3/pdf/split-result",
-    "v3/pdf/validate-command",
-    "v3/pdf/validate-result",
-    "v3/slides/convert-command",
-    "v3/slides/convert-result",
-    "v3/slides/create-command",
-    "v3/slides/create-result",
-    "v3/slides/edit-command",
-    "v3/slides/edit-result",
-    "v3/slides/extract-command",
-    "v3/slides/extract-result",
-    "v3/slides/formats",
-    "v3/slides/ops",
-    "v3/slides/ops/directory",
-    "v3/slides/read-command",
-    "v3/slides/read-result",
-    "v3/slides/render-command",
-    "v3/slides/render-result",
-    "v3/slides/search-command",
-    "v3/slides/search-result",
-    "v3/words/compare-command",
-    "v3/words/compare-result",
-    "v3/words/convert-command",
-    "v3/words/convert-result",
-    "v3/words/create-command",
-    "v3/words/create-result",
-    "v3/words/edit-command",
-    "v3/words/edit-result",
-    "v3/words/extract-command",
-    "v3/words/extract-result",
-    "v3/words/formats",
-    "v3/words/ops",
-    "v3/words/ops/directory",
-    "v3/words/read-command",
-    "v3/words/read-result",
-    "v3/words/render-command",
-    "v3/words/render-result",
-    "v3/words/search-command",
-    "v3/words/search-result"
+    "v4/cells/convert-command",
+    "v4/cells/convert-result",
+    "v4/cells/create-command",
+    "v4/cells/create-result",
+    "v4/cells/edit-command",
+    "v4/cells/edit-result",
+    "v4/cells/formats",
+    "v4/cells/ops",
+    "v4/cells/ops/directory",
+    "v4/cells/read-command",
+    "v4/cells/read-result",
+    "v4/cells/render-command",
+    "v4/cells/render-result",
+    "v4/cells/search-command",
+    "v4/cells/search-result",
+    "v4/common/aspose-cli-command",
+    "v4/common/budget-list",
+    "v4/common/budgets",
+    "v4/common/command",
+    "v4/common/diagnostic-details",
+    "v4/common/diagnostic-list",
+    "v4/common/diagnostics",
+    "v4/common/engine-warning",
+    "v4/common/error",
+    "v4/common/error-payload",
+    "v4/common/font-list",
+    "v4/common/fonts-list-command",
+    "v4/common/format-list",
+    "v4/common/input",
+    "v4/common/license",
+    "v4/common/license-install-command",
+    "v4/common/license-remove-command",
+    "v4/common/license-status",
+    "v4/common/license-status-command",
+    "v4/common/not-found-details",
+    "v4/common/os-refusal",
+    "v4/common/output",
+    "v4/common/resource-budget",
+    "v4/common/result-window",
+    "v4/common/schema-catalog",
+    "v4/common/schema-command",
+    "v4/common/skill-install",
+    "v4/common/skill-install-command",
+    "v4/common/skill-list",
+    "v4/common/skill-list-command",
+    "v4/common/source-input",
+    "v4/common/table-hit",
+    "v4/common/table-inventory",
+    "v4/common/table-object",
+    "v4/common/table-op-report",
+    "v4/common/version",
+    "v4/common/warning",
+    "v4/pdf/convert-command",
+    "v4/pdf/convert-result",
+    "v4/pdf/create-command",
+    "v4/pdf/create-result",
+    "v4/pdf/edit-command",
+    "v4/pdf/edit-result",
+    "v4/pdf/extract-command",
+    "v4/pdf/extract-result",
+    "v4/pdf/formats",
+    "v4/pdf/merge-command",
+    "v4/pdf/merge-result",
+    "v4/pdf/ops",
+    "v4/pdf/ops/directory",
+    "v4/pdf/read-command",
+    "v4/pdf/read-result",
+    "v4/pdf/render-command",
+    "v4/pdf/render-result",
+    "v4/pdf/search-command",
+    "v4/pdf/search-result",
+    "v4/pdf/sign-command",
+    "v4/pdf/sign-result",
+    "v4/pdf/split-command",
+    "v4/pdf/split-result",
+    "v4/pdf/validate-command",
+    "v4/pdf/validate-result",
+    "v4/slides/convert-command",
+    "v4/slides/convert-result",
+    "v4/slides/create-command",
+    "v4/slides/create-result",
+    "v4/slides/edit-command",
+    "v4/slides/edit-result",
+    "v4/slides/extract-command",
+    "v4/slides/extract-result",
+    "v4/slides/formats",
+    "v4/slides/ops",
+    "v4/slides/ops/directory",
+    "v4/slides/read-command",
+    "v4/slides/read-result",
+    "v4/slides/render-command",
+    "v4/slides/render-result",
+    "v4/slides/search-command",
+    "v4/slides/search-result",
+    "v4/words/compare-command",
+    "v4/words/compare-result",
+    "v4/words/convert-command",
+    "v4/words/convert-result",
+    "v4/words/create-command",
+    "v4/words/create-result",
+    "v4/words/edit-command",
+    "v4/words/edit-result",
+    "v4/words/extract-command",
+    "v4/words/extract-result",
+    "v4/words/formats",
+    "v4/words/ops",
+    "v4/words/ops/directory",
+    "v4/words/read-command",
+    "v4/words/read-result",
+    "v4/words/render-command",
+    "v4/words/render-result",
+    "v4/words/search-command",
+    "v4/words/search-result"
   ],
   "documents": {
-    "v3/common/aspose-cli-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/aspose-cli-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli",
       "description": "Aspose CLI: read, edit, convert and render documents with the Aspose engines. Every command prints JSON; 'schema' lists the commands and the documents that describe them.",
       "options": [
@@ -235,9 +235,9 @@
       ],
       "arguments": []
     },
-    "v3/common/budget-list": {
+    "v4/common/budget-list": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/budget-list.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/budget-list.schema.json",
       "description": "The budgets document of aspose-cli schema: the resource budgets and their limits.",
       "type": "object",
       "required": [
@@ -250,17 +250,17 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/budget-list.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/budget-list.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "resourceBudgets": {
           "description": "The budgets every command applies, in ordinal order of their kinds.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/resource-budget.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/resource-budget.schema.json"
           }
         },
         "products": {
@@ -274,7 +274,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -297,16 +297,16 @@
               "description": "The product's budgets.",
               "type": "array",
               "items": {
-                "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/resource-budget.schema.json"
+                "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/resource-budget.schema.json"
               }
             }
           }
         }
       }
     },
-    "v3/common/budgets": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/budget-list.schema.json",
-      "schemaVersion": 3,
+    "v4/common/budgets": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/budget-list.schema.json",
+      "schemaVersion": 4,
       "resourceBudgets": [
         {
           "kind": "decoded-text-characters",
@@ -453,9 +453,9 @@
         }
       ]
     },
-    "v3/common/command": {
+    "v4/common/command": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
       "description": "A <command>-command document of aspose-cli schema: one command's options and arguments, as the command line parses them.",
       "type": "object",
       "required": [
@@ -469,11 +469,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "path": {
           "description": "Full command path, e.g. aspose-cli cells read.",
@@ -502,7 +502,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -645,15 +645,15 @@
         }
       }
     },
-    "v3/common/diagnostic-details": {
+    "v4/common/diagnostic-details": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/diagnostic-details.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/diagnostic-details.schema.json",
       "description": "Base schema for product-owned diagnostic details: an object whose members a product may narrow without changing the common envelope.",
       "type": "object"
     },
-    "v3/common/diagnostic-list": {
+    "v4/common/diagnostic-list": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/diagnostic-list.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/diagnostic-list.schema.json",
       "description": "The diagnostics document of aspose-cli schema: every error and warning code.",
       "type": "object",
       "required": [
@@ -665,11 +665,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/diagnostic-list.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/diagnostic-list.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "diagnostics": {
           "description": "The codes, in ordinal order.",
@@ -682,7 +682,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -737,9 +737,9 @@
         }
       }
     },
-    "v3/common/diagnostics": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/diagnostic-list.schema.json",
-      "schemaVersion": 3,
+    "v4/common/diagnostics": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/diagnostic-list.schema.json",
+      "schemaVersion": 4,
       "diagnostics": [
         {
           "code": "ADDRESS_AMBIGUOUS",
@@ -747,7 +747,7 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "ADDRESS_NOT_FOUND",
@@ -755,14 +755,14 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/not-found-details"
+          "detailsSchemaId": "v4/common/not-found-details"
         },
         {
           "code": "ENCRYPTION_REMOVED",
           "owner": "common",
           "severity": "warning",
           "category": "warning",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "ENGINE_ERROR",
@@ -770,7 +770,7 @@
           "severity": "error",
           "exitCode": 6,
           "category": "format",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "EVALUATION_LIMIT",
@@ -778,7 +778,7 @@
           "severity": "error",
           "exitCode": 7,
           "category": "license",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "EXTRACT_BUDGET_EXCEEDED",
@@ -786,7 +786,7 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FEATURE_UNSUPPORTED",
@@ -794,7 +794,7 @@
           "severity": "error",
           "exitCode": 6,
           "category": "format",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FILE_ACCESS_DENIED",
@@ -802,7 +802,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FILE_CORRUPT",
@@ -810,7 +810,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FILE_LOCKED",
@@ -818,7 +818,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FILE_NOT_FOUND",
@@ -826,7 +826,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/not-found-details"
+          "detailsSchemaId": "v4/common/not-found-details"
         },
         {
           "code": "FILE_TOO_LARGE",
@@ -834,7 +834,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "FORMAT_UNSUPPORTED",
@@ -842,7 +842,7 @@
           "severity": "error",
           "exitCode": 6,
           "category": "format",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "INPUT_BUDGET_EXCEEDED",
@@ -850,7 +850,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "INPUT_CHANGED",
@@ -858,7 +858,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "INPUT_ENCODING_INVALID",
@@ -866,7 +866,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "INTERNAL_ERROR",
@@ -874,7 +874,7 @@
           "severity": "error",
           "exitCode": 1,
           "category": "internal",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "LICENSE_FILE_NOT_FOUND",
@@ -882,7 +882,7 @@
           "severity": "error",
           "exitCode": 7,
           "category": "license",
-          "detailsSchemaId": "v3/common/not-found-details"
+          "detailsSchemaId": "v4/common/not-found-details"
         },
         {
           "code": "LICENSE_INVALID",
@@ -890,7 +890,7 @@
           "severity": "error",
           "exitCode": 7,
           "category": "license",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OPERATION_TIMEOUT",
@@ -898,7 +898,7 @@
           "severity": "error",
           "exitCode": 9,
           "category": "timeout",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OPS_INVALID",
@@ -906,7 +906,7 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OPTION_INVALID",
@@ -914,7 +914,7 @@
           "severity": "error",
           "exitCode": 2,
           "category": "usage",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_BUDGET_EXCEEDED",
@@ -922,7 +922,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_CONFLICT",
@@ -930,7 +930,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_EXISTS",
@@ -938,7 +938,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_PUBLICATION_FAILED",
@@ -946,7 +946,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_PUBLICATION_PARTIAL",
@@ -954,7 +954,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "OUTPUT_UNWRITABLE",
@@ -962,7 +962,7 @@
           "severity": "error",
           "exitCode": 5,
           "category": "output",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "PAGE_NOT_FOUND",
@@ -970,7 +970,7 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/not-found-details"
+          "detailsSchemaId": "v4/common/not-found-details"
         },
         {
           "code": "PASSWORD_INVALID",
@@ -978,7 +978,7 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "PASSWORD_REQUIRED",
@@ -986,14 +986,14 @@
           "severity": "error",
           "exitCode": 3,
           "category": "input",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "REMOTE_RESOURCES_BLOCKED",
           "owner": "common",
           "severity": "warning",
           "category": "warning",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "RENDER_FAILED",
@@ -1001,7 +1001,7 @@
           "severity": "error",
           "exitCode": 6,
           "category": "format",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "RENDER_TOO_LARGE",
@@ -1009,14 +1009,14 @@
           "severity": "error",
           "exitCode": 4,
           "category": "validation",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "STAGING_DIRECTORY_RETAINED",
           "owner": "common",
           "severity": "warning",
           "category": "warning",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         },
         {
           "code": "USAGE_ERROR",
@@ -1024,13 +1024,13 @@
           "severity": "error",
           "exitCode": 2,
           "category": "usage",
-          "detailsSchemaId": "v3/common/diagnostic-details"
+          "detailsSchemaId": "v4/common/diagnostic-details"
         }
       ]
     },
-    "v3/common/engine-warning": {
+    "v4/common/engine-warning": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/engine-warning.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/engine-warning.schema.json",
       "description": "A warning the document engine reported through its warning callback, as it reported it.",
       "type": "object",
       "required": [
@@ -1059,9 +1059,9 @@
         }
       }
     },
-    "v3/common/error": {
+    "v4/common/error": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/error.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/error.schema.json",
       "description": "The single error shape of the CLI, written to stderr when a command fails. Exit codes are coarse and frozen; code carries the precise, machine-readable meaning.",
       "type": "object",
       "required": [
@@ -1073,21 +1073,21 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this error conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/error.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/error.schema.json"
         },
         "schemaVersion": {
           "description": "Version of the error contract, the same number every result states.",
-          "const": 3
+          "const": 4
         },
         "error": {
           "description": "The error details.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/error-payload.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/error-payload.schema.json"
         }
       }
     },
-    "v3/common/error-payload": {
+    "v4/common/error-payload": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/error-payload.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/error-payload.schema.json",
       "description": "Error details: the message states the fact and details carries structured context, often including the valid alternatives.",
       "type": "object",
       "required": [
@@ -1242,9 +1242,9 @@
         }
       }
     },
-    "v3/common/font-list": {
+    "v4/common/font-list": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/font-list.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/font-list.schema.json",
       "description": "Result of aspose-cli fonts list: the font environment of each product engine — the default fallback font and the sources it scans. Answers \"where does this build look for fonts, and what does it fall back to\" so a \"renders wrong on the server\" problem can be traced to font configuration.",
       "type": "object",
       "required": [
@@ -1256,11 +1256,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/font-list.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/font-list.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "products": {
           "description": "One entry per product, in catalog order: every product with font diagnostics, or only the one --product names.",
@@ -1271,13 +1271,13 @@
         },
         "license": {
           "description": "License mode the engine ran under; omitted when it ran licensed.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json"
         },
         "warnings": {
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -1335,9 +1335,9 @@
         }
       }
     },
-    "v3/common/fonts-list-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/fonts-list-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli fonts list",
       "description": "List each engine's font sources and its default fallback font.",
       "options": [
@@ -1355,9 +1355,9 @@
       ],
       "arguments": []
     },
-    "v3/common/format-list": {
+    "v4/common/format-list": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/format-list.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/format-list.schema.json",
       "description": "A product's formats document of aspose-cli schema: the formats the product declares.",
       "type": "object",
       "required": [
@@ -1370,11 +1370,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/format-list.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/format-list.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "product": {
           "description": "Product id, e.g. cells.",
@@ -1392,7 +1392,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -1438,9 +1438,9 @@
         }
       }
     },
-    "v3/common/input": {
+    "v4/common/input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/input.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/input.schema.json",
       "description": "Describes a file a command read.",
       "type": "object",
       "required": [
@@ -1470,9 +1470,9 @@
         }
       }
     },
-    "v3/common/license": {
+    "v4/common/license": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/license.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/license.schema.json",
       "description": "License mode attached to a result whose engine ran without a license; a licensed result omits it.",
       "type": "object",
       "required": [
@@ -1489,9 +1489,9 @@
         }
       }
     },
-    "v3/common/license-install-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/license-install-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli license install",
       "description": "Validate a license file and install it for every compatible product.",
       "options": [
@@ -1516,9 +1516,9 @@
         }
       ]
     },
-    "v3/common/license-remove-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/license-remove-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli license remove",
       "description": "Remove saved user licenses; env and project sources are left untouched.",
       "options": [
@@ -1536,9 +1536,9 @@
       ],
       "arguments": []
     },
-    "v3/common/license-status": {
+    "v4/common/license-status": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/license-status.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/license-status.schema.json",
       "description": "Result of aspose-cli license status: the effective, independently verified license status of every selected product; there is no first-product summary.",
       "type": "object",
       "required": [
@@ -1551,11 +1551,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/license-status.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/license-status.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "products": {
           "description": "The license status of each selected product.",
@@ -1578,7 +1578,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -1630,7 +1630,7 @@
             },
             "os": {
               "description": "The operating system's refusal to read the license file; present only when a system call refused the read.",
-              "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json"
+              "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/os-refusal.schema.json"
             },
             "userLicenseInstalled": {
               "description": "Whether a user license for this product is installed.",
@@ -1640,9 +1640,9 @@
         }
       }
     },
-    "v3/common/license-status-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/license-status-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli license status",
       "description": "Show whether licensing applies and which license source and mode are in effect.",
       "options": [
@@ -1660,9 +1660,9 @@
       ],
       "arguments": []
     },
-    "v3/common/not-found-details": {
+    "v4/common/not-found-details": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/not-found-details.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/not-found-details.schema.json",
       "description": "Details of an error whose code names a target that does not exist: a part the document does not contain, or a file. They state what was requested and what exists, so the caller can correct the request without another inspection. An object table's errors add the operation's position and the address.",
       "type": "object",
       "required": [
@@ -1711,13 +1711,13 @@
         },
         "os": {
           "description": "The operating system's refusal that showed the file missing; present only when a system call refused it.",
-          "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json"
+          "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/os-refusal.schema.json"
         }
       }
     },
-    "v3/common/os-refusal": {
+    "v4/common/os-refusal": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/os-refusal.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/os-refusal.schema.json",
       "description": "The operating system's refusal of a file operation, in the system's own terms (error.details.os).",
       "type": "object",
       "required": [
@@ -1736,9 +1736,9 @@
         }
       }
     },
-    "v3/common/output": {
+    "v4/common/output": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/output.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/output.schema.json",
       "description": "Describes a file a command produced.",
       "type": "object",
       "required": [
@@ -1767,9 +1767,9 @@
         }
       }
     },
-    "v3/common/resource-budget": {
+    "v4/common/resource-budget": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/resource-budget.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/resource-budget.schema.json",
       "description": "One discoverable default and hard maximum for a resource.",
       "type": "object",
       "required": [
@@ -1816,9 +1816,9 @@
         }
       }
     },
-    "v3/common/result-window": {
+    "v4/common/result-window": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/result-window.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/result-window.schema.json",
       "description": "How much of a larger collection a bounded read or search returned, and the option values that continue it. Every windowed result carries it as window, written after the payload and before license and warnings, so an agent always finds it in the same place.",
       "type": "object",
       "required": [
@@ -1862,9 +1862,9 @@
         }
       }
     },
-    "v3/common/schema-catalog": {
+    "v4/common/schema-catalog": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/schema-catalog.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/schema-catalog.schema.json",
       "description": "Result of aspose-cli schema without an id: the products and their commands and formats, the platform commands, and the id of every document aspose-cli schema <id> prints.",
       "type": "object",
       "required": [
@@ -1879,14 +1879,14 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/schema-catalog.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/schema-catalog.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "cliVersion": {
-          "description": "CLI version without build metadata, e.g. 2.0.0.",
+          "description": "CLI version without build metadata, e.g. 3.0.0.",
           "type": "string",
           "minLength": 1
         },
@@ -1917,7 +1917,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -2010,9 +2010,9 @@
         }
       }
     },
-    "v3/common/schema-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/schema-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli schema",
       "description": "Print the catalog of products, commands and document ids, or the document an id names.",
       "options": [],
@@ -2024,9 +2024,9 @@
         }
       ]
     },
-    "v3/common/skill-install": {
+    "v4/common/skill-install": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/skill-install.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/skill-install.schema.json",
       "description": "Result of aspose-cli skill install: the agent skill bundled inside the binary was extracted to a target directory, ready for an agent framework to load.",
       "type": "object",
       "required": [
@@ -2040,11 +2040,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/skill-install.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/skill-install.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "skill": {
           "description": "The installed skill's name, e.g. aspose-cli-cells.",
@@ -2063,14 +2063,14 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       }
     },
-    "v3/common/skill-install-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/skill-install-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli skill install",
       "description": "Install a bundled Agent Skill for Codex, Claude Code, or OpenCode.",
       "options": [
@@ -2110,9 +2110,9 @@
         }
       ]
     },
-    "v3/common/skill-list": {
+    "v4/common/skill-list": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/skill-list.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/skill-list.schema.json",
       "description": "Result of aspose-cli skill list: skills bundled in this build.",
       "type": "object",
       "required": [
@@ -2124,11 +2124,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/skill-list.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/skill-list.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "skills": {
           "description": "Bundled skill packages available for installation.",
@@ -2141,7 +2141,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -2175,17 +2175,17 @@
         }
       }
     },
-    "v3/common/skill-list-command": {
-      "schema": "https://schemas.aspose.com/aspose-cli/v3/common/command.schema.json",
-      "schemaVersion": 3,
+    "v4/common/skill-list-command": {
+      "schema": "https://schemas.aspose.com/aspose-cli/v4/common/command.schema.json",
+      "schemaVersion": 4,
       "path": "aspose-cli skill list",
       "description": "List bundled Agent Skills and supported hosts.",
       "options": [],
       "arguments": []
     },
-    "v3/common/source-input": {
+    "v4/common/source-input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/source-input.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/source-input.schema.json",
       "description": "Describes a file a command read as the value of one of its options, such as the template or the content a file is created from: its path, format, size and encryption, and the option.",
       "type": "object",
       "required": [
@@ -2221,9 +2221,9 @@
         }
       }
     },
-    "v3/common/table-hit": {
+    "v4/common/table-hit": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/table-hit.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/table-hit.schema.json",
       "description": "One match of a search in a text row of the object table.",
       "type": "object",
       "required": [
@@ -2261,9 +2261,9 @@
         }
       }
     },
-    "v3/common/table-inventory": {
+    "v4/common/table-inventory": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/table-inventory.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/table-inventory.schema.json",
       "description": "How many objects of each kind of content a document holds, counted with the engine's own collections: read for the kinds the object table addresses, which read lists, and notRead for the kinds it does not.",
       "type": "object",
       "required": [
@@ -2288,9 +2288,9 @@
         }
       }
     },
-    "v3/common/table-object": {
+    "v4/common/table-object": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/table-object.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/table-object.schema.json",
       "description": "One object of a document, as the object table reads it.",
       "type": "object",
       "required": [
@@ -2314,9 +2314,9 @@
         }
       }
     },
-    "v3/common/table-op-report": {
+    "v4/common/table-op-report": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/table-op-report.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/table-op-report.schema.json",
       "description": "What one operation of an edit left, read from the saved file after it was opened again: the object at the operation's address, or the value an action's engine call returned.",
       "type": "object",
       "additionalProperties": false,
@@ -2342,9 +2342,9 @@
         }
       }
     },
-    "v3/common/version": {
+    "v4/common/version": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/version.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/version.schema.json",
       "description": "Result of aspose-cli --version --output-format json: the build identity.",
       "type": "object",
       "required": [
@@ -2359,11 +2359,11 @@
       "properties": {
         "schema": {
           "description": "URI of the JSON schema this result conforms to.",
-          "const": "https://schemas.aspose.com/aspose-cli/v3/common/version.schema.json"
+          "const": "https://schemas.aspose.com/aspose-cli/v4/common/version.schema.json"
         },
         "schemaVersion": {
           "description": "Version of this result contract.",
-          "const": 3
+          "const": 4
         },
         "cliVersion": {
           "description": "CLI version without build metadata, e.g. 1.0.0; the same value as the schema catalog's cliVersion.",
@@ -2395,7 +2395,7 @@
           "description": "Warnings the agent is expected to act on (for example ENCRYPTION_REMOVED: tell the user the output opens without a password). Omitted when empty.",
           "type": "array",
           "items": {
-            "$ref": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
           }
         }
       },
@@ -2429,9 +2429,9 @@
         }
       }
     },
-    "v3/common/warning": {
+    "v4/common/warning": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://schemas.aspose.com/aspose-cli/v3/common/warning.schema.json",
+      "$id": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json",
       "description": "A non-fatal condition of a command that succeeded. Warnings are part of the public contract.",
       "type": "object",
       "required": [

@@ -9,7 +9,7 @@
     <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Cells.CellsModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Cells</AsposeProductAssemblyName>
-    <AsposeProductResourceNamespace>v3/cells</AsposeProductResourceNamespace>
+    <AsposeProductResourceNamespace>v4/cells</AsposeProductResourceNamespace>
     <AsposeProductDisplayOrder>1</AsposeProductDisplayOrder>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Aspose.Cli.Product.Pdf'">
@@ -21,7 +21,7 @@
     <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Pdf.PdfModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Pdf</AsposeProductAssemblyName>
-    <AsposeProductResourceNamespace>v3/pdf</AsposeProductResourceNamespace>
+    <AsposeProductResourceNamespace>v4/pdf</AsposeProductResourceNamespace>
     <AsposeProductDisplayOrder>2</AsposeProductDisplayOrder>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Aspose.Cli.Product.Slides'">
@@ -33,7 +33,7 @@
     <AsposeProductSdkVersion>26.12.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Slides.SlidesModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Slides</AsposeProductAssemblyName>
-    <AsposeProductResourceNamespace>v3/slides</AsposeProductResourceNamespace>
+    <AsposeProductResourceNamespace>v4/slides</AsposeProductResourceNamespace>
     <AsposeProductDisplayOrder>3</AsposeProductDisplayOrder>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Aspose.Cli.Product.Words'">
@@ -45,14 +45,14 @@
     <AsposeProductSdkVersion>26.11.0</AsposeProductSdkVersion>
     <AsposeProductModuleType>Aspose.Cli.Product.Words.WordsModule</AsposeProductModuleType>
     <AsposeProductAssemblyName>Aspose.Cli.Product.Words</AsposeProductAssemblyName>
-    <AsposeProductResourceNamespace>v3/words</AsposeProductResourceNamespace>
+    <AsposeProductResourceNamespace>v4/words</AsposeProductResourceNamespace>
     <AsposeProductDisplayOrder>4</AsposeProductDisplayOrder>
   </PropertyGroup>
   <PropertyGroup>
     <GeneratedProductsLfSha256>AF4E4FDD358FCAF897ACC791D4D9596846853841E0D88E432D78E7184FA4FEBF</GeneratedProductsLfSha256>
     <GeneratedProductsCrLfSha256>4C6888BE09E962CFC461549CB1E6E5073F7CFAB21A6E0118C7C5E0349C57BBB8</GeneratedProductsCrLfSha256>
-    <GeneratedDistributionLfSha256>3AB5C3AA0F39F6B3884EEA4B4B52DF51AF914B07A686A998F3A18A6295516D34</GeneratedDistributionLfSha256>
-    <GeneratedDistributionCrLfSha256>C540A746DBBA17924DC8C233494E35C7A67378742006D4BA12C57505A6C5CF99</GeneratedDistributionCrLfSha256>
+    <GeneratedDistributionLfSha256>2F08582AEE1486B68B2030136DDA658CEC5D3196898356BF616DE0CDA970FF45</GeneratedDistributionLfSha256>
+    <GeneratedDistributionCrLfSha256>F4DF29ED34C75053BE4018738C0C3386461B3193F8C1AEA254C35BF2D3771A90</GeneratedDistributionCrLfSha256>
   </PropertyGroup>
   <Target Name="ValidateRepositoryProjectionSources" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(GeneratedProductsLfSha256)' == '' Or '$(GeneratedProductsCrLfSha256)' == '' Or '$(GeneratedDistributionLfSha256)' == '' Or '$(GeneratedDistributionCrLfSha256)' == ''" Text="Generated repository projections are missing. Run scripts/sync.ps1 ." />

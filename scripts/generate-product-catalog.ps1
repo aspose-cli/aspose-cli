@@ -361,7 +361,7 @@ $products = @(
                 sdkPackageId = [string] $row.sdkPackageId
                 sdkVersion = [string] $row.sdkVersion
                 supplementalPackageVersions = $supplemental
-                resourceNamespace = "v3/$id"
+                resourceNamespace = "v4/$id"
                 displayOrder = $displayOrder
             }
         } |

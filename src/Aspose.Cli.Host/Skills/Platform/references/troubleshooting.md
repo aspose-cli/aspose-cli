@@ -8,8 +8,8 @@ changing the request is the caller's.
 
 ```json
 {
-  "schema": "https://schemas.aspose.com/aspose-cli/v3/common/error.schema.json",
-  "schemaVersion": 3,
+  "schema": "https://schemas.aspose.com/aspose-cli/v4/common/error.schema.json",
+  "schemaVersion": 4,
   "error": {
     "code": "ADDRESS_NOT_FOUND",
     "message": "No sheet 'Nope' was found. Must be one of: Data, Summary",
@@ -18,17 +18,17 @@ changing the request is the caller's.
 }
 ```
 
-- `code` is stable; `aspose-cli schema v3/common/diagnostics` lists every
+- `code` is stable; `aspose-cli schema v4/common/diagnostics` lists every
   error and warning code of this build with its category and exit code.
 - `details` holds the facts: the resolved `path`, the `option` or `argument`
   at fault, the names that exist (`available`), an operation's `index` and
-  `at`. `aspose-cli schema v3/common/error-payload` describes every key.
+  `at`. `aspose-cli schema v4/common/error-payload` describes every key.
   `details.reason`, when present, is a short token such as `unknown-field`; an
   `OPS_INVALID` about one field names its path in `details.field`.
 
 Warnings do not fail a command. They appear in the result's `warnings` array
 with a `code`, a `message` and the fields its code adds; `aspose-cli schema
-v3/common/warning` describes every field.
+v4/common/warning` describes every field.
 
 ## Exit codes
 
