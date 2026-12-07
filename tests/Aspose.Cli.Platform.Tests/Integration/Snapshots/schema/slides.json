@@ -3575,11 +3575,6 @@
             "tiff"
           ],
           "description": "Image format. Default: the --out extension's format, else png."
-        },
-        {
-          "name": "--width",
-          "type": "integer",
-          "description": "Exact raster width in pixels; replaces --dpi and is refused for vector output such as svg. Range: 64-20000."
         }
       ],
       "arguments": [
@@ -3626,16 +3621,10 @@
           }
         },
         "dpi": {
-          "description": "The raster resolution used; omitted for SVG and when --width set the size.",
+          "description": "The raster resolution used; omitted for SVG.",
           "type": "integer",
           "minimum": 36,
           "maximum": 1200
-        },
-        "width": {
-          "description": "The exact raster width in pixels --width asked for; omitted otherwise.",
-          "type": "integer",
-          "minimum": 64,
-          "maximum": 20000
         },
         "engineWarnings": {
           "description": "The warnings Aspose.Slides reported while it loaded the presentation and wrote the output, as it reported them; omitted when there were none.",

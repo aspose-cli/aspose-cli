@@ -14,15 +14,10 @@ public sealed record SlidesRenderResult() : EngineResultEnvelope("render-result"
     [MinItems(1)]
     public required IReadOnlyList<SlidesSlideOutput> Outputs { get; init; }
 
-    /// <summary>The raster resolution used; omitted for SVG and when <c>--width</c> set the size.</summary>
+    /// <summary>The raster resolution used; omitted for SVG.</summary>
     [Minimum(RenderPixelGuard.MinimumDpi)]
     [Maximum(RenderPixelGuard.MaximumDpi)]
     public int? Dpi { get; init; }
-
-    /// <summary>The exact raster width in pixels <c>--width</c> asked for; omitted otherwise.</summary>
-    [Minimum(64)]
-    [Maximum(20_000)]
-    public int? Width { get; init; }
 
     /// <summary>The warnings Aspose.Slides reported while it loaded the presentation and wrote the output, as it reported them; omitted when there were none.</summary>
     public IReadOnlyList<EngineWarning>? EngineWarnings { get; init; }

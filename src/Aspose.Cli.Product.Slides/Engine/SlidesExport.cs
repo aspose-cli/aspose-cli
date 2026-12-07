@@ -1,6 +1,5 @@
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
-using Aspose.Cli.Sdk.Rendering;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.Sdk.Tables;
 using Aspose.Slides;
@@ -144,10 +143,7 @@ internal static class SlidesExport
         {
             Input = Source(request.Input, loaded),
             Outputs = outputs,
-            Dpi = !request.Output.Format.Raster || request.Width is not null
-                ? null
-                : request.Dpi ?? RenderPixelGuard.DefaultDpi,
-            Width = request.Output.Format.Raster ? request.Width : null,
+            Dpi = request.Output.Format.Raster ? request.Dpi : null,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),
             Warnings = InputWarnings(loaded),
@@ -162,7 +158,7 @@ internal static class SlidesExport
         EngineWarningLog log)
     {
         Presentation presentation = loaded.Presentation;
-        float scale = RenderScale(presentation, request);
+        float scale = RenderScale(request);
         if (request.Output.Format.Raster)
         {
             long width = (long)Math.Ceiling(presentation.SlideSize.Size.Width * scale);
@@ -171,7 +167,7 @@ internal static class SlidesExport
                 session.Budgets,
                 width,
                 height,
-                request.Width is null ? request.Dpi ?? RenderPixelGuard.DefaultDpi : null);
+                request.Dpi);
         }
 
         ImageFormat? image = SlidesEngineFormats.SlideImageOf(request.Output.Format.Id);

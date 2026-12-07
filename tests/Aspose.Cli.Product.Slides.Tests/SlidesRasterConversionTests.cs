@@ -27,28 +27,8 @@ public sealed class SlidesRasterConversionTests
         Assert.Equal(["deck.pptx"], Directory.GetFileSystemEntries(workspace.Path).Select(Path.GetFileName));
     }
 
-    [Theory]
-    [InlineData("--dpi", "96")]
-    [InlineData("--width", "640")]
-    public void Render_RefusesAPixelSizeForSvgAsAnInvalidOption(string option, string value)
-    {
-        using var fixture = new SlidesEngineFixture();
-        string input = fixture.CreatePresentation(slides: 1);
-        using var workspace = new TempWorkspace();
-        File.Copy(input, workspace.File("deck.pptx"));
-
-        CliResult refused = workspace.Run(
-            "slides", "render", "deck.pptx", option, value, "--out", "slide.svg", "--output-format", "json");
-
-        Assert.Equal(2, refused.ExitCode);
-        JsonNode error = JsonNode.Parse(refused.StdErr)!["error"]!;
-        Assert.Equal("OPTION_INVALID", error["code"]!.GetValue<string>());
-        Assert.Equal(option, error["details"]!["option"]!.GetValue<string>());
-        Assert.Equal(["deck.pptx"], Directory.GetFileSystemEntries(workspace.Path).Select(Path.GetFileName));
-    }
-
     [Fact]
-    public void Render_RefusesWidthTogetherWithDpiAsAnInvalidWidth()
+    public void Render_RefusesAPixelSizeForSvgAsAnInvalidOption()
     {
         using var fixture = new SlidesEngineFixture();
         string input = fixture.CreatePresentation(slides: 1);
@@ -56,13 +36,12 @@ public sealed class SlidesRasterConversionTests
         File.Copy(input, workspace.File("deck.pptx"));
 
         CliResult refused = workspace.Run(
-            "slides", "render", "deck.pptx", "--dpi", "96", "--width", "640", "--out", "slide.png", "--output-format", "json");
+            "slides", "render", "deck.pptx", "--dpi", "96", "--out", "slide.svg", "--output-format", "json");
 
         Assert.Equal(2, refused.ExitCode);
         JsonNode error = JsonNode.Parse(refused.StdErr)!["error"]!;
         Assert.Equal("OPTION_INVALID", error["code"]!.GetValue<string>());
-        Assert.Equal("--width", error["details"]!["option"]!.GetValue<string>());
-        Assert.Contains("cannot be combined with --dpi", error["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Equal("--dpi", error["details"]!["option"]!.GetValue<string>());
         Assert.Equal(["deck.pptx"], Directory.GetFileSystemEntries(workspace.Path).Select(Path.GetFileName));
     }
 

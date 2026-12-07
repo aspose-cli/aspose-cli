@@ -42,12 +42,12 @@ public sealed class SlidesHardeningTests
                 Output = TestOutput.At(fixture.File("bounded.png"), format: "png"),
                 Directory = new ResolvedDirectory(fixture.File("bounded")),
                 Slides = PageRange.Parse("1,12"),
-                Width = 320,
+                Dpi = 36,
             });
 
         Assert.Equal([1, 12], rendered.Outputs.Select(static item => item.Slide));
         Assert.All(rendered.Outputs, static item => Assert.True(item.SizeBytes > 100));
-        Assert.Equal(320, PngWidth(rendered.Outputs[0].Path));
+        Assert.Equal(360, PngWidth(rendered.Outputs[0].Path));
     }
 
     [Fact]
@@ -116,19 +116,12 @@ public sealed class SlidesHardeningTests
     }
 
     [Fact]
-    public void Render_RespectsExactWidthAndDpiGeometry()
+    public void Render_RespectsDpiGeometry()
     {
         using var fixture = new SlidesEngineFixture();
         string input = fixture.CreatePresentation("geometry.pptx", slides: 1);
-        string widthOutput = fixture.File("width.png");
         string dpiOutput = fixture.File("dpi.png");
 
-        SlidesExport.Render(fixture.Session, new SlidesRenderRequest
-        {
-            Input = input,
-            Output = TestOutput.At(widthOutput, format: "png"),
-            Width = 640,
-        });
         SlidesExport.Render(fixture.Session, new SlidesRenderRequest
         {
             Input = input,
@@ -136,7 +129,6 @@ public sealed class SlidesHardeningTests
             Dpi = 150,
         });
 
-        Assert.Equal(640, PngWidth(widthOutput));
         Assert.Equal(1500, PngWidth(dpiOutput));
     }
 

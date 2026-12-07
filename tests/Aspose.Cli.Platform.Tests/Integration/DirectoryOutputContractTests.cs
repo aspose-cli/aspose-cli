@@ -12,14 +12,14 @@ namespace Aspose.Cli.IntegrationTests;
 public sealed class DirectoryOutputContractTests
 {
     /// <summary>
-    /// A deck with two different pictures: two renders of a blank slide at different widths, each
+    /// A deck with two different pictures: two renders of a blank slide at different resolutions, each
     /// added as a picture frame.
     /// </summary>
     private static readonly string[][] SlidesWithTwoPictures =
     [
         ["slides", "create", "blank.pptx"],
-        ["slides", "render", "blank.pptx", "--slides", "1", "--width", "64", "--out", "a.png"],
-        ["slides", "render", "blank.pptx", "--slides", "1", "--width", "96", "--out", "b.png"],
+        ["slides", "render", "blank.pptx", "--slides", "1", "--dpi", "36", "--out", "a.png"],
+        ["slides", "render", "blank.pptx", "--slides", "1", "--dpi", "48", "--out", "b.png"],
         ["slides", "edit", "blank.pptx", "--out", "input.pptx", "--ops", """
             {"ops":[
               {"add":"pictureFrame","in":"slide/256","args":{"image":"a.png","shapeType":"Rectangle","x":10,"y":10,"width":40,"height":30}},

@@ -118,9 +118,9 @@ internal static partial class ContractRules
     /// One failing invocation of each kind a caller meets, per product with a fixture and for the
     /// platform: a missing or corrupt input, an unknown option or command, a missing argument, an
     /// invalid option value, an unknown op or field, several invalid operations and an operation of
-    /// no shape, a missing target, an output or created file extension no format has, an input or
-    /// raster over its budget, an evaluation export of a later worksheet and an output in another
-    /// product's format.
+    /// no shape, a missing target, an output or created file extension no format has, an input over
+    /// its budget, an evaluation export of a later worksheet and an output in another product's
+    /// format.
     /// </summary>
     private static IEnumerable<DetailsSample> DetailsSamples(CliCatalog catalog)
     {
@@ -180,15 +180,6 @@ internal static partial class ContractRules
             {
                 created.Replace("created." + extension, "created.no-such-extension");
                 yield return new DetailsSample($"{id} unknown created extension", id, created);
-            }
-
-            // A raster over the pixel budget: the widest render of a 4:3 document.
-            if (render.Has("--width") && create.Option("--size") is { } size && size.AllowedValues.Contains("4x3"))
-            {
-                yield return new DetailsSample($"{id} raster over budget", id, new Invocation([id, "render", "wide." + extension, "--width", "20000"]))
-                {
-                    Setup = [[id, "create", "wide." + extension, "--size", "4x3"]],
-                };
             }
 
             CliCommand convert = catalog.Command($"{id} convert");
