@@ -41,11 +41,42 @@ project by default or for the user with `--user`.
 
 ## Compatibility
 
-2.0 is a major version. Its contract replaces that of 1.x with no compatibility layer: commands,
-options, edit operations, result fields, codes and schema ids changed. The 2.0 installer does not
-update a 1.x installation: uninstall 1.x first with the `install.ps1` it was installed with
-(`-Uninstall`), which also removes the MCP server registrations a 1.x `-Mcp` install made, then
-install 2.0.
+3.0 is a major version. Its contract replaces that of 2.x with no compatibility layer; a caller
+written for 2.0 changes these:
+
+- **A set of files goes into a new directory.** `render` of more than one page, slide or sheet
+  (by default it renders every one), `pdf split`, the three `extract` commands,
+  `pdf convert --to md` and `slides convert --to html5` write only into the directory `--out-dir`
+  names, which must not exist yet. `--out` names one file: a render of several parts, or md or
+  html5, through `--out` is `OPTION_INVALID`. Rendered images, md and html5 are named after the
+  input. Split and extract no longer have `--overwrite`.
+- **Omitted resources are a list.** `REMOTE_RESOURCES_BLOCKED` lists the resources in `resources`,
+  each by the address the engine asked for, and their number in `count`; its message lists none.
+  When the engine fails a PDF import of an HTML page, `details.notSupplied` lists the same
+  addresses as strings, where it held `{reference, reason}` objects, and
+  `details.notSuppliedCount` their number.
+- **No content hashes in publication errors.** `OUTPUT_CONFLICT` and `INPUT_CHANGED` no longer
+  carry `expectedSha256` and `actualSha256`, and a rollback's `targets[]` no longer has
+  `contentVerified`. A staging directory that could not be removed is reported, by the new
+  warning `STAGING_DIRECTORY_RETAINED` or in an error's `details.directory`.
+- **The system's refusal is stated.** When the operating system refuses a file operation, the
+  error holds the system's error and message in `details.os` (`license status` in
+  `products[].os`), and the code names the step that was refused. Some codes change with it: an
+  input in a folder the system will not show, and a read the system refuses while the engine
+  loads the input for a reason other than a missing or locked file, are `FILE_ACCESS_DENIED`,
+  where they were `FILE_NOT_FOUND` and `FILE_CORRUPT`; a device name such as CON given as a file
+  reports what the system says of it, which depends on the Windows version; a target another
+  process creates while the output is moved into place is `OUTPUT_EXISTS`, and another refusal of
+  that move `OUTPUT_UNWRITABLE`, where both were `OUTPUT_PUBLICATION_FAILED`.
+
+The 3.0 installer updates a 2.0 installation in place: run it as for a new installation, which
+takes the choices given to it, or with `-Update`, which keeps the choices 2.0 was installed with.
+It replaces the 2.0 files and, where it installs the Skills, each Skill folder that 2.0 installed
+and that has not changed since; a Skill folder that has changed is left as it is, with a warning,
+so it still describes 2.0. The configuration directory and the licenses in it stay. Neither 2.0
+nor 3.0 updates a 1.x installation: uninstall 1.x first with the `install.ps1` it was installed
+with (`-Uninstall`), which also removes the MCP server registrations a 1.x `-Mcp` install made,
+then install 3.0.
 
 From 1.0 the machine contract changes only by adding, except in a major version. The contract
 is what a script or agent depends on: commands, options and positional arguments with their
@@ -64,8 +95,9 @@ A consumer must ignore result fields, warning codes and error codes it does not 
 schemas describe the current build; validate against them ignoring unknown properties.
 `schemaVersion` in a result is the contract version: it increases only with a breaking change,
 with the major version, never for an addition. It is independent of the CLI version: 1.x
-published 2, and 2.0 publishes 3, in `v3` schema ids. The `schema` field names a schema by id; the id is not
-a URL to fetch, and `aspose-cli schema <id>` prints that schema offline.
+published 2, in `v2` schema ids, 2.0 published 3, in `v3` schema ids, and 3.0 publishes 4, in `v4`
+schema ids. The `schema` field names a schema by id; the id is not a URL to fetch, and
+`aspose-cli schema <id>` prints that schema offline.
 
 The environment variables in the contract are the license variables `ASPOSE_LICENSE_B64`,
 `ASPOSE_LICENSE_PATH` and their per-product forms (the platform Skill's licensing reference), named without the
@@ -75,7 +107,7 @@ variables that a command's `schema` document lists as the source of an option's 
 internal.
 
 Evaluation mode changes output as the Aspose SDKs decide; a result states it in its
-`license.mode`, but the evaluation output itself is not covered. 2.0 has no experimental
+`license.mode`, but the evaluation output itself is not covered. 3.0 has no experimental
 features: everything it exposes is covered.
 
 ## Licensing
