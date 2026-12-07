@@ -34,6 +34,23 @@ public sealed class FileStepRefusalTests : IDisposable
     }
 
     /// <summary>
+    /// An input on a network share that does not exist: the system says it cannot find the
+    /// share's name (67) or its network path (53), so the input is not found.
+    /// </summary>
+    [Fact]
+    public void AnInputOnANetworkShareThatDoesNotExist_IsNotFound()
+    {
+        Requires.Windows();
+        string input = @"\\localhost\aspose-cli-no-such-share\a.xlsx";
+
+        JsonNode error = Fail(3, "cells", "read", input);
+
+        Assert.Equal("FILE_NOT_FOUND", Code(error));
+        Assert.Equal($"Input file not found: {input}", Message(error));
+        Assert.NotNull(Os(error));
+    }
+
+    /// <summary>
     /// An input whose folder can be neither listed nor its attributes read: the system refuses
     /// to tell, which is no missing file.
     /// </summary>

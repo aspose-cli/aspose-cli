@@ -20,6 +20,8 @@ public sealed class SystemRefusalsTests
     [InlineData(2, "FILE_NOT_FOUND")]
     [InlineData(3, "FILE_NOT_FOUND")]
     [InlineData(15, "FILE_NOT_FOUND")]
+    [InlineData(53, "FILE_NOT_FOUND")]
+    [InlineData(67, "FILE_NOT_FOUND")]
     [InlineData(123, "FILE_NOT_FOUND")]
     [InlineData(206, "FILE_NOT_FOUND")]
     [InlineData(5, "FILE_ACCESS_DENIED")]
