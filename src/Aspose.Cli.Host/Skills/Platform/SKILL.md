@@ -97,12 +97,14 @@ each match is in.
 - A result goes to stdout; `--output-format compact` writes the same JSON on
   one line. A result names its `schema`, an id for `aspose-cli schema <id>`.
 - An error is one JSON envelope on stderr with a stable `code`, a `message` and
-  `details`, and a non-zero exit code; nothing is written
-  (`references/troubleshooting.md`). A name that does not exist lists the
-  names that do in `details.available`.
+  `details`, and a non-zero exit code (`references/troubleshooting.md`). A
+  name that does not exist lists the names that do in `details.available`.
 - Exit 0 means the engine did what was named and the file was saved and
   opened again; it does not judge the result.
-- `warnings` carries what the engine reported while it worked.
+- `warnings` lists conditions of a command that succeeded, each with a `code`
+  and a `message`. A `REMOTE_RESOURCES_BLOCKED` warning lists in `resources`
+  the resources the document names that the engine was given nothing for, at
+  most 20, and in `count` how many there are in all.
 - A run without a license carries `license` with its `mode` in the result;
   a licensed result has no `license` (`references/licensing.md`).
 
@@ -111,10 +113,13 @@ each match is in.
 - An edit writes `--out <path>`, replaces its input with `--in-place`, or
   writes `<name>.out.<ext>` beside it. An existing output is replaced only with
   `--overwrite`.
-- A file a command writes is written to a temporary file and moved into place;
-  when the command fails, nothing is written. A set of files goes into the new
-  directory `--out-dir` names, which must not exist, so do not create it first;
-  when the command fails, it deletes what it wrote there.
+- A file a command writes is written to a temporary file and moved into place.
+  When the command fails, each target is put back as it was; when one cannot
+  be, the error is `OUTPUT_PUBLICATION_PARTIAL` and `details.targets` says
+  where each stands, with an original that was moved aside at its
+  `originalPath`. A set of files goes into the new directory `--out-dir`
+  names, which must not exist, so do not create it first; when the command
+  fails, it deletes what it wrote there.
 - Pass passwords with `--password-env`, `--encrypt-env`, `--password-stdin`
   or an operation's `*Env` argument, which name where the secret is, never the
   secret.

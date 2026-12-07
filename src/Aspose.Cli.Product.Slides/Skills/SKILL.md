@@ -18,6 +18,9 @@ errors) are in the Platform Skill. A deck exported to PDF is a PDF: use the PDF 
 | `slides extract --what media` | The pictures, audio and video the deck embeds, byte for byte |
 | `slides create` | The engine's new presentation, or a copy of `--template` saved as a new file |
 
+`slides convert --to md` asks the engine for its text-only Markdown (`MarkdownExportType.TextOnly`),
+which holds no pictures; `slides extract --what media` writes the deck's pictures.
+
 ## The object table
 
 `aspose-cli schema v4/slides/ops/directory` lists the vocabulary in one short JSON

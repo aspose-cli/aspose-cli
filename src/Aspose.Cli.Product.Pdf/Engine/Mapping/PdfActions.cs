@@ -86,7 +86,7 @@ internal static class PdfActions
         table.Action(new TableAction<Document>
         {
             Name = "redact_area",
-            Description = "Page.Annotations.Add(new RedactionAnnotation(page, rect) { … }), then RedactionAnnotation.Redact(): the engine removes what lies in the rectangle and draws the fill there; FillColor's default is black. The read-back is the text the engine now finds in the rectangle, page/<n>/area/<rect>",
+            Description = "Page.Annotations.Add(new RedactionAnnotation(page, rect) { … }), then RedactionAnnotation.Redact(). The read-back is the text the engine now finds in the rectangle, page/<n>/area/<rect>",
             Arguments =
             [
                 PageArgument("The page to redact."),

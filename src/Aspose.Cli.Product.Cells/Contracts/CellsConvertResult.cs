@@ -14,7 +14,7 @@ public sealed record CellsConvertResult() : EngineResultEnvelope("convert-result
     [MinItems(1)]
     public required IReadOnlyList<CellsConvertOutput> Outputs { get; init; }
 
-    /// <summary>The sheets written, as <c>--sheet</c> named them; omitted when it named none.</summary>
+    /// <summary>The sheet names <c>--sheet</c> gave, as it gave them; omitted when it gave none.</summary>
     [MinItems(1)]
     public IReadOnlyList<string>? Sheets { get; init; }
 
