@@ -351,6 +351,7 @@ C-R17 | v3/common/input
 C-R17 | v3/common/license
 C-R17 | v3/common/license-status
 C-R17 | v3/common/not-found-details
+C-R17 | v3/common/os-refusal
 C-R17 | v3/common/output
 C-R17 | v3/common/resource-budget
 C-R17 | v3/common/result-window
@@ -412,6 +413,7 @@ C-R18 | v3/common/input
 C-R18 | v3/common/license
 C-R18 | v3/common/license-status
 C-R18 | v3/common/not-found-details
+C-R18 | v3/common/os-refusal
 C-R18 | v3/common/output
 C-R18 | v3/common/resource-budget
 C-R18 | v3/common/result-window
@@ -768,6 +770,9 @@ C-R20 | v3/common/license-status variants
 C-R20 | v3/common/not-found-details fixednames
 C-R20 | v3/common/not-found-details spelling
 C-R20 | v3/common/not-found-details variants
+C-R20 | v3/common/os-refusal fixednames
+C-R20 | v3/common/os-refusal spelling
+C-R20 | v3/common/os-refusal variants
 C-R20 | v3/common/output fixednames
 C-R20 | v3/common/output spelling
 C-R20 | v3/common/output variants
@@ -1564,6 +1569,8 @@ C-R31 | v3/common/license-status fields
 C-R31 | v3/common/license-status outputs
 C-R31 | v3/common/not-found-details fields
 C-R31 | v3/common/not-found-details outputs
+C-R31 | v3/common/os-refusal fields
+C-R31 | v3/common/os-refusal outputs
 C-R31 | v3/common/output fields
 C-R31 | v3/common/output outputs
 C-R31 | v3/common/resource-budget fields
@@ -1717,6 +1724,9 @@ C-R33 | v3/common/license-status none
 C-R33 | v3/common/not-found-details envelope
 C-R33 | v3/common/not-found-details names
 C-R33 | v3/common/not-found-details none
+C-R33 | v3/common/os-refusal envelope
+C-R33 | v3/common/os-refusal names
+C-R33 | v3/common/os-refusal none
 C-R33 | v3/common/output envelope
 C-R33 | v3/common/output names
 C-R33 | v3/common/output none

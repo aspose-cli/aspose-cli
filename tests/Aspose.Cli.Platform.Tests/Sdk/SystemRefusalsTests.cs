@@ -90,5 +90,15 @@ public sealed class SystemRefusalsTests
         Assert.Equal(112, SystemRefusalSitesTests.Os(error));
     }
 
+    [Fact]
+    public void TheStatedRefusal_IsTheOneInTheDetails()
+    {
+        CliException refused = SystemRefusals.Of(CliErrors.LicenseInvalid("flag", "the license file could not be read"), Refusal(32));
+        CliException other = CliErrors.LicenseInvalid("flag", "the license exceeds the one MiB limit");
+
+        Assert.Equal(32, SystemRefusals.Stated(refused)?.Error);
+        Assert.Null(SystemRefusals.Stated(other));
+    }
+
     private static IOException Refusal(int error) => new($"System error {error}.", unchecked((int)0x80070000) | error);
 }

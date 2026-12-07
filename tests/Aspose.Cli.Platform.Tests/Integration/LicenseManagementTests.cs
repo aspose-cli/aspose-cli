@@ -115,8 +115,9 @@ public sealed class LicenseManagementTests
         JsonNode cells = Assert.Single(JsonNode.Parse(status.StdOut)!["products"]!.AsArray())!;
         Assert.Equal("invalid", cells["mode"]!.GetValue<string>());
         Assert.Equal("the license file could not be read", cells["problem"]!.GetValue<string>());
-        Assert.Equal(["product", "name", "mode", "source", "path", "problem", "userLicenseInstalled"],
+        Assert.Equal(["product", "name", "mode", "source", "path", "problem", "os", "userLicenseInstalled"],
             cells.AsObject().Select(static member => member.Key));
+        Assert.Equal(32, cells["os"]!["error"]!.GetValue<int>());
     }
 
     /// <summary>

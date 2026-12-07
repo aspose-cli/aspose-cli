@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
+using Aspose.Cli.Sdk.Contracts;
 
 namespace Aspose.Cli.Sdk.Errors;
 
@@ -74,6 +75,15 @@ public static class SystemRefusals
         ArgumentNullException.ThrowIfNull(error);
         ArgumentNullException.ThrowIfNull(refusal);
         return With(error, IsRefusal(refusal) ? Win32Error(refusal) : null);
+    }
+
+    /// <summary>The system's refusal <paramref name="error"/> states in <c>details.os</c>; null when it states none.</summary>
+    public static OsRefusal? Stated(CliException error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return error.Details?[DetailsKey] is JsonObject os
+            ? new OsRefusal { Error = os["error"]!.GetValue<int>(), Message = os["message"]!.GetValue<string>() }
+            : null;
     }
 
     /// <summary>

@@ -47,6 +47,9 @@ public sealed record ProductLicenseStatus
     [MinLength(1)]
     public string? Problem { get; init; }
 
+    /// <summary>The operating system's refusal to read the license file; present only when a system call refused the read.</summary>
+    public OsRefusal? Os { get; init; }
+
     /// <summary>Whether a user license for this product is installed.</summary>
     public bool UserLicenseInstalled { get; init; }
 }

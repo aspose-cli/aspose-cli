@@ -73,6 +73,7 @@ public sealed record NotFoundDetails
 /// The operating system's refusal of a file operation, in the system's own terms
 /// (<c>error.details.os</c>).
 /// </summary>
+[SchemaId("os-refusal")]
 public sealed record OsRefusal
 {
     /// <summary>The Win32 error number the system call returned, such as 5.</summary>
