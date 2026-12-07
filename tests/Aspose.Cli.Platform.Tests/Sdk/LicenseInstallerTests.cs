@@ -247,7 +247,7 @@ public sealed class LicenseInstallerTests
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.Equal($"Output file could not be written: {held} (another application has the file open)", error.Message);
+        Assert.Equal($"Output could not be written: {held} (the target could not be read before it is replaced)", error.Message);
         Assert.Equal(held, error.Details!["path"]!.GetValue<string>());
         Assert.Equal("old alpha", File.ReadAllText(first));
         Assert.Equal("old beta", File.ReadAllText(held));
@@ -300,7 +300,7 @@ public sealed class LicenseInstallerTests
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
         Assert.Equal(ExitCode.OutputError, error.ExitCode);
-        Assert.Equal($"Output file could not be written: {directory} (the license could not be installed)", error.Message);
+        Assert.Equal($"Output could not be written: {directory} (the license could not be installed)", error.Message);
         Assert.Equal(["path", "phase", "os"], error.Details!.Select(static member => member.Key));
         Assert.Equal("prepare", error.Details!["phase"]!.GetValue<string>());
         Assert.Equal(5, Aspose.Cli.Sdk.Tests.IO.SystemRefusalSitesTests.Os(error));
@@ -392,7 +392,7 @@ public sealed class LicenseInstallerTests
             LicenseInstaller.InstallMany(TestBudgets.Create(), source, _ => [saved]));
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.Equal($"Output file could not be written: {saved} (its access could not be limited to the current user)", error.Message);
+        Assert.Equal($"Output could not be written: {saved} (its access could not be limited to the current user)", error.Message);
         Assert.Equal(saved, error.Details!["path"]!.GetValue<string>());
         Assert.Equal("replace", error.Details!["phase"]!.GetValue<string>());
         Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());

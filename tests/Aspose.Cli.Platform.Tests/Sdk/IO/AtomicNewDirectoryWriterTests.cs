@@ -4,6 +4,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -123,7 +124,7 @@ public sealed class AtomicNewDirectoryWriterTests
         {
             staging = output.StagingDirectory;
             Write(output, "data.txt", "candidate");
-            Assert.Throws<IOException>(output.Commit);
+            Assert.Throws<FileStateException>(output.Commit);
         }
         Assert.False(Directory.Exists(target));
         Assert.Equal("preserve", File.ReadAllText(Path.Combine(staging!, "unknown.txt")));

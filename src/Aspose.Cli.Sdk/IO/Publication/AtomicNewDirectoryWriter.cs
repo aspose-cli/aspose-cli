@@ -151,11 +151,20 @@ public sealed class AtomicNewDirectoryWriter : IDisposable
         {
             // The candidate did not take the target's place, so the replaced directory returns;
             // one that cannot stays in the transaction, and the error names where it is.
-            if (TryRestorePrevious()) { throw; }
+            if (TryRestorePrevious())
+            {
+                if (SystemRefusals.IsRefusal(error)) { throw Refused(error); }
+                throw;
+            }
             CliException stranded = CliErrors.OutputUnwritable(TargetDirectory,
                 "the directory it replaces could not be moved back", error, "directory-rename");
             stranded.Details!["originalPath"] = PreviousDirectory;
             throw stranded;
+        }
+
+        catch (Exception error) when (SystemRefusals.IsRefusal(error))
+        {
+            throw Refused(error);
         }
 
         // Rename is the commit point: later cancellation or cleanup failure cannot undo success.
@@ -164,6 +173,10 @@ public sealed class AtomicNewDirectoryWriter : IDisposable
         _budgets.MarkOutputsCommitted();
         CleanUp();
     }
+
+    // The system's refusal to move the candidate into the target's place.
+    private CliException Refused(Exception error) =>
+        SystemRefusals.Of(FileStep.PublishTarget, TargetDirectory, error, "the directory could not be moved into place", "directory-rename");
 
     // Captures what the target holds, refuses what this publication may not take the place of, and
     // returns the directory the candidate replaces, or null when the target does not exist.
@@ -286,7 +299,7 @@ internal static class NewDirectoryPublication
                 budgets?.EnsureWithin(ResourceBudgetKinds.OutputBytes, bytes, "bytes", "directory-snapshot");
                 OutputPathValidator.EnsureSafeFile(file.FullName);
                 FilePublicationSnapshot snapshot = FilePublicationSnapshot.Capture(file.FullName);
-                if (!snapshot.Exists) { throw new IOException("A directory output file disappeared."); }
+                if (!snapshot.Exists) { throw new FileStateException("A directory output file disappeared."); }
                 using (var handle = OpenedFileBoundary.OpenNoFollow(file.FullName, directory: false))
                 {
                     if (!OpenedFileBoundary.IsRegularSingleLinkFile(handle))
@@ -307,7 +320,7 @@ internal static class NewDirectoryPublication
         OutputPathValidator.EnsureSafeDirectory(anchor);
         if (!Directory.Exists(anchor)
             || identity is null || identity != FilePublicationOwnedDelete.TryGetDirectoryIdentity(anchor))
-        { throw new IOException("The directory output parent changed during production."); }
+        { throw new FileStateException("The directory output parent changed during production."); }
     }
 
     internal static void EnsureAbsent(string target)
@@ -321,14 +334,14 @@ internal static class NewDirectoryPublication
     {
         DirectoryTreeSnapshot actual = Capture(root, cancellation: cancellation);
         if (actual.Files.Count != expected.Files.Count || actual.Directories.Count != expected.Directories.Count)
-        { throw new IOException("The directory output tree changed after sealing."); }
+        { throw new FileStateException("The directory output tree changed after sealing."); }
         var files = expected.Files.ToDictionary(file => file.Path, FilePaths.Comparer);
         var dirs = expected.Directories.ToDictionary(directory => directory.Path, FilePaths.Comparer);
         if (actual.Files.Any(file => !files.TryGetValue(file.Path, out DirectoryOutputFile? was)
                 || !was.Snapshot.VersionEquals(file.Snapshot) || !was.Snapshot.Metadata!.Matches(Path.Combine(root, file.Path)))
             || actual.Directories.Any(directory => !dirs.TryGetValue(directory.Path, out DirectoryOutputDirectory? was)
                 || was.Identity != directory.Identity))
-        { throw new IOException("The directory output tree changed after sealing."); }
+        { throw new FileStateException("The directory output tree changed after sealing."); }
         cancellation.ThrowIfCancellationRequested();
     }
 
@@ -340,12 +353,12 @@ internal static class NewDirectoryPublication
         foreach (DirectoryOutputFile file in tree.Files)
         {
             if (!FilePublicationOwnedDelete.TryDelete(Path.Combine(root, file.Path), file.Snapshot, clearReadOnly: true))
-            { throw new IOException("A changed directory output file was preserved."); }
+            { throw new FileStateException("A changed directory output file was preserved."); }
         }
         foreach (DirectoryOutputDirectory directory in tree.Directories.OrderByDescending(directory => directory.Path == "." ? -1 : directory.Path.Length))
         {
             if (!FilePublicationOwnedDelete.TryDeleteDirectory(Path.Combine(root, directory.Path), directory.Identity, clearReadOnly: true))
-            { throw new IOException("A replaced directory output directory was preserved."); }
+            { throw new FileStateException("A replaced directory output directory was preserved."); }
         }
     }
 
@@ -354,8 +367,8 @@ internal static class NewDirectoryPublication
         if (!Directory.Exists(transaction)) { return; }
         EnsureAnchor(transaction, identity);
         if (Directory.EnumerateFileSystemEntries(transaction).Any())
-        { throw new IOException("Unknown directory publication staging was preserved."); }
+        { throw new FileStateException("Unknown directory publication staging was preserved."); }
         if (!FilePublicationOwnedDelete.TryDeleteDirectory(transaction, identity))
-        { throw new IOException("A replaced directory publication transaction was preserved."); }
+        { throw new FileStateException("A replaced directory publication transaction was preserved."); }
     }
 }

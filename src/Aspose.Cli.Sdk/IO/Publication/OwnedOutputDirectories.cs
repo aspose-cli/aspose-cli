@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
@@ -48,7 +47,7 @@ internal sealed class OwnedOutputDirectories
         {
             int error = Marshal.GetLastPInvokeError();
             if (error == 183) { return false; }
-            throw new IOException($"The output directory could not be created: '{path}'.", new Win32Exception(error));
+            throw Refused(path, error);
         }
         _declared.Add(path);
         _created.Add(path, FilePublicationOwnedDelete.TryGetDirectoryIdentity(path));
@@ -75,8 +74,12 @@ internal sealed class OwnedOutputDirectories
         if (CreateDirectory(@"\\?\" + path, IntPtr.Zero)) { return true; }
         int error = Marshal.GetLastPInvokeError();
         if (error == 183 && Directory.Exists(path)) { return false; }
-        throw new IOException($"The output directory could not be created: '{path}'.", new Win32Exception(error));
+        throw Refused(path, error);
     }
+
+    // The system's refusal of CreateDirectoryW, with its error in the HResult as .NET states one.
+    private static IOException Refused(string path, int error) =>
+        new($"The output directory could not be created: '{path}'.", unchecked((int)0x80070000) | error);
 
     [DllImport("kernel32.dll", EntryPoint = "CreateDirectoryW", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -52,6 +52,25 @@ public sealed class SystemRefusalsTests
         Assert.Equal(error, SystemRefusalSitesTests.Os(refused));
     }
 
+    [Theory]
+    [InlineData(80, "OUTPUT_EXISTS")]
+    [InlineData(183, "OUTPUT_EXISTS")]
+    [InlineData(5, "OUTPUT_UNWRITABLE")]
+    [InlineData(32, "OUTPUT_UNWRITABLE")]
+    [InlineData(112, "OUTPUT_UNWRITABLE")]
+    public void PublishingATarget_IsTheCodeOfTheTableWithTheSystemsError(int error, string code)
+    {
+        CliException refused = SystemRefusals.Of(FileStep.PublishTarget, Path, Refusal(error), "the target could not be replaced", "replace");
+
+        Assert.Equal(code, refused.Code.Name);
+        Assert.Equal(error, SystemRefusalSitesTests.Os(refused));
+        if (code == "OUTPUT_UNWRITABLE")
+        {
+            Assert.Equal("replace", refused.Details!["phase"]!.GetValue<string>());
+            Assert.Equal($"Output could not be written: {Path} (the target could not be replaced)", refused.Message);
+        }
+    }
+
     /// <summary>
     /// An exception no system call raised states no <c>os</c>: one the CLI raises carries no
     /// system error, and one .NET raises on its own, such as the end of a stream, is no refusal

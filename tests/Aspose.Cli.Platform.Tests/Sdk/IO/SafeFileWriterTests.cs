@@ -252,8 +252,8 @@ public sealed class SafeFileWriterTests : IDisposable
     /// staged: the error names the target and the reason, and the target stays as it was.
     /// </summary>
     [Theory]
-    [InlineData(false, "another application has the file open")]
-    [InlineData(true, "access to the file is denied")]
+    [InlineData(false, "the target could not be read before it is replaced")]
+    [InlineData(true, "the target could not be read before it is replaced")]
     [SupportedOSPlatform("windows")]
     public void Write_OverATargetThatCannotBeRead_IsUnwritableForTheTarget(bool denied, string reason)
     {
@@ -288,7 +288,7 @@ public sealed class SafeFileWriterTests : IDisposable
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.Equal($"Output file could not be written: {target} ({reason})", error.Message);
+        Assert.Equal($"Output could not be written: {target} ({reason})", error.Message);
         Assert.Equal(target, error.Details!["path"]!.GetValue<string>());
         Assert.Equal("prepare", error.Details!["phase"]!.GetValue<string>());
         Assert.Equal("original", File.ReadAllText(target));
@@ -456,7 +456,7 @@ public sealed class SafeFileWriterTests : IDisposable
 
             Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
             Assert.Equal(
-                $"Output file could not be written: {target} (the file is read-only or access to it is denied)",
+                $"Output could not be written: {target} (the target could not be replaced)",
                 error.Message);
             Assert.Equal(target, error.Details!["path"]!.GetValue<string>());
             Assert.Equal("original", File.ReadAllText(target));

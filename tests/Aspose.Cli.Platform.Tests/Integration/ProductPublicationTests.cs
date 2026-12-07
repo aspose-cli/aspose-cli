@@ -84,7 +84,7 @@ public sealed class ProductPublicationTests
             JsonNode error = JsonNode.Parse(result.StdErr)!["error"]!;
             Assert.Equal("OUTPUT_UNWRITABLE", error["code"]!.GetValue<string>());
             Assert.Equal(
-                $"Output file could not be written: {target} (the file is read-only or access to it is denied)",
+                $"Output could not be written: {target} (the target could not be replaced)",
                 error["message"]!.GetValue<string>());
             Assert.Equal(content, File.ReadAllBytes(target));
             Assert.Equal(attributes, File.GetAttributes(target));

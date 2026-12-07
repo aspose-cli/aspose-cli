@@ -82,8 +82,8 @@ public sealed class AtomicOutputSetWriter : IDisposable
 
     /// <summary>
     /// Reads an output target as it is before it is replaced or removed: the version the
-    /// publication compares the target with before its swap. A target that cannot be opened for
-    /// reading is <c>OUTPUT_UNWRITABLE</c> for that target, with the reason the system gave.
+    /// publication compares the target with before its swap. A target the system refuses to open
+    /// for reading is the error <see cref="SystemRefusals"/> names for publishing it.
     /// </summary>
     internal static FileVersion CaptureTarget(string target)
     {
@@ -91,13 +91,9 @@ public sealed class AtomicOutputSetWriter : IDisposable
         {
             return FileVersion.Capture(target);
         }
-        catch (IOException exception) when (FileAccessProbe.IsSharingViolation(exception))
+        catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.OutputUnwritable(target, "another application has the file open", exception);
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            throw CliErrors.OutputUnwritable(target, "access to the file is denied", exception);
+            throw SystemRefusals.Of(FileStep.PublishTarget, target, exception, "the target could not be read before it is replaced");
         }
     }
 
@@ -153,7 +149,7 @@ public sealed class AtomicOutputSetWriter : IDisposable
                 {
                     throw PublicationErrors.OutputPublicationFailure(
                         failure is null
-                            ? new IOException(
+                            ? new FileStateException(
                                 "The output transaction was disposed before commit.")
                             : new AggregateException(
                                 "The output transaction recovery failed during disposal.",

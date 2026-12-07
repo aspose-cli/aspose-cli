@@ -129,10 +129,9 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         {
             CurrentUserFileAccess.Restrict(target);
         }
-        catch (UnauthorizedAccessException exception)
+        catch (UnauthorizedAccessException exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.OutputUnwritable(
-                target, "its access could not be limited to the current user", exception, "replace");
+            throw SystemRefusals.Of(FileStep.PublishTarget, target, exception, "its access could not be limited to the current user", "replace");
         }
     }
 
@@ -278,7 +277,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             ?? RecognizeInterruptedPublication(entry, current);
         if (!published.IsSameFile(current))
         {
-            throw new IOException(
+            throw new FileStateException(
                 $"Target '{entry.Target}' is neither the original nor the file this transaction published.");
         }
 
@@ -352,7 +351,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 && (!entry.Original.Exists || displacedOriginal);
         if (!recognized)
         {
-            throw new IOException(
+            throw new FileStateException(
                 $"Target '{entry.Target}' has no durable publication evidence.");
         }
 
@@ -374,7 +373,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             if (publishedTarget.Identity is not { } published
                 || !FilePublicationOwnedDelete.TryDelete(entry.Target, published))
             {
-                throw new IOException(
+                throw new FileStateException(
                     $"Published target '{entry.Target}' changed and was not deleted during recovery.");
             }
             return;
@@ -384,7 +383,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             || !entry.Original.IsSameFile(
                 FileVersion.Capture(entry.Displaced)))
         {
-            throw new IOException(
+            throw new FileStateException(
                 $"Verified displaced target is unavailable for '{entry.Target}'.");
         }
 
@@ -396,7 +395,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         {
             if (File.Exists(entry.Target) || Directory.Exists(entry.Target))
             {
-                throw new IOException(
+                throw new FileStateException(
                     $"Deleted target '{entry.Target}' was recreated during recovery.");
             }
             File.Move(entry.Displaced, entry.Target, overwrite: false);
@@ -406,7 +405,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         if (FilePublicationOwnedDelete.TryGetAttributesNoFollow(entry.Staged)
             is not null)
         {
-            throw new IOException(
+            throw new FileStateException(
                 $"Publication staging path '{entry.Staged}' is occupied during recovery.");
         }
 

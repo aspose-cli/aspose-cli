@@ -647,10 +647,10 @@ public sealed class AtomicOutputSetWriterTests
     }
 
     [Theory]
-    [InlineData(FileShare.Read)]
-    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Read, "the target could not be replaced")]
+    [InlineData(FileShare.None, "the target could not be read before it is replaced")]
     [SupportedOSPlatform("windows")]
-    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched(FileShare share)
+    public void TargetHeldOpenByAnotherApplicationIsUnwritableAndUntouched(FileShare share, string reason)
     {
         Requires.Windows();
         using var temp = new TempDirectory();
@@ -666,7 +666,8 @@ public sealed class AtomicOutputSetWriterTests
         }
 
         Assert.Equal(ErrorCodes.OutputUnwritable, error.Code);
-        Assert.EndsWith("(another application has the file open)", error.Message, StringComparison.Ordinal);
+        Assert.EndsWith($"({reason})", error.Message, StringComparison.Ordinal);
+        Assert.Equal(32, error.Details!["os"]!["error"]!.GetValue<int>());
         Assert.True(error.Details!["recoveryComplete"]!.GetValue<bool>());
         Assert.Equal("unchanged", error.Details["targets"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("original", File.ReadAllText(target));

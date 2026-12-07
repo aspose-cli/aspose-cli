@@ -11,7 +11,8 @@ internal static class FilePublicationAtomicSwap
     /// Moves <paramref name="temporary"/> onto <paramref name="target"/>: a new target by a move
     /// that never replaces a file, an existing one by <c>ReplaceFile</c>, which keeps the replaced
     /// target at <paramref name="displacedPath"/>, a path the caller owns. The staged file first
-    /// takes the attributes of <paramref name="metadata"/>.
+    /// takes the attributes of <paramref name="metadata"/>. A move or a replacement the system
+    /// refuses is the error <see cref="SystemRefusals"/> names for publishing the target.
     /// </summary>
     public static void Publish(
         string temporary,
@@ -28,7 +29,14 @@ internal static class FilePublicationAtomicSwap
         metadata?.Apply(temporary);
         if (!expectedTarget.Exists)
         {
-            File.Move(temporary, target, overwrite: false);
+            try
+            {
+                File.Move(temporary, target, overwrite: false);
+            }
+            catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
+            {
+                throw SystemRefusals.Of(FileStep.PublishTarget, target, exception, "the output could not be moved into place", "replace");
+            }
             return;
         }
 
@@ -46,15 +54,9 @@ internal static class FilePublicationAtomicSwap
                 displacedPath,
                 ignoreMetadataErrors: false);
         }
-        catch (IOException exception) when (FileAccessProbe.IsSharingViolation(exception))
+        catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.OutputUnwritable(
-                target, "another application has the file open", exception, "replace");
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            throw CliErrors.OutputUnwritable(
-                target, "the file is read-only or access to it is denied", exception, "replace");
+            throw SystemRefusals.Of(FileStep.PublishTarget, target, exception, "the target could not be replaced", "replace");
         }
     }
 }

@@ -108,8 +108,9 @@ public sealed class FileStepRefusalTests : IDisposable
         }
 
         Assert.Equal("OUTPUT_UNWRITABLE", Code(error));
-        Assert.Equal($"Output file could not be written: {target} (another application has the file open)", Message(error));
+        Assert.Equal($"Output could not be written: {target} (the target could not be replaced)", Message(error));
         Assert.Equal("replace", error["details"]!["phase"]!.GetValue<string>());
+        Assert.Equal(32, Os(error));
     }
 
     /// <summary>A target another program holds without sharing cannot even be read before it is replaced.</summary>
@@ -128,7 +129,8 @@ public sealed class FileStepRefusalTests : IDisposable
         }
 
         Assert.Equal("OUTPUT_UNWRITABLE", Code(error));
-        Assert.Equal($"Output file could not be written: {target} (another application has the file open)", Message(error));
+        Assert.Equal($"Output could not be written: {target} (the target could not be read before it is replaced)", Message(error));
+        Assert.Equal(32, Os(error));
     }
 
     [Fact]
@@ -145,8 +147,9 @@ public sealed class FileStepRefusalTests : IDisposable
         }
 
         Assert.Equal("OUTPUT_UNWRITABLE", Code(error));
-        Assert.Equal($"Output file could not be written: {folder} (the transaction directory could not be created)", Message(error));
+        Assert.Equal($"Output could not be written: {folder} (the transaction directory could not be created)", Message(error));
         Assert.Equal("output-set-admission", error["details"]!["phase"]!.GetValue<string>());
+        Assert.Equal(5, Os(error));
     }
 
     [Fact]
@@ -165,8 +168,9 @@ public sealed class FileStepRefusalTests : IDisposable
         }
 
         Assert.Equal("OUTPUT_UNWRITABLE", Code(error));
-        Assert.Equal($"Output file could not be written: {parts} (the directory could not be created)", Message(error));
+        Assert.Equal($"Output could not be written: {parts} (the directory could not be created)", Message(error));
         Assert.Equal("directory-create", error["details"]!["phase"]!.GetValue<string>());
+        Assert.Equal(5, Os(error));
     }
 
     private void Create(string name) => Assert.Equal(0, _workspace.Run("cells", "create", name).ExitCode);

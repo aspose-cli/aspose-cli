@@ -121,11 +121,11 @@ internal sealed class AtomicPublicationStaging(
         FileAttributes? attributes = FilePublicationOwnedDelete.TryGetAttributesNoFollow(staged);
         if (attributes is null || attributes.Value.HasFlag(FileAttributes.Directory))
         {
-            throw new IOException($"The producer did not leave a regular temporary file at '{staged}'.");
+            throw new FileStateException($"The producer did not leave a regular temporary file at '{staged}'.");
         }
         if (attributes.Value.HasFlag(FileAttributes.ReparsePoint))
         {
-            throw new IOException($"The producer left a link or reparse point at '{staged}'.");
+            throw new FileStateException($"The producer left a link or reparse point at '{staged}'.");
         }
         verify?.Invoke(staged);
         using (var stream = new FileStream(staged, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
