@@ -43,7 +43,7 @@ public static class SystemRefusals
 
     /// <summary>
     /// The error for the system's refusal of a file operation of <paramref name="step"/> on
-    /// <paramref name="path"/>. Reading an input: errors 2, 3, 15, 123 and 206 are
+    /// <paramref name="path"/>. Reading an input: errors 2, 3, 15, 53, 67, 123 and 206 are
     /// <c>FILE_NOT_FOUND</c>, 32 and 33 <c>FILE_LOCKED</c>, every other <c>FILE_ACCESS_DENIED</c>.
     /// Writing an output: every error is <c>OUTPUT_UNWRITABLE</c> with <paramref name="reason"/>.
     /// Publishing a target: errors 80 and 183 are <c>OUTPUT_EXISTS</c>, every other
@@ -63,7 +63,7 @@ public static class SystemRefusals
         {
             FileStep.ReadInput => error switch
             {
-                2 or 3 or 15 or 123 or 206 => CliErrors.FileNotFound(path),
+                2 or 3 or 15 or 53 or 67 or 123 or 206 => CliErrors.FileNotFound(path),
                 32 or 33 => CliErrors.FileLocked(path),
                 _ => CliErrors.FileAccessDenied(path),
             },
