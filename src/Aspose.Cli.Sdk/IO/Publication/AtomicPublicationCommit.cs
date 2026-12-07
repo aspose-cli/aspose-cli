@@ -1,3 +1,4 @@
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
@@ -234,6 +235,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 or UnauthorizedAccessException
                 or CliException)
         {
+            (string failure, OsRefusal? os) = RecoveryFailure(exception, entry.Target, "restore-failed");
             return new PublicationRecoveryItem(
                 entry.Target,
                 entry.Original.Exists,
@@ -241,10 +243,30 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 "unknown",
                 IsOriginal: false,
                 MetadataVerified: false,
-                Failure: exception is CliException cli
-                    ? cli.Code.Name
-                    : exception.GetType().Name);
+                Failure: failure,
+                Os: os);
         }
+    }
+
+    /// <summary>
+    /// What a rollback item states for the failure that kept <paramref name="target"/> from being
+    /// put back: a CLI error's code, with the system's refusal it states; for the system's own
+    /// refusal, the code <see cref="SystemRefusals"/> gives publishing a target, with the refusal;
+    /// for what the CLI found itself, its reason; otherwise <paramref name="step"/>, the step that
+    /// failed. Never a .NET type name.
+    /// </summary>
+    internal static (string Failure, OsRefusal? Os) RecoveryFailure(Exception exception, string target, string step)
+    {
+        if (exception is CliException cli)
+        {
+            return (cli.Code.Name, SystemRefusals.Stated(cli));
+        }
+        if (SystemRefusals.IsRefusal(exception))
+        {
+            CliException refused = SystemRefusals.Of(FileStep.PublishTarget, target, exception, "the target could not be put back", "rollback");
+            return (refused.Code.Name, SystemRefusals.Stated(refused));
+        }
+        return (exception is FileStateException { Reason: { } reason } ? reason : step, null);
     }
 
     private PublicationRecoveryItem RestoreEntry(
@@ -277,7 +299,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             ?? RecognizeInterruptedPublication(entry, current);
         if (!published.IsSameFile(current))
         {
-            throw new FileStateException(
+            throw new FileStateException("target-replaced",
                 $"Target '{entry.Target}' is neither the original nor the file this transaction published.");
         }
 
@@ -351,7 +373,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
                 && (!entry.Original.Exists || displacedOriginal);
         if (!recognized)
         {
-            throw new FileStateException(
+            throw new FileStateException("publication-unrecognized",
                 $"Target '{entry.Target}' has no durable publication evidence.");
         }
 
@@ -373,7 +395,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             if (publishedTarget.Identity is not { } published
                 || !FilePublicationOwnedDelete.TryDelete(entry.Target, published))
             {
-                throw new FileStateException(
+                throw new FileStateException("published-target-changed",
                     $"Published target '{entry.Target}' changed and was not deleted during recovery.");
             }
             return;
@@ -383,7 +405,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
             || !entry.Original.IsSameFile(
                 FileVersion.Capture(entry.Displaced)))
         {
-            throw new FileStateException(
+            throw new FileStateException("original-unavailable",
                 $"Verified displaced target is unavailable for '{entry.Target}'.");
         }
 
@@ -395,7 +417,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         {
             if (File.Exists(entry.Target) || Directory.Exists(entry.Target))
             {
-                throw new FileStateException(
+                throw new FileStateException("target-recreated",
                     $"Deleted target '{entry.Target}' was recreated during recovery.");
             }
             File.Move(entry.Displaced, entry.Target, overwrite: false);
@@ -405,7 +427,7 @@ internal sealed class AtomicPublicationCommit(AtomicPublicationPlan plan)
         if (FilePublicationOwnedDelete.TryGetAttributesNoFollow(entry.Staged)
             is not null)
         {
-            throw new FileStateException(
+            throw new FileStateException("staging-occupied",
                 $"Publication staging path '{entry.Staged}' is occupied during recovery.");
         }
 

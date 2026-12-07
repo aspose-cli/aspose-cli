@@ -1,5 +1,6 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
 
@@ -211,8 +212,10 @@ internal sealed record PublicationEntry
 /// <summary>
 /// What a rollback did to one target. <see cref="IsOriginal"/> is whether the target is again
 /// what it was before the publication, the original file by its identity or no file when there
-/// was none; <see cref="OriginalPath"/> is where the original of a target that was not put back
-/// now is, when the publication moved it aside.
+/// was none; <see cref="Failure"/> is why it was not put back, as an error code or a kebab-case
+/// reason, and <see cref="Os"/> the system's refusal when the failure was one;
+/// <see cref="OriginalPath"/> is where the original of a target that was not put back now is,
+/// when the publication moved it aside.
 /// </summary>
 internal sealed record PublicationRecoveryItem(
     string Target,
@@ -222,7 +225,8 @@ internal sealed record PublicationRecoveryItem(
     bool IsOriginal,
     bool MetadataVerified,
     string? Failure,
-    string? OriginalPath = null);
+    string? OriginalPath = null,
+    OsRefusal? Os = null);
 
 internal sealed record PublicationRecoveryReport(
     bool RecoveryComplete,
