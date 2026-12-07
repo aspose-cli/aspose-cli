@@ -142,23 +142,25 @@ public static class JsonInputSource
         catch (CliException exception)
             when (exception.Code == ErrorCodes.FileNotFound)
         {
-            throw NotFound(paths.ResolveOutput(source), option);
+            throw NotFound(paths.ResolveOutput(source), option, exception);
         }
     }
 
     /// <summary>
     /// The file a JSON source names does not exist: the error names the option's file rather than
-    /// an input, and says how to pass the JSON itself.
+    /// an input, and says how to pass the JSON itself; the system's refusal the read met, which
+    /// <paramref name="cause"/> states, stays in <c>details.os</c>.
     /// </summary>
     /// <param name="path">The resolved path of the file.</param>
     /// <param name="option">The option whose value names the file, such as <c>--ops</c>.</param>
-    public static CliException NotFound(string path, string option)
+    /// <param name="cause">The not-found error the read raised.</param>
+    public static CliException NotFound(string path, string option, CliException cause)
     {
+        ArgumentNullException.ThrowIfNull(cause);
         CliException missing = CliErrors.FileNotFound(path, option);
-        return CliException.Create(
-            missing.Code,
-            missing.Message,
-            details: missing.Details);
+        return SystemRefusals.Restated(
+            CliException.Create(missing.Code, missing.Message, details: missing.Details),
+            cause);
     }
 
     /// <summary>Classifies JSON input using the same rules as the actual reader.</summary>
