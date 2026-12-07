@@ -79,8 +79,8 @@ internal sealed class AtomicPublicationPlan
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             directories.CleanUp();
-            throw Aspose.Cli.Sdk.Errors.CliErrors.OutputUnwritable(root,
-                "the transaction directory could not be created", error, "output-set-admission");
+            throw Aspose.Cli.Sdk.Errors.SystemRefusals.Of(Aspose.Cli.Sdk.Errors.FileStep.PublishTarget, root, error,
+                "the transaction directory could not be created", "output-set-admission");
         }
     }
 
@@ -97,7 +97,7 @@ internal sealed class AtomicPublicationPlan
         string parent = Path.GetDirectoryName(Path.GetFullPath(target))!;
         if (!FilePaths.IsWithin(TargetDirectory, parent, allowEqual: true))
         {
-            throw new IOException($"Publication target '{target}' is outside '{TargetDirectory}'.");
+            throw new FileStateException($"Publication target '{target}' is outside '{TargetDirectory}'.");
         }
         OutputPathValidator.EnsureSafeFile(target);
     }
@@ -108,7 +108,7 @@ internal sealed class AtomicPublicationPlan
         string full = Path.GetFullPath(path);
         string relative = Path.GetRelativePath(TargetDirectory, full);
         if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-        { throw new IOException("The output directory is outside the transaction root."); }
+        { throw new FileStateException("The output directory is outside the transaction root."); }
         ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
         _outputDirectories.Ensure(full);
     }
@@ -140,7 +140,7 @@ internal sealed class AtomicPublicationPlan
         ResourceBudgets.Cancellation.ThrowIfCancellationRequested();
         if (_initialDirectoryIdentity != FilePublicationOwnedDelete.TryGetDirectoryIdentity(TargetDirectory))
         {
-            throw new IOException("The publication root changed during production.");
+            throw new FileStateException("The publication root changed during production.");
         }
     }
 

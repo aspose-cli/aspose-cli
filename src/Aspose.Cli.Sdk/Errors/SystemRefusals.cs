@@ -12,14 +12,21 @@ public enum FileStep
 
     /// <summary>
     /// Writing an output that is no publication of a command's target, such as an installed
-    /// license or Skill: <c>OUTPUT_UNWRITABLE</c>, whatever the system's error.
+    /// license or Skill or a staged file: <c>OUTPUT_UNWRITABLE</c>, whatever the system's error.
     /// </summary>
     WriteOutput,
+
+    /// <summary>
+    /// Publishing a command's target: reading it before it is replaced, creating its folder or
+    /// file, and moving the staged output into its place. <c>OUTPUT_EXISTS</c> when the system
+    /// says something is already there, <c>OUTPUT_UNWRITABLE</c> otherwise.
+    /// </summary>
+    PublishTarget,
 }
 
 /// <summary>
 /// The one translation of the operating system's refusal of a file operation. The code says which
-/// step was refused, by the closed table of <see cref="Of(FileStep, string, Exception, string?)"/>;
+/// step was refused, by the closed table of <see cref="Of(FileStep, string, Exception, string?, string?)"/>;
 /// <c>details.os</c> says why, in the system's own terms: the Win32 error number and the system's
 /// message for it, in English, or in the system's language when it has no English one. The caller
 /// wraps only the system call it makes, so the exception it passes is the system's; one that is no
@@ -39,12 +46,15 @@ public static class SystemRefusals
     /// <paramref name="path"/>. Reading an input: errors 2, 3, 15, 123 and 206 are
     /// <c>FILE_NOT_FOUND</c>, 32 and 33 <c>FILE_LOCKED</c>, every other <c>FILE_ACCESS_DENIED</c>.
     /// Writing an output: every error is <c>OUTPUT_UNWRITABLE</c> with <paramref name="reason"/>.
+    /// Publishing a target: errors 80 and 183 are <c>OUTPUT_EXISTS</c>, every other
+    /// <c>OUTPUT_UNWRITABLE</c> with <paramref name="reason"/>.
     /// </summary>
     /// <param name="step">The step the operation belongs to.</param>
     /// <param name="path">The file or directory the operation was refused on.</param>
     /// <param name="refusal">The exception the system call raised.</param>
     /// <param name="reason">What could not be written, completing the message of <c>OUTPUT_UNWRITABLE</c>.</param>
-    public static CliException Of(FileStep step, string path, Exception refusal, string? reason = null)
+    /// <param name="phase">The stage of the output's processing, as <c>OUTPUT_UNWRITABLE</c> states it; <c>prepare</c> when null.</param>
+    public static CliException Of(FileStep step, string path, Exception refusal, string? reason = null, string? phase = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(refusal);
@@ -57,7 +67,8 @@ public static class SystemRefusals
                 32 or 33 => CliErrors.FileLocked(path),
                 _ => CliErrors.FileAccessDenied(path),
             },
-            FileStep.WriteOutput => CliErrors.OutputUnwritable(path, reason ?? throw new ArgumentNullException(nameof(reason)), refusal),
+            FileStep.WriteOutput => Unwritable(path, reason, refusal, phase),
+            FileStep.PublishTarget => error is 80 or 183 ? CliErrors.OutputExists(path) : Unwritable(path, reason, refusal, phase),
             _ => throw new ArgumentOutOfRangeException(nameof(step), step, "Unknown file step."),
         };
         return With(refused, error);
@@ -76,6 +87,9 @@ public static class SystemRefusals
         ArgumentNullException.ThrowIfNull(refusal);
         return With(error, IsRefusal(refusal) ? Win32Error(refusal) : null);
     }
+
+    private static CliException Unwritable(string path, string? reason, Exception refusal, string? phase) =>
+        CliErrors.OutputUnwritable(path, reason ?? throw new ArgumentNullException(nameof(reason)), refusal, phase ?? "prepare");
 
     /// <summary>The system's refusal <paramref name="error"/> states in <c>details.os</c>; null when it states none.</summary>
     public static OsRefusal? Stated(CliException error)

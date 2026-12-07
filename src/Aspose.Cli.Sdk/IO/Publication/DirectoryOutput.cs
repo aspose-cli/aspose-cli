@@ -86,13 +86,9 @@ public sealed class DirectoryOutput : IDisposable
         {
             File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose();
         }
-        catch (IOException) when (File.Exists(path) || System.IO.Directory.Exists(path))
+        catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.OutputExists(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw CliErrors.OutputUnwritable(path, "the file could not be created", exception, "write");
+            throw SystemRefusals.Of(FileStep.PublishTarget, path, exception, "the file could not be created", "write");
         }
 
         _written.Add(path);
@@ -102,7 +98,7 @@ public sealed class DirectoryOutput : IDisposable
         }
         catch (Exception exception) when (SafeFileWriter.IsOwnFileFailure(exception))
         {
-            throw CliErrors.OutputUnwritable(path, "the output could not be written", exception, "write");
+            throw SystemRefusals.Of(FileStep.WriteOutput, path, exception, "the output could not be written", "write");
         }
 
         return Account(path);
@@ -200,7 +196,7 @@ public sealed class DirectoryOutput : IDisposable
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CliErrors.OutputUnwritable(Directory, "the directory could not be created", exception, "directory-create");
+            throw SystemRefusals.Of(FileStep.PublishTarget, Directory, exception, "the directory could not be created", "directory-create");
         }
 
         _created = true;

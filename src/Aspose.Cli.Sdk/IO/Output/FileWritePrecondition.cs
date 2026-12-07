@@ -60,23 +60,21 @@ public sealed class FileWritePrecondition
         }
     }
 
-    /// <summary>The version of the input at <paramref name="path"/>, with the errors reading an input reports.</summary>
+    /// <summary>
+    /// The version of the input at <paramref name="path"/>: a read the system refuses is the error
+    /// <see cref="SystemRefusals"/> names for reading an input, and an input that is gone is not found.
+    /// </summary>
     internal static FileVersion CaptureInput(string path)
     {
+        FileVersion version;
         try
         {
-            FileVersion version = FileVersion.Capture(path);
-            return version.Exists ? version : throw CliErrors.FileNotFound(path);
+            version = FileVersion.Capture(path);
         }
-        catch (UnauthorizedAccessException)
+        catch (Exception exception) when (SystemRefusals.IsRefusal(exception))
         {
-            throw CliErrors.FileAccessDenied(path);
+            throw SystemRefusals.Of(FileStep.ReadInput, path, exception);
         }
-        catch (IOException)
-        {
-            throw File.Exists(path)
-                ? CliErrors.FileLocked(path)
-                : CliErrors.FileNotFound(path);
-        }
+        return version.Exists ? version : throw CliErrors.FileNotFound(path);
     }
 }

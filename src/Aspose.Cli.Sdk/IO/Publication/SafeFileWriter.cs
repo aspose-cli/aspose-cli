@@ -31,7 +31,7 @@ public sealed class SafeFileWriter
         }
         catch (Exception exception) when (IsOwnFileFailure(exception))
         {
-            throw CliErrors.OutputUnwritable(target, "the staged output could not be written", exception, "write");
+            throw SystemRefusals.Of(FileStep.WriteOutput, target, exception, "the staged output could not be written", "write");
         }
         transaction.Commit();
         return new SafeWriteResult(staged.SizeBytes)

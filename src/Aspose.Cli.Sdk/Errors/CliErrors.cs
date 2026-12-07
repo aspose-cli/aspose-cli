@@ -480,7 +480,7 @@ public static partial class CliErrors
         Exception? inner = null,
         string phase = "prepare") => CliException.Create(
         ErrorCodes.OutputUnwritable,
-        $"Output file could not be written: {path} ({reason})",
+        $"Output could not be written: {path} ({reason})",
         details: new JsonObject
         {
             ["path"] = path,

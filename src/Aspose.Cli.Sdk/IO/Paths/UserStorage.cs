@@ -124,7 +124,7 @@ public static class UserStorage
             : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
         if (!Path.IsPathFullyQualified(folder))
         {
-            throw new IOException("The current user has no local application data folder.");
+            throw new FileStateException("The current user has no local application data folder.");
         }
         return Path.GetFullPath(folder);
     }

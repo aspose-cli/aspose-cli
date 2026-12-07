@@ -61,7 +61,7 @@ internal sealed record FilePublicationSnapshot(
                 FilePublicationOwnedDelete.TryGetIdentity(handle);
             if (identity is null)
             {
-                throw new IOException(
+                throw new FileStateException(
                     $"Could not establish the physical identity of '{path}'.");
             }
             long length = RandomAccess.GetLength(handle);
@@ -76,7 +76,7 @@ internal sealed record FilePublicationSnapshot(
                 if (length != verifiedLength
                     || lastWriteUtcTicks != verifiedLastWriteUtcTicks)
                 {
-                    throw new IOException(
+                    throw new FileStateException(
                         $"File '{path}' changed while its publication snapshot was captured.");
                 }
                 return new FilePublicationSnapshot(

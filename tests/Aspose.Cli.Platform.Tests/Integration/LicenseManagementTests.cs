@@ -146,7 +146,7 @@ public sealed class LicenseManagementTests
         JsonNode error = JsonNode.Parse(result.StdErr)!["error"]!;
         Assert.Equal("OUTPUT_UNWRITABLE", error["code"]!.GetValue<string>());
         Assert.Equal(saved, error["details"]!["path"]!.GetValue<string>());
-        Assert.Equal($"Output file could not be written: {saved} (another application has the file open)",
+        Assert.Equal($"Output could not be written: {saved} (the target could not be read before it is replaced)",
             error["message"]!.GetValue<string>());
         Assert.Equal("a saved license", File.ReadAllText(saved));
         Assert.Equal([saved], Directory.GetFiles(workspace.ConfigDirectory, "*", SearchOption.AllDirectories));
