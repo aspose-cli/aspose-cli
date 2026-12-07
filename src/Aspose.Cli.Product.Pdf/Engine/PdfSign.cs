@@ -29,7 +29,11 @@ internal static class PdfSign
 
         // The certificate is an input the command opens with its password: read once, through the SDK.
         byte[] certificate = session.Budgets.Inputs.ReadAllBytes(request.CertificatePath);
-        EnsurePassword(request.CertificatePath, certificate, request.CertificatePassword);
+        if (RefusesPassword(certificate, request.CertificatePassword))
+        {
+            throw CliErrors.PasswordInvalid(Path.GetFullPath(request.CertificatePath));
+        }
+
         LicenseState state = session.Outputs.License;
         using LoadedPdf loaded = session.Loader.Open(request.Input, request.Password);
         HashSet<string> alreadySigned = [.. SignedFields(loaded.Document).Select(static field => field.FullName)];
@@ -79,22 +83,20 @@ internal static class PdfSign
         PdfTable.Fields(document).OfType<SignatureField>().Where(static field => field.Signature is not null);
 
     /// <summary>
-    /// Opens the PKCS #12 file with its password, so a password that does not open it, and a file
-    /// that is no PKCS #12 file, are reported as the input's.
+    /// Whether Windows says the password does not open the PKCS #12 file. Any other failure to
+    /// open it here is left to the engine, which opens the file itself when it signs and reports
+    /// what it finds.
     /// </summary>
-    private static void EnsurePassword(string path, byte[] pkcs12, Secret password)
+    private static bool RefusesPassword(byte[] pkcs12, Secret password)
     {
         try
         {
             using X509Certificate2 opened = X509CertificateLoader.LoadPkcs12(pkcs12, password.Reveal(), X509KeyStorageFlags.EphemeralKeySet);
-        }
-        catch (CryptographicException exception) when (exception.HResult == WrongPassword)
-        {
-            throw CliErrors.PasswordInvalid(Path.GetFullPath(path));
+            return false;
         }
         catch (CryptographicException exception)
         {
-            throw CliErrors.InputUnreadable(path, "PKCS #12 file", exception.Message.Trim(), exception);
+            return exception.HResult == WrongPassword;
         }
     }
 

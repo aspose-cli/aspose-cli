@@ -1,5 +1,5 @@
 {
-  "name": "pdf sign reports a certificate file that is no PKCS #12 file as FILE_CORRUPT naming it, and a wrong password of a real one as PASSWORD_INVALID",
+  "name": "pdf sign leaves a certificate file that is no PKCS #12 file to the engine, whose refusal is ENGINE_ERROR with its exception, and reports a wrong password of a real one as PASSWORD_INVALID",
   "files": {
     "input.pdf": { "fixture": "pdf.pdf" },
     "text.pfx": { "text": "not a certificate" },
@@ -11,11 +11,11 @@
       "args": ["pdf", "sign", "input.pdf", "--page", "1", "--certificate", "text.pfx", "--certificate-password-env", "SCENARIO_SET_SECRET", "--out", "signed.pdf"],
       "env": { "SCENARIO_SET_SECRET": "scenario-secret" },
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_CORRUPT",
+        "exitCode": 6,
+        "error": "ENGINE_ERROR",
         "json": [
-          { "path": "error.details.path", "contains": "text.pfx" },
-          { "path": "error.message", "contains": "Input is not a valid PKCS #12 file" }
+          { "path": "error.details.engineException", "exists": true },
+          { "path": "error.details.engineMessage", "exists": true }
         ],
         "files": { "unchanged": ["input.pdf", "text.pfx"], "nothingWritten": true }
       }
@@ -24,9 +24,9 @@
       "args": ["pdf", "sign", "input.pdf", "--page", "1", "--certificate", "empty.pfx", "--certificate-password-env", "SCENARIO_SET_SECRET", "--out", "signed.pdf"],
       "env": { "SCENARIO_SET_SECRET": "scenario-secret" },
       "expect": {
-        "exitCode": 3,
-        "error": "FILE_CORRUPT",
-        "json": [{ "path": "error.details.path", "contains": "empty.pfx" }],
+        "exitCode": 6,
+        "error": "ENGINE_ERROR",
+        "json": [{ "path": "error.details.engineException", "exists": true }],
         "files": { "nothingWritten": true }
       }
     },

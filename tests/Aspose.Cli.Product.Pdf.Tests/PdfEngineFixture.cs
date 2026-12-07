@@ -241,7 +241,8 @@ public sealed class PdfEngineFixture : IDisposable
         System.IO.File.WriteAllBytes(path, Encoding.ASCII.GetBytes(pdf.ToString()));
     }
 
-    public string CreateCertificate(string password, string fileName = "signing.pfx")
+    /// <param name="iterations">The PBKDF2 iteration count of the key and the MAC; not given, the default export's.</param>
+    public string CreateCertificate(string password, string fileName = "signing.pfx", int? iterations = null)
     {
         using RSA key = RSA.Create(2048);
         var request = new CertificateRequest(
@@ -257,7 +258,9 @@ public sealed class PdfEngineFixture : IDisposable
         string path = File(fileName);
         System.IO.File.WriteAllBytes(
             path,
-            certificate.Export(X509ContentType.Pfx, password));
+            iterations is int count
+                ? certificate.ExportPkcs12(new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, count), password)
+                : certificate.Export(X509ContentType.Pfx, password));
         return path;
     }
 
