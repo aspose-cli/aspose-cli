@@ -86,18 +86,19 @@ public sealed class OutputProtectionTests
 
     /// <summary>
     /// An encrypted input that opens without a password, such as a PDF with only an owner
-    /// password, has no password to open that a copy could keep, whatever password it was
-    /// opened with.
+    /// password, gives a copy that keeps the encryption the document carries and opens without
+    /// a password too, whatever password the input was opened with.
     /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void For_KeepsNoPasswordOfAnInputThatOpensWithoutOne(bool inputPassword)
+    public void For_KeepsTheEncryptionOfAnInputThatOpensWithoutAPassword(bool inputPassword)
     {
         OutputProtection protection = OutputProtection.For(
             Protectable, null, new InputProtection(Encrypted: true, OpenPassword: false), inputPassword ? InputPassword : null);
 
-        Assert.Same(OutputProtection.None, protection);
+        Assert.Equal(new OutputProtection.SetByTheDocument(OpenPassword: null), protection);
+        Assert.True(protection.Encrypted);
     }
 
     [Fact]

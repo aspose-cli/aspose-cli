@@ -29,6 +29,13 @@ internal sealed class PdfDocuments(PdfDocumentLoader loader) : ITableDocuments<D
     public void Save(IOpenedDocument<Document> document, string path, string format, OutputProtection protection, EngineWarningLog warnings) =>
         Save(document.Document, path, protection);
 
+    /// <summary>
+    /// Whether a PDF saved with <paramref name="protection"/> is encrypted: with an <c>--encrypt</c>
+    /// password, or as the engine reports the document, whose encryption its save keeps.
+    /// </summary>
+    internal static bool Encrypted(Document pdf, OutputProtection protection) =>
+        protection is OutputProtection.Replace || pdf.IsEncrypted;
+
     /// <summary>Saves a PDF, encrypted as <paramref name="protection"/> says.</summary>
     internal void Save(Document pdf, string path, OutputProtection protection)
     {

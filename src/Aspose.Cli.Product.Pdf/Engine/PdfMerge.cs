@@ -29,11 +29,12 @@ internal static class PdfMerge
             bool concatenated = new PdfFileEditor().Concatenate([.. opened.Select(static loaded => loaded.Document)], merged);
             OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
             var documents = new PdfDocuments(session.Loader);
+            bool encrypted = PdfDocuments.Encrypted(merged, protection);
             PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite,
-                path => documents.Save(merged, path, protection), encrypted: protection.Encrypted);
+                path => documents.Save(merged, path, protection), encrypted: encrypted);
             return new PdfMergeResult
             {
-                Output = FileObjects.Output(written, request.Output.Format, protection.Encrypted),
+                Output = FileObjects.Output(written, request.Output.Format, encrypted),
                 Inputs = [.. request.InputPaths.Zip(opened, static (path, loaded) => FileObjects.Input(path, loaded.FormatId, loaded.Protection.Encrypted))],
                 Concatenated = concatenated,
                 License = EnvelopeParts.License(state),

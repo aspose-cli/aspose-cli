@@ -1,0 +1,80 @@
+{
+  "name": "a PDF copy of an encrypted PDF, by edit or convert, keeps the engine's encryption and reports it: encrypted, with no ENCRYPTION_REMOVED, for an input with only an owner password and for one with an open password; a docx copy, whose format carries no password, is disclosed",
+  "steps": [
+    {
+      "args": ["pdf", "create", "blank.pdf"],
+      "expect": { "exitCode": 0 }
+    },
+    {
+      "args": ["pdf", "edit", "blank.pdf", "--out", "plain.pdf", "--ops", "{\"ops\":[{\"add\":\"page\",\"in\":\"document\"}]}"],
+      "expect": { "exitCode": 0 }
+    },
+    {
+      "args": ["pdf", "edit", "plain.pdf", "--out", "owner.pdf", "--ops", "{\"ops\":[{\"do\":\"encrypt\",\"args\":{\"ownerPasswordEnv\":\"OWNER\",\"permissions\":[\"PrintDocument\"],\"cryptoAlgorithm\":\"AESx128\"}}]}"],
+      "env": { "OWNER": "Scenario-Owner-Secret-61b0" },
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "output.encrypted", "equals": true }],
+        "hidden": ["Scenario-Owner-Secret-61b0"]
+      }
+    },
+    {
+      "args": ["pdf", "edit", "plain.pdf", "--out", "locked.pdf", "--ops", "{\"ops\":[{\"do\":\"encrypt\",\"args\":{\"userPasswordEnv\":\"USER\",\"ownerPasswordEnv\":\"OWNER\",\"permissions\":[],\"cryptoAlgorithm\":\"AESx256\"}}]}"],
+      "env": { "USER": "Scenario-User-Secret-27c4", "OWNER": "Scenario-Owner-Secret-61b0" },
+      "expect": {
+        "exitCode": 0,
+        "json": [{ "path": "output.encrypted", "equals": true }],
+        "hidden": ["Scenario-User-Secret-27c4", "Scenario-Owner-Secret-61b0"]
+      }
+    },
+    {
+      "args": ["pdf", "edit", "owner.pdf", "--out", "owner-edited.pdf", "--ops", "{\"ops\":[{\"set\":\"document\",\"props\":{\"info.title\":\"Edited\"}}]}"],
+      "expect": {
+        "exitCode": 0,
+        "json": [
+          { "path": "input.encrypted", "equals": true },
+          { "path": "output.encrypted", "equals": true },
+          { "path": "ops[0].now.isEncrypted", "equals": true },
+          { "path": "warnings[code=ENCRYPTION_REMOVED][0]", "exists": false }
+        ]
+      }
+    },
+    {
+      "args": ["pdf", "convert", "owner.pdf", "--out", "owner-copy.pdf"],
+      "expect": {
+        "exitCode": 0,
+        "json": [
+          { "path": "input.encrypted", "equals": true },
+          { "path": "outputs[0].encrypted", "equals": true },
+          { "path": "warnings[code=ENCRYPTION_REMOVED][0]", "exists": false }
+        ]
+      }
+    },
+    {
+      "args": ["pdf", "convert", "locked.pdf", "--out", "locked-copy.pdf", "--password-env", "USER"],
+      "env": { "USER": "Scenario-User-Secret-27c4" },
+      "expect": {
+        "exitCode": 0,
+        "json": [
+          { "path": "outputs[0].encrypted", "equals": true },
+          { "path": "warnings[code=ENCRYPTION_REMOVED][0]", "exists": false }
+        ],
+        "hidden": ["Scenario-User-Secret-27c4"]
+      }
+    },
+    {
+      "args": ["pdf", "read", "locked-copy.pdf"],
+      "expect": { "exitCode": 3, "error": "PASSWORD_REQUIRED" }
+    },
+    {
+      "args": ["pdf", "convert", "owner.pdf", "--out", "owner.docx"],
+      "expect": {
+        "exitCode": 0,
+        "json": [
+          { "path": "outputs[0].encrypted", "exists": false },
+          { "path": "warnings[code=ENCRYPTION_REMOVED][0].code", "equals": "ENCRYPTION_REMOVED" }
+        ]
+      }
+    }
+  ]
+}

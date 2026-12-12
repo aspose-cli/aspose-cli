@@ -66,13 +66,16 @@ internal static class PdfConvert
             resources?.ThrowIfFailed();
         }
 
+        // A PDF, archival or not, keeps the encryption the document carries, as the engine saves it;
+        // no other format carries it.
+        bool encrypted = (target.Save == SaveFormat.Pdf || target.Write == PdfEngineWrite.Archive) && document.IsEncrypted;
         // A format whose save writes files beside the output, such as Markdown's pictures, goes into a new directory with them.
         IReadOnlyList<OutputInfo> outputs = request.Directory is { } directory
-            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, encrypted: false, Write)
+            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, encrypted, Write)
             : [FileObjects.Output(
-                session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, Write),
+                session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, Write, encrypted),
                 request.Output.Format,
-                encrypted: false)];
+                encrypted)];
         return new PdfConvertResult
         {
             Input = FileObjects.Input(request.Input, html ? "html" : loaded.FormatId, loaded.Protection.Encrypted),

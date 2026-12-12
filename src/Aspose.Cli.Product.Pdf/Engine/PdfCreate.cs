@@ -22,11 +22,12 @@ internal static class PdfCreate
         Document document = template?.Document ?? created!;
         OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
         var documents = new PdfDocuments(session.Loader);
+        bool encrypted = PdfDocuments.Encrypted(document, protection);
         PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, temp =>
-            documents.Save(document, temp, protection), encrypted: protection.Encrypted);
+            documents.Save(document, temp, protection), encrypted: encrypted);
         return new PdfCreateResult
         {
-            Output = FileObjects.Output(written, request.Output.Format, protection.Encrypted),
+            Output = FileObjects.Output(written, request.Output.Format, encrypted),
             Inputs = template is null ? [] : FileObjects.Sources((request.Template!, template.FormatId, template.Protection.Encrypted)),
             License = EnvelopeParts.License(state),
         };

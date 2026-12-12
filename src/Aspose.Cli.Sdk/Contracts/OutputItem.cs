@@ -31,8 +31,8 @@ public abstract record OutputItem
     public long SizeBytes { get; init; }
 
     /// <summary>
-    /// <c>true</c> when the produced file is encrypted and opens only with its password;
-    /// omitted when its format cannot carry a password.
+    /// <c>true</c> when the produced file is encrypted, as the engine saved it, also a PDF with
+    /// only an owner password, which opens without one; omitted when its format cannot carry a password.
     /// </summary>
     public bool? Encrypted { get; init; }
 }

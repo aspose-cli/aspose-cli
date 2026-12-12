@@ -77,8 +77,8 @@ list.
 An output made from an encrypted input keeps the input's password in a format
 the product can encrypt, unless an `--encrypt` option gives another; the files
 a command lists in `outputs[]` follow the same rule. `encrypted` on `output`
-and on each `outputs[]` entry states whether that written file is encrypted. A document output in a format the product cannot
-encrypt is written unencrypted with an `ENCRYPTION_REMOVED` warning.
+and on each `outputs[]` entry states whether that written file is encrypted. A document output written unencrypted from
+an encrypted input, such as one in a format the product cannot encrypt, carries an `ENCRYPTION_REMOVED` warning.
 
 ## Not found
 

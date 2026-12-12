@@ -7,7 +7,7 @@ namespace Aspose.Cli.Product.Pdf.Tests;
 
 /// <summary>
 /// The <c>input</c> a PDF result describes is the shared input record, whose <c>encrypted</c>
-/// states whether the file opens only with its password. Against the real engine: every result
+/// states whether the engine reports the file encrypted. Against the real engine: every result
 /// reports it, it is the truth, and every PDF result schema accepts the boolean truth there and
 /// refuses any other type.
 /// </summary>

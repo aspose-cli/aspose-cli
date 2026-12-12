@@ -7,11 +7,12 @@ namespace Aspose.Cli.Sdk.IO.Output;
 /// <summary>
 /// The password a written copy of a document carries, decided once from the command line and
 /// the primary input: <c>--encrypt</c> replaces the input's password; without it, a format that
-/// can carry a password keeps the password an encrypted primary input opens with; every other output is
-/// written without one, which the write pipeline discloses as <c>ENCRYPTION_REMOVED</c>.
+/// can carry a password keeps the encryption of an encrypted primary input, with the password it
+/// opens with, if any; every other output is written without one, which the write pipeline
+/// discloses as <c>ENCRYPTION_REMOVED</c>.
 /// A product's engine adapter carries the decision out: an engine that encrypts through save
 /// options sets <see cref="Password"/>, and one that keeps encryption on the document keeps it
-/// for <see cref="Keep"/> and removes it for <see cref="None"/>.
+/// for <see cref="Keep"/> and <see cref="SetByTheDocument"/> and removes it for <see cref="None"/>.
 /// </summary>
 public abstract record OutputProtection
 {
@@ -56,11 +57,16 @@ public abstract record OutputProtection
                 : throw new InvalidOperationException($"An output password reached the '{written.Id}' format, which cannot carry one.");
         }
 
-        // An input that opens without a password, such as a PDF with only an owner password, has
-        // no password to open that a copy could keep.
-        if (!written.Protectable || !primary.Encrypted || !primary.OpenPassword)
+        if (!written.Protectable || !primary.Encrypted)
         {
             return None;
+        }
+
+        // An input that opens without a password, such as a PDF with only an owner password, keeps
+        // the encryption the document carries, and the copy opens without a password too.
+        if (!primary.OpenPassword)
+        {
+            return new SetByTheDocument(OpenPassword: null);
         }
 
         return inputPassword is not null
@@ -86,9 +92,9 @@ public abstract record OutputProtection
     }
 
     /// <summary>
-    /// The output keeps the encryption an operation of the edit gave the document, such as an
-    /// action that encrypts it; it opens with <paramref name="OpenPassword"/>, or without one
-    /// when that is null.
+    /// The output keeps the encryption the document carries: one an operation of the edit gave it,
+    /// such as an action that encrypts it, or that of a primary input which opens without a
+    /// password; it opens with <paramref name="OpenPassword"/>, or without one when that is null.
     /// </summary>
     public sealed record SetByTheDocument(Secret? OpenPassword) : OutputProtection
     {
