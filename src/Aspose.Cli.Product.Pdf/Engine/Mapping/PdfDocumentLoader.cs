@@ -64,7 +64,7 @@ internal sealed class PdfDocumentLoader
                 Document document = Admitted(
                     new Document(stream, new HtmlLoadOptions(resources.BaseDirectory) { CustomLoaderOfExternalResources = resources.Load }),
                     resources.ThrowIfFailed);
-                var loaded = new LoadedPdf(document, PasswordType.None, false, false, false, stream);
+                var loaded = new LoadedPdf(document, false, stream);
                 stream = null;
                 return loaded;
             }
@@ -97,17 +97,7 @@ internal sealed class PdfDocumentLoader
             Document document = Admitted(password.Password is null
                 ? new Document(stream)
                 : new Document(stream, password.Password.Reveal()));
-            var fileInfo = new PdfFileInfo(document);
-            // Aspose.PDF reports the one password of a file whose open and owner passwords are
-            // the same as its user password, and the file as having no edit password.
-            bool openPasswordIsOwner = document.IsEncrypted && fileInfo.HasOpenPassword && !fileInfo.HasEditPassword;
-            var loaded = new LoadedPdf(
-                document,
-                openPasswordIsOwner ? PasswordType.Owner : fileInfo.PasswordType,
-                fileInfo.HasOpenPassword,
-                fileInfo.HasEditPassword || openPasswordIsOwner,
-                openPasswordIsOwner,
-                stream);
+            var loaded = new LoadedPdf(document, new PdfFileInfo(document).HasOpenPassword, stream);
             stream = null;
             return loaded;
         }
@@ -157,21 +147,12 @@ internal sealed class PdfDocumentLoader
 
 /// <summary>A loaded document and the input stream it reads from, disposed together.</summary>
 /// <param name="Document">The loaded document.</param>
-/// <param name="PasswordType">
-/// The password the file was opened with: <c>Owner</c> for a password that is the owner
-/// password, also when it is the open password too. Aspose.PDF reports a file that has only an
-/// owner password as opened with its empty user password, without one given;
-/// <paramref name="HasOpenPassword"/> tells that case apart.
-/// </param>
-/// <param name="HasOpenPassword">Whether opening the file requires a user password.</param>
-/// <param name="HasOwnerPassword">Whether the file has an owner password, which lifts its permissions.</param>
-/// <param name="OpenPasswordIsOwner">
-/// Whether the file's open password is also its owner password, so whoever opens it has every
-/// permission, as <c>--encrypt</c> writes it.
+/// <param name="HasOpenPassword">
+/// Whether opening the file requires a user password; false for a file with only an owner
+/// password, which the engine opens with its empty user password.
 /// </param>
 /// <param name="Source">The input stream the document reads from.</param>
-internal sealed record LoadedPdf(
-    Document Document, PasswordType PasswordType, bool HasOpenPassword, bool HasOwnerPassword, bool OpenPasswordIsOwner, Stream Source)
+internal sealed record LoadedPdf(Document Document, bool HasOpenPassword, Stream Source)
     : IOpenedDocument<Document>
 {
     /// <inheritdoc />
