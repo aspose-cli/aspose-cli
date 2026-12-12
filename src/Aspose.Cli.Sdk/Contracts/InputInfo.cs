@@ -18,6 +18,6 @@ public sealed record InputInfo
     [Minimum(0)]
     public required long SizeBytes { get; init; }
 
-    /// <summary><c>true</c> when the file is encrypted and opens only with its password.</summary>
+    /// <summary><c>true</c> when the engine reports the file encrypted, also a PDF with only an owner password, which opens without one.</summary>
     public required bool Encrypted { get; init; }
 }

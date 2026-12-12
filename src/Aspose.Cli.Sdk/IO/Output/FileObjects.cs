@@ -17,7 +17,7 @@ public static class FileObjects
     /// <summary>Describes a file a command read, as it is now.</summary>
     /// <param name="path">The file; it is made absolute.</param>
     /// <param name="format">The format id the product detected.</param>
-    /// <param name="encrypted">Whether the file opens only with its password.</param>
+    /// <param name="encrypted">Whether the engine reports the file encrypted.</param>
     public static InputInfo Input(string path, string format, bool encrypted)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -37,7 +37,7 @@ public static class FileObjects
     /// order the command line named them; a source the command line left out is null and is not
     /// reported.
     /// </summary>
-    /// <param name="sources">Each file, with the format id it was read as and whether it opens only with its password.</param>
+    /// <param name="sources">Each file, with the format id it was read as and whether the engine reports it encrypted.</param>
     public static IReadOnlyList<SourceInput> Sources(params (SourceFile? File, string Format, bool Encrypted)[] sources)
     {
         ArgumentNullException.ThrowIfNull(sources);

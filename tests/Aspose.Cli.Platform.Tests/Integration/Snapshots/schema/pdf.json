@@ -250,7 +250,7 @@
               "minimum": 0
             },
             "encrypted": {
-              "description": "true when the produced file is encrypted and opens only with its password; omitted when its format cannot carry a password.",
+              "description": "true when the produced file is encrypted, as the engine saved it, also a PDF with only an owner password, which opens without one; omitted when its format cannot carry a password.",
               "type": "boolean"
             }
           }
@@ -668,7 +668,7 @@
               "minimum": 0
             },
             "encrypted": {
-              "description": "true when the produced file is encrypted and opens only with its password; omitted when its format cannot carry a password.",
+              "description": "true when the produced file is encrypted, as the engine saved it, also a PDF with only an owner password, which opens without one; omitted when its format cannot carry a password.",
               "type": "boolean"
             },
             "page": {
@@ -3099,7 +3099,7 @@
               "minimum": 0
             },
             "encrypted": {
-              "description": "true when the produced file is encrypted and opens only with its password; omitted when its format cannot carry a password.",
+              "description": "true when the produced file is encrypted, as the engine saved it, also a PDF with only an owner password, which opens without one; omitted when its format cannot carry a password.",
               "type": "boolean"
             },
             "page": {
@@ -3583,7 +3583,7 @@
               "minimum": 0
             },
             "encrypted": {
-              "description": "true when the produced file is encrypted and opens only with its password; omitted when its format cannot carry a password.",
+              "description": "true when the produced file is encrypted, as the engine saved it, also a PDF with only an owner password, which opens without one; omitted when its format cannot carry a password.",
               "type": "boolean"
             },
             "pages": {
