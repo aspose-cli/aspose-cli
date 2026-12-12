@@ -61,8 +61,9 @@ internal sealed class PdfDocumentLoader
             try
             {
                 stream = InputFiles.OpenRead(path);
-                var document = new Document(stream, new HtmlLoadOptions(resources.BaseDirectory) { CustomLoaderOfExternalResources = resources.Load });
-                resources.ThrowIfFailed();
+                Document document = Admitted(
+                    new Document(stream, new HtmlLoadOptions(resources.BaseDirectory) { CustomLoaderOfExternalResources = resources.Load }),
+                    resources.ThrowIfFailed);
                 var loaded = new LoadedPdf(document, PasswordType.None, false, false, false, stream);
                 stream = null;
                 return loaded;
@@ -93,31 +94,9 @@ internal sealed class PdfDocumentLoader
             // The engine reads the document from the stream as it needs it, so the stream
             // stays open for the document's lifetime.
             stream = InputFiles.OpenRead(path);
-            var document = password.Password is null
+            Document document = Admitted(password.Password is null
                 ? new Document(stream)
-                : new Document(stream, password.Password.Reveal());
-            try
-            {
-                _resourceBudgets.EnsureWithin(
-                    PdfBudgetDomains.Pages,
-                    document.Pages.Count,
-                    "items",
-                    "post-load");
-                // Annotations are the per-page objects a loaded PDF exposes; Paragraphs
-                // belongs to the generator model and is always empty after a load.
-                long objects = PdfTable.Each(document.Pages)
-                    .Sum(static page => (long)page.Annotations.Count);
-                _resourceBudgets.EnsureWithin(
-                    PdfBudgetDomains.Objects,
-                    objects,
-                    "items",
-                    phase: "post-load");
-            }
-            catch
-            {
-                document.Dispose();
-                throw;
-            }
+                : new Document(stream, password.Password.Reveal()));
             var fileInfo = new PdfFileInfo(document);
             // Aspose.PDF reports the one password of a file whose open and owner passwords are
             // the same as its user password, and the file as having no edit password.
@@ -139,6 +118,39 @@ internal sealed class PdfDocumentLoader
         finally
         {
             stream?.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// A document the engine just loaded, once <paramref name="check"/> passes and its pages and
+    /// annotations are within their post-load budgets; otherwise it is disposed and the error
+    /// passes on.
+    /// </summary>
+    private Document Admitted(Document document, Action? check = null)
+    {
+        try
+        {
+            check?.Invoke();
+            _resourceBudgets.EnsureWithin(
+                PdfBudgetDomains.Pages,
+                document.Pages.Count,
+                "items",
+                "post-load");
+            // Annotations are the per-page objects a loaded PDF exposes; Paragraphs
+            // belongs to the generator model and is always empty after a load.
+            long objects = PdfTable.Each(document.Pages)
+                .Sum(static page => (long)page.Annotations.Count);
+            _resourceBudgets.EnsureWithin(
+                PdfBudgetDomains.Objects,
+                objects,
+                "items",
+                phase: "post-load");
+            return document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
         }
     }
 }
