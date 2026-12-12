@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.TestKit;
 using Xunit;
 
 namespace Aspose.Cli.Product.Pdf.Tests;
@@ -47,4 +48,25 @@ public sealed class PdfBudgetTests
         Assert.False(Directory.Exists(output) && Directory.EnumerateFiles(output).Any());
     }
 
+    /// <summary>The document an HTML import makes meets the post-load budgets a PDF input meets.</summary>
+    [Fact]
+    public void HtmlImport_MeetsThePostLoadPageBudget()
+    {
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.File("pages.html");
+        string output = fixture.File("pages.pdf");
+        File.WriteAllText(input, """<html><body><p style="page-break-after:always">one</p><p>two</p></body></html>""");
+        PdfSession session = ProductTestBudgets.StartEngine<PdfModule, PdfSession>(
+            (budgets, writer) => PdfActivation.Session(fixture.Outputs(writer), budgets),
+            new Dictionary<string, long> { [PdfBudgetDomains.Pages] = 1 });
+
+        CliException error = Assert.Throws<CliException>(() =>
+            PdfConvert.Run(session, new PdfConvertRequest { Input = input, Output = TestOutput.At(output) }));
+
+        Assert.Equal(ErrorCodes.InputBudgetExceeded, error.Code);
+        Assert.Equal(
+            (PdfBudgetDomains.Pages, 2L),
+            (error.Details!["resource"]!.GetValue<string>(), error.Details["actual"]!.GetValue<long>()));
+        Assert.False(File.Exists(output));
+    }
 }
