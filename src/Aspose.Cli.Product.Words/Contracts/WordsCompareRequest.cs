@@ -1,3 +1,4 @@
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 
 namespace Aspose.Cli.Product.Words.Contracts;
@@ -26,9 +27,9 @@ public sealed record WordsCompareRequest
     /// <summary>Where the redline goes.</summary>
     public required ResolvedOutput Output { get; init; }
 
-    /// <summary>The password that opens the original.</summary>
-    public Secret? LeftPassword { get; init; }
+    /// <summary>The password that opens the original, whose error names the original's argument.</summary>
+    public required PasswordSource LeftPassword { get; init; }
 
-    /// <summary>The password that opens the changed document.</summary>
-    public Secret? RightPassword { get; init; }
+    /// <summary>The password that opens the changed document, whose error names its argument.</summary>
+    public required PasswordSource RightPassword { get; init; }
 }

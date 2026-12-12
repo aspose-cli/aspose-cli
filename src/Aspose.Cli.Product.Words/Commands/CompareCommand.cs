@@ -58,8 +58,8 @@ internal static class CompareCommand
                     Granularity = parse.GetValue(granularity),
                     Ignore = [.. ignore.Where(option => parse.GetValue(option)).Select(static option => option.Name)],
                     Output = standard.Output,
-                    LeftPassword = standard.InputPassword,
-                    RightPassword = standard.OtherPassword,
+                    LeftPassword = standard.InputOpening,
+                    RightPassword = standard.OtherOpening,
                 };
             })
         {

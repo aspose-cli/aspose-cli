@@ -33,7 +33,7 @@ internal static class WordsCompare
         }
 
         compared.Compare(right.Document, request.Author, request.DateTime, options);
-        OutputProtection protection = OutputProtection.For(request.Output.Format, encrypt: null, left.Protection, request.LeftPassword);
+        OutputProtection protection = OutputProtection.For(request.Output.Format, encrypt: null, left.Protection, request.LeftPassword.Password);
         PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, temp =>
         {
             log.During = "save";
