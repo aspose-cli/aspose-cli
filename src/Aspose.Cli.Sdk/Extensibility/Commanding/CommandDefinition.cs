@@ -1,6 +1,5 @@
 using System.CommandLine;
 using Aspose.Cli.Sdk.Contracts;
-using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Rendering;
 
 namespace Aspose.Cli.Sdk.Extensibility.Commanding;
@@ -124,24 +123,17 @@ public sealed class CommandDefinition<TRequest, TResult>
             scope.Paths,
             scope.Inputs,
             scope.ReadEnvironment);
-        try
-        {
-            invocation.CheckCommandLine();
-            FontSearchProfile? fonts = invocation.UsesFonts ? invocation.Check(() => invocation.FontDirectories) : null;
-            // The binding is one more check: a usage problem it throws before it reads a secret or a
-            // file is reported with the others.
-            TRequest? request = invocation.Check(() => _bind(parse, invocation));
-            invocation.Checked();
-            using IDisposable? fontScope = fonts is null ? null : scope.Binding.UseFonts(fonts);
-            TSession session = ((ProductBinding<TSession>)scope.Binding).Session;
-            TResult result = context.Guarded(handler, session, request!, scope.Binding.Publishing);
+        invocation.CheckCommandLine();
+        FontSearchProfile? fonts = invocation.UsesFonts ? invocation.Check(() => invocation.FontDirectories) : null;
+        // The binding is one more check: a usage problem it throws before it reads a secret or a
+        // file is reported with the others.
+        TRequest? request = invocation.Check(() => _bind(parse, invocation));
+        invocation.Checked();
+        using IDisposable? fontScope = fonts is null ? null : scope.Binding.UseFonts(fonts);
+        TSession session = ((ProductBinding<TSession>)scope.Binding).Session;
+        TResult result = context.Guarded(handler, session, request!, scope.Binding.Publishing);
 
-            // The write pipeline discloses evaluation output for every product command alike.
-            return scope.Binding.Publishing.Disclose(result);
-        }
-        catch (CliException error) when (invocation.ForPairedInput(error) is var restated && restated != error)
-        {
-            throw restated;
-        }
+        // The write pipeline discloses evaluation output for every product command alike.
+        return scope.Binding.Publishing.Disclose(result);
     }
 }

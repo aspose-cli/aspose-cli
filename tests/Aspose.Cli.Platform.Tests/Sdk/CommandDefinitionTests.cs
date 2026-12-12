@@ -5,6 +5,7 @@ using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.Rendering;
@@ -93,24 +94,24 @@ public sealed class CommandDefinitionTests : IDisposable
     }
 
     /// <summary>
-    /// The loader that finds a document encrypted cannot know which of two inputs it was given;
-    /// the command restates the error with that input's own password option.
+    /// A password error of one of two documents names the argument of the document whose open
+    /// failed, also when both arguments name one file.
     /// </summary>
     [Fact]
-    public void APasswordErrorOfOneOfTwoDocuments_NamesThatDocumentsOption()
+    public void APasswordErrorOfOneOfTwoDocuments_NamesThatDocumentsArgument()
     {
         Command command = Create(
             Paired,
-            (_, standard) => throw CliErrors.PasswordRequired(standard.Other));
+            (_, standard) => throw InputLoading.PasswordRefused(standard.Other, standard.OtherOpening));
         Command invalidLeft = Create(
             Paired,
-            (_, standard) => throw CliErrors.PasswordInvalid(standard.Input));
+            (_, standard) => throw InputLoading.PasswordRefused(standard.Input, standard.InputOpening));
 
-        CliException right = RunFailing(command, "report.test", "other.test");
-        CliException left = RunFailing(invalidLeft, "report.test", "other.test");
+        CliException right = RunFailing(command, "report.test", "report.test");
+        CliException left = RunFailing(invalidLeft, "report.test", "report.test", "--left-password", "a");
 
         Assert.Equal(ErrorCodes.PasswordRequired, right.Code);
-        Assert.Equal(("right", _temp.File("other.test")),
+        Assert.Equal(("right", _temp.File("report.test")),
             (right.Details!["argument"]!.GetValue<string>(), right.Details["path"]!.GetValue<string>()));
         Assert.Equal((ErrorCodes.PasswordInvalid, "left"), (left.Code, left.Details!["argument"]!.GetValue<string>()));
     }

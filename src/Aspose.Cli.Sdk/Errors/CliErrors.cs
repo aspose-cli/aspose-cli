@@ -190,10 +190,6 @@ public static partial class CliErrors
             details: new JsonObject { ["path"] = path, ["argument"] = input });
     }
 
-    /// <summary>Whether <paramref name="error"/> is <c>PASSWORD_REQUIRED</c> or <c>PASSWORD_INVALID</c>.</summary>
-    public static bool IsPasswordError(CliException error) =>
-        error.Code == ErrorCodes.PasswordRequired || error.Code == ErrorCodes.PasswordInvalid;
-
     public static CliException FileAccessDenied(string path) => CliException.Create(
         ErrorCodes.FileAccessDenied,
         $"The system refused to read the input file: {path}",

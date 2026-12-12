@@ -104,22 +104,6 @@ public sealed class ProductMenuTests : IDisposable
     }
 
     [Fact]
-    public void Command_RestatesAPasswordErrorWithTheOptionOfTheInputItNames()
-    {
-        Command product = ExtProduct.Define<TestSession>(Manifest)
-            .Describe("A product in a menu.")
-            .Command(CompareCommand.Create, TestHandlers.Compare)
-            .Complete()
-            .Build()
-            .CreateCommand(_hosts.Run);
-
-        CliException error = RunFailing(product, "compare", "doc.test", "other.test");
-
-        Assert.Equal(ErrorCodes.PasswordRequired, error.Code);
-        Assert.Equal("right", error.Details!["argument"]!.GetValue<string>());
-    }
-
-    [Fact]
     public void Build_RequiresADescriptionForAMenu()
     {
         ProductDefinitionBuilder<TestSession> builder = ExtProduct.Define<TestSession>(Manifest)
@@ -210,8 +194,6 @@ public sealed class ProductMenuTests : IDisposable
         public string? Password { get; init; }
     }
 
-    public sealed record CompareRequest(string Input, string Other);
-
 #pragma warning disable APCLI003 // Test results, not product JSON roots.
     public sealed record TextResult(string Value) : TestResultEnvelope("text");
 
@@ -228,9 +210,6 @@ public sealed class ProductMenuTests : IDisposable
         }
 
         public static ResultEnvelope Search(TestSession session, InfoRequest request) => new FoundResult();
-
-        public static TextResult Compare(TestSession session, CompareRequest request) =>
-            throw CliErrors.PasswordRequired(request.Other);
     }
 
     private static class InspectCommand
@@ -276,20 +255,6 @@ public sealed class ProductMenuTests : IDisposable
             new CommandTraits { Input = Document },
             [],
             static (_, standard) => new InfoRequest { Input = standard.Input });
-    }
-
-    private static class CompareCommand
-    {
-        public static CommandDefinition<CompareRequest, TextResult> Create() => new(
-            "compare",
-            "Compares two documents.",
-            new CommandTraits
-            {
-                Input = new InputDocument("Baseline.", "the baseline", "left"),
-                Other = new InputDocument("Candidate.", "the candidate", "right"),
-            },
-            [],
-            static (_, standard) => new CompareRequest(standard.Input, standard.Other));
     }
 
     private sealed class LoggingFonts : IFontEnvironment

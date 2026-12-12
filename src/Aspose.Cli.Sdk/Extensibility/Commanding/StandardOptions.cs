@@ -786,25 +786,6 @@ public partial class StandardInvocation
     private IEnumerable<(Symbol Parameter, string Value)> Files() =>
         FileValues().Where(file => FilePath(file.Parameter, file.Value) is not null);
 
-    /// <summary>
-    /// Restates a password error about one of the two documents a command reads, naming that
-    /// input, which the loader that raised it cannot know; returns any other error unchanged.
-    /// </summary>
-    internal CliException ForPairedInput(CliException error)
-    {
-        if (_options.Other is null || !CliErrors.IsPasswordError(error)
-            || error.Details?["path"]?.GetValue<string>() is not { } path)
-        {
-            return error;
-        }
-
-        (Argument<string>? argument, PasswordOptions? password) =
-            string.Equals(path, Input, StringComparison.Ordinal) ? (_options.Input, _options.InputPassword)
-            : string.Equals(path, Other, StringComparison.Ordinal) ? (_options.Other, _options.OtherPassword)
-            : (null, null);
-        return argument is not null && password is not null ? CliErrors.ForInput(error, argument.Name) : error;
-    }
-
     /// <summary>The parameter naming the output file and the value the caller gave it, or null when none was named.</summary>
     /// <exception cref="CliException"><c>OPTION_INVALID</c> for an output named <c>-</c>.</exception>
     private (string Parameter, string Output)? NamedOutput()
@@ -856,6 +837,20 @@ public partial class StandardInvocation
     /// <summary>The password for <see cref="Other"/>, or null when none was given.</summary>
     /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
     public Secret? OtherPassword => Secret(Declared(_options.OtherPassword, "second input document"));
+
+    /// <summary>
+    /// How <see cref="Input"/> of a command that reads two documents opens: with
+    /// <see cref="InputPassword"/>, its password error naming the input's argument.
+    /// </summary>
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
+    public PasswordSource InputOpening => PasswordSource.OfInput(InputPassword, Declared(_options.Input, "input document").Name);
+
+    /// <summary>
+    /// How <see cref="Other"/> opens: with <see cref="OtherPassword"/>, its password error naming
+    /// the second input's argument.
+    /// </summary>
+    /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
+    public PasswordSource OtherOpening => PasswordSource.OfInput(OtherPassword, Declared(_options.Other, "second input document").Name);
 
     /// <summary>
     /// The password one of the command's own <see cref="PasswordOptions.Required"/> parameters
