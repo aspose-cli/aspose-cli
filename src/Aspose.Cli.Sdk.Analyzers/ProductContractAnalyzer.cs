@@ -32,8 +32,9 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
             StringComparer.Ordinal,
             "Commands", Engine, Mapping, Editing);
 
-    // Engine.Mapping loads, maps formats and vocabulary names, projects reads and addresses;
-    // Engine.Editing may build on it. The
+    // Engine.Mapping loads and saves, maps formats and vocabulary names, projects reads and
+    // addresses; the Engine's handlers and Engine.Editing build on it, and it never reaches back
+    // to them. The
     // composition root, the namespace of the product module, composes every layer; the layers
     // reach it only for the leaves in AllowedRootTypes.
     private static readonly ImmutableDictionary<string, ImmutableHashSet<string>>
@@ -49,7 +50,7 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
                     "Contracts", Engine, Mapping, Editing),
                 [Mapping] = ImmutableHashSet.Create(
                     StringComparer.Ordinal,
-                    "Contracts", Engine, Mapping),
+                    "Contracts", Mapping),
                 [Editing] = ImmutableHashSet.Create(
                     StringComparer.Ordinal,
                     "Contracts", Engine, Mapping, Editing),
@@ -111,8 +112,9 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
         "APCLI009",
         "Product layer dependency is not allowed",
         "Product layer '{0}' references '{1}' in layer '{2}'; keep the product "
-            + "dependency direction Contracts <- Commands, Contracts <- Engine and "
-            + "Engine.Mapping <- Engine.Editing, and reach the composition root only "
+            + "dependency direction Contracts <- Commands, Contracts <- Engine, "
+            + "Engine.Mapping <- Engine and Engine.Mapping <- Engine.Editing, and reach the "
+            + "composition root only "
             + "for its build metadata, diagnostics, budget domains, format recognition and "
             + "module manifest");
 

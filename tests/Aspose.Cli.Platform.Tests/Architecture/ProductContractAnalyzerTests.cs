@@ -657,6 +657,36 @@ public sealed class ProductContractAnalyzerTests
     }
 
     [Fact]
+    public async Task Apcli009_ReportsMappingCallIntoTheEngine()
+    {
+        string source = LayeredProductSource(
+            """
+            namespace Demo.Engine
+            {
+                internal static class DemoConvert
+                {
+                    internal static int Save(string path) => path.Length;
+                }
+            }
+
+            namespace Demo.Engine.Mapping
+            {
+                internal static class DemoDocuments
+                {
+                    internal static int Save(string path) => Demo.Engine.DemoConvert.Save(path);
+                }
+            }
+            """);
+
+        Diagnostic diagnostic = Assert.Single(
+            await Analyze(source),
+            static item => item.Id == "APCLI009");
+
+        Assert.Contains("'Engine.Mapping'", diagnostic.GetMessage(), StringComparison.Ordinal);
+        Assert.Contains("in layer 'Engine'", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Apcli009_AllowsEditingAndTheEngineToUseMapping()
     {
         string source = LayeredProductSource(
