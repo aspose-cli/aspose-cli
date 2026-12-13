@@ -131,6 +131,7 @@ internal static partial class CellsTable
             Find = static (s, key) => key.Index() < s.Points.Count ? s.Points[key.Index()] : null,
             List = static s => Enumerable.Range(0, s.Points.Count).Select(index => s.Points[index]),
             KeyOf = static (s, point) => Key.Of(IndexOf(Enumerable.Range(0, s.Points.Count).Select(index => s.Points[index]), point)),
+            Positional = true,
             ListedWhenNamed = true,
         });
         table.Place(SheetKind, PivotKind, Positions<Worksheet, PivotTable>("pivot",

@@ -138,6 +138,7 @@ internal static partial class SlidesTable
             Find = static (p, key) => key.Index() < p.Images.Count ? p.Images[key.Index()] : null,
             List = static p => p.Images,
             KeyOf = static (p, image) => Key.Of(Position(p.Images, image)),
+            Positional = true,
         });
         table.Place(PresentationKind, SlideKind, new Locator<Presentation, ISlide>
         {

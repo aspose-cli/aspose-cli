@@ -33,6 +33,7 @@ internal static partial class WordsTable
             Find = static (d, key) => d.Sections[key.Index()],
             List = static d => d.Sections.Cast<Section>(),
             KeyOf = static (d, section) => Key.Of(d.Sections.IndexOf(section)),
+            Positional = true,
             Delete = static (_, section) => section.Remove(),
         });
         table.Place(SectionKind, HeaderFooterKind, new Locator<Section, HeaderFooter>
@@ -171,6 +172,7 @@ internal static partial class WordsTable
             Find = static (p, key) => FieldsOf(p).ElementAtOrDefault(key.Index()),
             List = FieldsOf,
             KeyOf = static (p, field) => Key.Of(FieldsOf(p).TakeWhile(candidate => candidate.Start != field.Start).Count()),
+            Positional = true,
             Delete = static (_, field) => field.Remove(),
             ListedWhenNamed = true,
         });
@@ -330,6 +332,7 @@ internal static partial class WordsTable
             Find = static (l, key) => key.Index() < l.ListLevels.Count ? l.ListLevels[key.Index()] : null,
             List = static l => l.ListLevels,
             KeyOf = static (l, level) => Key.Of(l.ListLevels.TakeWhile(candidate => candidate != level).Count()),
+            Positional = true,
             ListedWhenNamed = true,
         });
         table.Place(DocumentKind, RevisionKind, new Locator<Document, Revision>
@@ -339,6 +342,7 @@ internal static partial class WordsTable
             Find = static (d, key) => key.Index() < d.Revisions.Count ? d.Revisions[key.Index()] : null,
             List = static d => d.Revisions,
             KeyOf = static (d, revision) => Key.Of(d.Revisions.TakeWhile(candidate => candidate != revision).Count()),
+            Positional = true,
             ListedWhenNamed = true,
         });
         table.Place(DocumentKind, CustomPropertyKind, new Locator<Document, DocumentProperty>
@@ -432,6 +436,7 @@ internal static partial class WordsTable
             Find = (parent, key) => parent.GetChildNodes(type, false)[key.Index()] as T,
             List = parent => parent.GetChildNodes(type, false).Cast<T>(),
             KeyOf = (parent, item) => Key.Of(parent.GetChildNodes(type, false).IndexOf(item)),
+            Positional = true,
             Delete = static (_, item) => item.Remove(),
             ListedWhenNamed = listedWhenNamed,
         };
@@ -445,6 +450,7 @@ internal static partial class WordsTable
             Find = (d, key) => d.GetChildNodes(type, true)[key.Index()] as T,
             List = d => d.GetChildNodes(type, true).Cast<T>(),
             KeyOf = (d, item) => Key.Of(d.GetChildNodes(type, true).IndexOf(item)),
+            Positional = true,
             Delete = static (_, item) => item.Remove(),
         };
 

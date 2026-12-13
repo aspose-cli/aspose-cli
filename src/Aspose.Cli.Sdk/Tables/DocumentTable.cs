@@ -237,6 +237,11 @@ public sealed class DocumentTable<TDocument> : DocumentTable
             throw new ArgumentException($"The locator of '{kind.Name}' gives Find or FindAll, and only one of them.", nameof(locator));
         }
 
+        if (locator.Positional && locator.Key is not [KeyPart.Index or KeyPart.Ordinal])
+        {
+            throw new ArgumentException($"The locator of '{kind.Name}' is positional, so its key is one Index or Ordinal part.", nameof(locator));
+        }
+
         AddPlacement(new Placement(
             parent,
             kind,
@@ -251,6 +256,7 @@ public sealed class DocumentTable<TDocument> : DocumentTable
             move is null ? null : (owner, item, to) => move((TParent)owner, (T)item, to))
         {
             ListedWhenNamed = locator.ListedWhenNamed,
+            Positional = locator.Positional,
         });
     }
 
@@ -476,6 +482,13 @@ internal sealed record Placement(
 {
     /// <summary>Whether read lists the objects only when --kind names their kind.</summary>
     public bool ListedWhenNamed { get; init; }
+
+    /// <summary>Whether the key is the object's position in <see cref="List"/> (see <see cref="Locator{TParent, T}.Positional"/>).</summary>
+    public bool Positional { get; init; }
+
+    /// <summary>The key of <paramref name="item"/>, which <see cref="List"/> gives at <paramref name="index"/>.</summary>
+    public Key KeyAt(object parent, object item, int index) =>
+        Positional ? Tables.Key.Of(Key[0] == KeyPart.Ordinal ? index + 1 : index) : KeyOf(parent, item);
 }
 
 /// <summary>A second way to address the objects of a placement, type-erased.</summary>

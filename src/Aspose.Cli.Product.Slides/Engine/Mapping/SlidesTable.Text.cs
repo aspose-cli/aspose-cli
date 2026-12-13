@@ -73,6 +73,7 @@ internal static partial class SlidesTable
             Find = static (paragraph, key) => key.Index() < paragraph.Portions.Count ? paragraph.Portions[key.Index()] : null,
             List = static paragraph => paragraph.Portions,
             KeyOf = static (paragraph, run) => Key.Of(Position(paragraph.Portions, run)),
+            Positional = true,
             Delete = static (paragraph, run) => paragraph.Portions.Remove(run),
         });
         table.Adds(ParagraphKind, RunKind, new Adder<IParagraph, IPortion>
@@ -106,6 +107,7 @@ internal static partial class SlidesTable
             Find = (owner, key) => Paragraphs(owner) is { } found && key.Index() < found.Count ? found[key.Index()] : null,
             List = owner => Paragraphs(owner) ?? Enumerable.Empty<IParagraph>(),
             KeyOf = (owner, paragraph) => Key.Of(Position(Paragraphs(owner)!, paragraph)),
+            Positional = true,
             Delete = (owner, paragraph) => Paragraphs(owner)!.Remove(paragraph),
         });
         table.Adds(parent, ParagraphKind, new Adder<TParent, IParagraph>
