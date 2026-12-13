@@ -1,7 +1,7 @@
 using Aspose.Slides;
 using Aspose.Slides.Export;
 
-namespace Aspose.Cli.Product.Slides.Engine;
+namespace Aspose.Cli.Product.Slides.Engine.Mapping;
 
 /// <summary>
 /// The one table between the format ids <see cref="SlidesFormats"/> declares and the formats

@@ -1,7 +1,7 @@
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Slides;
 
-namespace Aspose.Cli.Product.Slides.Engine;
+namespace Aspose.Cli.Product.Slides.Engine.Mapping;
 
 /// <summary>
 /// Carries out an <see cref="OutputProtection"/> on a presentation about to be saved. Aspose.Slides
