@@ -44,6 +44,7 @@ internal static partial class SlidesTable
             Find = static (shape, key) => shape is ITable t && key.Index() < t.Rows.Count ? t.Rows[key.Index()] : null,
             List = static shape => shape is ITable t ? t.Rows : [],
             KeyOf = static (shape, row) => Key.Of(Position(((ITable)shape).Rows, row)),
+            Positional = true,
         });
         table.Place(ShapeKind, ColumnKind, new Locator<IShape, IColumn>
         {
@@ -52,6 +53,7 @@ internal static partial class SlidesTable
             Find = static (shape, key) => shape is ITable t && key.Index() < t.Columns.Count ? t.Columns[key.Index()] : null,
             List = static shape => shape is ITable t ? t.Columns : [],
             KeyOf = static (shape, column) => Key.Of(Position(((ITable)shape).Columns, column)),
+            Positional = true,
         });
         table.Place(ShapeKind, CellKind, new Locator<IShape, ICell>
         {

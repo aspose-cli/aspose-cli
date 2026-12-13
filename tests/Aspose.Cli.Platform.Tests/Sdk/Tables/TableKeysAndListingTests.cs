@@ -114,6 +114,31 @@ public sealed class TableKeysAndListingTests
         Assert.Equal(["mark/0"], await marks);
     }
 
+    /// <summary>
+    /// A read or a walk of objects whose key is their position keys each by where the list gives
+    /// it, never by finding it again from the start of the list, so reading a large collection
+    /// takes time in its size and not in its square; the addresses are the ones the key gives.
+    /// </summary>
+    [Theory]
+    [InlineData(KeyPart.Index)]
+    [InlineData(KeyPart.Ordinal)]
+    public void Read_OfObjectsKeyedByPosition_KeysEachWithoutFindingItAgain(KeyPart part)
+    {
+        var roll = new Roll(1000);
+        (DocumentTable<Roll> table, Locator<Roll, Item> locator) = Positions.Build(part);
+        var root = new Located(roll, null, null, table.Root, "roll", null);
+
+        string[] read = [.. TableRead.Select(table, root, ["item"]).Selected.Select(static found => found.Address)];
+        string[] walked = [.. TableRead.Walk(table, roll, table.Root, "roll").Select(static found => found.Address)];
+        int lookups = roll.KeyOfCalls;
+        string[] keyed = [.. roll.Items.Select(item => $"item/{locator.KeyOf(roll, item)}")];
+
+        Assert.Equal(0, lookups);
+        Assert.Equal(part == KeyPart.Index ? "item/0" : "item/1", keyed[0]);
+        Assert.Equal(keyed, read);
+        Assert.Equal(["roll", .. keyed], walked);
+    }
+
     [Fact]
     public void Parse_RefusesAnAddressArgumentOfAnotherKind()
     {
@@ -289,6 +314,41 @@ public sealed class TableKeysAndListingTests
             List = static _ => [],
             KeyOf = static (_, _) => Key.Of(0),
         };
+    }
+
+    private sealed class Item;
+
+    private sealed class Roll(int count)
+    {
+        public List<Item> Items { get; } = [.. Enumerable.Range(0, count).Select(static _ => new Item())];
+
+        public int KeyOfCalls { get; set; }
+    }
+
+    /// <summary>A root that holds items keyed by their position, whose key lookup finds the item from the start of the list, as an engine's does, and counts its calls.</summary>
+    private static class Positions
+    {
+        public static (DocumentTable<Roll> Table, Locator<Roll, Item> Locator) Build(KeyPart part)
+        {
+            int first = part == KeyPart.Index ? 0 : 1;
+            var rollKind = new ObjectKind<Roll>("roll", "The root.");
+            var locator = new Locator<Roll, Item>
+            {
+                Segment = "item",
+                Key = [part],
+                Positional = true,
+                Find = (roll, key) => roll.Items.ElementAtOrDefault(key.Index() - first),
+                List = static roll => roll.Items,
+                KeyOf = (roll, item) =>
+                {
+                    roll.KeyOfCalls++;
+                    return Key.Of(roll.Items.IndexOf(item) + first);
+                },
+            };
+            var table = new DocumentTable<Roll>(rollKind);
+            table.Place(rollKind, new ObjectKind<Item>("item", "An item the root holds."), locator);
+            return (table, locator);
+        }
     }
 
     private sealed class Book

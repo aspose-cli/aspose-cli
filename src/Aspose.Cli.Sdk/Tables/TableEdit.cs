@@ -227,7 +227,7 @@ public static class TableEdit
 
         // The objects the arguments address, such as the sibling a new object goes before, are found first.
         object created = op.Adder.Create(parent, op.Arguments.Resolve(table, document));
-        at = AddressResolver.Below(table, parentAddress, op.Adder.Placement, parent, created);
+        at = AddressResolver.Below(table, parentAddress, op.Adder.Placement, op.Adder.Placement.KeyOf(parent, created));
         Write(created, op.Adder.Placement.Kind, op.Props, at, op.Index, ref row);
         at = Settled(table, document, op.Adder.Placement, parentAddress, parent, created, at);
         return new Applied(op.Index, at, Action: null, Returned: null);
@@ -264,7 +264,7 @@ public static class TableEdit
             return address;
         }
 
-        string settled = AddressResolver.Below(table, parentAddress!, placement, parent!, item);
+        string settled = AddressResolver.Below(table, parentAddress!, placement, placement.KeyOf(parent!, item));
         TableAddress parsed;
         try
         {

@@ -276,6 +276,14 @@ public sealed class Locator<TParent, T>
     /// <summary>The key of an object below its parent.</summary>
     public required Func<TParent, T, Key> KeyOf { get; init; }
 
+    /// <summary>
+    /// Whether the key is the object's position in <see cref="List"/>, from 0 for a
+    /// <see cref="KeyPart.Index"/> key and from 1 for a <see cref="KeyPart.Ordinal"/> one. A walk
+    /// then keys each object by where the list gives it: <see cref="KeyOf"/> finds it again from
+    /// the start of the list, which over every object of a large collection takes the square of its size.
+    /// </summary>
+    public bool Positional { get; init; }
+
     /// <summary>Deletes an object, or null when the kind cannot be deleted here.</summary>
     public Action<TParent, T>? Delete { get; init; }
 

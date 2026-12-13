@@ -250,7 +250,7 @@ internal static class AddressResolver
                 if (matches.Count == 0)
                 {
                     throw TableErrors.NotFound(step.Placement.Segment, step.Key.ToString(), path.Count == 0 ? null : here,
-                        [.. step.Placement.List(current).Select(item => step.Placement.KeyOf(current, item).ToString())], address.Text);
+                        [.. step.Placement.List(current).Select((item, index) => step.Placement.KeyAt(current, item, index).ToString())], address.Text);
                 }
 
                 if (matches.Count > 1)
@@ -290,10 +290,10 @@ internal static class AddressResolver
         }
     }
 
-    /// <summary>The address of an object below a parent whose address is <paramref name="parentAddress"/>.</summary>
-    public static string Below(DocumentTable table, string parentAddress, Placement placement, object parent, object item)
+    /// <summary>The address of an object with <paramref name="key"/> below a parent whose address is <paramref name="parentAddress"/>.</summary>
+    public static string Below(DocumentTable table, string parentAddress, Placement placement, Key key)
     {
-        string step = Text(placement, placement.KeyOf(parent, item));
+        string step = Text(placement, key);
         return parentAddress == table.Root.Name ? step : $"{parentAddress}/{step}";
     }
 

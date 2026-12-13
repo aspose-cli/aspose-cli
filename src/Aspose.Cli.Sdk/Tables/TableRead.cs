@@ -194,9 +194,9 @@ public static class TableRead
         DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend = null)
     {
         yield return (item, kind, address);
-        foreach ((Placement placement, object child) in Children(table, item, kind, address, descend))
+        foreach ((Placement placement, object child, int index) in Children(table, item, kind, address, descend))
         {
-            string below = AddressResolver.Below(table, address, placement, item, child);
+            string below = AddressResolver.Below(table, address, placement, placement.KeyAt(item, child, index));
             foreach ((object, ObjectKind, string) found in Walk(table, child, placement.Kind, below, descend))
             {
                 yield return found;
@@ -205,15 +205,15 @@ public static class TableRead
     }
 
     /// <summary>
-    /// The children of an object: one placement's after another's, or all together in the order the
-    /// table declares for the object's kind.
+    /// The children of an object, each with its position in its placement's list: one placement's
+    /// after another's, or all together in the order the table declares for the object's kind.
     /// </summary>
-    private static IEnumerable<(Placement Placement, object Child)> Children(
+    private static IEnumerable<(Placement Placement, object Child, int Index)> Children(
         DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend)
     {
-        (Placement Placement, object Child)[] children = [.. table.Placements
+        (Placement Placement, object Child, int Index)[] children = [.. table.Placements
             .Where(candidate => candidate.Parent == kind && (descend is null || descend(candidate)))
-            .SelectMany(placement => AddressResolver.Engine(address, () => placement.List(item).ToArray()).Select(child => (placement, child)))];
+            .SelectMany(placement => AddressResolver.Engine(address, () => placement.List(item).ToArray()).Select((child, index) => (placement, child, index)))];
         return table.OrderOf(kind) is { } position
             ? AddressResolver.Engine(address, () => children.OrderBy(found => position(item, found.Child)).ToArray())
             : children;

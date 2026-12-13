@@ -151,6 +151,7 @@ internal static partial class SlidesTable
             Find = static (shape, key) => shape is IChart chart && key.Index() < chart.ChartData.Series.Count ? chart.ChartData.Series[key.Index()] : null,
             List = static shape => shape is IChart chart ? chart.ChartData.Series : [],
             KeyOf = static (shape, series) => Key.Of(Position(((IChart)shape).ChartData.Series, series)),
+            Positional = true,
             Delete = static (shape, series) => ((IChart)shape).ChartData.Series.Remove(series),
         });
         table.Adds(ShapeKind, SeriesKind, new Adder<IChart, IChartSeries>
@@ -172,6 +173,7 @@ internal static partial class SlidesTable
             Find = static (series, key) => key.Index() < series.DataPoints.Count ? series.DataPoints[key.Index()] : null,
             List = static series => series.DataPoints,
             KeyOf = static (series, point) => Key.Of(Position(series.DataPoints, point)),
+            Positional = true,
             Delete = static (series, point) => series.DataPoints.RemoveAt(Position(series.DataPoints, point)),
         });
         table.Adds(SeriesKind, PointKind, new Adder<IChartSeries, IChartDataPoint>

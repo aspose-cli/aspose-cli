@@ -434,6 +434,7 @@ internal static partial class CellsTable
             Find = (parent, key) => key.Index() < list(parent).Count() ? at(parent, key.Index()) : null,
             List = list,
             KeyOf = (parent, item) => Key.Of(IndexOf(list(parent), item)),
+            Positional = true,
             Delete = (parent, item) => removeAt(parent, IndexOf(list(parent), item)),
         };
 
