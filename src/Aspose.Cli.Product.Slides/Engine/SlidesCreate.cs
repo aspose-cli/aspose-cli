@@ -27,7 +27,7 @@ internal static class SlidesCreate
             temp =>
             {
                 log.During = "save";
-                SlidesExport.Save(presentation, temp, SlidesEngineFormats.SaveFormatOf(request.Output.Format.Id), log);
+                SlidesDocuments.Save(presentation, temp, SlidesEngineFormats.SaveFormatOf(request.Output.Format.Id), slides: null, log);
                 template?.Resources.ThrowIfFailed();
             },
             encrypted: protection.Encrypted);

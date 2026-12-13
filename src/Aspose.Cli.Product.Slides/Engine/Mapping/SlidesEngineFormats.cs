@@ -7,7 +7,7 @@ namespace Aspose.Cli.Product.Slides.Engine.Mapping;
 /// The one table between the format ids <see cref="SlidesFormats"/> declares and the formats
 /// Aspose.Slides loads and saves, and what each format keeps. A format the product declares but
 /// this table cannot load, save or draw fails its product test, not a user's command; the render
-/// formats have no save format and are drawn slide by slide instead (<see cref="SlidesExport"/>).
+/// formats have no save format and are drawn slide by slide instead (<see cref="SlideImageOf"/>).
 /// </summary>
 internal static class SlidesEngineFormats
 {
