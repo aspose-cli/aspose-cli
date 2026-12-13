@@ -17,7 +17,7 @@ public sealed class ProductDefinition
         Type sessionType,
         IReadOnlyList<FormatDescriptor> formats,
         ProductJsonDefinition json,
-        Func<IReadOnlyList<Func<Tables.DocumentTable>>> tables,
+        Func<Tables.DocumentTable>? table,
         IReadOnlyList<DiagnosticDescriptor> diagnostics,
         Func<ProductCommandRunner, Command> commandFactory,
         Func<
@@ -28,9 +28,7 @@ public sealed class ProductDefinition
         SessionType = sessionType;
         Formats = formats;
         Json = json ?? throw new ArgumentNullException(nameof(json));
-
-        _tables = new Lazy<IReadOnlyList<Func<Tables.DocumentTable>>>(
-            tables ?? throw new ArgumentNullException(nameof(tables)));
+        Table = table;
         Diagnostics = diagnostics;
         CommandFactory = commandFactory
             ?? throw new ArgumentNullException(nameof(commandFactory));
@@ -50,10 +48,11 @@ public sealed class ProductDefinition
     /// <summary>Product-owned source-generated JSON metadata.</summary>
     public ProductJsonDefinition Json { get; }
 
-    /// <summary>Loads the object tables whose operation documents the product's commands apply; the table loads the engine's types.</summary>
-    public IReadOnlyList<Func<Tables.DocumentTable>> Tables => _tables.Value;
-
-    private readonly Lazy<IReadOnlyList<Func<Tables.DocumentTable>>> _tables;
+    /// <summary>
+    /// Loads the object table whose operation documents the product's commands apply and whose
+    /// schema it publishes, or null for a product without one; the table loads the engine's types.
+    /// </summary>
+    public Func<Tables.DocumentTable>? Table { get; }
 
     /// <summary>Immutable error and warning descriptors owned by this product.</summary>
     public IReadOnlyList<DiagnosticDescriptor> Diagnostics { get; }
@@ -118,7 +117,8 @@ public sealed class ProductDefinitionBuilder<TSession>
     private readonly List<FormatDescriptor> _formats = [];
     private ProductJsonDefinition? _json;
     private readonly List<DiagnosticDescriptor> _diagnostics = [];
-    private readonly List<IMenuEntry<TSession>> _menu = [];
+    private readonly List<Func<MenuContext<TSession>, Command>> _menu = [];
+    private Func<Tables.DocumentTable>? _table;
     private string? _description;
     private Func<CommandHelp>? _help;
     private ProductGuard<TSession>? _guard;
@@ -193,8 +193,17 @@ public sealed class ProductDefinitionBuilder<TSession>
         return this;
     }
 
-    /// <summary>Adds one menu line, in help order.</summary>
-    internal ProductDefinitionBuilder<TSession> AddMenuEntry(IMenuEntry<TSession> entry)
+    /// <summary>Declares the product's object table: the one its table commands apply and its ops schema is written from.</summary>
+    /// <param name="table">Loads the table, which names engine types; called only when a command runs or the schema is read.</param>
+    public ProductDefinitionBuilder<TSession> Table(Func<Tables.DocumentTable> table)
+    {
+        EnsureMutable();
+        _table = table ?? throw new ArgumentNullException(nameof(table));
+        return this;
+    }
+
+    /// <summary>Adds one menu line, which creates its command each time the command tree is built, in help order.</summary>
+    internal ProductDefinitionBuilder<TSession> AddMenuEntry(Func<MenuContext<TSession>, Command> entry)
     {
         EnsureMutable();
         _menu.Add(entry ?? throw new ArgumentNullException(nameof(entry)));
@@ -249,7 +258,7 @@ public sealed class ProductDefinitionBuilder<TSession>
             typeof(TSession),
             formats,
             _json,
-            Tables,
+            _table,
             Array.AsReadOnly(_diagnostics.ToArray()),
             CreateCommand,
             _bindingFactory);
@@ -259,16 +268,13 @@ public sealed class ProductDefinitionBuilder<TSession>
     {
         var context = new MenuContext<TSession>(runner, _guard);
         var product = new Command(_manifest.Id, _description);
-        foreach (IMenuEntry<TSession> entry in _menu)
+        foreach (Func<MenuContext<TSession>, Command> entry in _menu)
         {
-            product.Subcommands.Add(entry.Create(context));
+            product.Subcommands.Add(entry(context));
         }
 
         return _help?.Invoke() is { } help ? product.WithExamples(help.Examples, help.Links) : product;
     }
-
-    private IReadOnlyList<Func<Tables.DocumentTable>> Tables() =>
-        Array.AsReadOnly(_menu.SelectMany(static entry => entry.Tables()).ToArray());
 
     private static ProductManifest Snapshot(ProductManifest manifest) =>
         manifest with

@@ -282,7 +282,7 @@ internal sealed class DefinitionPurityWalker : OperationWalker
         {
             return member is
                 "Activator" or "Build" or "Describe"
-                or "Diagnostics" or "Formats" or "Guard" or "Json" or "View";
+                or "Diagnostics" or "Formats" or "Guard" or "Json" or "Table" or "View";
         }
         if (typeName == SdkMetadataNames.ProductMenu)
         {
@@ -349,15 +349,16 @@ internal sealed class DefinitionPurityWalker : OperationWalker
     }
 
     // A deferred argument runs when a command or a view runs, never in Define(): the activator,
-    // the product guard and the product help. Menu lines are not deferred: they take method
-    // groups, which the walker does not follow, and a group's lambda runs in Define() and is checked.
+    // the product guard, the object table and the product help. Menu lines are not deferred: they
+    // take method groups, which the walker does not follow, and a group's lambda runs in Define()
+    // and is checked.
     private static bool IsDeferred(
         IMethodSymbol method,
         IArgumentOperation argument)
         => AnalyzerTypes.MetadataName(method.ContainingType.OriginalDefinition)
             == SdkMetadataNames.ProductDefinitionBuilder
         && (argument.Parameter?.Ordinal, method.Name) is
-            (0, "Activator" or "Guard")
+            (0, "Activator" or "Guard" or "Table")
             or (1, "Describe");
 
     private static bool IsDefinitionValue(string typeName) =>

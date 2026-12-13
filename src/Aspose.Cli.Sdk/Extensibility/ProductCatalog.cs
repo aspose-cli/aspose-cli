@@ -139,7 +139,7 @@ public sealed class ProductCatalog
             ProductResourceCatalog.Build(
                 ordered.Select(product => (
                     resources[product.Manifest.Id],
-                    product.Tables,
+                    product.Table,
                     product.Json.ResultRecords))));
     }
 }

@@ -22,7 +22,7 @@ public sealed class WordsModule : IProductModule
             },
     };
 
-    /// <summary>Loads the Words object table, which names engine types: the commands call it only when they run.</summary>
+    /// <summary>Loads the Words object table, which names engine types: only a command that runs or a schema that is read calls it.</summary>
     internal static Aspose.Cli.Sdk.Tables.DocumentTable Table() => Engine.Mapping.WordsTable.Definition;
 
     /// <summary>Returns the pure, immutable Words product definition.</summary>
@@ -31,6 +31,7 @@ public sealed class WordsModule : IProductModule
             .Formats(WordsFormats.Definitions)
             .Diagnostics(WordsDiagnostics.All)
             .Json(ProductJsonContext.Definition)
+            .Table(Table)
             .Describe("Read, edit, convert and render documents through the Aspose.Words object model.", Help)
             .Command(ReadCommand.Create, WordsRead.Run)
             .Command(SearchCommand.Create, WordsSearch.Run)

@@ -23,7 +23,7 @@ public sealed class PdfModule : IProductModule
             },
     };
 
-    /// <summary>Loads the PDF object table, which names engine types: the commands call it only when they run.</summary>
+    /// <summary>Loads the PDF object table, which names engine types: only a command that runs or a schema that is read calls it.</summary>
     internal static Aspose.Cli.Sdk.Tables.DocumentTable Table() => Engine.Mapping.PdfTable.Definition;
 
     public ProductDefinition Define() =>
@@ -31,6 +31,7 @@ public sealed class PdfModule : IProductModule
             .Formats(PdfFormats.Definitions)
             .Diagnostics(PdfDiagnostics.All)
             .Json(ProductJsonContext.Definition)
+            .Table(Table)
             .Describe("Read, edit, convert and render PDF documents through the Aspose.PDF object model.", Help)
             .Command(ReadCommand.Create, PdfRead.Run)
             .Command(SearchCommand.Create, PdfSearch.Run)
