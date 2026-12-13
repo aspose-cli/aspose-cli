@@ -148,7 +148,7 @@ internal static partial class WordsTable
         table.Place(parent, ParagraphKind, Children<TParent, Paragraph>("paragraph", NodeType.Paragraph, listedWhenNamed: true));
         table.Place(parent, TableKind, Children<TParent, Table>("table", NodeType.Table, listedWhenNamed: false));
         table.Place(parent, SdtKind, Children<TParent, StructuredDocumentTag>("sdt", NodeType.StructuredDocumentTag, listedWhenNamed: false));
-        table.Orders(parent, static (owner, child) => Position(owner, child));
+        table.Orders(parent, static owner => Positions(owner));
     }
 
     private static void PlaceRange<TParent>(DocumentTable<Document> table, ObjectKind<TParent> parent)
@@ -178,7 +178,7 @@ internal static partial class WordsTable
         });
         table.Place(ParagraphKind, ShapeKind, Children<Paragraph, Shape>("shape", NodeType.Shape, listedWhenNamed: true));
         table.Place(ParagraphKind, SdtKind, Children<Paragraph, StructuredDocumentTag>("sdt", NodeType.StructuredDocumentTag, listedWhenNamed: false));
-        table.Orders(ParagraphKind, static (owner, child) => Position(owner, child));
+        table.Orders(ParagraphKind, static owner => Positions(owner));
         table.Adds(ParagraphKind, RunKind, RunAdder<Paragraph>());
         table.Adds(ParagraphKind, FieldKind, new Adder<Paragraph, Field>
         {
@@ -221,10 +221,10 @@ internal static partial class WordsTable
     {
         table.Place(TableKind, RowKind, Children<Table, WordRow>("row", NodeType.Row, listedWhenNamed: true));
         table.Place(TableKind, SdtKind, Children<Table, StructuredDocumentTag>("sdt", NodeType.StructuredDocumentTag, listedWhenNamed: false));
-        table.Orders(TableKind, static (owner, child) => Position(owner, child));
+        table.Orders(TableKind, static owner => Positions(owner));
         table.Place(RowKind, CellKind, Children<WordRow, Cell>("cell", NodeType.Cell, listedWhenNamed: true));
         table.Place(RowKind, SdtKind, Children<WordRow, StructuredDocumentTag>("sdt", NodeType.StructuredDocumentTag, listedWhenNamed: false));
-        table.Orders(RowKind, static (owner, child) => Position(owner, child));
+        table.Orders(RowKind, static owner => Positions(owner));
         table.Adds(TableKind, RowKind, RowAdder<Table>());
         table.Adds(RowKind, CellKind, CellAdder<WordRow>());
     }
@@ -455,25 +455,35 @@ internal static partial class WordsTable
         };
 
     /// <summary>
-    /// Where a child sits among its parent's child nodes, by CompositeNode.IndexOf of the node that
-    /// holds it there: the engine's collections hold the content of a content control as their
-    /// own, so a paragraph in a content control sits just after the control, before its next
-    /// sibling. A field sits where its FieldStart does.
+    /// Where each child sits among its parent's child nodes, by the position of the node that holds
+    /// it there: the engine's collections hold the content of a content control as their own, so a
+    /// paragraph in a content control sits just after the control, before its next sibling. A field
+    /// sits where its FieldStart does. The child nodes are numbered in one pass: CompositeNode.IndexOf
+    /// counts from the first child each time.
     /// </summary>
-    private static int Position(CompositeNode parent, object child)
+    private static Func<object, int> Positions(CompositeNode parent)
     {
-        Node? node = child switch
+        var positions = new Dictionary<Node, int>(ReferenceEqualityComparer.Instance);
+        for (Node? sibling = parent.FirstChild; sibling is not null; sibling = sibling.NextSibling)
         {
-            Field field => field.Start,
-            Node own => own,
-            _ => null,
-        };
-        Node? holder = node;
-        while (holder is not null && holder.ParentNode != parent)
-        {
-            holder = holder.ParentNode;
+            positions.Add(sibling, positions.Count);
         }
 
-        return holder is null ? int.MaxValue : (2 * parent.IndexOf(holder)) + (holder == node ? 0 : 1);
+        return child =>
+        {
+            Node? node = child switch
+            {
+                Field field => field.Start,
+                Node own => own,
+                _ => null,
+            };
+            Node? holder = node;
+            while (holder is not null && holder.ParentNode != parent)
+            {
+                holder = holder.ParentNode;
+            }
+
+            return holder is null ? int.MaxValue : (2 * positions[holder]) + (holder == node ? 0 : 1);
+        };
     }
 }

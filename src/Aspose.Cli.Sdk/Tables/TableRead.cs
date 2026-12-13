@@ -214,8 +214,12 @@ public static class TableRead
         (Placement Placement, object Child, int Index)[] children = [.. table.Placements
             .Where(candidate => candidate.Parent == kind && (descend is null || descend(candidate)))
             .SelectMany(placement => AddressResolver.Engine(address, () => placement.List(item).ToArray()).Select((child, index) => (placement, child, index)))];
-        return table.OrderOf(kind) is { } position
-            ? AddressResolver.Engine(address, () => children.OrderBy(found => position(item, found.Child)).ToArray())
+        return table.OrderOf(kind) is { } positions
+            ? AddressResolver.Engine(address, () =>
+            {
+                Func<object, int> position = positions(item);
+                return children.OrderBy(found => position(found.Child)).ToArray();
+            })
             : children;
     }
 

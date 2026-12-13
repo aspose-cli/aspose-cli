@@ -298,16 +298,17 @@ public sealed class DocumentTable<TDocument> : DocumentTable
 
     /// <summary>
     /// Declares that the objects of every kind placed below <paramref name="parent"/> are listed
-    /// together, in the order <paramref name="position"/> gives each in its parent, such as a
-    /// paragraph's and a table's position among a story's child nodes; without it, read lists one
-    /// placement's objects after another's.
+    /// together, in the order of the position each has in its parent, such as a paragraph's and a
+    /// table's among a story's child nodes; without it, read lists one placement's objects after
+    /// another's. <paramref name="positions"/> is asked once for each parent and gives the position
+    /// of each of its children, so it can find them all in one pass over the parent.
     /// </summary>
-    public void Orders<TParent>(ObjectKind<TParent> parent, Func<TParent, object, int> position)
+    public void Orders<TParent>(ObjectKind<TParent> parent, Func<TParent, Func<object, int>> positions)
         where TParent : class
     {
         ArgumentNullException.ThrowIfNull(parent);
-        ArgumentNullException.ThrowIfNull(position);
-        AddOrder(parent, (owner, child) => position((TParent)owner, child));
+        ArgumentNullException.ThrowIfNull(positions);
+        AddOrder(parent, owner => positions((TParent)owner));
     }
 
     /// <summary>Declares an action.</summary>
@@ -346,7 +347,7 @@ public abstract class DocumentTable
     private readonly List<ActionEntry> _actions = [];
     private readonly List<(ObjectKind Kind, string Row)> _text = [];
     private readonly List<(ObjectKind Kind, string Row, Func<object, TextSearch, IEnumerable<TableMatch>> Search)> _engineSearches = [];
-    private readonly Dictionary<ObjectKind, Func<object, object, int>> _orders = [];
+    private readonly Dictionary<ObjectKind, Func<object, Func<object, int>>> _orders = [];
     private IReadOnlyList<InventoryKind> _inventoryKinds = [];
     private Func<object, IReadOnlyDictionary<string, long>> _count = static _ => new Dictionary<string, long>();
 
@@ -376,8 +377,8 @@ public abstract class DocumentTable
     /// <summary>The text rows a search looks in through the engine's own search call.</summary>
     internal IReadOnlyList<(ObjectKind Kind, string Row, Func<object, TextSearch, IEnumerable<TableMatch>> Search)> EngineSearches => _engineSearches;
 
-    /// <summary>The position of a child among its parent's children, for a parent kind whose children are listed together; null for any other.</summary>
-    internal Func<object, object, int>? OrderOf(ObjectKind parent) => _orders.GetValueOrDefault(parent);
+    /// <summary>The positions of a parent's children among them, for a parent kind whose children are listed together; null for any other.</summary>
+    internal Func<object, Func<object, int>>? OrderOf(ObjectKind parent) => _orders.GetValueOrDefault(parent);
 
     /// <summary>Every kind, the root's first, in the order they were placed.</summary>
     internal IReadOnlyList<ObjectKind> Kinds => [Root, .. _placements.Select(static placement => placement.Kind).Distinct()];
@@ -435,9 +436,9 @@ public abstract class DocumentTable
         _aliases.Add(alias);
     }
 
-    private protected void AddOrder(ObjectKind parent, Func<object, object, int> position)
+    private protected void AddOrder(ObjectKind parent, Func<object, Func<object, int>> positions)
     {
-        if (!_orders.TryAdd(parent, position))
+        if (!_orders.TryAdd(parent, positions))
         {
             throw new ArgumentException($"Kind '{parent.Name}' declares the order of its children twice.", nameof(parent));
         }
