@@ -25,7 +25,7 @@ public sealed class CellsModule : IProductModule
             },
     };
 
-    /// <summary>Loads the Cells object table, which names engine types: the commands call it only when they run.</summary>
+    /// <summary>Loads the Cells object table, which names engine types: only a command that runs or a schema that is read calls it.</summary>
     internal static Aspose.Cli.Sdk.Tables.DocumentTable Table() => Engine.Mapping.CellsTable.Definition;
 
     /// <summary>Returns the pure, immutable Cells product definition.</summary>
@@ -34,6 +34,7 @@ public sealed class CellsModule : IProductModule
             .Formats(CellsFormats.Definitions)
             .Diagnostics(CellsDiagnostics.All)
             .Json(ProductJsonContext.Definition)
+            .Table(Table)
             .Describe("Read, edit, convert and render workbooks through the Aspose.Cells object model.", Help)
             .Command(ReadCommand.Create, CellsRead.Run)
             .Command(SearchCommand.Create, CellsSearch.Run)

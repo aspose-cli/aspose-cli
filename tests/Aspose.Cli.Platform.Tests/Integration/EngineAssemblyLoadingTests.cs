@@ -126,7 +126,7 @@ public sealed class EngineAssemblyLoadingTests : IDisposable
             + string.Join(Environment.NewLine, offenders));
     }
 
-    /// <summary>A command that opens a document loads its engine, and the hook reports it.</summary>
+    /// <summary>A command that opens a document loads its engine and no other product's, and the hook reports it.</summary>
     [Theory]
     [InlineData("Aspose.PDF", new[] { "pdf", "create", "control.pdf" })]
     [InlineData("Aspose.Cells", new[] { "cells", "create", "control.xlsx" })]
@@ -141,6 +141,7 @@ public sealed class EngineAssemblyLoadingTests : IDisposable
 
         Assert.True(result.ExitCode == 0, $"{string.Join(' ', args)} exited {result.ExitCode}: {result.StdErr}");
         Assert.Contains(engine, loaded, StringComparer.OrdinalIgnoreCase);
+        Assert.All(loaded.Where(static name => EngineAssembly.IsMatch(name)), name => Assert.StartsWith(engine, name, StringComparison.OrdinalIgnoreCase));
         Assert.Contains(offenders, offender => offender.Contains(engine, StringComparison.OrdinalIgnoreCase));
     }
 

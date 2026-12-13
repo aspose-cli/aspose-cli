@@ -24,7 +24,7 @@ public sealed class SlidesModule : IProductModule
             },
     };
 
-    /// <summary>Loads the Slides object table, which names engine types: the commands call it only when they run.</summary>
+    /// <summary>Loads the Slides object table, which names engine types: only a command that runs or a schema that is read calls it.</summary>
     internal static Aspose.Cli.Sdk.Tables.DocumentTable Table() => Engine.Mapping.SlidesTable.Definition;
 
     public ProductDefinition Define() =>
@@ -33,6 +33,7 @@ public sealed class SlidesModule : IProductModule
             .Formats(SlidesFormats.Definitions)
             .Diagnostics(SlidesDiagnostics.All)
             .Json(ProductJsonContext.Definition)
+            .Table(Table)
             // Aspose.Slides writes to standard output while it renders (known issue SLIDES-FALLBACK-STDOUT).
             .Guard(static (_, run) => SlidesStandardOutput.Muted(run))
             .Describe("Read, edit, convert and render presentations through the Aspose.Slides object model.", Help)

@@ -90,7 +90,6 @@ public static class TableCommands
                 new CommandHelpLink($"{schema}/<name>", "one kind, add or action in full"),
                 .. links ?? [],
             ],
-            Table = table,
         };
     }
 

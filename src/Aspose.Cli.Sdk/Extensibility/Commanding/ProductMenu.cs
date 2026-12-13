@@ -1,4 +1,3 @@
-using System.CommandLine;
 using Aspose.Cli.Sdk.Contracts;
 
 namespace Aspose.Cli.Sdk.Extensibility.Commanding;
@@ -18,29 +17,9 @@ public static class ProductMenu
         where TResult : ResultEnvelope
     {
         ArgumentNullException.ThrowIfNull(product);
-        return product.AddMenuEntry(new MenuCommand<TSession, TRequest, TResult>(create, run));
+        ArgumentNullException.ThrowIfNull(create);
+        ArgumentNullException.ThrowIfNull(run);
+        return product.AddMenuEntry(context =>
+            (create() ?? throw new InvalidOperationException("A command definition factory returned null.")).Create(context, run));
     }
-}
-
-/// <summary>One command line of a menu.</summary>
-internal sealed class MenuCommand<TSession, TRequest, TResult> : IMenuEntry<TSession>
-    where TSession : class
-    where TResult : ResultEnvelope
-{
-    private readonly Func<CommandDefinition<TRequest, TResult>> _create;
-    private readonly Func<TSession, TRequest, TResult> _run;
-
-    public MenuCommand(Func<CommandDefinition<TRequest, TResult>> create, Func<TSession, TRequest, TResult> run)
-    {
-        _create = create ?? throw new ArgumentNullException(nameof(create));
-        _run = run ?? throw new ArgumentNullException(nameof(run));
-    }
-
-    public Command Create(MenuContext<TSession> context) => Definition().Create(context, _run);
-
-    public IEnumerable<Func<Tables.DocumentTable>> Tables() =>
-        Definition() is { Table: { } table } ? [table] : [];
-
-    private CommandDefinition<TRequest, TResult> Definition() =>
-        _create() ?? throw new InvalidOperationException("A command definition factory returned null.");
 }

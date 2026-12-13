@@ -1,4 +1,3 @@
-using System.CommandLine;
 using Aspose.Cli.Sdk.Results;
 
 namespace Aspose.Cli.Sdk.Extensibility;
@@ -40,14 +39,4 @@ internal sealed record MenuContext<TSession>(
             () => Guard is null
                 ? handler(session, request)
                 : (TResult)Guard(session, () => handler(session, request))!);
-}
-
-/// <summary>One line of a product menu: a command and the handler that serves it.</summary>
-internal interface IMenuEntry<TSession>
-    where TSession : class
-{
-    Command Create(MenuContext<TSession> context);
-
-    /// <summary>Loads the object table whose operation documents the entry's command applies, if any.</summary>
-    IEnumerable<Func<Tables.DocumentTable>> Tables();
 }

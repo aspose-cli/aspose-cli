@@ -42,17 +42,17 @@ public sealed class ProductResourceCatalog
     public IReadOnlyList<ProductPackageResources> Products { get; }
 
     internal static ProductResourceCatalog Build(
-        IEnumerable<(ProductPackageResources Package, IReadOnlyList<Func<Tables.DocumentTable>> Tables, IReadOnlyList<ResultRecord> Results)> products)
+        IEnumerable<(ProductPackageResources Package, Func<Tables.DocumentTable>? Table, IReadOnlyList<ResultRecord> Results)> products)
     {
         ArgumentNullException.ThrowIfNull(products);
         var packages = new List<ProductPackageResources>();
         // Schemas and their views are written on first use: most invocations never read one.
         var schemas = new Dictionary<string, Func<string>>(StringComparer.Ordinal);
         var tableSchemas = new Dictionary<string, Lazy<Tables.TableSchema>>(StringComparer.Ordinal);
-        foreach ((ProductPackageResources package, IReadOnlyList<Func<Tables.DocumentTable>> tables, IReadOnlyList<ResultRecord> results) in products)
+        foreach ((ProductPackageResources package, Func<Tables.DocumentTable>? table, IReadOnlyList<ResultRecord> results) in products)
         {
             var published = new List<string>();
-            foreach (Func<Tables.DocumentTable> table in tables.Take(1))
+            if (table is not null)
             {
                 // A table's operation document schema is written from the table on first use,
                 // which loads the engine's types only then.

@@ -65,7 +65,7 @@ internal sealed class SchemaDirectory
         [
             .. wholeIds
                 .Concat(catalog.Products
-                    .Where(static product => product.Tables.Count > 0)
+                    .Where(static product => product.Table is not null)
                     .Select(static product => $"{ResultEnvelope.CatalogId(product.Manifest.Id, DocumentTable.SchemaId)}/{TableSchema.DirectoryView}"))
                 .Order(StringComparer.Ordinal),
         ];
