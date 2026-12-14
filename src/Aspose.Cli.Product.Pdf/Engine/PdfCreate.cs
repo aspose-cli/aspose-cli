@@ -28,7 +28,7 @@ internal static class PdfCreate
         return new PdfCreateResult
         {
             Output = FileObjects.Output(written, request.Output.Format, encrypted),
-            Inputs = template is null ? [] : FileObjects.Sources((request.Template!, template.FormatId, template.Protection.Encrypted)),
+            Inputs = template is null ? [] : FileObjects.Sources((request.Template!, template.FormatId, template)),
             License = EnvelopeParts.License(state),
         };
     }

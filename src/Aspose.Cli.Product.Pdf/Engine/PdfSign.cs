@@ -72,7 +72,7 @@ internal static class PdfSign
         transaction.Commit();
         return new PdfSignResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Output = FileObjects.Output(write.Published, request.Output.Format, encrypted),
             Signatures = signed,
             License = EnvelopeParts.License(state),

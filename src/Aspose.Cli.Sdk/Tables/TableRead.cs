@@ -107,7 +107,7 @@ public static class TableRead
         int next = start + objects.Count;
         return new TableReadOutcome
         {
-            Input = FileObjects.Input(request.Input, opened.FormatId, opened.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, opened.FormatId, opened),
             Objects = objects,
             Inventory = inventory,
             EngineWarnings = warnings.Warnings.Count == 0 ? null : warnings.Warnings,
@@ -177,7 +177,7 @@ public static class TableRead
     Done:
         return new TableSearchOutcome
         {
-            Input = FileObjects.Input(request.Input, opened.FormatId, opened.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, opened.FormatId, opened),
             Hits = hits.Hits,
             EngineWarnings = warnings.Warnings.Count == 0 ? null : warnings.Warnings,
             Window = hits.Window(),

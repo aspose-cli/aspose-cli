@@ -79,7 +79,7 @@ internal static class CellsConvert
             byteOrderMark: request.ByteOrderMark);
         return new CellsConvertResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Outputs = [new CellsConvertOutput(FileObjects.Output(written, request.Output.Format, protection.Encrypted))],
             Sheets = request.Sheets,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,

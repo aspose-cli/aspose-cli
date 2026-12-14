@@ -35,7 +35,7 @@ internal static class SlidesCreate
         {
             Output = FileObjects.Output(written, request.Output.Format, protection.Encrypted),
             SlideCount = presentation.Slides.Count,
-            Inputs = template is null ? [] : FileObjects.Sources((request.Template, template.FormatId, template.Encrypted)),
+            Inputs = template is null ? [] : FileObjects.Sources((request.Template, template.FormatId, template)),
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),
             Warnings = template is null ? null : SlidesResultParts.InputWarnings(template),

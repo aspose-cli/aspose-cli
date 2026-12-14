@@ -24,6 +24,7 @@ public sealed class FileWritePreconditionTests : IDisposable
 
         Assert.Equal(Path.GetFullPath(input), admitted.Path);
         Assert.Equal("txt", admitted.Format);
+        Assert.Equal(8, admitted.SizeBytes);
         Assert.True(admitted.Encrypted);
     }
 

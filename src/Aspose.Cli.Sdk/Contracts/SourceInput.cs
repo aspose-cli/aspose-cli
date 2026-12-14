@@ -5,8 +5,8 @@ namespace Aspose.Cli.Sdk.Contracts;
 /// the content a file is created from: its path, format, size and encryption, and the option.
 /// </summary>
 /// <remarks>
-/// Products build it only with <c>FileObjects.Sources</c>, which makes the path absolute, reads
-/// the size from the file itself and keeps the order of the command line.
+/// Products build it only with <c>FileObjects.Sources</c>, which makes the path absolute, takes
+/// the size from the stream the engine read the file from and keeps the order of the command line.
 /// </remarks>
 [SchemaId("source-input")]
 public sealed record SourceInput

@@ -78,7 +78,7 @@ internal static class PdfConvert
                 encrypted)];
         return new PdfConvertResult
         {
-            Input = FileObjects.Input(request.Input, html ? "html" : loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, html ? "html" : loaded.FormatId, loaded),
             Outputs = [.. outputs.Select(static output => new PdfConvertOutput(output))],
             Pages = request.Pages?.Text,
             Converted = converted,

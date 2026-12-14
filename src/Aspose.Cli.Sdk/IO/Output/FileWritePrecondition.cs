@@ -33,8 +33,8 @@ public sealed class FileWritePrecondition
     }
 
     /// <summary>
-    /// Admits the source a product engine has just loaded: describes it as it is now and refuses
-    /// it when it changed while the engine loaded it.
+    /// Admits the source a product engine has just loaded: describes it as it was captured, and
+    /// refuses it when it changed while the engine loaded it.
     /// </summary>
     /// <param name="format">The format id the product detected.</param>
     /// <param name="protection">How the loaded document is protected.</param>
@@ -43,7 +43,7 @@ public sealed class FileWritePrecondition
     {
         ArgumentNullException.ThrowIfNull(protection);
         EnsureUnchanged(CaptureInput(Path));
-        return FileObjects.Input(Path, format, protection.Encrypted);
+        return FileObjects.Input(Path, format, protection.Encrypted, Version.Length);
     }
 
     internal bool Targets(string targetPath) => FilePaths.Same(Path, System.IO.Path.GetFullPath(targetPath));

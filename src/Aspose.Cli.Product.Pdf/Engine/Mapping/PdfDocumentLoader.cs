@@ -61,10 +61,12 @@ internal sealed class PdfDocumentLoader
             try
             {
                 stream = InputFiles.OpenRead(path);
+                // The HTML import closes the stream it reads, so its length is taken first.
+                long size = stream.Length;
                 Document document = Admitted(
                     new Document(stream, new HtmlLoadOptions(resources.BaseDirectory) { CustomLoaderOfExternalResources = resources.Load }),
                     resources.ThrowIfFailed);
-                var loaded = new LoadedPdf(document, false, stream);
+                var loaded = new LoadedPdf(document, false, stream, size);
                 stream = null;
                 return loaded;
             }
@@ -94,10 +96,11 @@ internal sealed class PdfDocumentLoader
             // The engine reads the document from the stream as it needs it, so the stream
             // stays open for the document's lifetime.
             stream = InputFiles.OpenRead(path);
+            long size = stream.Length;
             Document document = Admitted(password.Password is null
                 ? new Document(stream)
                 : new Document(stream, password.Password.Reveal()));
-            var loaded = new LoadedPdf(document, new PdfFileInfo(document).HasOpenPassword, stream);
+            var loaded = new LoadedPdf(document, new PdfFileInfo(document).HasOpenPassword, stream, size);
             stream = null;
             return loaded;
         }
@@ -152,7 +155,8 @@ internal sealed class PdfDocumentLoader
 /// password, which the engine opens with its empty user password.
 /// </param>
 /// <param name="Source">The input stream the document reads from.</param>
-internal sealed record LoadedPdf(Document Document, bool HasOpenPassword, Stream Source)
+/// <param name="SizeBytes">The length of that stream when it was opened, before the engine read it.</param>
+internal sealed record LoadedPdf(Document Document, bool HasOpenPassword, Stream Source, long SizeBytes)
     : IOpenedDocument<Document>
 {
     /// <inheritdoc />

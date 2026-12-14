@@ -42,8 +42,8 @@ internal static class WordsCompare
         }, encrypted: protection.Encrypted);
         return new WordsCompareResult
         {
-            Left = FileObjects.Input(request.Left, left.FormatId, left.Protection.Encrypted),
-            Right = FileObjects.Input(request.Right, right.FormatId, right.Protection.Encrypted),
+            Left = FileObjects.Input(request.Left, left.FormatId, left),
+            Right = FileObjects.Input(request.Right, right.FormatId, right),
             Output = FileObjects.Output(written, request.Output.Format, encrypted: protection.Encrypted),
             RevisionCount = compared.Revisions.Count,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,

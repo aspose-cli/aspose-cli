@@ -35,7 +35,7 @@ internal static class PdfExtract
         guard.Commit();
         return new PdfExtractResult
         {
-            Input = FileObjects.Input(filePath, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(filePath, loaded.FormatId, loaded),
             What = request.What,
             Outputs = outputs,
             License = EnvelopeParts.License(state),

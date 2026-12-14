@@ -2,8 +2,8 @@ namespace Aspose.Cli.Sdk.Contracts;
 
 /// <summary>Describes a file a command read.</summary>
 /// <remarks>
-/// Products build it only with <c>FileObjects.Input</c>, which makes the path absolute and reads
-/// the size from the file itself.
+/// Products build it only with <c>FileObjects.Input</c>, which makes the path absolute and takes
+/// the size from the stream the engine read the file from.
 /// </remarks>
 [SchemaId("input")]
 public sealed record InputInfo

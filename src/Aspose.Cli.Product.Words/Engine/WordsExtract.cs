@@ -33,7 +33,7 @@ internal static class WordsExtract
         guard.Commit();
         return new WordsExtractResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             What = request.What,
             Outputs = outputs,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,

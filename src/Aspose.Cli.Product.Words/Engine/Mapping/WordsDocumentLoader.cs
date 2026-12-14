@@ -59,6 +59,7 @@ internal sealed class WordsDocumentLoader
     private LoadedDocument OpenCore(string path, PasswordSource password, EngineWarningLog warnings, bool editable, WordsTextInput? text, System.Text.Encoding? html)
     {
         using FileStream input = Loading.Load(path, password, () => InputFiles.OpenRead(path));
+        long size = input.Length;
         FileFormatInfo detected = Loading.Load(path, password, () =>
         {
             FileFormatInfo format = FileFormatUtil.DetectFileFormat(input);
@@ -111,7 +112,7 @@ internal sealed class WordsDocumentLoader
             resources.ThrowIfFailed();
             _resourceBudgets.EnsureWithin(WordsBudgetDomains.Nodes, document.GetChildNodes(NodeType.Any, true).Count, "items", "post-load");
             loaded = true;
-            return new LoadedDocument(document, id, resources, new InputProtection(detected.IsEncrypted));
+            return new LoadedDocument(document, id, resources, new InputProtection(detected.IsEncrypted), size);
         }
         catch (Exception exception) when (exception is not CliException and not OperationCanceledException)
         {
@@ -195,7 +196,7 @@ internal sealed class WordsWarnings(EngineWarningLog log) : IWarningCallback
 }
 
 /// <summary>A document Aspose.Words opened, with the resource policy it loads its resources under.</summary>
-internal sealed record LoadedDocument(Document Document, string FormatId, LocalDocumentResourceLoader Resources, InputProtection Protection) : IOpenedDocument<Document>
+internal sealed record LoadedDocument(Document Document, string FormatId, LocalDocumentResourceLoader Resources, InputProtection Protection, long SizeBytes) : IOpenedDocument<Document>
 {
     /// <inheritdoc />
     public IReadOnlyList<Warning> Warnings => Resources.Warning is { } omitted ? [omitted] : [];
