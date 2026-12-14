@@ -250,7 +250,7 @@ internal static class AddressResolver
                 if (matches.Count == 0)
                 {
                     throw TableErrors.NotFound(step.Placement.Segment, step.Key.ToString(), path.Count == 0 ? null : here,
-                        [.. step.Placement.List(current).Select((item, index) => step.Placement.KeyAt(current, item, index).ToString())], address.Text);
+                        [.. step.Placement.Listed(current).Select(found => step.Placement.KeyAt(current, found.Item, found.Index).ToString())], address.Text);
                 }
 
                 if (matches.Count > 1)

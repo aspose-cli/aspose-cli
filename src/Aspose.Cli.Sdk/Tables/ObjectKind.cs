@@ -270,7 +270,10 @@ public sealed class Locator<TParent, T>
     /// </summary>
     public bool ListedWhenNamed { get; init; }
 
-    /// <summary>Every object below the parent, in document order.</summary>
+    /// <summary>
+    /// Every object below the parent, in document order. A null the engine's collection gives in
+    /// place of an object holds its position and is not listed.
+    /// </summary>
     public required Func<TParent, IEnumerable<T>> List { get; init; }
 
     /// <summary>The key of an object below its parent.</summary>
