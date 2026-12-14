@@ -282,7 +282,7 @@ internal sealed class DefinitionPurityWalker : OperationWalker
         {
             return member is
                 "Activator" or "Build" or "Describe"
-                or "Diagnostics" or "Formats" or "Guard" or "Json" or "Table" or "View";
+                or "Diagnostics" or "Formats" or "Guard" or "Json" or "Table";
         }
         if (typeName == SdkMetadataNames.ProductMenu)
         {
@@ -348,7 +348,7 @@ internal sealed class DefinitionPurityWalker : OperationWalker
                     || type.Name == "ActivatorUtilities");
     }
 
-    // A deferred argument runs when a command or a view runs, never in Define(): the activator,
+    // A deferred argument runs when a command runs, never in Define(): the activator,
     // the product guard, the object table and the product help. Menu lines are not deferred: they
     // take method groups, which the walker does not follow, and a group's lambda runs in Define()
     // and is checked.
