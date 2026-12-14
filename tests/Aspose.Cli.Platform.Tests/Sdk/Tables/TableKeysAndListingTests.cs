@@ -139,6 +139,41 @@ public sealed class TableKeysAndListingTests
         Assert.Equal(["roll", .. keyed], walked);
     }
 
+    /// <summary>
+    /// A null the engine's collection gives in place of an object holds its position and is never
+    /// listed: a read, a walk and the keys a missing address names give the objects around it, each
+    /// at the key the engine's lookup finds it by, without finding any of them again.
+    /// </summary>
+    [Theory]
+    [InlineData(KeyPart.Index)]
+    [InlineData(KeyPart.Ordinal)]
+    public void Read_OfObjectsKeyedByPositionAroundAnEmptySlot_KeysThemAsTheLookupFindsThem(KeyPart part)
+    {
+        var a = new Item();
+        var b = new Item();
+        var roll = new Roll(0) { Items = { a, null!, b } };
+        (DocumentTable<Roll> table, _) = Positions.Build(part);
+        var root = new Located(roll, null, null, table.Root, "roll", null);
+        string[] keys = part == KeyPart.Index ? ["0", "2"] : ["1", "3"];
+        string[] addresses = [.. keys.Select(static key => $"item/{key}")];
+
+        var read = TableRead.Select(table, root, ["item"]).Selected;
+        var walked = TableRead.Walk(table, roll, table.Root, "roll").ToArray();
+        int lookups = roll.KeyOfCalls;
+        CliException missing = Assert.Throws<CliException>(() => AddressResolver.Resolve(table, roll, TableAddress.Parse(table, "item/99")));
+        Located second = AddressResolver.Resolve(table, roll, TableAddress.Parse(table, addresses[1]));
+
+        Assert.Equal(0, lookups);
+        Assert.Equal(addresses, read.Select(static listed => listed.Address));
+        Assert.Equal<object>([a, b], read.Select(static listed => listed.Item));
+        Assert.Equal(["roll", .. addresses], walked.Select(static listed => listed.Address));
+        Assert.Equal<object>([roll, a, b], walked.Select(static listed => listed.Item));
+        Assert.Equal(ErrorCodes.AddressNotFound, missing.Code);
+        Assert.Equal(keys, missing.Details!["available"]!.AsArray().Select(static key => key!.GetValue<string>()));
+        Assert.Same(b, second.Item);
+        Assert.Equal(addresses[1], second.Address);
+    }
+
     [Fact]
     public void Parse_RefusesAnAddressArgumentOfAnotherKind()
     {

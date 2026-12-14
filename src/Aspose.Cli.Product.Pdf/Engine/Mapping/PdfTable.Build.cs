@@ -89,8 +89,9 @@ internal static partial class PdfTable
             Segment = "annotation",
             Key = [KeyPart.Ordinal],
             Find = static (p, key) => key.Ordinal() <= p.Annotations.Count ? p.Annotations[key.Ordinal()] : null,
-            List = static p => Each(p.Annotations),
+            List = static p => p.Annotations,
             KeyOf = static (p, annotation) => Key.Of(Position(p.Annotations, annotation)),
+            Positional = true,
             Delete = static (p, annotation) => p.Annotations.Delete(annotation),
             ListedWhenNamed = true,
         });
@@ -120,8 +121,9 @@ internal static partial class PdfTable
             Key = [KeyPart.Ordinal],
             // A page that uses no font has no font collection: Resources.Fonts is null.
             Find = static (p, key) => p.Resources.Fonts is { } fonts && key.Ordinal() <= fonts.Count ? fonts[key.Ordinal()] : null,
-            List = static p => p.Resources.Fonts is { } fonts ? Each(fonts) : [],
+            List = static p => p.Resources.Fonts is { } fonts ? fonts : Enumerable.Empty<PdfFont>(),
             KeyOf = static (p, font) => Key.Of(Position(p.Resources.Fonts!, font)),
+            Positional = true,
             ListedWhenNamed = true,
         });
         table.Place(PageKind, LayerKind, new Locator<Page, Layer>

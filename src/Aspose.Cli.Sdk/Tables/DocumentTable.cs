@@ -487,6 +487,25 @@ internal sealed record Placement(
     /// <summary>Whether the key is the object's position in <see cref="List"/> (see <see cref="Locator{TParent, T}.Positional"/>).</summary>
     public bool Positional { get; init; }
 
+    /// <summary>
+    /// The objects <see cref="List"/> gives below <paramref name="parent"/>, each with its position
+    /// among everything the list gives: a null an engine collection gives holds its position, as
+    /// the engine's own indexer counts it, and is not listed.
+    /// </summary>
+    public IEnumerable<(object Item, int Index)> Listed(object parent)
+    {
+        int index = 0;
+        foreach (object? item in List(parent))
+        {
+            if (item is not null)
+            {
+                yield return (item, index);
+            }
+
+            index++;
+        }
+    }
+
     /// <summary>The key of <paramref name="item"/>, which <see cref="List"/> gives at <paramref name="index"/>.</summary>
     public Key KeyAt(object parent, object item, int index) =>
         Positional ? Tables.Key.Of(Key[0] == KeyPart.Ordinal ? index + 1 : index) : KeyOf(parent, item);
