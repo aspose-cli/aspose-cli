@@ -10,5 +10,5 @@ internal static class SlidesResultParts
         loaded.Resources.Warning is { } omitted ? [omitted] : null;
 
     internal static InputInfo Source(string path, LoadedPresentation loaded) =>
-        FileObjects.Input(path, loaded.FormatId, loaded.Encrypted);
+        FileObjects.Input(path, loaded.FormatId, loaded);
 }

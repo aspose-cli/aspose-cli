@@ -74,15 +74,20 @@ internal sealed class CellsWorkbookLoader
                 options.CultureInfo = culture;
             }
 
-            return Load(path, PasswordSource.None(), options, formatId, encrypted: false);
+            using FileStream input = Loading.Load(path, password: default, () => InputFiles.OpenRead(path));
+            return Load(path, input, PasswordSource.None(), options, formatId, encrypted: false);
         });
 
     private LoadedWorkbook OpenWorkbook(string path, PasswordSource password, EngineWarningLog warnings)
     {
+        // The format is detected and the workbook loaded from one read of the file, so the two
+        // cannot see different files when another process replaces it meanwhile.
+        using FileStream input = Loading.Load(path, password: default, () => InputFiles.OpenRead(path));
         FileFormatInfo detected = Loading.Load(path, password: default, () =>
         {
-            using FileStream input = InputFiles.OpenRead(path);
-            return FileFormatUtil.DetectFileFormat(input);
+            FileFormatInfo format = FileFormatUtil.DetectFileFormat(input);
+            input.Position = 0;
+            return format;
         });
 
         // An encrypted package is detected as Ooxml, and its format is known once it is opened;
@@ -107,7 +112,7 @@ internal sealed class CellsWorkbookLoader
             Password = password.Password?.Reveal(),
             WarningCallback = new CellsWarnings(warnings),
         };
-        return Load(path, password, options, formatId, detected.IsEncrypted);
+        return Load(path, input, password, options, formatId, detected.IsEncrypted);
     }
 
     /// <summary>
@@ -124,16 +129,14 @@ internal sealed class CellsWorkbookLoader
     /// </summary>
     private static CliException Unsupported(string path, string format) => Loading.Unloadable(path, format);
 
-    private LoadedWorkbook Load(string path, PasswordSource password, LoadOptions options, string? formatId, bool encrypted)
+    private LoadedWorkbook Load(string path, FileStream input, PasswordSource password, LoadOptions options, string? formatId, bool encrypted)
     {
         var resources = CellsResourcePolicy.Beside(path, _resourceBudgets);
         Workbook? workbook = null;
         try
         {
-            using (FileStream input = InputFiles.OpenRead(path))
-            {
-                workbook = new Workbook(input, options);
-            }
+            long size = input.Length;
+            workbook = new Workbook(input, options);
 
             // A stream carries no name: relative links resolve against the file's name, as the
             // path loader does. Linked pictures are fetched while the workbook renders, through
@@ -147,7 +150,7 @@ internal sealed class CellsWorkbookLoader
                 workbook.Worksheets.Sum(static sheet => (long)sheet.Shapes.Count), "items", "post-load");
             _resourceBudgets.EnsureWithin(CellsBudgetDomains.Cells,
                 workbook.Worksheets.Sum(static sheet => sheet.Cells.CountLarge), "items", "post-load");
-            var loaded = new LoadedWorkbook(workbook, format, resources, encrypted);
+            var loaded = new LoadedWorkbook(workbook, format, resources, encrypted, size);
             workbook = null;
             return loaded;
         }
@@ -167,7 +170,7 @@ internal sealed class CellsWorkbookLoader
 }
 
 /// <summary>A workbook Aspose.Cells opened, with the resource policy it renders under.</summary>
-internal sealed record LoadedWorkbook(Workbook Workbook, string FormatId, CellsResourcePolicy Resources, bool Encrypted) : IOpenedDocument<Workbook>
+internal sealed record LoadedWorkbook(Workbook Workbook, string FormatId, CellsResourcePolicy Resources, bool Encrypted, long SizeBytes) : IOpenedDocument<Workbook>
 {
     /// <inheritdoc />
     public Workbook Document => Workbook;

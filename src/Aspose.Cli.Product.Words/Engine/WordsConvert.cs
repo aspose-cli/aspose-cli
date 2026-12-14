@@ -26,7 +26,7 @@ internal static class WordsConvert
         }, encrypted: protection.Encrypted);
         return new WordsConvertResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Outputs = [new(FileObjects.Output(written, request.Output.Format, encrypted: protection.Encrypted))],
             Pages = request.Pages?.Text,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,

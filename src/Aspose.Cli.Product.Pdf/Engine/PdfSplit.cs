@@ -39,7 +39,7 @@ internal static class PdfSplit
             writer.Commit();
             return new PdfSplitResult
             {
-                Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+                Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
                 Outputs = [.. groups.Select((pages, index) => new PdfPartOutput(FileObjects.Output(files[index], PdfFormats.Document[0], protection.Encrypted))
                 {
                     Pages = Aspose.Cli.Sdk.Addressing.PageRange.Describe(pages) ?? string.Empty,

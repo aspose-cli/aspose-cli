@@ -76,7 +76,7 @@ internal static class CellsRender
             });
         return new CellsRenderResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Outputs = [.. sheets.Select((sheet, index) => new CellsSheetOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false)) { Sheet = sheet.Name })],
             Area = request.Area,
             Dpi = request.Output.Format.Raster ? request.Dpi : null,

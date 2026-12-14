@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Formats;
+using Aspose.Cli.Sdk.IO.Input;
 
 namespace Aspose.Cli.Sdk.IO.Output;
 
@@ -7,38 +8,45 @@ namespace Aspose.Cli.Sdk.IO.Output;
 /// The one factory of the file objects a result reports: the <see cref="InputInfo"/> of a file a
 /// command read, the <see cref="SourceInput"/> of a file an option named, and the
 /// <see cref="OutputInfo"/> of a file it produced. Each makes the path absolute and takes the size
-/// from the file itself, or from the staged copy its publication wrote, so every result describes
-/// its files the same way; a product supplies only what the file cannot say, its format and
+/// from the stream the engine read an input from, or from the staged copy a publication wrote,
+/// so every result describes its files the same way and none looks at a path again after its
+/// outputs are published; a product supplies only what the file cannot say, its format and
 /// whether it is encrypted. Several produced files become a flat <c>outputs</c> list of a
 /// product's <see cref="OutputItem"/> records, built from these descriptions.
 /// </summary>
 public static class FileObjects
 {
-    /// <summary>Describes a file a command read, as it is now.</summary>
+    /// <summary>Describes a file a command read, as its engine opened it.</summary>
     /// <param name="path">The file; it is made absolute.</param>
     /// <param name="format">The format id the product detected.</param>
-    /// <param name="encrypted">Whether the engine reports the file encrypted.</param>
-    public static InputInfo Input(string path, string format, bool encrypted)
+    /// <param name="opened">The opened input, which gives whether the engine reports it encrypted and the size it read.</param>
+    public static InputInfo Input(string path, string format, IOpenedInput opened)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        return Input(path, format, opened.Protection.Encrypted, opened.SizeBytes);
+    }
+
+    /// <summary>Describes a file a command read, whose size the caller observed.</summary>
+    internal static InputInfo Input(string path, string format, bool encrypted, long sizeBytes)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentException.ThrowIfNullOrWhiteSpace(format);
-        string fullPath = Path.GetFullPath(path);
         return new InputInfo
         {
-            Path = fullPath,
+            Path = Path.GetFullPath(path),
             Format = format,
-            SizeBytes = new FileInfo(fullPath).Length,
+            SizeBytes = sizeBytes,
             Encrypted = encrypted,
         };
     }
 
     /// <summary>
-    /// Describes the files a command read as the values of its options, as they are now, in the
-    /// order the command line named them; a source the command line left out is null and is not
-    /// reported.
+    /// Describes the files a command read as the values of its options, as their engine opened
+    /// them, in the order the command line named them; a source the command line left out is null
+    /// and is not reported.
     /// </summary>
-    /// <param name="sources">Each file, with the format id it was read as and whether the engine reports it encrypted.</param>
-    public static IReadOnlyList<SourceInput> Sources(params (SourceFile? File, string Format, bool Encrypted)[] sources)
+    /// <param name="sources">Each file, with the format id it was read as and the opened input.</param>
+    public static IReadOnlyList<SourceInput> Sources(params (SourceFile? File, string Format, IOpenedInput Opened)[] sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         return [.. sources
@@ -46,7 +54,7 @@ public static class FileObjects
             .OrderBy(static source => source.File!.Position)
             .Select(static source =>
             {
-                InputInfo input = Input(source.File!.Path, source.Format, source.Encrypted);
+                InputInfo input = Input(source.File!.Path, source.Format, source.Opened);
                 return new SourceInput
                 {
                     Path = input.Path,

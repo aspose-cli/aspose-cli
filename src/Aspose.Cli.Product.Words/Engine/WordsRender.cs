@@ -36,7 +36,7 @@ internal static class WordsRender
             });
         return new WordsRenderResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Outputs = [.. pages.Select((page, index) => new WordsPageOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false)) { Page = page })],
             Dpi = request.Output.Format.Raster ? request.Dpi : null,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,

@@ -20,7 +20,7 @@ internal static class PdfValidate
         bool valid = loaded.Document.Validate(log, format);
         return new PdfValidateResult
         {
-            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Profile = request.Profile.ToLowerInvariant(),
             Valid = valid,
             Log = Encoding.UTF8.GetString(log.ToArray()),

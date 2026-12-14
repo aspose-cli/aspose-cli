@@ -173,6 +173,8 @@ public sealed class InputOpeningTests
 
         public InputProtection Protection => protection ?? throw new InvalidOperationException("No protection.");
 
+        public long SizeBytes => 0;
+
         public void Dispose() => Disposed = true;
     }
 

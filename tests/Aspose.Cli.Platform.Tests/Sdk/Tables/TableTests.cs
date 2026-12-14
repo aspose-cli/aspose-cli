@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
+using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.Sdk.Tables;
@@ -157,6 +158,31 @@ public sealed class TableTests
             new TableSearchRequest { Input = input, Query = new SearchQuery(TextSearch.Create("a", regex: false, caseSensitive: true), 10) }));
         Assert.ThrowsAny<XunitException>(() => TableEdit.Run(outputs, documents,
             new TableEditRequest { Input = input, Batch = Parse("""{"ops":[{"set":"deck","props":{"title":"T"}}]}"""), Output = new EditOutput(directory.File("out.deck")) }));
+    }
+
+    /// <summary>
+    /// Agents run several processes over one file: once the engine has read the input, another
+    /// may delete it or replace it with another file. Read and search still succeed, and report
+    /// the size of the file the engine read, not of what the path holds afterwards.
+    /// </summary>
+    [Theory]
+    [InlineData("deleted")]
+    [InlineData("replaced")]
+    public void ReadAndSearch_ReportTheSizeTheEngineRead_WhenTheInputIsChangedAfterward(string change)
+    {
+        using var directory = new TempDirectory();
+        string input = directory.File("sample.deck");
+        OutputPipeline outputs = TestBindings.Create("deck", static () => new object()).Publishing;
+        var documents = new ChangedAfterReadDocuments(change);
+
+        File.WriteAllText(input, "deck");
+        TableReadOutcome read = TableRead.Run(outputs, documents, new TableReadRequest { Input = input });
+        File.WriteAllText(input, "deck");
+        TableSearchOutcome found = TableRead.Search(outputs, documents,
+            new TableSearchRequest { Input = input, Query = new SearchQuery(TextSearch.Create("a", regex: false, caseSensitive: true), 10) });
+
+        Assert.Equal((input, 4L), (read.Input.Path, read.Input.SizeBytes));
+        Assert.Equal((input, 4L), (found.Input.Path, found.Input.SizeBytes));
     }
 
     /// <summary>
@@ -393,7 +419,47 @@ public sealed class TableTests
             throw new NotSupportedException();
     }
 
-    private sealed class OpenedDeck : IOpenedDocument<Deck>
+    /// <summary>
+    /// Opens a deck as an engine does, reading the whole file through the input open policy; then
+    /// another process deletes the path, or replaces it with a larger file, before the command puts
+    /// its result together.
+    /// </summary>
+    private sealed class ChangedAfterReadDocuments(string change) : ITableDocuments<Deck>
+    {
+        public DocumentTable<Deck> Table => DeckTable.Table;
+
+        public IReadOnlyList<Aspose.Cli.Sdk.Formats.FormatDescriptor> Formats => [];
+
+        public IOpenedDocument<Deck> Open(string path, Secret? password, EngineWarningLog warnings)
+        {
+            long read;
+            using (FileStream stream = InputFiles.OpenRead(path))
+            {
+                stream.CopyTo(Stream.Null);
+                read = stream.Length;
+            }
+
+            if (change == "deleted")
+            {
+                File.Delete(path);
+            }
+            else
+            {
+                string other = path + ".other";
+                File.WriteAllText(other, "a larger deck another process wrote");
+                File.Move(other, path, overwrite: true);
+            }
+
+            return new OpenedDeck(read);
+        }
+
+        public IOpenedDocument<Deck> Reopen(string path, Secret? password, EngineWarningLog warnings) => throw new NotSupportedException();
+
+        public void Save(IOpenedDocument<Deck> document, string path, string format, Aspose.Cli.Sdk.IO.Output.OutputProtection protection, EngineWarningLog warnings) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class OpenedDeck(long sizeBytes = 0) : IOpenedDocument<Deck>
     {
         public Deck Document { get; } = Deck.Sample();
 
@@ -402,6 +468,8 @@ public sealed class TableTests
         public IReadOnlyList<Warning> Warnings { get; } = [new Warning(WarningCodes.RemoteResourcesBlocked, "A remote resource was left out.")];
 
         public Aspose.Cli.Sdk.IO.Input.InputProtection Protection => new(false);
+
+        public long SizeBytes => sizeBytes;
 
         public void Dispose()
         {

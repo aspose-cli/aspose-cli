@@ -65,6 +65,7 @@ internal sealed class SlidesPresentationLoader
             // One read that lets another process replace the file, as an in-place edit publishes;
             // the presentation may keep reading media from it while it is open.
             source = InputFiles.OpenRead(path);
+            long size = source.Length;
             IPresentationInfo info;
             try
             {
@@ -133,7 +134,7 @@ internal sealed class SlidesPresentationLoader
 
             Stream held = source;
             source = null;
-            return new LoadedPresentation(presentation, format, resources)
+            return new LoadedPresentation(presentation, format, resources, size)
             {
                 Encrypted = presentation.ProtectionManager.IsEncrypted,
                 Source = held,
@@ -151,7 +152,7 @@ internal sealed class SlidesPresentationLoader
 }
 
 /// <summary>A presentation Aspose.Slides opened, with the resource policy it loads under and the file it reads from.</summary>
-internal sealed record LoadedPresentation(Presentation Presentation, string FormatId, SlidesResourcePolicy Resources)
+internal sealed record LoadedPresentation(Presentation Presentation, string FormatId, SlidesResourcePolicy Resources, long SizeBytes)
     : IOpenedDocument<Presentation>
 {
     /// <inheritdoc />

@@ -35,7 +35,7 @@ internal static class PdfMerge
             return new PdfMergeResult
             {
                 Output = FileObjects.Output(written, request.Output.Format, encrypted),
-                Inputs = [.. request.InputPaths.Zip(opened, static (path, loaded) => FileObjects.Input(path, loaded.FormatId, loaded.Protection.Encrypted))],
+                Inputs = [.. request.InputPaths.Zip(opened, static (path, loaded) => FileObjects.Input(path, loaded.FormatId, loaded))],
                 Concatenated = concatenated,
                 License = EnvelopeParts.License(state),
             };

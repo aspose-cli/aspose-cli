@@ -28,7 +28,7 @@ internal static class PdfRender
             });
         return new PdfRenderResult
         {
-            Input = FileObjects.Input(filePath, loaded.FormatId, loaded.Protection.Encrypted),
+            Input = FileObjects.Input(filePath, loaded.FormatId, loaded),
             Outputs = pages.Select((page, index) => new PdfPageOutput(FileObjects.Output(files[index], request.Output.Format, encrypted: false))
             {
                 Page = page,

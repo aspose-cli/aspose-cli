@@ -1,6 +1,7 @@
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Files;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -25,22 +26,29 @@ public sealed class FileObjectsTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
+    /// <summary>
+    /// A file a command read is described as its engine opened it, never by what the path holds
+    /// when the result is put together: another process may have deleted or replaced it by then.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Input_MakesThePathAbsolute_AndReadsSizeFromTheFile(bool encrypted)
+    public void InputAndSources_MakeThePathAbsolute_AndTakeSizeAndEncryptionFromTheOpenedInput(bool encrypted)
     {
-        string path = _temp.File("in.doc");
-        File.WriteAllText(path, "hello");
+        // Nothing is at the path any more.
+        string path = _temp.File("gone.doc");
         string relative = Path.GetRelativePath(Environment.CurrentDirectory, path);
+        var opened = new Opened(new InputProtection(encrypted), SizeBytes: 5);
 
-        InputInfo input = FileObjects.Input(relative, "doc", encrypted);
+        InputInfo input = FileObjects.Input(relative, "doc", opened);
+        SourceInput source = Assert.Single(FileObjects.Sources((new SourceFile("--template", relative), "doc", opened)));
 
         Assert.Equal(path, input.Path);
         Assert.True(Path.IsPathFullyQualified(input.Path));
         Assert.Equal("doc", input.Format);
         Assert.Equal(5, input.SizeBytes);
         Assert.Equal(encrypted, input.Encrypted);
+        Assert.Equal((path, "doc", 5L, encrypted, "--template"), (source.Path, source.Format, source.SizeBytes, source.Encrypted, source.Option));
     }
 
     [Theory]
@@ -103,6 +111,8 @@ public sealed class FileObjectsTests : IDisposable
         Assert.Equal(file.Format, item.Format);
         Assert.Equal(file.SizeBytes, item.SizeBytes);
     }
+
+    private sealed record Opened(InputProtection Protection, long SizeBytes) : IOpenedInput;
 
     /// <summary>A product's item of a flat <c>outputs</c> list: one rendered slide.</summary>
     private sealed record SlideFile : OutputItem
