@@ -6,7 +6,7 @@ namespace Aspose.Cli.Architecture.Tests;
 
 /// <summary>
 /// Reads the SDK source with the Roslyn semantic model and checks its namespace dependency graph:
-/// apart from the listed exceptions it has no cycles, and every reference points down the
+/// it has no cycles, and every reference points down the
 /// declared layering. IO is checked by its sub-areas, each a namespace of its own.
 /// </summary>
 public sealed class SdkLayeringTests
@@ -83,17 +83,6 @@ public sealed class SdkLayeringTests
     ];
 
     // rule-exemptions: begin
-    /// <summary>
-    /// The references allowed against the layering, each by the type that holds it and the
-    /// namespace it reaches, with the reason it cannot point down.
-    /// </summary>
-    private static readonly (string Owner, string To, string Reason)[] Exceptions =
-    [
-        (
-            $"{Root}.IO.Budgets.ResourceBudgetLedger",
-            $"{Root}.IO.Input",
-            "The ledger owns the bounded input reads of its invocation (Inputs), which charge it."),
-    ];
     // rule-exemptions: end
 
     private static readonly Lazy<NamespaceGraph> Graph = new(BuildGraph);
@@ -101,7 +90,7 @@ public sealed class SdkLayeringTests
     [Fact]
     public void SdkNamespaces_HaveNoDependencyCycle()
     {
-        NamespaceGraph graph = Graph.Value.Without(Excepted);
+        NamespaceGraph graph = Graph.Value;
         string[] cycles = graph.StronglyConnectedComponents()
             .Where(static component => component.Count > 1)
             .Select(graph.DescribeCycle)
@@ -109,7 +98,7 @@ public sealed class SdkLayeringTests
 
         Assert.True(
             cycles.Length == 0,
-            "Without SdkLayeringTests.Exceptions the SDK namespace graph has cycles; each lists the edges among its namespaces with one example reference:"
+            "The SDK namespace graph has cycles; each lists the edges among its namespaces with one example reference:"
             + Environment.NewLine
             + string.Join(Environment.NewLine + Environment.NewLine, cycles));
     }
@@ -138,7 +127,7 @@ public sealed class SdkLayeringTests
             stale.Length == 0,
             "SdkLayeringTests.Layers names namespaces the SDK no longer declares: " + string.Join(", ", stale));
 
-        string[] violations = graph.Without(Excepted).Edges
+        string[] violations = graph.Edges
             .Where(edge => layerOf[edge.Key.From] <= layerOf[edge.Key.To])
             .OrderBy(static edge => edge.Key.From, StringComparer.Ordinal)
             .ThenBy(static edge => edge.Key.To, StringComparer.Ordinal)
@@ -152,22 +141,6 @@ public sealed class SdkLayeringTests
             "These SDK references point up or across the declared layering:"
             + Environment.NewLine
             + string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void LayeringExceptions_AreEachStillNeeded()
-    {
-        NamespaceGraph graph = Graph.Value;
-        string[] unused = Exceptions
-            .Where(exception => !graph.Edges.Values.SelectMany(static references => references).Any(
-                reference => reference.Owner.ToDisplayString() == exception.Owner
-                    && reference.Target.ContainingNamespace.ToDisplayString() == exception.To))
-            .Select(static exception => $"{exception.Owner} -> {exception.To}")
-            .ToArray();
-
-        Assert.True(
-            unused.Length == 0,
-            "Remove the SdkLayeringTests.Exceptions no reference needs any more: " + string.Join(", ", unused));
     }
 
     [Fact]
@@ -186,11 +159,6 @@ public sealed class SdkLayeringTests
             graph.Edges.Keys,
             static edge => edge.From == $"{Root}.Extensibility" && edge.To == $"{Root}.Contracts");
     }
-
-    private static bool Excepted(NamespaceReference reference) =>
-        Exceptions.Any(exception =>
-            reference.Owner.ToDisplayString() == exception.Owner
-            && reference.Target.ContainingNamespace.ToDisplayString() == exception.To);
 
     private static NamespaceGraph BuildGraph() =>
         NamespaceGraph.Build(

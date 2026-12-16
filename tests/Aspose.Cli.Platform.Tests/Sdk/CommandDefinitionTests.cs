@@ -561,7 +561,7 @@ public sealed class CommandDefinitionTests : IDisposable
         StandardInvocation invocation = standard.Bind(
             command.Parse(["report.test", "--password-env", "LEFT", "--font-dir", "fonts"]),
             new PathResolver(_temp.Path),
-            TestBudgets.Create().Inputs,
+            new InputSource(TestBudgets.Create()),
             static name => name == "LEFT" ? "a" : null);
 
         Assert.Equal(["--mode", "--password", "--password-env", "--password-stdin", "--font-dir"],

@@ -46,7 +46,7 @@ public static class LicenseInstaller
         // The source is an input: one that cannot be opened or read is the error any input reports.
         byte[] contents = InputFailures.Read(sourceFile, () =>
         {
-            using Stream source = resourceBudgets.Inputs.OpenFile(sourceFile);
+            using Stream source = new InputSource(resourceBudgets).OpenFile(sourceFile);
             return ReadSource(resourceBudgets, source);
         });
         return InstallSnapshot(resourceBudgets, contents, validateAndSelectDestinations, faults);

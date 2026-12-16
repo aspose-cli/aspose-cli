@@ -1,6 +1,7 @@
 using System.Text;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Publication;
 using Xunit;
@@ -27,7 +28,7 @@ public sealed class ResourceBudgetLedgerTests
             if (accepted)
             {
                 budgets.AdmitFile(path);
-                Assert.Equal(size, budgets.Inputs.ReadAllBytes(path).Length);
+                Assert.Equal(size, new InputSource(budgets).ReadAllBytes(path).Length);
             }
             else
             {
@@ -87,12 +88,12 @@ public sealed class ResourceBudgetLedgerTests
         {
             Assert.Equal(
                 new string('x', size),
-                budgets.Inputs.ReadStandardInputText(input));
+                new InputSource(budgets).ReadStandardInputText(input));
         }
         else
         {
             CliException error = Assert.Throws<CliException>(
-                () => budgets.Inputs.ReadStandardInputText(input));
+                () => new InputSource(budgets).ReadStandardInputText(input));
             Assert.Equal(ErrorCodes.InputBudgetExceeded, error.Code);
             Assert.Equal(
                 ResourceBudgetKinds.StandardInputBytes,
@@ -111,7 +112,7 @@ public sealed class ResourceBudgetLedgerTests
                 (ResourceBudgetKinds.DecodedTextCharacters, 2));
             using var input = new MemoryStream(utf8);
             CliException error = Assert.Throws<CliException>(
-                () => bytes.Inputs.ReadStandardInputText(input));
+                () => new InputSource(bytes).ReadStandardInputText(input));
             Assert.Equal(
                 ResourceBudgetKinds.StandardInputBytes,
                 error.Details!["resource"]!.GetValue<string>());
@@ -123,7 +124,7 @@ public sealed class ResourceBudgetLedgerTests
                 (ResourceBudgetKinds.DecodedTextCharacters, 1));
             using var input = new MemoryStream(utf8);
             CliException error = Assert.Throws<CliException>(
-                () => characters.Inputs.ReadStandardInputText(input));
+                () => new InputSource(characters).ReadStandardInputText(input));
             Assert.Equal(
                 ResourceBudgetKinds.DecodedTextCharacters,
                 error.Details!["resource"]!.GetValue<string>());
@@ -149,7 +150,7 @@ public sealed class ResourceBudgetLedgerTests
             }
 
             CliException error = Assert.Throws<CliException>(
-                () => budgets.Inputs.OpenFile(path));
+                () => new InputSource(budgets).OpenFile(path));
             Assert.Equal(ErrorCodes.InputChanged, error.Code);
             Assert.Equal(3L, error.Details!["expectedSizeBytes"]!.GetValue<long>());
             Assert.Equal(4L, error.Details["actualSizeBytes"]!.GetValue<long>());
@@ -180,7 +181,7 @@ public sealed class ResourceBudgetLedgerTests
                 temporary => File.WriteAllBytes(temporary, [4, 5, 6, 7]));
             Assert.Equal(
                 [4, 5, 6, 7],
-                budgets.Inputs.ReadAllBytes(path));
+                new InputSource(budgets).ReadAllBytes(path));
         }
         finally
         {
@@ -222,7 +223,7 @@ public sealed class ResourceBudgetLedgerTests
             (ResourceBudgetKinds.SecretCharacters, 4));
 
         CliException error = Assert.Throws<CliException>(
-            () => budgets.Inputs.ReadSecretLine(new StringReader("abcde")));
+            () => new InputSource(budgets).ReadSecretLine(new StringReader("abcde")));
 
         Assert.Equal(ErrorCodes.InputBudgetExceeded, error.Code);
         Assert.Equal(
@@ -268,7 +269,7 @@ public sealed class ResourceBudgetLedgerTests
         using var input = new MemoryStream([0xC3, 0x28]);
 
         CliException error = Assert.Throws<CliException>(
-            () => budgets.Inputs.ReadStandardInputText(input));
+            () => new InputSource(budgets).ReadStandardInputText(input));
 
         Assert.Equal(ErrorCodes.InputEncodingInvalid, error.Code);
     }

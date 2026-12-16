@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
-using Aspose.Cli.Sdk.IO.Input;
 
 namespace Aspose.Cli.Sdk.IO.Budgets;
 
@@ -98,7 +97,6 @@ public sealed class ResourceBudgetLedger
         _consumed = new ConcurrentDictionary<string, long>(
             StringComparer.Ordinal);
         _admitted = new ConcurrentDictionary<string, AdmittedFile>(FilePaths.Comparer);
-        Inputs = new InputSource(this);
     }
 
     /// <summary>
@@ -115,9 +113,6 @@ public sealed class ResourceBudgetLedger
     /// from here on <see cref="Cancellation"/> is never cancelled.
     /// </summary>
     internal void MarkOutputsCommitted() => _outputsCommitted = true;
-
-    /// <summary>Bounded file/stdin/text reader backed by this ledger.</summary>
-    public InputSource Inputs { get; }
 
     private readonly ConcurrentQueue<string> _retainedStaging = new();
 
