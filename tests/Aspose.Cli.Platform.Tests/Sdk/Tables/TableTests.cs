@@ -5,6 +5,7 @@ using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.Sdk.Tables;
 using Aspose.Cli.Sdk.Text;
@@ -195,15 +196,17 @@ public sealed class TableTests
     {
         using var directory = new TempDirectory();
         string input = directory.File("sample.deck");
-        OutputPipeline outputs = TestBindings.Create("deck", static () => new object()).Publishing;
+        var license = new ReadLicense(LicenseState.Evaluation);
         var documents = new ChangedAfterReadDocuments(change);
 
         File.WriteAllText(input, "deck");
-        TableReadOutcome read = TableRead.Run(outputs, documents, new TableReadRequest { Input = input });
+        TableReadOutcome read = TableRead.Run(license, documents, new TableReadRequest { Input = input });
         File.WriteAllText(input, "deck");
-        TableSearchOutcome found = TableRead.Search(outputs, documents,
+        TableSearchOutcome found = TableRead.Search(license, documents,
             new TableSearchRequest { Input = input, Query = new SearchQuery(TextSearch.Create("a", regex: false, caseSensitive: true), 10) });
 
+        Assert.Equal(LicenseModes.Evaluation, read.License?.Mode);
+        Assert.Equal(LicenseModes.Evaluation, found.License?.Mode);
         Assert.Equal((input, 4L), (read.Input.Path, read.Input.SizeBytes));
         Assert.Equal((input, 4L), (found.Input.Path, found.Input.SizeBytes));
     }
@@ -483,6 +486,8 @@ public sealed class TableTests
         public void Save(IOpenedDocument<Deck> document, string path, string format, Aspose.Cli.Sdk.IO.Output.OutputProtection protection, EngineWarningLog warnings) =>
             throw new NotSupportedException();
     }
+
+    private sealed record ReadLicense(LicenseState License) : ILicenseState;
 
     private sealed class OpenedDeck(long sizeBytes = 0) : IOpenedDocument<Deck>
     {
