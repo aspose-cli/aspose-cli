@@ -26,46 +26,50 @@ public sealed class OutputPipelineEditPublicationTests
         using var temp = new TempDirectory();
         string input = Input(temp);
 
-        EditPublication<Checked> publication = Pipeline().PublishEdit<Checked>(
+        var publication = Pipeline().PublishEdit(
             InPlace(input), FileWritePrecondition.Capture(input), encrypted: false,
-            Save, verify: null);
+            Save, File.ReadAllText);
 
         Assert.Equal(Edited, File.ReadAllText(input));
-        Assert.Equal(input, publication.Output!.Path);
-        Assert.Null(publication.Verification);
+        Assert.Equal(input, publication.Output.Path);
+        Assert.Equal(Edited, publication.ReadBack);
     }
 
     [Fact]
-    public void Verify_ReadsTheStagedOutputBeforeItIsPublished()
+    public void ReadBack_SeesTheStagedOutputBeforeItIsPublished()
     {
         using var temp = new TempDirectory();
         string input = Input(temp);
-        string? targetDuringVerify = null;
+        string? targetDuringReadBack = null;
 
-        EditPublication<Checked> publication = Pipeline().PublishEdit(
+        var publication = Pipeline().PublishEdit(
             InPlace(input), FileWritePrecondition.Capture(input), encrypted: false,
             Save,
             candidate =>
             {
-                targetDuringVerify = File.ReadAllText(input);
-                return new Checked(File.ReadAllText(candidate));
+                targetDuringReadBack = File.ReadAllText(input);
+                return File.ReadAllText(candidate);
             });
 
-        Assert.Equal(Original, targetDuringVerify);
-        Assert.Equal(new Checked(Edited), publication.Verification);
+        Assert.Equal(Original, targetDuringReadBack);
+        Assert.Equal(Edited, publication.ReadBack);
         Assert.Equal(Edited, File.ReadAllText(input));
     }
 
-    [Fact]
-    public void FailingVerify_PublishesNothing()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FailingSaveOrReadBack_PublishesNothing(bool failSave)
     {
         using var temp = new TempDirectory();
         string input = Input(temp);
 
-        Assert.Throws<InvalidOperationException>(() => Pipeline().PublishEdit<Checked>(
+        var failure = Assert.Throws<InvalidOperationException>(() => Pipeline().PublishEdit<string>(
             InPlace(input), FileWritePrecondition.Capture(input), encrypted: false,
-            Save, static _ => throw new InvalidOperationException("read-back failed")));
+            failSave ? static _ => throw new InvalidOperationException("save failed") : Save,
+            static _ => throw new InvalidOperationException("read-back failed")));
 
+        Assert.Equal(failSave ? "save failed" : "read-back failed", failure.Message);
         Assert.Equal(Original, File.ReadAllText(input));
         Assert.Equal([input], Directory.GetFiles(temp.Path));
     }
@@ -80,15 +84,13 @@ public sealed class OutputPipelineEditPublicationTests
         OutputPipeline pipeline = Pipeline();
         pipeline.Opened(new InputProtection(true));
 
-        EditPublication<Checked> publication = pipeline.PublishEdit<Checked>(
+        var publication = pipeline.PublishEdit(
             InPlace(input), FileWritePrecondition.Capture(input), encrypted,
-            Save, verify: null);
+            Save, File.ReadAllText);
 
-        Assert.Equal(encrypted, publication.Output!.Encrypted);
+        Assert.Equal(encrypted, publication.Output.Encrypted);
         Assert.Equal(encrypted ? null : WarningCodes.EncryptionRemoved, pipeline.EncryptionRemoved()?.Code);
     }
-
-    private sealed record Checked(string Content);
 
     private static readonly FormatDescriptor Pdf = new("pdf", FormatUse.Input, ".pdf") { Protectable = true };
 
