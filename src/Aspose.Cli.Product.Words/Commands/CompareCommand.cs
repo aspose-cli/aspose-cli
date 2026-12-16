@@ -19,17 +19,22 @@ internal static class CompareCommand
         var author = new Option<string>("--author") { Required = true, Description = "The author of the redline's revisions, Document.Compare's author." }.WithInput(InputKind.None);
         var dateTime = new Option<string>("--date-time") { Required = true, Description = $"The date and time of the redline's revisions, Document.Compare's dateTime, written {DateTimeForm}." }.WithInput(InputKind.None);
         var granularity = new Option<string?>("--granularity") { Description = "CompareOptions.Granularity, a member name of the engine's Granularity, such as WordLevel or CharLevel. Default: the engine's." }.WithInput(InputKind.None);
-        Option<bool>[] ignore =
+        (Option<bool> Option, WordsCompareIgnore Member)[] ignore =
         [
-            new("--ignore-formatting") { Description = "Set CompareOptions.IgnoreFormatting to true." },
-            new("--ignore-case-changes") { Description = "Set CompareOptions.IgnoreCaseChanges to true." },
-            new("--ignore-comments") { Description = "Set CompareOptions.IgnoreComments to true." },
-            new("--ignore-tables") { Description = "Set CompareOptions.IgnoreTables to true." },
-            new("--ignore-fields") { Description = "Set CompareOptions.IgnoreFields to true." },
-            new("--ignore-footnotes") { Description = "Set CompareOptions.IgnoreFootnotes to true." },
-            new("--ignore-textboxes") { Description = "Set CompareOptions.IgnoreTextboxes to true." },
-            new("--ignore-headers-and-footers") { Description = "Set CompareOptions.IgnoreHeadersAndFooters to true." },
+            (new("--ignore-formatting"), WordsCompareIgnore.Formatting),
+            (new("--ignore-case-changes"), WordsCompareIgnore.CaseChanges),
+            (new("--ignore-comments"), WordsCompareIgnore.Comments),
+            (new("--ignore-tables"), WordsCompareIgnore.Tables),
+            (new("--ignore-fields"), WordsCompareIgnore.Fields),
+            (new("--ignore-footnotes"), WordsCompareIgnore.Footnotes),
+            (new("--ignore-textboxes"), WordsCompareIgnore.Textboxes),
+            (new("--ignore-headers-and-footers"), WordsCompareIgnore.HeadersAndFooters),
         ];
+        foreach (var (option, member) in ignore)
+        {
+            option.Description = $"Set CompareOptions.Ignore{member} to true.";
+        }
+
         return new(
             "compare",
             "Compare a changed document with the original, Document.Compare, and write the redline: a copy of the original whose revisions are the differences.",
@@ -40,7 +45,7 @@ internal static class CompareCommand
                 Output = OutputTarget.File("The redline's path; its extension selects the format, such as .docx or .pdf.", WordsFormats.Writable),
                 UsesFonts = true,
             },
-            [author, dateTime, granularity, .. ignore],
+            [author, dateTime, granularity, .. ignore.Select(static item => item.Option)],
             (parse, standard) =>
             {
                 string text = parse.GetRequiredValue(dateTime);
@@ -56,7 +61,7 @@ internal static class CompareCommand
                     Author = parse.GetRequiredValue(author),
                     DateTime = when,
                     Granularity = parse.GetValue(granularity),
-                    Ignore = [.. ignore.Where(option => parse.GetValue(option)).Select(static option => option.Name)],
+                    Ignore = [.. ignore.Where(item => parse.GetValue(item.Option)).Select(static item => item.Member)],
                     Output = standard.Output,
                     LeftPassword = standard.InputOpening,
                     RightPassword = standard.OtherOpening,

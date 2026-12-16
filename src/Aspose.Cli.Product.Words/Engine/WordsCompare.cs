@@ -27,9 +27,19 @@ internal static class WordsCompare
                 : throw CliErrors.OptionInvalid("--granularity", $"'{granularity}' is no member of Granularity; it is one of: {string.Join(", ", Enum.GetNames<Granularity>())}");
         }
 
-        foreach (string ignored in request.Ignore)
+        foreach (WordsCompareIgnore member in request.Ignore)
         {
-            WordsCompareOptions.Set(options, ignored);
+            switch (member)
+            {
+                case WordsCompareIgnore.Formatting: options.IgnoreFormatting = true; break;
+                case WordsCompareIgnore.CaseChanges: options.IgnoreCaseChanges = true; break;
+                case WordsCompareIgnore.Comments: options.IgnoreComments = true; break;
+                case WordsCompareIgnore.Tables: options.IgnoreTables = true; break;
+                case WordsCompareIgnore.Fields: options.IgnoreFields = true; break;
+                case WordsCompareIgnore.Footnotes: options.IgnoreFootnotes = true; break;
+                case WordsCompareIgnore.Textboxes: options.IgnoreTextboxes = true; break;
+                case WordsCompareIgnore.HeadersAndFooters: options.IgnoreHeadersAndFooters = true; break;
+            }
         }
 
         compared.Compare(right.Document, request.Author, request.DateTime, options);
@@ -51,23 +61,4 @@ internal static class WordsCompare
             Warnings = EnvelopeParts.CombineWarnings(left.Warnings, right.Warnings),
         };
     }
-}
-
-/// <summary>The CompareOptions members compare sets to true, by the option that names each.</summary>
-internal static class WordsCompareOptions
-{
-    private static IReadOnlyList<(string Option, Action<CompareOptions> Set)> All { get; } =
-    [
-        ("--ignore-formatting", static o => o.IgnoreFormatting = true),
-        ("--ignore-case-changes", static o => o.IgnoreCaseChanges = true),
-        ("--ignore-comments", static o => o.IgnoreComments = true),
-        ("--ignore-tables", static o => o.IgnoreTables = true),
-        ("--ignore-fields", static o => o.IgnoreFields = true),
-        ("--ignore-footnotes", static o => o.IgnoreFootnotes = true),
-        ("--ignore-textboxes", static o => o.IgnoreTextboxes = true),
-        ("--ignore-headers-and-footers", static o => o.IgnoreHeadersAndFooters = true),
-    ];
-
-    internal static void Set(CompareOptions options, string option) =>
-        All.First(entry => entry.Option == option).Set(options);
 }

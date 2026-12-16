@@ -21,8 +21,8 @@ public sealed record WordsCompareRequest
     /// <summary>CompareOptions.Granularity, by its member name, or null for the engine's default.</summary>
     public string? Granularity { get; init; }
 
-    /// <summary>The CompareOptions members given as true, by their option names; the others keep the engine's defaults.</summary>
-    public required IReadOnlyList<string> Ignore { get; init; }
+    /// <summary>The comparison settings to enable. Unspecified members keep their engine defaults.</summary>
+    public required IReadOnlyList<WordsCompareIgnore> Ignore { get; init; }
 
     /// <summary>Where the redline goes.</summary>
     public required ResolvedOutput Output { get; init; }
@@ -32,4 +32,17 @@ public sealed record WordsCompareRequest
 
     /// <summary>The password that opens the changed document, whose error names its argument.</summary>
     public required PasswordSource RightPassword { get; init; }
+}
+
+/// <summary>The differences a caller may exclude from a comparison.</summary>
+public enum WordsCompareIgnore
+{
+    Formatting,
+    CaseChanges,
+    Comments,
+    Tables,
+    Fields,
+    Footnotes,
+    Textboxes,
+    HeadersAndFooters,
 }
