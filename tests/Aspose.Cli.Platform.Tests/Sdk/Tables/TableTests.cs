@@ -54,6 +54,29 @@ public sealed class TableTests
     }
 
     [Fact]
+    public void Edit_ReportsTheSavedValueEvenWhenItDiffersFromTheRequest()
+    {
+        using var directory = new TempDirectory();
+        string input = directory.File("input.deck");
+        string output = directory.File("output.deck");
+        File.WriteAllText(input, "original");
+        var request = new TableEditRequest
+        {
+            Input = input,
+            Batch = Parse("""{"ops":[{"set":"deck","props":{"title":"requested"}}]}"""),
+            Output = new EditOutput(output),
+        };
+
+        TableEditOutcome result = TableEdit.Run(TestBindings.Create("deck", static () => new object()).Publishing,
+            new SourceDocuments(), request);
+
+        TableOpReport report = Assert.Single(result.Ops);
+        Assert.Equal("saved: requested", File.ReadAllText(output));
+        Assert.Equal("saved: requested", report.Now!["title"]!.GetValue<string>());
+        Assert.Equal("original", File.ReadAllText(input));
+    }
+
+    [Fact]
     public void ReadBack_AtAPosition_ReadsWhatTheFinalDocumentHoldsThere()
     {
         // A position names the object that is there after the whole batch: the line this add put
@@ -390,14 +413,16 @@ public sealed class TableTests
     {
         public DocumentTable<Deck> Table => DeckTable.Table;
 
-        public IReadOnlyList<Aspose.Cli.Sdk.Formats.FormatDescriptor> Formats => [];
+        public IReadOnlyList<Aspose.Cli.Sdk.Formats.FormatDescriptor> Formats =>
+            [new("deck", Aspose.Cli.Sdk.Formats.FormatUse.Input, ".deck")];
 
         public IOpenedDocument<Deck> Open(string path, Secret? password, EngineWarningLog warnings) => new OpenedDeck();
 
-        public IOpenedDocument<Deck> Reopen(string path, Secret? password, EngineWarningLog warnings) => new OpenedDeck();
+        public IOpenedDocument<Deck> Reopen(string path, Secret? password, EngineWarningLog warnings) =>
+            new OpenedDeck { Document = { Title = File.ReadAllText(path) } };
 
         public void Save(IOpenedDocument<Deck> document, string path, string format, Aspose.Cli.Sdk.IO.Output.OutputProtection protection, EngineWarningLog warnings) =>
-            throw new NotSupportedException();
+            File.WriteAllText(path, "saved: " + document.Document.Title);
     }
 
     /// <summary>Documents the engine cannot open: xunit.assert plays the engine that fails.</summary>
