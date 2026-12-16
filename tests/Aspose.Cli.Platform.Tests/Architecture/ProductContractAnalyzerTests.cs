@@ -373,8 +373,70 @@ public sealed class ProductContractAnalyzerTests
         Assert.Contains("File.ReadAllText", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Table(", "System.Func<Aspose.Cli.Sdk.Tables.DocumentTable>", "()")]
+    [InlineData("Activator(", "ProductActivator<Session>", "(ctx)")]
+    [InlineData("Guard(", "ProductGuard<Session>", "(s, run)")]
+    [InlineData("Describe(\"Menu.\", ", "System.Func<CommandHelp>", "()")]
+    public async Task Apcli007_ChecksHowTheDelegateIsObtainedButDefersItsBody(
+        string call, string type, string parameters)
+    {
+        string Source(string value, string setup = "") => MenuSource(
+            $".{call}{value})",
+            $$"""
+            private static {{type}} Choose()
+            {
+                _ = System.Environment.ProcessorCount;
+                throw new System.NotSupportedException();
+            }
+            """, setup);
+
+        foreach (string source in new[] { Source("f", "var f = Choose();"), Source("Choose()") })
+        {
+            Diagnostic error = Assert.Single(await Analyze(source), static d => d.Id == "APCLI007");
+            Assert.Contains("MenuModule.Choose()", error.GetMessage(), StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain(await Analyze(Source($"{parameters} => Choose(){parameters}")), static d => d.Id == "APCLI007");
+    }
+
+    [Theory]
+    [InlineData("Provider().Create", true)]
+    [InlineData("Current.Create", true)]
+    [InlineData("System.Environment.ProcessorCount > 1 ? CreateStatic : CreateStatic", true)]
+    [InlineData("CreateStatic", false)]
+    [InlineData("true ? () => CreateStatic() : () => CreateStatic()", false)]
+    public async Task Apcli007_ChecksTheReceiverAndConditionOfATableFactory(string factory, bool immediate)
+    {
+        string source = MenuSource($".Table({factory})",
+            """
+            private static MenuModule Provider()
+            {
+                _ = System.Environment.ProcessorCount;
+                throw new System.NotSupportedException();
+            }
+            private static MenuModule Current => Provider();
+            private Aspose.Cli.Sdk.Tables.DocumentTable Create() => CreateStatic();
+            private static Aspose.Cli.Sdk.Tables.DocumentTable CreateStatic()
+            {
+                _ = System.Environment.TickCount;
+                throw new System.NotSupportedException();
+            }
+            """);
+
+        Diagnostic[] errors = [.. (await Analyze(source)).Where(static d => d.Id == "APCLI007")];
+        if (immediate)
+        {
+            Assert.Contains("ProcessorCount", Assert.Single(errors).GetMessage(), StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Empty(errors);
+        }
+    }
+
     // A product with one command definition and its handler, whose menu is <paramref name="menu"/>.
-    private static string MenuSource(string menu) =>
+    private static string MenuSource(string menu, string members = "", string setup = "") =>
         $$"""
         using Aspose.Cli.Sdk.Extensibility;
         using Aspose.Cli.Sdk.Extensibility.Commanding;
@@ -411,8 +473,11 @@ public sealed class ProductContractAnalyzerTests
 
         public sealed class MenuModule : IProductModule
         {
-            public ProductDefinition Define() =>
-                Product.Define<Session>(new ProductManifest
+            {{members}}
+            public ProductDefinition Define()
+            {
+                {{setup}}
+                return Product.Define<Session>(new ProductManifest
                     {
                         Id = "menu",
                         DisplayName = "Menu",
@@ -424,6 +489,7 @@ public sealed class ProductContractAnalyzerTests
                     })
                     {{menu}}
                     .Build();
+            }
         }
         """;
 
