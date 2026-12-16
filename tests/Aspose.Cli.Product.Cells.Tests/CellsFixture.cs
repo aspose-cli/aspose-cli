@@ -35,7 +35,7 @@ public sealed class CellsFixture : IDisposable
                 (budgets, writer) =>
                 {
                     OutputPipeline outputs = new(Gate, new CellsEvaluationProfile(), writer);
-                    return new CellsSession(outputs, budgets, new Engine.Mapping.CellsWorkbookLoader(budgets, outputs));
+                    return new CellsSession(outputs, budgets, new Engine.Mapping.CellsWorkbookLoader(new(budgets, []), outputs));
                 });
         }
     }

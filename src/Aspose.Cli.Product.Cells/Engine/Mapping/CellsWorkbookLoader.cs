@@ -15,19 +15,8 @@ namespace Aspose.Cli.Product.Cells.Engine.Mapping;
 /// A workbook is opened in the format its content has; CSV and TSV are opened only by
 /// <see cref="OpenText"/>, with every text option the caller stated.
 /// </summary>
-internal sealed class CellsWorkbookLoader
+internal sealed class CellsWorkbookLoader(InputOpening inputs, OutputPipeline outputs)
 {
-    private readonly ResourceBudgetLedger _resourceBudgets;
-    private readonly OutputPipeline _outputs;
-
-    /// <param name="resourceBudgets">The invocation's resource budgets.</param>
-    /// <param name="outputs">The write pipeline, which learns whether each opened input is encrypted.</param>
-    internal CellsWorkbookLoader(ResourceBudgetLedger resourceBudgets, OutputPipeline outputs)
-    {
-        _resourceBudgets = resourceBudgets ?? throw new ArgumentNullException(nameof(resourceBudgets));
-        _outputs = outputs ?? throw new ArgumentNullException(nameof(outputs));
-    }
-
     /// <summary>
     /// How a workbook input that does not load is reported: an encrypted workbook opened without
     /// its password, or with a wrong one, fails with <see cref="ExceptionType.IncorrectPassword"/>
@@ -43,15 +32,15 @@ internal sealed class CellsWorkbookLoader
 
     /// <summary>Opens a user input workbook with the password its options give, if any.</summary>
     internal LoadedWorkbook Open(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, CellsFormats.Definitions, path, () => OpenWorkbook(path, PasswordSource.Option(password), warnings));
+        inputs.Open(outputs, CellsFormats.Definitions, path, () => OpenWorkbook(path, PasswordSource.Option(password), warnings));
 
     /// <summary>Opens the workbook a convert reads, with the password its options give, if any.</summary>
     internal LoadedWorkbook OpenForConvert(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, CellsFormats.Definitions, path, () => OpenWorkbook(path, PasswordSource.Option(password), warnings));
+        inputs.OpenForConvert(outputs, CellsFormats.Definitions, path, () => OpenWorkbook(path, PasswordSource.Option(password), warnings));
 
     /// <summary>Opens a user input, such as a template, with the password <paramref name="password"/> gives.</summary>
     internal LoadedWorkbook Open(string path, PasswordSource password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, CellsFormats.Definitions, path, () => OpenWorkbook(path, password, warnings));
+        inputs.Open(outputs, CellsFormats.Definitions, path, () => OpenWorkbook(path, password, warnings));
 
     /// <summary>Opens an output this invocation just saved, to read it back; its size is bounded by publication.</summary>
     internal LoadedWorkbook Reopen(string path, Secret? password, EngineWarningLog warnings) =>
@@ -59,7 +48,7 @@ internal sealed class CellsWorkbookLoader
 
     /// <summary>Opens CSV or TSV text with the engine's text options the caller stated.</summary>
     internal LoadedWorkbook OpenText(string path, string formatId, CellsTextInput text, EngineWarningLog warnings) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, CellsFormats.Definitions, path, () =>
+        inputs.OpenForConvert(outputs, CellsFormats.Definitions, path, () =>
         {
             var options = new TxtLoadOptions(CellsEngineFormats.TextLoad(formatId))
             {
@@ -121,7 +110,7 @@ internal sealed class CellsWorkbookLoader
     /// passes on, and the SDK reports it as the evaluation limit (<see cref="CellsEvaluationProfile"/>).
     /// </summary>
     internal bool IsLoadFailure(Exception exception) =>
-        !(_outputs.IsEvaluation && CellsEvaluationProfile.IsOpenLimit(exception));
+        !(outputs.IsEvaluation && CellsEvaluationProfile.IsOpenLimit(exception));
 
     /// <summary>
     /// A file whose format the engine recognizes and this command does not read, such as an ods
@@ -131,7 +120,7 @@ internal sealed class CellsWorkbookLoader
 
     private LoadedWorkbook Load(string path, FileStream input, PasswordSource password, LoadOptions options, string? formatId, bool encrypted)
     {
-        var resources = CellsResourcePolicy.Beside(path, _resourceBudgets);
+        var resources = CellsResourcePolicy.Beside(path, inputs.Budgets);
         Workbook? workbook = null;
         try
         {
@@ -145,10 +134,10 @@ internal sealed class CellsWorkbookLoader
             workbook.Settings.ResourceProvider = resources;
             string format = formatId ?? CellsEngineFormats.ReadAs(workbook.FileFormat)
                 ?? throw Unsupported(path, CellsEngineFormats.Name(workbook.FileFormat));
-            _resourceBudgets.EnsureWithin(CellsBudgetDomains.Sheets, workbook.Worksheets.Count, "items", "post-load");
-            _resourceBudgets.EnsureWithin(CellsBudgetDomains.Objects,
+            inputs.Budgets.EnsureWithin(CellsBudgetDomains.Sheets, workbook.Worksheets.Count, "items", "post-load");
+            inputs.Budgets.EnsureWithin(CellsBudgetDomains.Objects,
                 workbook.Worksheets.Sum(static sheet => (long)sheet.Shapes.Count), "items", "post-load");
-            _resourceBudgets.EnsureWithin(CellsBudgetDomains.Cells,
+            inputs.Budgets.EnsureWithin(CellsBudgetDomains.Cells,
                 workbook.Worksheets.Sum(static sheet => sheet.Cells.CountLarge), "items", "post-load");
             var loaded = new LoadedWorkbook(workbook, format, resources, encrypted, size);
             workbook = null;

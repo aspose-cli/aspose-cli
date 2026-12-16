@@ -1,5 +1,4 @@
 using Aspose.Cli.Sdk.Extensibility;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.Results;
 
 namespace Aspose.Cli.Product.Pdf.Engine;
@@ -13,12 +12,12 @@ internal static class PdfActivation
             ProductBuildMetadata.ProductId,
             ApplyLicense,
             new PdfEvaluationProfile(),
-            outputs => Session(outputs, context.ResourceBudgets),
+            outputs => Session(outputs, context.Inputs),
             _ => new PdfFontEnvironment());
 
     /// <summary>The session of one invocation's write pipeline and budgets.</summary>
-    internal static PdfSession Session(OutputPipeline outputs, ResourceBudgetLedger budgets) =>
-        new(outputs, budgets, new PdfDocumentLoader(budgets, outputs));
+    internal static PdfSession Session(OutputPipeline outputs, InputOpening inputs) =>
+        new(outputs, inputs.Budgets, new PdfDocumentLoader(inputs, outputs));
 
     /// <summary>Applies a license snapshot to Aspose.PDF.</summary>
     internal static void ApplyLicense(Stream stream) =>

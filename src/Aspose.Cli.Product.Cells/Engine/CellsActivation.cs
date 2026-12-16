@@ -13,7 +13,7 @@ internal static class CellsActivation
             ProductBuildMetadata.ProductId,
             ApplyLicense,
             new CellsEvaluationProfile(),
-            outputs => new CellsSession(outputs, context.ResourceBudgets, new CellsWorkbookLoader(context.ResourceBudgets, outputs)),
+            outputs => new CellsSession(outputs, context.Inputs.Budgets, new CellsWorkbookLoader(context.Inputs, outputs)),
             _ => new CellsFontEnvironment());
 
     /// <summary>Applies a license snapshot to Aspose.Cells.</summary>

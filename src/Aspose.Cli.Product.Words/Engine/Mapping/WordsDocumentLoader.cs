@@ -1,6 +1,5 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Formats;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.Results;
@@ -19,7 +18,7 @@ namespace Aspose.Cli.Product.Words.Engine.Mapping;
 /// every format the engine reads, a text format with the options the caller stated and an HTML
 /// page with the encoding the caller stated, if any.
 /// </summary>
-internal sealed class WordsDocumentLoader
+internal sealed class WordsDocumentLoader(InputOpening inputs, OutputPipeline outputs)
 {
     /// <summary>
     /// How a document input that does not load is reported: Aspose.Words raises
@@ -28,29 +27,20 @@ internal sealed class WordsDocumentLoader
     /// </summary>
     internal static readonly InputLoading Loading = new("supported word-processing document", Classify);
 
-    private readonly ResourceBudgetLedger _resourceBudgets;
-    private readonly OutputPipeline _outputs;
-
-    internal WordsDocumentLoader(ResourceBudgetLedger resourceBudgets, OutputPipeline outputs)
-    {
-        _resourceBudgets = resourceBudgets ?? throw new ArgumentNullException(nameof(resourceBudgets));
-        _outputs = outputs ?? throw new ArgumentNullException(nameof(outputs));
-    }
-
     /// <summary>Opens a user input in a format edit writes, with the password its options give.</summary>
     internal LoadedDocument Open(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
+        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
 
     /// <summary>Opens a user input such as a template, with the password <paramref name="password"/> gives.</summary>
     internal LoadedDocument Open(string path, PasswordSource password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null, html: null));
+        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null, html: null));
 
     /// <summary>
     /// Opens a user input in any format the engine reads; a text format with <paramref name="text"/>,
     /// an HTML page in <paramref name="html"/> when it is given.
     /// </summary>
     internal LoadedDocument OpenAny(string path, Secret? password, WordsTextInput? text, System.Text.Encoding? html, EngineWarningLog warnings) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text, html));
+        inputs.OpenForConvert(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text, html));
 
     /// <summary>Opens an output this invocation just saved, to read it back; its size is bounded by publication.</summary>
     internal LoadedDocument Reopen(string path, Secret? password, EngineWarningLog warnings) =>
@@ -90,7 +80,7 @@ internal sealed class WordsDocumentLoader
             throw InputLoading.PasswordRefused(path, password);
         }
 
-        var resources = new LocalDocumentResourceLoader(path, _resourceBudgets);
+        var resources = new LocalDocumentResourceLoader(path, inputs.Budgets);
         bool loaded = false;
         try
         {
@@ -110,7 +100,7 @@ internal sealed class WordsDocumentLoader
             document.FieldOptions.FileName = path;
             document.WarningCallback = options.WarningCallback;
             resources.ThrowIfFailed();
-            _resourceBudgets.EnsureWithin(WordsBudgetDomains.Nodes, document.GetChildNodes(NodeType.Any, true).Count, "items", "post-load");
+            inputs.Budgets.EnsureWithin(WordsBudgetDomains.Nodes, document.GetChildNodes(NodeType.Any, true).Count, "items", "post-load");
             loaded = true;
             return new LoadedDocument(document, id, resources, new InputProtection(detected.IsEncrypted), size);
         }

@@ -1,5 +1,3 @@
-using Aspose.Cli.Sdk.Formats;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Rendering;
@@ -36,11 +34,8 @@ public sealed class ProductActivationContext
     /// <summary>The invocation's atomic writer, through which the product's write pipeline publishes.</summary>
     public required SafeFileWriter SafeFileWriter { get; init; }
 
-    /// <summary>Invocation-scoped resource ledger shared by every product phase.</summary>
-    public required ResourceBudgetLedger ResourceBudgets { get; init; }
-
-    /// <summary>The format declarations of every product of the catalog.</summary>
-    public IReadOnlyList<FormatDescriptor> Formats { get; init; } = [];
+    /// <summary>Input admission and format declarations for this invocation.</summary>
+    public required InputOpening Inputs { get; init; }
 
     internal object SyncRoot { get; } = new();
 
@@ -128,7 +123,7 @@ public abstract class ProductBinding
             context,
             productId,
             applyLicense);
-        var outputs = new OutputPipeline(license, evaluation, context.SafeFileWriter) { DeclaredFormats = context.Formats };
+        var outputs = new OutputPipeline(license, evaluation, context.SafeFileWriter);
         return new ProductBinding<TSession>(
             productId,
             new Lazy<TSession>(() => createSession(outputs)),

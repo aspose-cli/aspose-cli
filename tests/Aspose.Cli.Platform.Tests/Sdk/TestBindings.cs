@@ -32,7 +32,7 @@ internal static class TestBindings
             ConfigDirectory = workDirectory,
             EnvironmentVariable = static _ => null,
             SafeFileWriter = new SafeFileWriter(ledger),
-            ResourceBudgets = ledger,
+            Inputs = new(ledger, []),
         };
     }
 

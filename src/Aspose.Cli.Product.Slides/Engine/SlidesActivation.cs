@@ -1,5 +1,4 @@
 using Aspose.Cli.Sdk.Extensibility;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.Results;
 
 namespace Aspose.Cli.Product.Slides.Engine;
@@ -13,12 +12,12 @@ internal static class SlidesActivation
             ProductBuildMetadata.ProductId,
             ApplyLicense,
             new SlidesEvaluationProfile(),
-            outputs => Session(outputs, context.ResourceBudgets),
+            outputs => Session(outputs, context.Inputs),
             _ => new SlidesFontEnvironment());
 
     /// <summary>The session of one invocation's write pipeline and budgets.</summary>
-    internal static SlidesSession Session(OutputPipeline outputs, ResourceBudgetLedger budgets) =>
-        new(outputs, budgets, new SlidesPresentationLoader(budgets, outputs));
+    internal static SlidesSession Session(OutputPipeline outputs, InputOpening inputs) =>
+        new(outputs, inputs.Budgets, new SlidesPresentationLoader(inputs, outputs));
 
     /// <summary>Applies a license snapshot to Aspose.Slides.</summary>
     internal static void ApplyLicense(Stream stream) =>
