@@ -48,28 +48,19 @@ public sealed class AtomicOutputSetWriter : IDisposable
         _commit = new AtomicPublicationCommit(_plan);
     }
 
-    /// <summary>Admits a directory and owns only directories this transaction actually creates.</summary>
-    public void EnsureDirectory(string path)
-    {
-        ThrowIfDisposed();
-        _plan.EnsureOutputDirectory(path);
-    }
-
     /// <summary>Stages one unique target without making it user-visible.</summary>
     public StagedOutput Stage(string targetPath, bool overwrite, Action<string> write) =>
         Stage(targetPath, overwrite, inputPrecondition: null, write);
 
-    /// <summary>Stages an output, binding its input and check.</summary>
+    /// <summary>Stages an output with its input precondition.</summary>
     public StagedOutput Stage(string targetPath, bool overwrite,
-        FileWritePrecondition? inputPrecondition, Action<string> write,
-        Action<string>? verify = null)
+        FileWritePrecondition? inputPrecondition, Action<string> write)
     {
         ThrowIfDisposed();
         string target = OutputPathValidator.NormalizeFile(targetPath);
         FileVersion expected = inputPrecondition?.Targets(target) is true
             ? inputPrecondition.Version : CaptureTarget(target);
-        return _staging.StagePrepared(target, overwrite, expected, write,
-            inputPrecondition, verify);
+        return _staging.StagePrepared(target, overwrite, expected, write, inputPrecondition);
     }
 
     /// <summary>

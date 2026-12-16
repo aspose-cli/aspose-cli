@@ -73,7 +73,7 @@ public static class TableEdit
             // An action that encrypted or decrypted the document decides the output's protection.
             OutputProtection protection = context.Protection ?? OutputProtection.For(output.Format, request.EncryptPassword, opened.Protection, request.Password);
             IReadOnlyList<Warning> written = [];
-            EditPublication<Report> publication = outputs.PublishEdit(
+            (OutputInfo published, Report report) = outputs.PublishEdit(
                 output,
                 precondition,
                 protection.Encrypted,
@@ -104,9 +104,9 @@ public static class TableEdit
             return new TableEditOutcome
             {
                 Input = input,
-                Output = publication.Output,
-                Ops = publication.Verification!.Ops,
-                Counts = publication.Verification.Counts,
+                Output = published,
+                Ops = report.Ops,
+                Counts = report.Counts,
                 EngineWarnings = warnings.Warnings.Count == 0 ? null : warnings.Warnings,
                 Warnings = written.Count == 0 ? null : written,
                 License = EnvelopeParts.License(state),

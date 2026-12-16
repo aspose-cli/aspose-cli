@@ -318,49 +318,22 @@ public sealed class OutputPipeline : ILicenseState
         return files;
     }
 
-    /// <summary>
-    /// Publishes an edited document: stages <paramref name="output"/> with the input
-    /// precondition, reads the staged file back through <paramref name="verify"/> before
-    /// anything is published, and commits. When saving, verifying or
-    /// committing fails, nothing is published and the input is left as it was.
-    /// </summary>
-    /// <typeparam name="TVerification">The product's verification of the staged output.</typeparam>
-    /// <param name="output">The resolved output.</param>
-    /// <param name="precondition">The input the output replaces, which must not change meanwhile.</param>
-    /// <param name="encrypted">Whether the written output carries a password.</param>
-    /// <param name="save">Saves the staged file and checks that it opens again.</param>
-    /// <param name="verify">Reads the staged file back, or null when the edit is not verified. Issues are reported, not refused.</param>
-    /// <param name="byteOrderMark">Whether the output keeps the UTF-8 byte order mark <paramref name="save"/> starts it with (<see cref="ByteOrderMarks"/>).</param>
-    /// <param name="beforeCommit">
-    /// Runs after the staged file is read back and before it is published, such as closing the
-    /// input document so the publication replaces a file no handle of the command holds; null runs nothing.
-    /// </param>
-    public EditPublication<TVerification> PublishEdit<TVerification>(
+    /// <summary>Reads the staged edit back before releasing the input and replacing the target.</summary>
+    internal (OutputInfo Output, T ReadBack) PublishEdit<T>(
         ResolvedOutput output,
         FileWritePrecondition precondition,
         bool encrypted,
         Action<string> save,
-        Func<string, TVerification>? verify,
-        bool byteOrderMark = false,
+        Func<string, T> readBack,
         Action? beforeCommit = null)
-        where TVerification : class
+        where T : notnull
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(save);
         using OutputSet transaction = BeginSet([output.Directory]);
-        StagedOutput staged = transaction.Stage(
-            output.Path,
-            output.Format,
-            output.Overwrite,
-            save,
-            inputPrecondition: precondition,
-            encrypted: encrypted,
-            byteOrderMark: byteOrderMark);
-        TVerification? verification = verify is null ? null : staged.Read(verify);
+        StagedOutput staged = transaction.Stage(output.Path, output.Format, output.Overwrite, save, precondition, encrypted);
+        T report = staged.Read(readBack);
         beforeCommit?.Invoke();
         transaction.Commit();
-        return new EditPublication<TVerification>(
-            FileObjects.Output(staged.Published, output.Format, encrypted), verification);
+        return (FileObjects.Output(staged.Published, output.Format, encrypted), report);
     }
 
     /// <summary>A published file: its format id, whether that format is an image, and whether the file is encrypted.</summary>
@@ -385,16 +358,12 @@ public sealed class OutputSet : IDisposable
         _transaction = transaction;
     }
 
-    /// <summary>Admits a directory and owns only directories this set actually creates.</summary>
-    public void EnsureDirectory(string path) => _transaction.EnsureDirectory(path);
-
     /// <summary>Stages one output that <paramref name="write"/> saves.</summary>
     /// <param name="targetPath">The output file.</param>
     /// <param name="format">The format the output is written in, as the product declares it, never one the file's extension suggests.</param>
     /// <param name="overwrite">Whether an existing file may be replaced.</param>
     /// <param name="write">Writes the staged file.</param>
     /// <param name="inputPrecondition">The input the output replaces, which must not change meanwhile.</param>
-    /// <param name="verify">Checks the staged file before it is published.</param>
     /// <param name="encrypted">
     /// Whether the written file is encrypted. A file in a document, workbook or presentation
     /// format is a copy of the documents the command opened, and an unencrypted copy of an
@@ -402,11 +371,10 @@ public sealed class OutputSet : IDisposable
     /// </param>
     /// <param name="byteOrderMark">Whether the output keeps the UTF-8 byte order mark <paramref name="write"/> starts it with (<see cref="ByteOrderMarks"/>).</param>
     public StagedOutput Stage(string targetPath, FormatDescriptor format, bool overwrite, Action<string> write,
-        FileWritePrecondition? inputPrecondition = null, Action<string>? verify = null, bool encrypted = false,
-        bool byteOrderMark = false)
+        FileWritePrecondition? inputPrecondition = null, bool encrypted = false, bool byteOrderMark = false)
     {
         ArgumentNullException.ThrowIfNull(format);
-        StagedOutput staged = _transaction.Stage(targetPath, overwrite, inputPrecondition, ByteOrderMarks.Unless(byteOrderMark, write), verify);
+        StagedOutput staged = _transaction.Stage(targetPath, overwrite, inputPrecondition, ByteOrderMarks.Unless(byteOrderMark, write));
         _staged.Add(staged);
         _copies.Add(new OutputPipeline.Copy(format.Id, format.Image, encrypted));
         return staged;

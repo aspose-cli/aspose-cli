@@ -15,8 +15,7 @@ internal sealed class AtomicPublicationStaging(
         bool overwrite,
         FileVersion original,
         Action<string> write,
-        FileWritePrecondition? inputPrecondition = null,
-        Action<string>? verify = null)
+        FileWritePrecondition? inputPrecondition)
     {
         ArgumentNullException.ThrowIfNull(write);
         plan.EnsureTarget(target);
@@ -40,7 +39,7 @@ internal sealed class AtomicPublicationStaging(
         string staged = plan.StagedPath(target, index);
         plan.StagedFiles.Add(staged);
         Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
-        FileVersion stagedSnapshot = Produce(staged, write, verify);
+        FileVersion stagedSnapshot = Produce(staged, write);
         writer.ConsumeOutput(stagedSnapshot.Length, "output-set-stage");
 
         long size = stagedSnapshot.Length;
@@ -86,7 +85,7 @@ internal sealed class AtomicPublicationStaging(
         string staged = plan.StagedPath(target, index);
         plan.StagedFiles.Add(staged);
         Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
-        FileVersion stagedSnapshot = Produce(staged, write: null, verify: null);
+        FileVersion stagedSnapshot = Produce(staged, write: null);
         OutputPathValidator.EnsureParentUnchanged(
             target,
             targetParentIdentity);
@@ -106,13 +105,8 @@ internal sealed class AtomicPublicationStaging(
         });
     }
 
-    /// <summary>
-    /// Creates the staged file, which a producer that only opens an existing file needs, lets
-    /// <paramref name="write"/> produce it and <paramref name="verify"/> check it, flushes it to
-    /// the disk and returns its version. It is in the transaction's private directory, so it is not
-    /// compared again before it is published.
-    /// </summary>
-    private static FileVersion Produce(string staged, Action<string>? write, Action<string>? verify)
+    // Some producers can only open an existing file. A staged deletion uses an empty file.
+    private static FileVersion Produce(string staged, Action<string>? write)
     {
         using (new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1))
         {
@@ -127,7 +121,6 @@ internal sealed class AtomicPublicationStaging(
         {
             throw new FileStateException($"The producer left a link or reparse point at '{staged}'.");
         }
-        verify?.Invoke(staged);
         using (var stream = new FileStream(staged, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
         {
             stream.Flush(flushToDisk: true);
