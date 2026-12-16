@@ -1,6 +1,7 @@
 using System.Text;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Xunit;
 
 namespace Aspose.Cli.Sdk.Tests.IO;
@@ -84,7 +85,7 @@ public sealed class InputSourceTextEncodingTests
             [ResourceBudgetKinds.StandardInputBytes] = 1 << 20,
             [ResourceBudgetKinds.DecodedTextCharacters] = 1 << 20,
         });
-        return budgets.Inputs.ReadStandardInputText(input);
+        return new InputSource(budgets).ReadStandardInputText(input);
     }
 
     /// <summary>A stream that returns one byte per read, as a pipe may.</summary>

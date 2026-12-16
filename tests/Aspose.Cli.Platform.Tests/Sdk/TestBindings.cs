@@ -3,6 +3,7 @@ using Aspose.Cli.Architecture.Tests;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.Sdk.Licensing;
@@ -132,7 +133,7 @@ internal sealed class TestCommandRunner(
             Result = run(new ProductCommandScope(
                 bind(TestBindings.Context(workDirectory, budgets)),
                 new PathResolver(workDirectory),
-                budgets.Inputs,
+                new InputSource(budgets),
                 readEnvironment));
         }
         catch (Exception exception)

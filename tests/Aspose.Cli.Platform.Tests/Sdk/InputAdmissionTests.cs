@@ -3,6 +3,7 @@ using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.TestKit;
 using Xunit;
@@ -52,6 +53,6 @@ public sealed class InputAdmissionTests
         ParseResult parse = command.Parse(arguments);
         Assert.Empty(parse.Errors);
         var budgets = new ResourceBudgetLedger(new Dictionary<string, long> { [ResourceBudgetKinds.InputBytes] = 64 });
-        return standard.Bind(parse, new PathResolver(workDirectory), budgets.Inputs, static _ => null);
+        return standard.Bind(parse, new PathResolver(workDirectory), new InputSource(budgets), static _ => null);
     }
 }

@@ -40,12 +40,12 @@ public sealed class InputSourceTests
         string stated = Path.Combine(temp.Path, "images", "..", "image.png");
         using (new FileStream(image, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
-            CliException error = Assert.Throws<CliException>(() => budgets.Inputs.ReadAllBytes(stated));
+            CliException error = Assert.Throws<CliException>(() => new InputSource(budgets).ReadAllBytes(stated));
             Assert.Equal(ErrorCodes.FileLocked, error.Code);
             Assert.Equal(Path.GetFullPath(image), error.Details!["path"]!.GetValue<string>());
         }
 
-        Assert.Equal([1, 2, 3], budgets.Inputs.ReadAllBytes(image));
+        Assert.Equal([1, 2, 3], new InputSource(budgets).ReadAllBytes(image));
     }
 
     [Theory]

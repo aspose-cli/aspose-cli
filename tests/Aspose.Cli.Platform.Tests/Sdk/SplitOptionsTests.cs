@@ -2,6 +2,7 @@ using System.CommandLine;
 using Aspose.Cli.Sdk.Addressing;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.Tests;
 using Xunit;
@@ -34,7 +35,7 @@ public sealed class SplitOptionsTests
     {
         ParseResult parse = command.Parse(arguments);
         StandardInvocation standard = new StandardOptions(new CommandTraits()).Bind(
-            parse, new PathResolver(Directory.GetCurrentDirectory()), TestBudgets.Create().Inputs, static _ => null);
+            parse, new PathResolver(Directory.GetCurrentDirectory()), new InputSource(TestBudgets.Create()), static _ => null);
         SplitPlan plan = split.Read(parse, standard);
         standard.Checked();
         return plan;

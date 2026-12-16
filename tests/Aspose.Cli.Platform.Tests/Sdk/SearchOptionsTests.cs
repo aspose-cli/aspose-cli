@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Globalization;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility.Commanding;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.Tests;
 using Aspose.Cli.Sdk.Text;
@@ -146,7 +147,7 @@ public sealed class SearchOptionsTests
     {
         ParseResult parse = Parse(options, arguments);
         StandardInvocation standard = new StandardOptions(new CommandTraits()).Bind(
-            parse, new PathResolver(Directory.GetCurrentDirectory()), TestBudgets.Create().Inputs, static _ => null);
+            parse, new PathResolver(Directory.GetCurrentDirectory()), new InputSource(TestBudgets.Create()), static _ => null);
         SearchQuery query = options.Read(parse, standard);
         standard.Checked();
         return query;

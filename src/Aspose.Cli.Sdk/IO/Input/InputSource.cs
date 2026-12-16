@@ -15,9 +15,9 @@ public sealed class InputSource
         new UTF8Encoding(encoderShouldEmitUTF8Identifier: true, throwOnInvalidBytes: true);
     private readonly ResourceBudgetLedger _budgets;
 
-    internal InputSource(ResourceBudgetLedger budgets)
+    public InputSource(ResourceBudgetLedger budgets)
     {
-        _budgets = budgets;
+        _budgets = budgets ?? throw new ArgumentNullException(nameof(budgets));
     }
 
     /// <summary>Charges already-decoded inline text to this invocation.</summary>

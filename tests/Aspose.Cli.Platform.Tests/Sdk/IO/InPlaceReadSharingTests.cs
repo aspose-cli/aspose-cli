@@ -1,4 +1,5 @@
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -23,7 +24,7 @@ public sealed class InPlaceReadSharingTests
         ResourceBudgetLedger editor = TestBudgets.Create();
         FileWritePrecondition precondition = FileWritePrecondition.Capture(target);
 
-        using Stream open = reader.Inputs.OpenFile(target);
+        using Stream open = new InputSource(reader).OpenFile(target);
         using (var set = new AtomicOutputSetWriter(new SafeFileWriter(editor), temp.Path))
         {
             set.Stage(target, overwrite: true, precondition,

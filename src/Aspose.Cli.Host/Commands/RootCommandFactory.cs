@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Aspose.Cli.Host.Invocation;
+using Aspose.Cli.Sdk.IO.Input;
 
 namespace Aspose.Cli.Host.Commands;
 
@@ -33,7 +34,7 @@ internal static class RootCommandFactory
                 new ProductCommandScope(
                     context.Activate(product),
                     context.Paths,
-                    context.ResourceBudgets.Inputs,
+                    new InputSource(context.ResourceBudgets),
                     context.ReadEnvironment))));
             root.Subcommands.Add(command.WithInvocationPolicy(
                 new CommandInvocationPolicy(ProductId: product.Manifest.Id)));

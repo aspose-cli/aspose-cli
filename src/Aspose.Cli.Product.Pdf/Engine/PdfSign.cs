@@ -28,7 +28,7 @@ internal static class PdfSign
         }
 
         // The certificate is an input the command opens with its password: read once, through the SDK.
-        byte[] certificate = session.Budgets.Inputs.ReadAllBytes(request.CertificatePath);
+        byte[] certificate = new InputSource(session.Budgets).ReadAllBytes(request.CertificatePath);
         if (RefusesPassword(certificate, request.CertificatePassword))
         {
             throw CliErrors.PasswordInvalid(Path.GetFullPath(request.CertificatePath));
