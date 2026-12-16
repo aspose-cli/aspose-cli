@@ -1,13 +1,15 @@
 {
-  "name": "words compare --ignore-formatting drops a formatting-only change and keeps a text change",
+  "name": "words compare ignores only the selected changes, separately or together",
   "files": {
     "plain.md": { "text": "The notice period is thirty days.\n" },
     "bold.md": { "text": "The notice period is **thirty** days.\n" },
+    "caps.md": { "text": "The notice period is **THIRTY** days.\n" },
     "changed.md": { "text": "The notice period is **sixty** days.\n" }
   },
   "steps": [
     { "args": ["words", "convert", "plain.md", "--to", "docx", "--encoding", "utf-8", "--out", "plain.docx"], "expect": { "exitCode": 0 } },
     { "args": ["words", "convert", "bold.md", "--to", "docx", "--encoding", "utf-8", "--out", "bold.docx"], "expect": { "exitCode": 0 } },
+    { "args": ["words", "convert", "caps.md", "--to", "docx", "--encoding", "utf-8", "--out", "caps.docx"], "expect": { "exitCode": 0 } },
     { "args": ["words", "convert", "changed.md", "--to", "docx", "--encoding", "utf-8", "--out", "changed.docx"], "expect": { "exitCode": 0 } },
     {
       "args": ["words", "compare", "plain.docx", "bold.docx", "--author", "Reviewer", "--date-time", "2026-03-01T09:00:00", "--out", "formatting.docx"],
@@ -15,6 +17,14 @@
     },
     {
       "args": ["words", "compare", "plain.docx", "bold.docx", "--ignore-formatting", "--author", "Reviewer", "--date-time", "2026-03-01T09:00:00", "--out", "ignored.docx"],
+      "expect": { "exitCode": 0, "json": [{ "path": "revisionCount", "equals": 0 }] }
+    },
+    {
+      "args": ["words", "compare", "plain.docx", "caps.docx", "--ignore-case-changes", "--author", "Reviewer", "--date-time", "2026-03-01T09:00:00", "--out", "keep-formatting.docx"],
+      "expect": { "exitCode": 0, "json": [{ "path": "revisionCount", "equals": 1 }] }
+    },
+    {
+      "args": ["words", "compare", "plain.docx", "caps.docx", "--ignore-case-changes", "--ignore-formatting", "--author", "Reviewer", "--date-time", "2026-03-01T09:00:00", "--out", "ignore-both.docx"],
       "expect": { "exitCode": 0, "json": [{ "path": "revisionCount", "equals": 0 }] }
     },
     {
