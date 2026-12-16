@@ -66,14 +66,12 @@ public abstract class ProductBinding
 
     internal ProductBinding(
         string productId,
-        Type sessionType,
         ILicenseGate licenseGate,
         Lazy<IFontEnvironment> fontEnvironment,
         OutputPipeline outputs)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(productId);
         ProductId = productId;
-        SessionType = sessionType ?? throw new ArgumentNullException(nameof(sessionType));
         LicenseGate = licenseGate
             ?? throw new ArgumentNullException(nameof(licenseGate));
         _fontEnvironment = fontEnvironment ?? throw new ArgumentNullException(nameof(fontEnvironment));
@@ -82,9 +80,6 @@ public abstract class ProductBinding
 
     /// <summary>Stable product identifier.</summary>
     public string ProductId { get; }
-
-    /// <summary>Exact product session type.</summary>
-    public Type SessionType { get; }
 
     /// <summary>Product-specific license gate.</summary>
     public ILicenseGate LicenseGate { get; }
@@ -156,7 +151,7 @@ public sealed class ProductBinding<TSession> : ProductBinding
         ILicenseGate licenseGate,
         Lazy<IFontEnvironment> fontEnvironment,
         OutputPipeline outputs)
-        : base(productId, typeof(TSession), licenseGate, fontEnvironment, outputs)
+        : base(productId, licenseGate, fontEnvironment, outputs)
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
     }
