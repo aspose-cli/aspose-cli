@@ -49,9 +49,10 @@ public sealed class InputOpeningTests
             return new Input(new InputProtection(false));
         }
 
+        var inputs = new InputOpening(TestBudgets.Create(), Other);
         CliException error = Assert.Throws<CliException>(() => convert
-            ? InputOpening.OpenForConvert(Pipeline(Other), TestBudgets.Create(), Reads, path, Open)
-            : InputOpening.Open(Pipeline(Other), TestBudgets.Create(), Reads, path, Open));
+            ? inputs.OpenForConvert(Pipeline(), Reads, path, Open)
+            : inputs.Open(Pipeline(), Reads, path, Open));
 
         Assert.Equal(ErrorCodes.FormatUnsupported, error.Code);
         Assert.Equal(reads.Split(','), error.Details!["available"]!.AsArray().Select(static item => item!.GetValue<string>()));
@@ -68,9 +69,10 @@ public sealed class InputOpeningTests
         string path = temp.File(name);
         File.WriteAllBytes(path, new byte[4]);
 
+        var inputs = new InputOpening(TestBudgets.Create(), Other);
         using Input input = convert
-            ? InputOpening.OpenForConvert(Pipeline(Other), TestBudgets.Create(), Reads, path, static () => new Input(new InputProtection(false)))
-            : InputOpening.Open(Pipeline(Other), TestBudgets.Create(), Reads, path, static () => new Input(new InputProtection(false)));
+            ? inputs.OpenForConvert(Pipeline(), Reads, path, static () => new Input(new InputProtection(false)))
+            : inputs.Open(Pipeline(), Reads, path, static () => new Input(new InputProtection(false)));
 
         Assert.False(input.Disposed);
     }
@@ -87,7 +89,7 @@ public sealed class InputOpeningTests
         });
         bool opened = false;
 
-        CliException error = Assert.Throws<CliException>(() => InputOpening.Open(Pipeline(), budgets, Reads, path, () =>
+        CliException error = Assert.Throws<CliException>(() => new InputOpening(budgets, []).Open(Pipeline(), Reads, path, () =>
         {
             opened = true;
             return new Input(new InputProtection(false));
@@ -108,7 +110,7 @@ public sealed class InputOpeningTests
         File.WriteAllBytes(path, new byte[6]);
         bool opened = false;
 
-        CliException error = Assert.Throws<CliException>(() => InputOpening.Open(Pipeline(), budgets, Reads, path, () =>
+        CliException error = Assert.Throws<CliException>(() => new InputOpening(budgets, []).Open(Pipeline(), Reads, path, () =>
         {
             opened = true;
             return new Input(new InputProtection(false));
@@ -128,7 +130,7 @@ public sealed class InputOpeningTests
         File.WriteAllBytes(path, new byte[4]);
         OutputPipeline pipeline = Pipeline();
 
-        using Input input = InputOpening.Open(pipeline, TestBudgets.Create(), Reads, path, () => new Input(new InputProtection(encrypted)));
+        using Input input = new InputOpening(TestBudgets.Create(), []).Open(pipeline, Reads, path, () => new Input(new InputProtection(encrypted)));
         pipeline.Write(temp.File("out.txt"), new FormatDescriptor("txt", FormatUse.Convert, ".txt"), false, Save);
 
         Assert.False(input.Disposed);
@@ -143,7 +145,7 @@ public sealed class InputOpeningTests
         File.WriteAllBytes(path, new byte[4]);
         var input = new Input(protection: null);
 
-        Assert.Throws<InvalidOperationException>(() => InputOpening.Open(Pipeline(), TestBudgets.Create(), Reads, path, () => input));
+        Assert.Throws<InvalidOperationException>(() => new InputOpening(TestBudgets.Create(), []).Open(Pipeline(), Reads, path, () => input));
 
         Assert.True(input.Disposed);
     }
@@ -163,8 +165,8 @@ public sealed class InputOpeningTests
 
     private static void Save(string path) => File.WriteAllText(path, "saved");
 
-    private static OutputPipeline Pipeline(IReadOnlyList<FormatDescriptor>? declared = null) =>
-        new(new LicensedGate(), new NoMarks(), TestBudgets.Writer()) { DeclaredFormats = declared ?? [] };
+    private static OutputPipeline Pipeline() =>
+        new(new LicensedGate(), new NoMarks(), TestBudgets.Writer());
 
     /// <summary>An opened input whose protection getter fails when it has none.</summary>
     private sealed class Input(InputProtection? protection) : IOpenedInput, IDisposable

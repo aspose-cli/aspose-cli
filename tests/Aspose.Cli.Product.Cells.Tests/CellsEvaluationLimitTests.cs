@@ -54,7 +54,7 @@ public sealed class CellsEvaluationLimitTests
     public void AnotherLicenseException_IsTheEngines()
     {
         CellsException other = License("Another refusal of the engine.");
-        var loader = new Engine.Mapping.CellsWorkbookLoader(ProductTestBudgets.Create<CellsModule>(), Outputs(LicenseState.Evaluation));
+        var loader = new Engine.Mapping.CellsWorkbookLoader(new(ProductTestBudgets.Create<CellsModule>(), []), Outputs(LicenseState.Evaluation));
 
         CellsException thrown = Assert.Throws<CellsException>(() => EvaluationLimits.Run<int>(Outputs(LicenseState.Evaluation), () => throw other));
 
@@ -78,7 +78,7 @@ public sealed class CellsEvaluationLimitTests
     public void TheLoader_LeavesTheOpenLimitToTheSdkOnlyInEvaluationMode(LicenseState state, bool loadFailure)
     {
         ResourceBudgetLedger budgets = ProductTestBudgets.Create<CellsModule>();
-        var loader = new Engine.Mapping.CellsWorkbookLoader(budgets, Outputs(state));
+        var loader = new Engine.Mapping.CellsWorkbookLoader(new(budgets, []), Outputs(state));
 
         Assert.Equal(loadFailure, loader.IsLoadFailure(OpenLimit()));
         Assert.True(loader.IsLoadFailure(new InvalidDataException("damaged")));

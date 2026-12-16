@@ -1,5 +1,4 @@
 using Aspose.Cli.Sdk.Errors;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.Results;
@@ -12,19 +11,8 @@ namespace Aspose.Cli.Product.Slides.Engine.Mapping;
 /// Opens presentations as Aspose.Slides loads them, under the document resource policy and the
 /// invocation's budgets, passing every warning the engine reports to the invocation's log.
 /// </summary>
-internal sealed class SlidesPresentationLoader
+internal sealed class SlidesPresentationLoader(InputOpening inputs, OutputPipeline outputs)
 {
-    private readonly ResourceBudgetLedger _resourceBudgets;
-    private readonly OutputPipeline _outputs;
-
-    /// <param name="resourceBudgets">The invocation's resource budgets.</param>
-    /// <param name="outputs">The write pipeline, which learns whether each opened input is encrypted.</param>
-    internal SlidesPresentationLoader(ResourceBudgetLedger resourceBudgets, OutputPipeline outputs)
-    {
-        _resourceBudgets = resourceBudgets ?? throw new ArgumentNullException(nameof(resourceBudgets));
-        _outputs = outputs ?? throw new ArgumentNullException(nameof(outputs));
-    }
-
     /// <summary>
     /// How a presentation input that does not load is reported: Aspose.Slides raises
     /// <see cref="InvalidPasswordException"/> for a missing or wrong password, and its own
@@ -50,7 +38,7 @@ internal sealed class SlidesPresentationLoader
 
     /// <summary>Opens a user input, such as a template, with the password <paramref name="password"/> gives.</summary>
     public LoadedPresentation Open(string path, PasswordSource password, EngineWarningLog warnings) =>
-        InputOpening.Open(_outputs, _resourceBudgets, SlidesFormats.Definitions, path, () => OpenCore(path, password, warnings));
+        inputs.Open(outputs, SlidesFormats.Definitions, path, () => OpenCore(path, password, warnings));
 
     /// <summary>Opens an output this invocation just saved, to read it back; its size is bounded by publication.</summary>
     internal LoadedPresentation ReopenTable(string path, Secret? password, EngineWarningLog warnings) =>
@@ -99,7 +87,7 @@ internal sealed class SlidesPresentationLoader
 
             // Engine code creates presentations only here: without a resource policy, rendering
             // or saving fetches linked media from any address.
-            var resources = SlidesResourcePolicy.Beside(path, _resourceBudgets);
+            var resources = SlidesResourcePolicy.Beside(path, inputs.Budgets);
             Presentation presentation;
             try
             {
@@ -118,8 +106,8 @@ internal sealed class SlidesPresentationLoader
 
             try
             {
-                _resourceBudgets.EnsureWithin(SlidesBudgetDomains.Slides, presentation.Slides.Count, "items", "post-load");
-                _resourceBudgets.EnsureWithin(
+                inputs.Budgets.EnsureWithin(SlidesBudgetDomains.Slides, presentation.Slides.Count, "items", "post-load");
+                inputs.Budgets.EnsureWithin(
                     SlidesBudgetDomains.Shapes,
                     presentation.Slides.Sum(static slide => (long)slide.Shapes.Count),
                     "items",

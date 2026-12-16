@@ -1,6 +1,5 @@
 using Aspose.Cli.Product.Words.Engine.Mapping;
 using Aspose.Cli.Sdk.Extensibility;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Results;
 
@@ -15,12 +14,12 @@ internal static class WordsActivation
             ProductBuildMetadata.ProductId,
             ApplyLicense,
             new WordsEvaluationProfile(),
-            outputs => Session(outputs, context.ResourceBudgets),
+            outputs => Session(outputs, context.Inputs),
             _ => new WordsFontEnvironment());
 
     /// <summary>The session of one invocation's write pipeline and budgets.</summary>
-    internal static WordsSession Session(OutputPipeline outputs, ResourceBudgetLedger budgets) =>
-        new(outputs, budgets, new WordsDocumentLoader(budgets, outputs));
+    internal static WordsSession Session(OutputPipeline outputs, InputOpening inputs) =>
+        new(outputs, inputs.Budgets, new WordsDocumentLoader(inputs, outputs));
 
     /// <summary>Applies a license snapshot to Aspose.Words.</summary>
     internal static void ApplyLicense(Stream stream) =>

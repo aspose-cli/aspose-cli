@@ -57,7 +57,7 @@ public sealed class PdfBudgetTests
         string output = fixture.File("pages.pdf");
         File.WriteAllText(input, """<html><body><p style="page-break-after:always">one</p><p>two</p></body></html>""");
         PdfSession session = ProductTestBudgets.StartEngine<PdfModule, PdfSession>(
-            (budgets, writer) => PdfActivation.Session(fixture.Outputs(writer), budgets),
+            (budgets, writer) => PdfActivation.Session(fixture.Outputs(writer), new(budgets, [])),
             new Dictionary<string, long> { [PdfBudgetDomains.Pages] = 1 });
 
         CliException error = Assert.Throws<CliException>(() =>

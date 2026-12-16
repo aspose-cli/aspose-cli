@@ -1,5 +1,4 @@
 using Aspose.Cli.Sdk.Errors;
-using Aspose.Cli.Sdk.IO.Budgets;
 using Aspose.Cli.Sdk.IO.Files;
 using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.Results;
@@ -9,19 +8,8 @@ using Aspose.Pdf.Facades;
 
 namespace Aspose.Cli.Product.Pdf.Engine.Mapping;
 
-internal sealed class PdfDocumentLoader
+internal sealed class PdfDocumentLoader(InputOpening inputs, OutputPipeline outputs)
 {
-    private readonly ResourceBudgetLedger _resourceBudgets;
-    private readonly OutputPipeline _outputs;
-
-    /// <param name="resourceBudgets">The invocation's resource budgets.</param>
-    /// <param name="outputs">The write pipeline, which learns whether each opened input is encrypted.</param>
-    internal PdfDocumentLoader(ResourceBudgetLedger resourceBudgets, OutputPipeline outputs)
-    {
-        _resourceBudgets = resourceBudgets ?? throw new ArgumentNullException(nameof(resourceBudgets));
-        _outputs = outputs ?? throw new ArgumentNullException(nameof(outputs));
-    }
-
     /// <summary>
     /// How a PDF input that does not load is reported: Aspose.PDF raises
     /// <see cref="InvalidPasswordException"/> for a missing or wrong password, and any other
@@ -37,14 +25,14 @@ internal sealed class PdfDocumentLoader
         });
 
     public LoadedPdf Open(string path, PasswordSource password) =>
-        InputOpening.Open(_outputs, _resourceBudgets, PdfFormats.Definitions, path, () => OpenCore(path, password));
+        inputs.Open(outputs, PdfFormats.Definitions, path, () => OpenCore(path, password));
 
     /// <summary>Opens a user input with the password from the command's <c>--password-env</c>, if any.</summary>
     public LoadedPdf Open(string path, Secret? password) => Open(path, PasswordSource.Option(password));
 
     /// <summary>Opens the document a convert reads, with the password from its <c>--password-env</c>, if any.</summary>
     internal LoadedPdf OpenForConvert(string path, Secret? password) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, PdfFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password)));
+        inputs.OpenForConvert(outputs, PdfFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password)));
 
     // Generated candidates are bounded by publication, not a second user-input admission.
     internal LoadedPdf OpenPublishedCandidate(string path, Secret? password) =>
@@ -55,7 +43,7 @@ internal sealed class PdfDocumentLoader
     /// the engine's default page size and margins.
     /// </summary>
     internal LoadedPdf OpenHtml(string path, HtmlImportResources resources) =>
-        InputOpening.OpenForConvert(_outputs, _resourceBudgets, PdfFormats.Definitions, path, () =>
+        inputs.OpenForConvert(outputs, PdfFormats.Definitions, path, () =>
         {
             FileStream? stream = null;
             try
@@ -124,7 +112,7 @@ internal sealed class PdfDocumentLoader
         try
         {
             check?.Invoke();
-            _resourceBudgets.EnsureWithin(
+            inputs.Budgets.EnsureWithin(
                 PdfBudgetDomains.Pages,
                 document.Pages.Count,
                 "items",
@@ -133,7 +121,7 @@ internal sealed class PdfDocumentLoader
             // belongs to the generator model and is always empty after a load.
             long objects = PdfTable.Each(document.Pages)
                 .Sum(static page => (long)page.Annotations.Count);
-            _resourceBudgets.EnsureWithin(
+            inputs.Budgets.EnsureWithin(
                 PdfBudgetDomains.Objects,
                 objects,
                 "items",

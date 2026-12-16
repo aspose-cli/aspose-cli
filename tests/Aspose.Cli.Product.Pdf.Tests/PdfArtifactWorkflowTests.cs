@@ -310,7 +310,7 @@ public sealed class PdfArtifactWorkflowTests
         ResourceBudgetLedger budgets = ProductTestBudgets.Create<PdfModule>();
         budgets.Consume(ResourceBudgetKinds.OutputBytes,
             budgets.Remaining(ResourceBudgetKinds.OutputBytes) - 2, "bytes", "test-reservation");
-        var session = PdfActivation.Session(fixture.Outputs(new SafeFileWriter(budgets)), budgets);
+        var session = PdfActivation.Session(fixture.Outputs(new SafeFileWriter(budgets)), new(budgets, []));
         string output = fixture.File(Path.Combine("extracted", "attachments"));
 
         CliException error = Assert.Throws<CliException>(() => PdfExtract.Run(session, new PdfExtractRequest { Input = input, Output = new ResolvedDirectory(output), What = "attachments" }));

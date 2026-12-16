@@ -59,8 +59,7 @@ internal static class CompositionRoot
             ConfigDirectory = Aspose.Cli.Sdk.Configuration.ConfigurationPaths.UserDirectory(),
             EnvironmentVariable = Environment.GetEnvironmentVariable,
             SafeFileWriter = writer,
-            ResourceBudgets = resourceBudgets,
-            Formats = [.. catalog.Products.SelectMany(static product => product.Formats)],
+            Inputs = new(resourceBudgets, [.. catalog.Products.SelectMany(static product => product.Formats)]),
         };
     }
 
