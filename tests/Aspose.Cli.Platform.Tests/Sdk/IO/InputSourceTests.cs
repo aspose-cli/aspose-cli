@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Input;
 using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 using Aspose.Cli.TestKit;
@@ -16,8 +17,8 @@ public sealed class InputSourceTests
         File.WriteAllBytes(temp.File("first.bin"), [1, 2, 3, 4, 5]);
         File.WriteAllBytes(temp.File("second.bin"), [6, 7, 8, 9, 10]);
         var budgets = new ResourceBudgetLedger(new Dictionary<string, long> { [ResourceBudgetKinds.InputBytes] = 9 });
-        using Stream first = budgets.Inputs.OpenFile(temp.File("first.bin"));
-        using Stream second = budgets.Inputs.OpenFile(temp.File("second.bin"));
+        using Stream first = new InputSource(budgets).OpenFile(temp.File("first.bin"));
+        using Stream second = new InputSource(budgets).OpenFile(temp.File("second.bin"));
         Assert.Equal(5, first.Read(new byte[5]));
         CliException failure = Assert.Throws<CliException>(() => second.Read(new byte[5]));
         Assert.Equal(ErrorCodes.FileTooLarge, failure.Code);
