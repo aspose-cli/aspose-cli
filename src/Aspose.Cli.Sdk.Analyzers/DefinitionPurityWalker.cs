@@ -85,8 +85,7 @@ internal sealed class DefinitionPurityWalker : OperationWalker
     public override void VisitInvocation(IInvocationOperation operation)
     {
         Check(operation, operation.TargetMethod);
-        Visit(operation.Instance);
-        VisitArguments(operation.Arguments, operation.TargetMethod);
+        base.VisitInvocation(operation);
         Initialize(operation.TargetMethod.ContainingType, staticMembers: true);
         Follow(operation.TargetMethod);
     }
@@ -95,7 +94,10 @@ internal sealed class DefinitionPurityWalker : OperationWalker
         IObjectCreationOperation operation)
     {
         Check(operation, operation.Constructor);
-        VisitArguments(operation.Arguments);
+        foreach (IArgumentOperation argument in operation.Arguments)
+        {
+            Visit(argument.Value);
+        }
         if (operation.Type is INamedTypeSymbol type)
         {
             Initialize(type, staticMembers: true);
@@ -108,8 +110,7 @@ internal sealed class DefinitionPurityWalker : OperationWalker
         IPropertyReferenceOperation operation)
     {
         Check(operation, operation.Property);
-        Visit(operation.Instance);
-        VisitArguments(operation.Arguments);
+        base.VisitPropertyReference(operation);
         Initialize(operation.Property.ContainingType, staticMembers: true);
         Follow(operation.Property.GetMethod);
         Follow(operation.Property);
@@ -124,16 +125,21 @@ internal sealed class DefinitionPurityWalker : OperationWalker
         Follow(operation.Field);
     }
 
-    private void VisitArguments(
-        ImmutableArray<IArgumentOperation> arguments,
-        IMethodSymbol? deferredBy = null)
+    public override void VisitAnonymousFunction(IAnonymousFunctionOperation operation)
     {
-        foreach (IArgumentOperation argument in arguments)
+        // Define evaluates the argument, including a method group's receiver. Only the
+        // selected delegate's body waits until the product uses it.
+        IOperation value = operation;
+        while (value.Parent is IDelegateCreationOperation or IConversionOperation { OperatorMethod: null }
+            or IConditionalOperation or ICoalesceOperation or ISwitchExpressionArmOperation or ISwitchExpressionOperation)
         {
-            if (deferredBy is null || !IsDeferred(deferredBy, argument))
-            {
-                Visit(argument.Value);
-            }
+            value = value.Parent;
+        }
+
+        if (value.Parent is not IArgumentOperation { Parent: IInvocationOperation call } argument
+            || !IsDeferred(call.TargetMethod, argument))
+        {
+            base.VisitAnonymousFunction(operation);
         }
     }
 
@@ -348,10 +354,6 @@ internal sealed class DefinitionPurityWalker : OperationWalker
                     || type.Name == "ActivatorUtilities");
     }
 
-    // A deferred argument runs when a command runs, never in Define(): the activator,
-    // the product guard, the object table and the product help. Menu lines are not deferred: they
-    // take method groups, which the walker does not follow, and a group's lambda runs in Define()
-    // and is checked.
     private static bool IsDeferred(
         IMethodSymbol method,
         IArgumentOperation argument)
