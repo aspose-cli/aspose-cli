@@ -403,34 +403,33 @@ public sealed partial class DecisionOwnershipTests
 
     // -- D7 Truthful results ----------------------------------------------------------------
 
-    /// <summary>
-    /// Whether a verified edit passed, and which warnings count against it, are decided once, by the
-    /// SDK's <c>AppliedBatch.Verified</c>: a product marks a warning that affects completeness and
-    /// copies the verdict into its record, and never reads the mark or works the verdict out.
-    /// </summary>
     [Fact]
-    public void D7_TheVerdictOfAVerification_HasOneSdkOwner()
+    public void D7_Products_LeaveTheReadBackAndCompletenessToTheSdk()
     {
-        string[] violations = [.. ProductFiles().SelectMany(static file => file.Root.DescendantNodes()
-            .Where(static node => node switch
-            {
-                MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText == "AffectsCompleteness",
-                MemberBindingExpressionSyntax binding => binding.Name.Identifier.ValueText == "AffectsCompleteness",
-                InitializerExpressionSyntax initializer => OwnVerdict(initializer),
-                _ => false,
-            })
-            .Select(node => file.At(node, node.ToString())))];
+        var violations = ProductFiles().SelectMany(file => file.Root.DescendantNodes()
+            .OfType<IdentifierNameSyntax>()
+            .Where(static name => name.Identifier.ValueText == nameof(Sdk.Contracts.Warning.AffectsCompleteness))
+            .Select(name => file.At(name, name.ToString())));
+        OwnershipSourceFiles.AssertNone(violations, "Products leave the completeness of a warning to the SDK:");
 
-        AssertNone(violations,
-            "A product marks a warning with AffectsCompleteness and takes ok, issues and checkedOps from the SDK's VerifiedBatch; only AppliedBatch.Verified decides them:");
-
-        // An initializer of an edit's verification whose ok is not the VerifiedBatch's.
-        static bool OwnVerdict(InitializerExpressionSyntax initializer)
+        // The product supplies a schema name. Only the SDK constructs or revises the saved facts.
+        foreach (SemanticModel model in SourceSemantics.Models.Value.Where(static model =>
+            model.Compilation.AssemblyName!.StartsWith("Aspose.Cli.Product.", StringComparison.Ordinal)))
         {
-            AssignmentExpressionSyntax[] members = [.. initializer.Expressions.OfType<AssignmentExpressionSyntax>()];
-            return members.Any(static member => member.Left.ToString() == "CheckedOps")
-                && members.Any(static member => member.Left.ToString() == "Ok"
-                    && member.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Ok" });
+            foreach (SyntaxNode node in model.SyntaxTree.GetRoot().DescendantNodes())
+            {
+                if (node is BaseObjectCreationExpressionSyntax or WithExpressionSyntax)
+                {
+                    string? type = model.GetTypeInfo(node).Type?.ToDisplayString();
+                    Assert.False(type == typeof(Sdk.Contracts.TableEditOutcome).FullName
+                        || type == typeof(Sdk.Contracts.TableOpReport).FullName, SourceSemantics.At(model, node, node.ToString()));
+                }
+                else if (node is RecordDeclarationSyntax record && model.GetDeclaredSymbol(record) is { } result
+                    && result.BaseType?.ToDisplayString() == typeof(Sdk.Contracts.TableEditResult).FullName)
+                {
+                    Assert.DoesNotContain(result.GetMembers().OfType<IPropertySymbol>(), static p => !p.IsImplicitlyDeclared);
+                }
+            }
         }
     }
 

@@ -1,45 +1,97 @@
+using Aspose.Cli.Sdk.Extensibility.Commanding;
+using Aspose.Cli.Sdk.IO.Publication;
+using Aspose.Cli.Sdk.Results;
+using Aspose.Cli.Sdk.Tables;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 using Xunit;
 
 namespace Aspose.Cli.Architecture.Tests;
 
-/// <summary>
-/// An edit publishes its output through the SDK's <c>PublishEdit</c>, which stages the output with
-/// the input precondition, reads the staged file back and commits; a product on the object table
-/// hands its edit to the SDK's <c>TableEdit.Run</c>, which does. A product's edit (its
-/// <c>*Edit.cs</c> engine files) never stages or commits an output set itself.
-/// </summary>
 public sealed class EditPublicationOwnershipTests
 {
-    /// <summary>The output-set steps <c>PublishEdit</c> takes for an edit.</summary>
-    private static readonly string[] PublicationSteps = ["CreateOutputSet", "BeginSet", "Stage", "Commit"];
-
-    private static IEnumerable<OwnedSourceFile> EditFiles => OwnershipSourceFiles.Products
-        .Where(static file => file.Path.EndsWith("Edit.cs", StringComparison.Ordinal));
-
     [Fact]
-    public void ProductEdits_PublishThroughPublishEdit()
+    public void EachRegisteredEdit_LeavesPublicationToTableEdit()
     {
-        string[] missing = [.. OwnershipSourceFiles.ProductIds
-            .Where(product => !EditFiles.Any(file => file.Product == product && Invocations(file).Any(static call => call.Name == "PublishEdit" || (call.Name == "Run" && call.Node.Expression.ToString() == "TableEdit.Run"))))];
-
-        Assert.True(missing.Length == 0,
-            "Every product's edit publishes its output through the SDK's PublishEdit or TableEdit.Run; these do not: " + string.Join(", ", missing));
+        foreach (string product in OwnershipSourceFiles.ProductIds)
+        {
+            var models = SourceSemantics.Models.Value.Where(m => m.Compilation.AssemblyName == $"Aspose.Cli.Product.{product}");
+            IMethodSymbol edit = Assert.Single(models.SelectMany(EditHandlers));
+            SyntaxReference declaration = Assert.Single(edit.DeclaringSyntaxReferences);
+            SemanticModel model = models.Single(m => m.SyntaxTree == declaration.SyntaxTree);
+            Assert.True(DelegatesPublication(model, declaration.GetSyntax()),
+                $"{edit} must publish through TableEdit.Run and leave staging and commit to the SDK.");
+        }
     }
 
-    [Fact]
-    public void ProductEdits_NeverStageOrCommitAnOutputSet()
+    // Follow the registered handler, so a call in another method cannot satisfy the rule.
+    private static IEnumerable<IMethodSymbol> EditHandlers(SemanticModel model)
     {
-        IEnumerable<string> violations = EditFiles.SelectMany(file => Invocations(file)
-            .Where(static call => PublicationSteps.Contains(call.Name, StringComparer.Ordinal))
-            .Select(call => file.At(call.Node, call.Node.Expression.ToString())));
-
-        OwnershipSourceFiles.AssertNone(violations,
-            "A product's edit never stages or commits an output set (CreateOutputSet, BeginSet, Stage, Commit); "
-            + "it hands its save and verification to the SDK's PublishEdit:");
+        foreach (InvocationExpressionSyntax call in model.SyntaxTree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (OwnershipSourceFiles.InvokedName(call) == nameof(ProductMenu.Command)
+                && model.GetOperation(call) is IInvocationOperation registration
+                && registration.TargetMethod.ContainingType.ToDisplayString() == typeof(ProductMenu).FullName
+                && registration.TargetMethod.TypeArguments[1].ToDisplayString() == typeof(TableEditRequest).FullName)
+            {
+                var run = registration.Arguments.Single(static arg => arg.Parameter?.Name == "run");
+                yield return Assert.IsAssignableFrom<IMethodReferenceOperation>(
+                    Assert.IsAssignableFrom<IDelegateCreationOperation>(run.Value).Target).Method;
+            }
+        }
     }
 
-    private static IEnumerable<(InvocationExpressionSyntax Node, string? Name)> Invocations(OwnedSourceFile file) =>
-        file.Root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Select(static invocation => (invocation, OwnershipSourceFiles.InvokedName(invocation)));
+    private static bool DelegatesPublication(SemanticModel model, SyntaxNode handler)
+    {
+        int edits = 0;
+        foreach (InvocationExpressionSyntax call in handler.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (model.GetSymbolInfo(call).Symbol is not IMethodSymbol method)
+            {
+                return false;
+            }
+
+            string owner = method.ContainingType.ToDisplayString();
+            if (owner == typeof(TableEdit).FullName && method.Name == nameof(TableEdit.Run)
+                && method.ContainingAssembly.Name == typeof(TableEdit).Assembly.GetName().Name)
+            {
+                edits++;
+            }
+            else if (owner == typeof(OutputPipeline).FullName || owner == typeof(OutputSet).FullName
+                || owner == typeof(DirectorySet).FullName || owner == typeof(AtomicOutputSetWriter).FullName)
+            {
+                return false;
+            }
+        }
+
+        return edits == 1;
+    }
+
+    [Theory]
+    [InlineData("return Edit.Run(outputs, docs, request);", true)]
+    [InlineData("return TableEdit.Run(outputs, docs, request);", false)]
+    [InlineData("outputs.BeginSet([]).Commit(); return Edit.Run(outputs, docs, request);", false)]
+    public void PublicationRule_BindsTheSdkCallRegardlessOfFileOrAlias(string body, bool allowed)
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText($$"""
+            using Aspose.Cli.Sdk.Contracts;
+            using Aspose.Cli.Sdk.Results;
+            using Aspose.Cli.Sdk.Tables;
+            using Edit = Aspose.Cli.Sdk.Tables.TableEdit;
+
+            static class TableEdit
+            {
+                static TableEditOutcome Run(OutputPipeline outputs, ITableDocuments<object> docs, TableEditRequest request)
+                {
+                    {{body}}
+                }
+            }
+            """, SourceSemantics.ParseOptions, "Renamed.cs");
+        var compilation = SourceSemantics.Compile("Fixture", [tree], [MetadataReference.CreateFromFile(typeof(TableEdit).Assembly.Location)]);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var handler = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+        Assert.Equal(allowed, DelegatesPublication(compilation.GetSemanticModel(tree), handler));
+    }
 }
