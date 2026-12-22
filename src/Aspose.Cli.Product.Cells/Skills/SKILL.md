@@ -156,8 +156,8 @@ aspose-cli cells render book.xlsx --sheet Sales --area A1:F20 --out sales.png
 ## Evaluation mode
 
 Without a Cells license the result says `"license": {"mode": "evaluation"}`. The engine then
-writes the first sheet to CSV, then a line of notice, whatever sheet is active or `--sheet`
-names. One process opens at most 100 files.
+writes the first sheet to CSV, TSV or Markdown, then a line of notice, whatever sheet is active or
+`--sheet` names. One process opens at most 100 files.
 
 ## More
 

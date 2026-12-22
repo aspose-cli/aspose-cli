@@ -1206,7 +1206,7 @@
             },
             "info.creator": {
               "$ref": "#/$defs/value.text",
-              "description": "Document.Info.Creator."
+              "description": "Document.Info.Creator: when absent on save, such as after clear_info, the engine writes Aspose Pty Ltd.; setting an empty string keeps it empty."
             },
             "info.producer": {
               "$ref": "#/$defs/value.text",

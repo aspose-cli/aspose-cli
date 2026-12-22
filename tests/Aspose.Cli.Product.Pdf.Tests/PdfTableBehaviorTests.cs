@@ -310,6 +310,55 @@ public sealed partial class PdfTableBehaviorTests
         Assert.Empty(fonts.Objects);
     }
 
+    /// <summary>
+    /// The engine ignores <c>OutlineItemCollection.Open = true</c> on a bookmark without children:
+    /// it reads back <c>false</c> until a child bookmark is added before setting <c>open</c> to
+    /// <c>true</c>.
+    /// </summary>
+    [Fact]
+    public void BookmarkOpen_PersistsOnlyOnceTheBookmarkHasAChild()
+    {
+        PdfEngineFixture.RequireLicense();
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.CreateDocument(pages: 1);
+        string childless = fixture.File("childless.pdf");
+        string withChild = fixture.File("with-child.pdf");
+
+        PdfEditResult withoutChild = PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(input, childless,
+            """{"ops":[{"add":"bookmark","in":"document","args":{"title":"Parent"},"props":{"open":true}},{"set":"bookmark/1","props":{"open":true}}]}"""));
+        PdfEditResult addedChild = PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(childless, withChild,
+            """{"ops":[{"add":"bookmark","in":"bookmark/1","args":{"title":"Child"}},{"set":"bookmark/1","props":{"open":true}}]}"""));
+
+        Assert.All(withoutChild.Ops, static op => Assert.False(op.Now!["open"]!.GetValue<bool>()));
+        Assert.True(addedChild.Ops[1].Now!["open"]!.GetValue<bool>());
+        using var saved = new Document(withChild);
+        Assert.True(saved.Outlines[1].Open);
+    }
+
+    /// <summary>
+    /// When <c>clear_info</c> removes <c>info.creator</c>, the engine writes its own creator on
+    /// save; setting <c>info.creator</c> to an empty string keeps it empty.
+    /// </summary>
+    [Fact]
+    public void ClearInfo_WritesTheEnginesCreatorOnSave_WhileSettingEmptyKeepsItEmpty()
+    {
+        PdfEngineFixture.RequireLicense();
+        using var fixture = new PdfEngineFixture();
+        string input = fixture.CreateRich();
+        string cleared = fixture.File("cleared.pdf");
+        string empty = fixture.File("empty.pdf");
+
+        PdfEditResult afterClear = PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(input, cleared,
+            """{"ops":[{"do":"clear_info"}]}"""));
+        PdfEditResult afterEmpty = PdfEdit.Run(fixture.Session, PdfEngineFixture.Edit(input, empty,
+            """{"ops":[{"do":"clear_info"},{"set":"document","props":{"info.creator":""}}]}"""));
+
+        Assert.Equal("Aspose Pty Ltd.", afterClear.Ops[0].Now!["info.creator"]!.GetValue<string>());
+        Assert.Equal(string.Empty, afterEmpty.Ops[1].Now!["info.creator"]!.GetValue<string>());
+        using var saved = new Document(empty);
+        Assert.Equal(string.Empty, saved.Info.Creator);
+    }
+
     private static IEnumerable<Rectangle> RadioButtons(Document document) =>
         document.Pages[1].Annotations.Cast<Annotation>().Where(static a => a.FullName == "color" && a.Rect.Width > 0).Select(static a => a.Rect);
 

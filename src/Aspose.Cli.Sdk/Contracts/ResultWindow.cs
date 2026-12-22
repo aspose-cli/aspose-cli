@@ -16,7 +16,11 @@ public sealed record ResultWindow
     [Minimum(0)]
     public required int Returned { get; init; }
 
-    /// <summary>How many units the selection holds; omitted when the read stopped before counting them all.</summary>
+    /// <summary>
+    /// How many units remain in the selection from the start of this window (the whole selection
+    /// without --from, or the units from --from onward); omitted when the read stopped before
+    /// counting them all.
+    /// </summary>
     [Minimum(0)]
     public long? Total { get; init; }
 

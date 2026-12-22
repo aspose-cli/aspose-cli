@@ -42,8 +42,8 @@ unchanged.
 ## Conversion
 
 - A CSV, TSV or Markdown output is the active sheet unless `--sheet` names one.
-- Without a license the engine writes the first sheet to CSV, then a line of notice, whatever
-  sheet is active or `--sheet` names.
+- Without a license the engine writes the first sheet to CSV, TSV or Markdown, then a line of
+  notice, whatever sheet is active or `--sheet` names.
 - An HTML or MHTML output holds its images (`SaveAsSingleFile`, `ExportImagesAsBase64`), as a
   Markdown output does (`ExportImagesAsBase64`).
 - The engine lays out no page for an empty or a hidden sheet (`SheetRender.PageCount` is 0), so it
