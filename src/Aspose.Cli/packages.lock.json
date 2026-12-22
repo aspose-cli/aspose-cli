@@ -112,7 +112,7 @@
       "aspose.cli.product.cells": {
         "type": "Project",
         "dependencies": {
-          "Aspose.Cells": "[26.11.0, )",
+          "Aspose.Cells": "[26.12.0, )",
           "Aspose.Cli.Sdk": "[3.0.0, )"
         }
       },
@@ -120,7 +120,7 @@
         "type": "Project",
         "dependencies": {
           "Aspose.Cli.Sdk": "[3.0.0, )",
-          "Aspose.PDF.Drawing": "[26.11.0, )",
+          "Aspose.PDF.Drawing": "[26.12.0, )",
           "Microsoft.Bcl.Memory": "[9.0.18, )"
         }
       },
@@ -135,7 +135,7 @@
         "type": "Project",
         "dependencies": {
           "Aspose.Cli.Sdk": "[3.0.0, )",
-          "Aspose.Words": "[26.11.0, )"
+          "Aspose.Words": "[26.12.0, )"
         }
       },
       "aspose.cli.sdk": {
@@ -147,9 +147,9 @@
       },
       "Aspose.Cells": {
         "type": "CentralTransitive",
-        "requested": "[26.11.0, )",
-        "resolved": "26.11.0",
-        "contentHash": "82oMYQs5RcvvCN/VymEPIHLL+qUtaD3WoFUm2LuLWLXmcmwi0hQYh3O2Cyx/3dv+QL29r+8Vvk41K9w5uwwGgQ==",
+        "requested": "[26.12.0, )",
+        "resolved": "26.12.0",
+        "contentHash": "hB5+RIJxG/ZJTNJVO8stegWEKDYnwiUz2oiHj3XvdGkUnExgkaHGzor84BG+ul2aatxsT9FH199rxJQnIcfynA==",
         "dependencies": {
           "SkiaSharp": "4.154.0",
           "System.Security.Cryptography.Pkcs": "9.0.21"
@@ -157,9 +157,9 @@
       },
       "Aspose.PDF.Drawing": {
         "type": "CentralTransitive",
-        "requested": "[26.11.0, )",
-        "resolved": "26.11.0",
-        "contentHash": "lW601e3uUClb4kAuQTJggvbx4xZJWJb44MGsVNUqWpZb+ygUzzrOm8fyqDJE5lfKn8dyQU1E4bZBzfTyWbcm/Q==",
+        "requested": "[26.12.0, )",
+        "resolved": "26.12.0",
+        "contentHash": "Gg/PB37Obm4aU7krsfOhA6grWYerWw8K3DSzAR+Qrg5qoMOhlL4AA6UEN12qtS+h5X9IXEMG0sYUMG3KyaTWDw==",
         "dependencies": {
           "Microsoft.Extensions.AI.Abstractions": "10.4.1",
           "Microsoft.Extensions.DataIngestion.Abstractions": "10.4.0-preview.1.26160.2",
@@ -183,9 +183,9 @@
       },
       "Aspose.Words": {
         "type": "CentralTransitive",
-        "requested": "[26.11.0, )",
-        "resolved": "26.11.0",
-        "contentHash": "DtZZ56qywclW9Vznw/I4O7eR8dZBy64OCd3nQ8AJ8X6dKFpIE23Yj2/8XIa06VNk0BORUneNe1qxITI0ayqFzQ==",
+        "requested": "[26.12.0, )",
+        "resolved": "26.12.0",
+        "contentHash": "kAbFz9JSyGU3ZawPmME7kghZ6ogq1gTgwZQeR2K7XjA3K/eLOmw9XnxVm5abD/jZ1Nz6VJgIaBfyoAISZ5ZCMQ==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection": "10.0.2",
           "SkiaSharp": "4.152.1"
