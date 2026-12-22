@@ -80,26 +80,16 @@ public static class TableRead
         Located root = request.At is null
             ? new Located(document, null, null, table.Root, table.Root.Name, null)
             : AddressResolver.Resolve(table, document, Parse(table, request.At, "--at"));
-        ((object Item, ObjectKind Kind, string Address)[] selected, IReadOnlyList<string> unnamed) = Select(table, root, request.Kinds);
-        int start = 0;
-        if (request.From is not null)
-        {
-            string from = AddressResolver.Resolve(table, document, Parse(table, request.From, FromOption)).Address;
-            start = Array.FindIndex(selected, found => found.Address == from);
-            if (start < 0)
-            {
-                throw CliErrors.OptionInvalid(FromOption, $"{from} is not among the objects this read selects");
-            }
-        }
+        SelectedWindow selected = request.From is null
+            ? SelectFirstWindow(table, root, request.Kinds, request.MaxObjects)
+            : SelectWindowFrom(table, document, root, request.Kinds, request.From, request.MaxObjects);
 
-        var objects = new List<TableObject>();
-        for (int position = start; position < selected.Length && objects.Count < request.MaxObjects; position++)
+        var objects = new List<TableObject>(selected.Items.Count);
+        foreach ((object item, ObjectKind kind, string address) in selected.Items)
         {
-            (object item, ObjectKind kind, string address) = selected[position];
             objects.Add(new TableObject { At = address, Kind = kind.Name, Props = Read(kind, item, address) });
         }
 
-        int next = start + objects.Count;
         return new TableReadOutcome
         {
             Input = FileObjects.Input(request.Input, opened.FormatId, opened),
@@ -110,10 +100,10 @@ public static class TableRead
             {
                 Unit = "object",
                 Returned = objects.Count,
-                Total = selected.Length - start,
-                Truncated = next < selected.Length,
-                Next = next < selected.Length ? ResultWindow.Options((FromOption, selected[next].Address)) : null,
-                NotListedUnlessNamed = unnamed.Count == 0 ? null : unnamed,
+                Total = selected.Total,
+                Truncated = selected.NextAddress is not null,
+                Next = selected.NextAddress is not null ? ResultWindow.Options((FromOption, selected.NextAddress)) : null,
+                NotListedUnlessNamed = selected.NotListed.Count == 0 ? null : selected.NotListed,
             },
             Warnings = opened.Warnings.Count == 0 ? null : opened.Warnings,
             License = EnvelopeParts.License(state),
@@ -221,15 +211,89 @@ public static class TableRead
     internal static ((object Item, ObjectKind Kind, string Address)[] Selected, IReadOnlyList<string> NotListed) Select(
         DocumentTable table, Located root, IReadOnlyCollection<string> named)
     {
+        (IEnumerable<(object Item, ObjectKind Kind, string Address)> selected, IReadOnlyList<string> notListed) = EnumerateSelected(table, root, named);
+        return ([.. selected], notListed);
+    }
+
+    private static (IEnumerable<(object Item, ObjectKind Kind, string Address)> Selected, IReadOnlyList<string> NotListed) EnumerateSelected(
+        DocumentTable table, Located root, IReadOnlyCollection<string> named)
+    {
         var kinds = new HashSet<string>(named, StringComparer.Ordinal);
-        HashSet<ObjectKind> reaching = [.. table.Placements.Select(static placement => placement.Kind).Distinct().Where(kind => Reaches(table, kind, kinds))];
-        Func<Placement, bool> descend = kinds.Count == 0
-            ? static placement => !placement.ListedWhenNamed
-            : placement => reaching.Contains(placement.Kind);
-        (object Item, ObjectKind Kind, string Address)[] selected =
-            [.. Walk(table, root.Item, root.Kind, root.Address, descend).Where(found => kinds.Count == 0 || kinds.Contains(found.Kind.Name))];
+        Func<Placement, bool> descend;
+        if (kinds.Count == 0)
+        {
+            descend = static placement => !placement.ListedWhenNamed;
+        }
+        else
+        {
+            HashSet<ObjectKind> reaching = [.. table.Placements.Select(static placement => placement.Kind).Distinct().Where(kind => Reaches(table, kind, kinds))];
+            descend = placement => reaching.Contains(placement.Kind);
+        }
+
+        IEnumerable<(object Item, ObjectKind Kind, string Address)> selected = Walk(table, root.Item, root.Kind, root.Address, descend)
+            .Where(found => kinds.Count == 0 || kinds.Contains(found.Kind.Name));
         return (selected, kinds.Count == 0 ? ListedWhenNamedBelow(table, root.Kind) : []);
     }
+
+    /// <summary>
+    /// Selects the first window while retaining only the window items and the single next address;
+    /// every matching object is still enumerated so the window total is exact.
+    /// </summary>
+    private static SelectedWindow SelectFirstWindow(
+        DocumentTable table, Located root, IReadOnlyCollection<string> named, int maxObjects)
+    {
+        (IEnumerable<(object Item, ObjectKind Kind, string Address)> selected, IReadOnlyList<string> unnamed) = EnumerateSelected(table, root, named);
+        int limit = Math.Max(0, maxObjects);
+        var items = new List<(object Item, ObjectKind Kind, string Address)>();
+        string? nextAddress = null;
+        int total = 0;
+        foreach ((object Item, ObjectKind Kind, string Address) found in selected)
+        {
+            if (items.Count < limit)
+            {
+                items.Add(found);
+            }
+            else if (nextAddress is null)
+            {
+                nextAddress = found.Address;
+            }
+
+            total++;
+        }
+
+        return new SelectedWindow(items, total, nextAddress, unnamed);
+    }
+
+    /// <summary>
+    /// Selects a continuation window from <paramref name="fromAddress"/> after materializing the
+    /// selection, so resolving <c>--from</c> cannot add in-memory engine objects to it.
+    /// </summary>
+    private static SelectedWindow SelectWindowFrom(
+        DocumentTable table, object document, Located root, IReadOnlyCollection<string> named, string fromAddress, int maxObjects)
+    {
+        ((object Item, ObjectKind Kind, string Address)[] selected, IReadOnlyList<string> unnamed) = Select(table, root, named);
+        string from = AddressResolver.Resolve(table, document, Parse(table, fromAddress, FromOption)).Address;
+        int start = Array.FindIndex(selected, found => found.Address == from);
+        if (start < 0)
+        {
+            throw CliErrors.OptionInvalid(FromOption, $"{from} is not among the objects this read selects");
+        }
+
+        int limit = Math.Max(0, maxObjects);
+        int count = Math.Min(limit, selected.Length - start);
+        int next = start + count;
+        return new SelectedWindow(
+            selected[start..next],
+            selected.Length - start,
+            next < selected.Length ? selected[next].Address : null,
+            unnamed);
+    }
+
+    private readonly record struct SelectedWindow(
+        IReadOnlyList<(object Item, ObjectKind Kind, string Address)> Items,
+        int Total,
+        string? NextAddress,
+        IReadOnlyList<string> NotListed);
 
     /// <summary>
     /// Whether <paramref name="kind"/> or a kind placed anywhere below it is one of
