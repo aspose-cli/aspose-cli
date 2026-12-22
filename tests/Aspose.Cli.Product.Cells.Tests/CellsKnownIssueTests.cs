@@ -232,9 +232,9 @@ public sealed class CellsKnownIssueTests
     }
 
     /// <summary>
-    /// Without a license, a CSV save writes the first sheet and then a line of notice, whatever
-    /// sheet is active. It runs only without a license: a licensed run sets the license for the
-    /// whole process.
+    /// Without a license, a CSV or TSV save writes the first sheet and then a line of notice,
+    /// whatever sheet is active. It runs only without a license: a licensed run sets the license
+    /// for the whole process.
     /// </summary>
     [Fact]
     public void EvaluationCsvSave_WritesTheFirstSheetWhateverSheetIsActive()
@@ -245,16 +245,50 @@ public sealed class CellsKnownIssueTests
         Worksheet active = workbook.Worksheets.Add("Active");
         active.Cells["A1"].PutValue("active");
         workbook.Worksheets.ActiveSheetIndex = active.Index;
-        using var csv = new MemoryStream();
-        workbook.Save(csv, new TxtSaveOptions(SaveFormat.Csv));
-        csv.Position = 0;
-        using var reader = new StreamReader(csv);
-        string[] lines = reader.ReadToEnd().Split("\r\n");
+
+        string[] csv = SaveLines(workbook, SaveFormat.Csv);
+        string[] tsv = SaveLines(workbook, SaveFormat.Tsv);
 
         KnownIssue.Reproduces(
             "CELLS-EVALUATION-CSV-FIRST-SHEET",
-            lines[0] == "first" && lines[1].StartsWith("Evaluation Only.", StringComparison.Ordinal),
-            $"with the sheet Active active, the CSV reads '{lines[0]}', then '{lines[1]}'");
+            csv.Length >= 2 && csv[0] == "first" && csv[1].StartsWith("Evaluation Only.", StringComparison.Ordinal)
+                && tsv.Length >= 2 && tsv[0] == "first" && tsv[1].StartsWith("Evaluation Only.", StringComparison.Ordinal),
+            $"with the sheet Active active, the CSV reads '{csv[0]}', then '{csv.ElementAtOrDefault(1)}'; "
+            + $"the TSV reads '{tsv[0]}', then '{tsv.ElementAtOrDefault(1)}'");
+
+        static string[] SaveLines(Workbook workbook, SaveFormat format)
+        {
+            using var stream = new MemoryStream();
+            workbook.Save(stream, new TxtSaveOptions(format));
+            stream.Position = 0;
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd().Split("\r\n");
+        }
+    }
+
+    /// <summary>
+    /// Without a license, a Markdown save writes the first sheet and then a heading of notice,
+    /// whatever sheets <see cref="MarkdownSaveOptions.SheetSet"/> names. It runs only without a
+    /// license: a licensed run sets the license for the whole process.
+    /// </summary>
+    [Fact]
+    public void EvaluationMarkdownSave_WritesTheFirstSheetWhateverSheetSetNames()
+    {
+        Assert.SkipWhen(TestLicense.Path is not null, "Evaluation mode only: a licensed run sets the license for the whole process.");
+        using var workbook = new Workbook();
+        workbook.Worksheets[0].Cells["A1"].PutValue("first");
+        Worksheet second = workbook.Worksheets.Add("Second");
+        second.Cells["A1"].PutValue("second");
+        using var markdown = new MemoryStream();
+        workbook.Save(markdown, new MarkdownSaveOptions { SheetSet = new SheetSet([second.Index]) });
+        string text = Encoding.UTF8.GetString(markdown.ToArray());
+
+        KnownIssue.Reproduces(
+            "CELLS-EVALUATION-MD-FIRST-SHEET",
+            text.Contains("|first|", StringComparison.Ordinal)
+                && !text.Contains("second", StringComparison.OrdinalIgnoreCase)
+                && text.Contains("Evaluation Only.", StringComparison.Ordinal),
+            $"with SheetSet naming Second, the Markdown reads: {text}");
     }
 
     [LicensedFact]
@@ -1019,6 +1053,95 @@ public sealed class CellsKnownIssueTests
             "CELLS-SHEET-INSERT-DUPLICATE",
             named == 2 && atEnd is CellsException,
             $"inserted first, the name DATA left {named} sheets named Data in any case; inserted last, Data {(atEnd is null ? "was taken" : $"threw {atEnd.GetType().Name}")}");
+    }
+
+    /// <summary>
+    /// Removing a duplicate row splits a <see cref="FormatConditionType.DataBar"/> conditional
+    /// formatting area over <c>B2:B11</c> into <c>B2:B5</c> and <c>B11</c>, dropping <c>B6:B10</c>.
+    /// </summary>
+    [LicensedFact]
+    public void RemoveDuplicates_SplitsADataBarConditionalFormattingArea()
+    {
+        using var fixture = new CellsFixture();
+        using var workbook = new Workbook();
+        Worksheet sheet = workbook.Worksheets[0];
+        sheet.Cells["A1"].PutValue("ID");
+        sheet.Cells["B1"].PutValue("Val");
+        string[] keys = ["ORD-1", "ORD-2", "ORD-3", "ORD-4", "ORD-4", "ORD-5", "ORD-6", "ORD-7", "ORD-8", "ORD-9"];
+        for (int index = 0; index < keys.Length; index++)
+        {
+            sheet.Cells[index + 1, 0].PutValue(keys[index]);
+            sheet.Cells[index + 1, 1].PutValue((index + 1) * 10);
+        }
+
+        FormatConditionCollection format = sheet.ConditionalFormattings[sheet.ConditionalFormattings.Add()];
+        format.AddArea(CellArea.CreateCellArea("B2", "B11"));
+        format.AddCondition(FormatConditionType.DataBar);
+
+        sheet.Cells.RemoveDuplicates(0, 0, 10, 1, true, [0]);
+        string[] inMemory = FormatAreas(format);
+
+        using var saved = new MemoryStream();
+        workbook.Save(saved, SaveFormat.Xlsx);
+        saved.Position = 0;
+        using var reopened = new Workbook(saved);
+        string[] reloaded = FormatAreas(reopened.Worksheets[0].ConditionalFormattings[0]);
+
+        string[] broken = ["B2:B5", "B11"];
+        KnownIssue.Reproduces(
+            "CELLS-REMOVE-DUPLICATES-CF-AREA",
+            inMemory.SequenceEqual(broken) && reloaded.SequenceEqual(broken),
+            $"after RemoveDuplicates on A1:B11, the DataBar area is [{string.Join(", ", inMemory)}] in memory "
+            + $"and [{string.Join(", ", reloaded)}] after save and reopen");
+
+        static string[] FormatAreas(FormatConditionCollection collection) =>
+            [.. Enumerable.Range(0, collection.RangeCount).Select(index =>
+            {
+                CellArea area = collection.GetCellArea(index);
+                string start = CellsHelper.CellIndexToName(area.StartRow, area.StartColumn);
+                string end = CellsHelper.CellIndexToName(area.EndRow, area.EndColumn);
+                return start == end ? start : $"{start}:{end}";
+            })];
+    }
+
+    /// <summary>
+    /// A <see cref="ChartType.Line"/> chart saved without a series reopens as
+    /// <see cref="ChartType.LineWithDataMarkers"/>; with a series it reopens as
+    /// <see cref="ChartType.Line"/>.
+    /// </summary>
+    [LicensedFact]
+    public void EmptyLineChart_ReopensAsLineWithDataMarkers()
+    {
+        using var fixture = new CellsFixture();
+        (ChartType emptyInMemory, ChartType emptyReopened) = RoundTrip(withSeries: false);
+        (ChartType seriesInMemory, ChartType seriesReopened) = RoundTrip(withSeries: true);
+
+        KnownIssue.Reproduces(
+            "CELLS-LINE-CHART-EMPTY-TYPE",
+            emptyInMemory == ChartType.Line && emptyReopened == ChartType.LineWithDataMarkers
+                && seriesInMemory == ChartType.Line && seriesReopened == ChartType.Line,
+            $"an empty Line chart is {emptyInMemory} in memory and reopens as {emptyReopened}; "
+            + $"with a series it is {seriesInMemory} in memory and reopens as {seriesReopened}");
+
+        static (ChartType InMemory, ChartType Reopened) RoundTrip(bool withSeries)
+        {
+            using var workbook = new Workbook();
+            Worksheet sheet = workbook.Worksheets[0];
+            Chart chart = sheet.Charts[sheet.Charts.Add(ChartType.Line, 0, 0, 10, 5)];
+            if (withSeries)
+            {
+                sheet.Cells["G1"].PutValue(10);
+                sheet.Cells["G2"].PutValue(20);
+                chart.NSeries.Add("G1:G2", true);
+            }
+
+            ChartType inMemory = chart.Type;
+            using var saved = new MemoryStream();
+            workbook.Save(saved, SaveFormat.Xlsx);
+            saved.Position = 0;
+            using var reopened = new Workbook(saved);
+            return (inMemory, reopened.Worksheets[0].Charts[0].Type);
+        }
     }
 
     private sealed class ChineseTotals : GlobalizationSettings
