@@ -1838,7 +1838,7 @@
           "minimum": 0
         },
         "total": {
-          "description": "How many units the selection holds; omitted when the read stopped before counting them all.",
+          "description": "How many units remain in the selection from the start of this window (the whole selection without --from, or the units from --from onward); omitted when the read stopped before counting them all.",
           "type": "integer",
           "minimum": 0
         },

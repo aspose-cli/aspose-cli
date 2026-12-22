@@ -42,7 +42,7 @@ public sealed class PdfTableActionTests
             "resize_page" => Case("""{"do":"resize_page","args":{"page":"page/1","width":612,"height":792}}""", static d => d.Pages[1].MediaBox.Width == 612),
             "import_pages" => Case($$$"""{"do":"import_pages","args":{"file":"{{{other}}}","pages":[3,1],"pageNumber":2}}""",
                 static d => d.Pages.Count == 8 && PdfTable.PageText(d.Pages[2], null).Contains("page 3", StringComparison.Ordinal)),
-            "clear_info" => Case("""{"do":"clear_info"}""", static d => string.IsNullOrEmpty(d.Info.Author) && !d.Info.ContainsKey("Custom")),
+            "clear_info" => Case("""{"do":"clear_info"}""", static d => string.IsNullOrEmpty(d.Info.Author) && !d.Info.ContainsKey("Custom") && d.Info.Creator == "Aspose Pty Ltd."),
             "clear_xmp" => Case("""{"do":"clear_xmp"}""", static d => !d.Metadata.ContainsKey("xmp:CreatorTool")),
             "optimize" => Case("""{"do":"optimize","args":{"removeUnusedObjects":true,"linkDuplicateStreams":true}}""", static d => d.Pages.Count == 6),
             "encrypt" => Case("""{"do":"encrypt","args":{"ownerPasswordEnv":"PDF_ACTION_OWNER","permissions":["PrintDocument"],"cryptoAlgorithm":"AESx128"}}""",

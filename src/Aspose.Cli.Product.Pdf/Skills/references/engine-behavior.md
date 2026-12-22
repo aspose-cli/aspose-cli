@@ -20,10 +20,12 @@ unchanged.
 - Copying a page that holds form controls within its own document leaves the field count as it
   was and gives the copy more widgets than the original.
 
-## Annotations and attachments
+## Annotations, bookmarks and attachments
 
 - An annotation's position among its page's is the engine's; adding or deleting one changes the
   positions after it. A link added with `add link` goes last.
+- A bookmark's `open` stays `false` until the bookmark has at least one child bookmark: add a child
+  before setting `open` to `true` (in the same batch or a later one).
 - An attachment's position follows the keys of the document's name tree, so adding one can move
   others. A description set on an attachment the engine read is not saved.
 

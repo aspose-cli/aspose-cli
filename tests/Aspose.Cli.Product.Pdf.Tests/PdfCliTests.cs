@@ -216,8 +216,9 @@ public sealed class PdfCliTests : IDisposable
 
     /// <summary>
     /// In evaluation mode the engine's page enumerator gives the first four pages while
-    /// Pages.Count gives every one (known issue PDF-EVALUATION-COLLECTIONS): read lists what the
-    /// enumerator gives, counts with Count, and reports an address past the fourth as the evaluation limit.
+    /// Pages.Count gives every one (known issue PDF-EVALUATION-COLLECTIONS): read lists and search
+    /// traverses what the enumerator gives, read counts with Count, and an address past the fourth
+    /// is reported as the evaluation limit.
     /// </summary>
     [Fact]
     public void EvaluationMode_ListsWhatTheEngineGives_AndCountsWhatItCounts()
@@ -225,6 +226,7 @@ public sealed class PdfCliTests : IDisposable
         WritePdf("six.pdf", pages: 6);
 
         CliResult read = _workspace.Run("pdf", "read", "six.pdf", "--kind", "page", "--license-mode", "evaluation");
+        CliResult search = _workspace.Run("pdf", "search", "six.pdf", "--pattern", "Portable PDF page", "--license-mode", "evaluation");
         CliResult past = _workspace.Run("pdf", "read", "six.pdf", "--at", "page/5", "--license-mode", "evaluation");
 
         Assert.True(read.ExitCode == 0, read.StdErr);
@@ -232,6 +234,9 @@ public sealed class PdfCliTests : IDisposable
         Assert.Equal("evaluation", result["license"]!["mode"]!.GetValue<string>());
         Assert.Equal(6, result["inventory"]!["read"]!["pages"]!.GetValue<int>());
         Assert.Equal(["page/1", "page/2", "page/3", "page/4"], result["objects"]!.AsArray().Select(static item => item!["at"]!.GetValue<string>()));
+        JsonNode hits = Json(search);
+        Assert.Equal("evaluation", hits["license"]!["mode"]!.GetValue<string>());
+        Assert.Equal(["page/1/text", "page/2/text", "page/3/text", "page/4/text"], hits["hits"]!.AsArray().Select(static item => item!["at"]!.GetValue<string>()));
         Assert.Equal("EVALUATION_LIMIT", Error(past)["code"]!.GetValue<string>());
     }
 

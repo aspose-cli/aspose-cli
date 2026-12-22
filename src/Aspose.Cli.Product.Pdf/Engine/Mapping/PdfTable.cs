@@ -33,7 +33,7 @@ internal static partial class PdfTable
         Row.Text<Document>("info.author", "Document.Info.Author", static d => d.Info.Author, static (d, v) => d.Info.Author = v),
         Row.Text<Document>("info.subject", "Document.Info.Subject", static d => d.Info.Subject, static (d, v) => d.Info.Subject = v),
         Row.Text<Document>("info.keywords", "Document.Info.Keywords", static d => d.Info.Keywords, static (d, v) => d.Info.Keywords = v),
-        Row.Text<Document>("info.creator", "Document.Info.Creator", static d => d.Info.Creator, static (d, v) => d.Info.Creator = v),
+        Row.Text<Document>("info.creator", "Document.Info.Creator: when absent on save, such as after clear_info, the engine writes Aspose Pty Ltd.; setting an empty string keeps it empty", static d => d.Info.Creator, static (d, v) => d.Info.Creator = v),
         Row.Text<Document>("info.producer", "Document.Info.Producer: the engine writes its own when it saves", static d => d.Info.Producer),
         Row.Text<Document>("info.creationDate", "Document.Info[\"CreationDate\"]: the date as the file holds it, such as D:20260515093000+08'00'; null when the file holds none", static d => Entry(d.Info, "CreationDate")),
         Row.Text<Document>("info.modDate", "Document.Info[\"ModDate\"]: the date as the file holds it; the engine writes its own when it saves", static d => Entry(d.Info, "ModDate")),
