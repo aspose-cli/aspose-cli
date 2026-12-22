@@ -4,9 +4,9 @@
     "net10.0": {
       "Aspose.PDF.Drawing": {
         "type": "Direct",
-        "requested": "[26.11.0, )",
-        "resolved": "26.11.0",
-        "contentHash": "lW601e3uUClb4kAuQTJggvbx4xZJWJb44MGsVNUqWpZb+ygUzzrOm8fyqDJE5lfKn8dyQU1E4bZBzfTyWbcm/Q==",
+        "requested": "[26.12.0, )",
+        "resolved": "26.12.0",
+        "contentHash": "Gg/PB37Obm4aU7krsfOhA6grWYerWw8K3DSzAR+Qrg5qoMOhlL4AA6UEN12qtS+h5X9IXEMG0sYUMG3KyaTWDw==",
         "dependencies": {
           "Microsoft.Extensions.AI.Abstractions": "10.4.1",
           "Microsoft.Extensions.DataIngestion.Abstractions": "10.4.0-preview.1.26160.2",
