@@ -1485,6 +1485,49 @@ public sealed class PdfKnownIssueTests
             "the save after reading Page.Resources.Images writes an /XObject dictionary the save without it does not");
     }
 
+    [LicensedFact]
+    public void Redaction_TruncatesOverlayTextCoordinatesToFiveDecimalPlaces()
+    {
+        using var fixture = new PdfEngineFixture();
+        var rect = new Rectangle(254.80078125, 560.909687, 381.46875, 574.109687);
+        var truncated = new Rectangle(254.80078, rect.LLY, rect.URX, rect.URY);
+        string input = fixture.File("secret.pdf");
+        using (var document = new Document())
+        {
+            Page page = document.Pages.Add();
+            var fragment = new Aspose.Pdf.Text.TextFragment("CONFIDENTIAL") { Position = new Aspose.Pdf.Text.Position(255, 563) };
+            fragment.TextState.FontSize = 10;
+            page.Paragraphs.Add(fragment);
+            document.Save(input);
+        }
+
+        string output = fixture.File("redacted.pdf");
+        using (var document = new Document(input))
+        {
+            Page page = document.Pages[1];
+            var redaction = new RedactionAnnotation(page, rect) { OverlayText = "REDACTED" };
+            page.Annotations.Add(redaction);
+            redaction.Redact();
+            document.Save(output);
+        }
+
+        using var reopened = new Document(output);
+        string exactText = ReadArea(reopened.Pages[1], rect);
+        string truncatedText = ReadArea(reopened.Pages[1], truncated);
+
+        KnownIssue.Reproduces(
+            "PDF-REDACT-OVERLAY-COORD",
+            exactText == "EDACTED" && truncatedText == "REDACTED",
+            $"reading back with the redaction rectangle gave '{exactText}', while the 5-decimal truncated LLX gave '{truncatedText}'");
+
+        static string ReadArea(Page page, Rectangle area)
+        {
+            var absorber = new Aspose.Pdf.Text.TextAbsorber(new Aspose.Pdf.Text.TextSearchOptions(area));
+            page.Accept(absorber);
+            return absorber.Text;
+        }
+    }
+
     /// <summary>One line of three runs drawn one after another.</summary>
     private const string ConsecutiveRuns = "BT /F1 12 Tf 72 720 Td (Name: ) Tj (Jane Roe) Tj ( signed the order.) Tj ET";
 
