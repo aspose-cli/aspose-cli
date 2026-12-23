@@ -170,6 +170,54 @@ public sealed class CellsTableBehaviorTests
         Assert.Equal(($"{chart}/series/0", series), (added.At, count));
     }
 
+    /// <summary>
+    /// <c>sparklineGroup</c> maps each row of <c>dataRange</c> into a vertical <c>locationRange</c>
+    /// when <c>isVertical</c> is false, and each column into a horizontal <c>locationRange</c> when
+    /// <c>isVertical</c> is true.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "F2:F4", new[] { "F2=Data!B2:C2", "F3=Data!B3:C3", "F4=Data!B4:C4" })]
+    [InlineData(true, "B7:C7", new[] { "B7=Data!B2:B4", "C7=Data!C2:C4" })]
+    public void AddSparklineGroup_MapsRowsForVerticalLocations_AndColumnsForHorizontalLocations(bool isVertical, string locationRange, string[] expected)
+    {
+        using var fixture = new CellsFixture();
+        string input = fixture.File("sparklines-in.xlsx");
+        using (var book = new Workbook())
+        {
+            Worksheet sheet = book.Worksheets[0];
+            sheet.Name = "Data";
+            sheet.Cells["B2"].PutValue(10);
+            sheet.Cells["C2"].PutValue(20);
+            sheet.Cells["B3"].PutValue(30);
+            sheet.Cells["C3"].PutValue(40);
+            sheet.Cells["B4"].PutValue(50);
+            sheet.Cells["C4"].PutValue(60);
+            book.Save(input);
+        }
+
+        string output = fixture.File("sparklines.xlsx");
+        string ops = new JsonObject
+        {
+            ["ops"] = new JsonArray(new JsonObject
+            {
+                ["add"] = "sparklineGroup",
+                ["in"] = "sheet/Data",
+                ["args"] = new JsonObject
+                {
+                    ["type"] = "Line",
+                    ["dataRange"] = "Data!B2:C4",
+                    ["isVertical"] = isVertical,
+                    ["locationRange"] = locationRange,
+                },
+            }),
+        }.ToJsonString();
+
+        TableOpReport added = Assert.Single(Edit(fixture, input, output, ops).Ops);
+
+        Assert.Equal("sheet/Data/sparklineGroup/0", added.At);
+        Assert.Equal(expected, added.Now!["sparklines"]!.AsArray().Select(static item => item!.GetValue<string>()));
+    }
+
     [Fact]
     public void ApplyStyle_WithNoFlag_IsRefusedSayingTheListIsEmpty()
     {

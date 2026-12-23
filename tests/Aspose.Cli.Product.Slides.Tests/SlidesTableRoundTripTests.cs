@@ -315,6 +315,93 @@ public sealed class SlidesTableRoundTripTests
     }
 
     /// <summary>
+    /// A chart title's text is saved only when <c>hasTitle</c> is true on the chart: without it,
+    /// <c>…/title</c> <c>text</c> reads back null.
+    /// </summary>
+    [Fact]
+    public void ChartTitle_PersistsTextOnlyWhenHasTitleIsTrue()
+    {
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.File("chart.pptx");
+        string chartAddress;
+        using (var presentation = new Presentation())
+        {
+            ISlide slide = presentation.Slides[0];
+            IChart chart = slide.Shapes.AddChart(ChartType.ClusteredColumn, 40, 40, 300, 200);
+            chartAddress = $"slide/{slide.SlideId}/shape/{chart.OfficeInteropShapeId}";
+            presentation.Save(input, SaveFormat.Pptx);
+        }
+
+        SlidesEditResult withoutFlag = SlidesEdit.Run(fixture.Session, Request(input, fixture.File("no-title.pptx"),
+            $$$"""{"ops":[{"set":"{{{chartAddress}}}/title","props":{"text":"Title"}}]}"""));
+        SlidesEditResult withFlag = SlidesEdit.Run(fixture.Session, Request(input, fixture.File("titled.pptx"),
+            $$$"""{"ops":[{"set":"{{{chartAddress}}}","props":{"hasTitle":true}},{"set":"{{{chartAddress}}}/title","props":{"text":"Title"}}]}"""));
+
+        Assert.Null(withoutFlag.Ops[0].Now!["text"]);
+        Assert.Equal("Title", withFlag.Ops[1].Now!["text"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    /// A slide's background fill rows persist only with <c>background.type</c> set to
+    /// <c>OwnBackground</c>; without it, the slide keeps <c>NotDefined</c>.
+    /// </summary>
+    [Fact]
+    public void SlideBackground_PersistsFillOnlyWithOwnBackground()
+    {
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.File("bg.pptx");
+        string slideAddress;
+        using (var presentation = new Presentation())
+        {
+            slideAddress = $"slide/{presentation.Slides[0].SlideId}";
+            presentation.Save(input, SaveFormat.Pptx);
+        }
+
+        SlidesEditResult withoutOwn = SlidesEdit.Run(fixture.Session, Request(input, fixture.File("bg-default.pptx"),
+            $$$"""{"ops":[{"set":"{{{slideAddress}}}","props":{"background.fillType":"Solid","background.color":"#112233"}}]}"""));
+        SlidesEditResult withOwn = SlidesEdit.Run(fixture.Session, Request(input, fixture.File("bg-own.pptx"),
+            $$$"""{"ops":[{"set":"{{{slideAddress}}}","props":{"background.type":"OwnBackground","background.fillType":"Solid","background.color":"#112233"}}]}"""));
+
+        Assert.Equal("NotDefined", withoutOwn.Ops[0].Now!["background.type"]!.GetValue<string>());
+        Assert.Equal("NotDefined", withoutOwn.Ops[0].Now!["background.fillType"]!.GetValue<string>());
+        Assert.Equal("OwnBackground", withOwn.Ops[0].Now!["background.type"]!.GetValue<string>());
+        Assert.Equal("Solid", withOwn.Ops[0].Now!["background.fillType"]!.GetValue<string>());
+        Assert.Equal("#112233", withOwn.Ops[0].Now!["background.color"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    /// Table cell addresses are 0-based (<c>…/cell/0/0</c> is the top-left cell); an index equal to
+    /// the row or column count is not found.
+    /// </summary>
+    [Fact]
+    public void TableCells_AreAddressedFromZero()
+    {
+        using var fixture = new SlidesEngineFixture();
+        string input = fixture.File("table.pptx");
+        string tableAddress;
+        using (var presentation = new Presentation())
+        {
+            ISlide slide = presentation.Slides[0];
+            ITable table = slide.Shapes.AddTable(40, 40, [60, 60], [20, 20]);
+            table[0, 0].TextFrame.Text = "A0";
+            table[1, 0].TextFrame.Text = "B0";
+            table[0, 1].TextFrame.Text = "A1";
+            table[1, 1].TextFrame.Text = "B1";
+            tableAddress = $"slide/{slide.SlideId}/shape/{table.OfficeInteropShapeId}";
+            presentation.Save(input, SaveFormat.Pptx);
+        }
+
+        SlidesReadResult read = SlidesRead.Run(fixture.Session, new TableReadRequest { Input = input, At = tableAddress, Kinds = ["cell"] });
+        CliException outOfRange = Assert.Throws<CliException>(() =>
+            SlidesRead.Run(fixture.Session, new TableReadRequest { Input = input, At = $"{tableAddress}/cell/2/0" }));
+
+        Assert.Equal(
+            [($"{tableAddress}/cell/0/0", "A0"), ($"{tableAddress}/cell/0/1", "B0"), ($"{tableAddress}/cell/1/0", "A1"), ($"{tableAddress}/cell/1/1", "B1")],
+            read.Objects.Select(static cell => (cell.At, cell.Props["text"]!.GetValue<string>())));
+        Assert.Equal(ErrorCodes.AddressNotFound, outOfRange.Code);
+    }
+
+    /// <summary>
     /// A deck with one object of every kind: two slides, a section, notes, a text box, a picture,
     /// a 2x2 table, a column chart with a title, and scatter, bubble and treemap charts, each with
     /// the engine's sample data.

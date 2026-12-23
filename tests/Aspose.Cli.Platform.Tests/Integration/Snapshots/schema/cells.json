@@ -2591,7 +2591,7 @@
                 },
                 "isVertical": {
                   "$ref": "#/$defs/value.boolean",
-                  "description": "Whether each sparkline takes a column of the data rather than a row."
+                  "description": "Whether each sparkline takes a column of dataRange (true, for a horizontal locationRange) rather than a row (false, for a vertical locationRange)."
                 },
                 "locationRange": {
                   "$ref": "#/$defs/value.area",

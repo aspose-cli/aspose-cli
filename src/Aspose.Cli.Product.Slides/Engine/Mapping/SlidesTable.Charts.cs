@@ -12,7 +12,7 @@ internal static partial class SlidesTable
     /// <summary>A chart's title: <c>…/title</c>.</summary>
     internal static readonly ObjectKind<IChartTitle> TitleKind = new("title", "A chart's title.")
     {
-        Row.Text<IChartTitle>("text", "IChartTitle.TextFrameForOverriding.Text, null without one; set with AddTextFrameForOverriding(text)", static t => t.TextFrameForOverriding?.Text, static (t, v) => t.AddTextFrameForOverriding(v)),
+        Row.Text<IChartTitle>("text", "IChartTitle.TextFrameForOverriding.Text, null without one; set with AddTextFrameForOverriding(text), saved when the chart's hasTitle is true", static t => t.TextFrameForOverriding?.Text, static (t, v) => t.AddTextFrameForOverriding(v)),
         Row.Boolean<IChartTitle>("overlay", "IChartTitle.Overlay", static t => t.Overlay, static (t, v) => t.Overlay = v),
         Row.Enum<IChartTitle, TextVerticalType>("textVerticalType", "IChartTitle.TextFormat.TextBlockFormat.TextVerticalType", static t => t.TextFormat.TextBlockFormat.TextVerticalType, static (t, v) => t.TextFormat.TextBlockFormat.TextVerticalType = v),
     };
