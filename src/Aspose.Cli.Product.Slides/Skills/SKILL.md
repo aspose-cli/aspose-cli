@@ -43,7 +43,7 @@ Addresses use the engine's ids and positions, positions counted from 0:
 | `slide/256/placeholder/Title`, `slide/256/placeholder/Body/1` | The shape whose placeholder type (and index) is that; none or several is an error |
 | `…/paragraph/0`, `…/paragraph/0/run/1` | A paragraph of a shape, a cell or notes; a run of a paragraph |
 | `slide/256/notes` | The slide's notes slide |
-| `…/cell/1/2`, `…/row/1`, `…/column/2` | A table cell (row 1, column 2), row or column |
+| `…/cell/1/2`, `…/row/1`, `…/column/2` | A table cell (row 1, column 2, from 0), row or column |
 | `…/title`, `…/legend`, `…/axis/vertical`, `…/series/0`, `…/series/0/point/2`, `…/category/1`, `…/data/0/1/2` | Parts of a chart; `data/<worksheet>/<row>/<column>` is a cell of the chart's workbook |
 | `section/<id>`, `master/<id>`, `layout/<id>`, `image/0` | Sections, masters, layouts, the deck's pictures |
 
@@ -103,10 +103,15 @@ Tasks, as the table does them:
   `placeholder/Body` or `placeholder/Object` (`read --kind shape` gives each shape's
   `placeholder.type` and `placeholder.index`).
 - A table: `add table` with `columnWidths` and `rowHeights`, then set `text` on each
-  `…/cell/<row>/<column>` in a second batch, at the address the add returned.
+  `…/cell/<row>/<column>` (from `0/0`) in a second batch, at the address the add returned.
 - Chart numbers: read the chart (`--at …/shape/<id>`); each point's `value.source` names its cell
   when it comes from the workbook; set `value` on that `…/data/<worksheet>/<row>/<column>`. A
   series' name is read only: set the cell its `name.source` names.
+- Chart title: set `hasTitle` to `true` on the chart before setting `text` on `…/title`; with
+  `hasTitle` false, `…/title` `text` reads back `null`.
+- Slide background: set `background.type` to `OwnBackground` alongside `background.fillType` and
+  `background.color` (or `background.picture`); without `OwnBackground`, the fill rows read back
+  unchanged.
 - Footers: set `footerVisible` (or `slideNumberVisible`, `dateTimeVisible`) first, then the text
   of `placeholder/Footer`. On a slide whose layout has no such placeholder, setting it to true
   changes nothing: the row still reads false.

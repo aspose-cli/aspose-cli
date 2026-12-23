@@ -65,7 +65,7 @@ internal static partial class SlidesTable
         Row.Integer<ISlide>("index", "ISlideCollection.IndexOf(slide): the slide's position, from 0", static s => s.Presentation.Slides.IndexOf(s)),
         Row.Boolean<ISlide>("hidden", "ISlide.Hidden", static s => s.Hidden, static (s, v) => s.Hidden = v),
         Row.UnsignedInteger<ISlide>("layout", "ISlide.LayoutSlide, as the layout's SlideId", static s => s.LayoutSlide.SlideId, static (s, v) => s.LayoutSlide = SlidesTable.Layout(s.Presentation, v)),
-        Row.Enum<ISlide, BackgroundType>("background.type", "ISlide.Background.Type", static s => s.Background.Type, static (s, v) => s.Background.Type = v),
+        Row.Enum<ISlide, BackgroundType>("background.type", "ISlide.Background.Type; OwnBackground applies background.fillType and its rows", static s => s.Background.Type, static (s, v) => s.Background.Type = v),
         Fill<ISlide>("background", static s => s.Background.FillFormat),
         Row.Enum<ISlide, PictureFillMode>("background.pictureFillMode", "ISlide.Background.FillFormat.PictureFillFormat.PictureFillMode", static s => s.Background.FillFormat.PictureFillFormat.PictureFillMode, static (s, v) => s.Background.FillFormat.PictureFillFormat.PictureFillMode = v),
         Row.Of<ISlide, object?>("background.picture", SlidesValues.Picture, "ISlide.Background.FillFormat.PictureFillFormat.Picture.Image; set with IImageCollection.AddImage(bytes) first",

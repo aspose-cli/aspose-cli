@@ -401,7 +401,7 @@ internal static partial class CellsTable
             [
                 Argument.Of("type", ValueKinds.Enum<SparklineType>(), "The engine's SparklineType."),
                 Argument.Of("dataRange", ValueKinds.Text, "The data, such as Sales!B2:E5."),
-                Argument.Of("isVertical", ValueKinds.Boolean, "Whether each sparkline takes a column of the data rather than a row."),
+                Argument.Of("isVertical", ValueKinds.Boolean, "Whether each sparkline takes a column of dataRange (true, for a horizontal locationRange) rather than a row (false, for a vertical locationRange)."),
                 Argument.Of("locationRange", CellsValues.Area, "The cells the sparklines are drawn in, such as F2:F5."),
             ],
             Create = static (s, a) => s.SparklineGroups[s.SparklineGroups.Add(a.Get<SparklineType>("type"), a.Get<string>("dataRange"), a.Get<bool>("isVertical"),

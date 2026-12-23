@@ -94,6 +94,33 @@ public sealed class SlidesConvertCliTests : IDisposable
         Assert.Equal([_workspace.File(Path.Combine("out", "deck.md"))], Directory.EnumerateFileSystemEntries(_workspace.File("out")));
     }
 
+    /// <summary>
+    /// A Markdown conversion asks the engine for text-only output: a deck with an embedded picture
+    /// keeps its text, writes no image link and writes no image file beside the Markdown output.
+    /// </summary>
+    [Fact]
+    public void Markdown_WritesTextOnly_WithoutImages()
+    {
+        using (var fixture = new SlidesEngineFixture())
+        using (var deck = new Presentation())
+        {
+            ISlide slide = deck.Slides[0];
+            slide.Shapes.AddAutoShape(ShapeType.Rectangle, 40, 30, 300, 60).TextFrame.Text = "Slide";
+            slide.Shapes.AddPictureFrame(ShapeType.Rectangle, 40, 120, 80, 80, deck.Images.AddImage(SlidesEngineFixture.Png(8)));
+            deck.Save(_workspace.File("pictured.pptx"), SaveFormat.Pptx);
+        }
+
+        Directory.CreateDirectory(_workspace.File("out"));
+        string output = Path.Combine("out", "pictured.md");
+
+        Run("slides", "convert", "pictured.pptx", "--to", "md", "--out", output);
+
+        string markdown = File.ReadAllText(_workspace.File(output));
+        Assert.Equal([_workspace.File(output)], Directory.EnumerateFileSystemEntries(_workspace.File("out")));
+        Assert.Contains("Slide", markdown, StringComparison.Ordinal);
+        Assert.DoesNotContain("![", markdown, StringComparison.Ordinal);
+    }
+
     /// <summary>Each render format writes its own kind of image: a PNG, a JPEG, a TIFF or an SVG document.</summary>
     [Theory]
     [InlineData("png", new byte[] { 0x89, 0x50, 0x4E, 0x47 })]

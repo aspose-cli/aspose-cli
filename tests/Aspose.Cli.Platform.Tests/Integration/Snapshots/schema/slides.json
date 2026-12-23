@@ -1250,7 +1250,7 @@
             },
             "background.type": {
               "$ref": "#/$defs/value.enum:BackgroundType",
-              "description": "ISlide.Background.Type."
+              "description": "ISlide.Background.Type; OwnBackground applies background.fillType and its rows."
             },
             "background.fillType": {
               "$ref": "#/$defs/value.enum:FillType",
@@ -1650,7 +1650,7 @@
           "properties": {
             "text": {
               "$ref": "#/$defs/value.text",
-              "description": "IChartTitle.TextFrameForOverriding.Text, null without one; set with AddTextFrameForOverriding(text)."
+              "description": "IChartTitle.TextFrameForOverriding.Text, null without one; set with AddTextFrameForOverriding(text), saved when the chart's hasTitle is true."
             },
             "overlay": {
               "$ref": "#/$defs/value.boolean",
