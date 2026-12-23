@@ -12,7 +12,7 @@
         "exitCode": 7,
         "error": "EVALUATION_LIMIT",
         "json": [
-          { "path": "error.message", "equals": "Aspose.PDF evaluation mode shows at most 4 elements of any collection, and this command needs more, so it stopped and wrote nothing." },
+          { "path": "error.message", "equals": "Aspose.PDF evaluation mode shows at most 4 elements of this collection, and this command needs more, so it stopped and wrote nothing." },
           { "path": "error.details.limit", "equals": 4 },
           { "path": "error.details.unit", "equals": "elements" }
         ],
