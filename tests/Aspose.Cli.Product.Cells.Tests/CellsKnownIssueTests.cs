@@ -1144,6 +1144,42 @@ public sealed class CellsKnownIssueTests
         }
     }
 
+    /// <summary>
+    /// <see cref="Cell.SetSharedFormula(string, int, int)"/> writes a <c>t="shared"</c> element
+    /// even when the formula references another worksheet, which Microsoft Excel rejects on normal
+    /// open and strips to static cached values on repair.
+    /// </summary>
+    [LicensedFact]
+    public void SetSharedFormula_WithCrossSheetReference_WritesSharedFormulaXml()
+    {
+        using var fixture = new CellsFixture();
+        using var workbook = new Workbook();
+        Worksheet data = workbook.Worksheets[0];
+        data.Name = "Sales 2026";
+        data.Cells["B2"].PutValue("East");
+        data.Cells["D2"].PutValue(100);
+        data.Cells["E2"].PutValue(200);
+        Worksheet summary = workbook.Worksheets.Add("Summary");
+        summary.Cells["A2"].PutValue("East");
+        summary.Cells["B2"].SetSharedFormula("=SUMIF('Sales 2026'!$B$2:$B$5,$A2,'Sales 2026'!D$2:D$5)", 2, 2);
+        workbook.CalculateFormula();
+
+        using var saved = new MemoryStream();
+        workbook.Save(saved, SaveFormat.Xlsx);
+        saved.Position = 0;
+        using var archive = new System.IO.Compression.ZipArchive(saved, System.IO.Compression.ZipArchiveMode.Read);
+        using var reader = new StreamReader(archive.GetEntry("xl/worksheets/sheet2.xml")!.Open());
+        string xml = reader.ReadToEnd();
+
+        bool sharedCrossSheet = xml.Contains("t=\"shared\"", StringComparison.Ordinal)
+            && xml.Contains("ref=\"B2:C3\"", StringComparison.Ordinal)
+            && xml.Contains("'Sales 2026'!", StringComparison.Ordinal);
+        KnownIssue.Reproduces(
+            "CELLS-SHARED-FORMULA-CROSS-SHEET",
+            sharedCrossSheet,
+            $"xl/worksheets/sheet2.xml was: {xml}");
+    }
+
     private sealed class ChineseTotals : GlobalizationSettings
     {
         public ChineseTotals() => PivotSettings = new ChinesePivotTotals();
