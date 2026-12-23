@@ -13,7 +13,7 @@ internal sealed class PdfEvaluationProfile : IEvaluationProfile
     // The engine's message on the IndexOutOfRangeException of an element evaluation mode does not show.
     private const string LimitMessage = "can be viewed in evaluation mode";
 
-    // How many elements of any collection evaluation mode shows.
+    // How many elements evaluation mode shows for a limited collection.
     private const int ShownElements = 4;
 
     public string Engine => "Aspose.PDF";
@@ -24,7 +24,7 @@ internal sealed class PdfEvaluationProfile : IEvaluationProfile
         {
             if (current is IndexOutOfRangeException && current.Message.Contains(LimitMessage, StringComparison.Ordinal))
             {
-                return new EvaluationLimitFact($"shows at most {ShownElements} elements of any collection", ShownElements, "elements");
+                return new EvaluationLimitFact($"shows at most {ShownElements} elements of this collection", ShownElements, "elements");
             }
         }
 

@@ -40,12 +40,13 @@ public sealed class PdfEngineFixture : IDisposable
 
     /// <summary>
     /// Skips a test that calls the engine in this process without a license, before the test opens
-    /// a document: evaluation mode gives the first four objects of a collection only.
+    /// a document: evaluation mode limits pages and other collections to four elements and stamps
+    /// every page it saves.
     /// </summary>
     public static void RequireLicense() => TestLicense.Require(EvaluationChanges);
 
     private const string EvaluationChanges =
-        "Aspose.PDF evaluation mode gives only the first four objects of any collection and stamps every page it saves, which the in-process engine suite compares against.";
+        "Aspose.PDF evaluation mode limits pages and other collections to four elements and stamps every page it saves, which the in-process engine suite compares against.";
 
     /// <summary>A request of <c>pdf edit</c> over a parsed operation document.</summary>
     internal static TableEditRequest Edit(string input, string output, string ops, Aspose.Cli.Sdk.Contracts.Secret? password = null, Aspose.Cli.Sdk.Contracts.Secret? encrypt = null) => new()
