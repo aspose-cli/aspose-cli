@@ -34,8 +34,9 @@ A read or a search returns one window and reports it in `window`
 
 - `truncated` is true when units remain or the last one was cut short.
 - `next` holds options of the same command, without the leading `--`, and the
-  values that select the next window; it is absent when nothing remains. Run
-  the command again with them.
+  values that select the next window; it is absent when nothing remains. Pass
+  `next.from` back verbatim to `--from` (when duplicate keys cross a window
+  boundary, it carries a `+<n>:` occurrence prefix).
 - `total` is absent when the command stopped before counting every unit, as a
   search usually does.
 

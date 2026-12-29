@@ -103,21 +103,22 @@ internal static partial class WordsTable
 
     /// <summary>
     /// What a content control holds, below it. The engine's paragraph, table, run, row and cell
-    /// collections hold the control's content as its parent's own, and read lists it there, so
-    /// these placements list nothing; they address the content by its position in the control,
-    /// which an add in the control reports. A content control in a control is not its parent's own:
-    /// GetChildNodes(NodeType.StructuredDocumentTag, false) holds a node's direct controls only, so a
-    /// nested control is listed below the control that holds it.
+    /// collections hold the control's content as its parent's own, and a walk from an ancestor
+    /// lists it there, so these placements are listed only when the walk starts at the control
+    /// itself (<c>--at .../sdt/&lt;index&gt;</c>); they still list their keys for missing-address
+    /// diagnostics and address the content by its position in the control. A content control in a
+    /// control is not its parent's own: GetChildNodes(NodeType.StructuredDocumentTag, false) holds
+    /// a node's direct controls only, so a nested control is listed below the control that holds it.
     /// </summary>
     private static void PlaceControl(DocumentTable<Document> table)
     {
         PlaceRange(table, SdtKind);
         table.Place(SdtKind, SdtKind, Children<StructuredDocumentTag, StructuredDocumentTag>("sdt", NodeType.StructuredDocumentTag, listedWhenNamed: false));
-        table.Place(SdtKind, ParagraphKind, Unlisted(Children<StructuredDocumentTag, Paragraph>("paragraph", NodeType.Paragraph, listedWhenNamed: false)));
-        table.Place(SdtKind, TableKind, Unlisted(Children<StructuredDocumentTag, Table>("table", NodeType.Table, listedWhenNamed: false)));
-        table.Place(SdtKind, RunKind, Unlisted(Children<StructuredDocumentTag, Run>("run", NodeType.Run, listedWhenNamed: false)));
-        table.Place(SdtKind, RowKind, Unlisted(Children<StructuredDocumentTag, WordRow>("row", NodeType.Row, listedWhenNamed: false)));
-        table.Place(SdtKind, CellKind, Unlisted(Children<StructuredDocumentTag, Cell>("cell", NodeType.Cell, listedWhenNamed: false)));
+        table.Place(SdtKind, ParagraphKind, Children<StructuredDocumentTag, Paragraph>("paragraph", NodeType.Paragraph, listedWhenNamed: true, listedAtRootOnly: true));
+        table.Place(SdtKind, TableKind, Children<StructuredDocumentTag, Table>("table", NodeType.Table, listedWhenNamed: false, listedAtRootOnly: true));
+        table.Place(SdtKind, RunKind, Children<StructuredDocumentTag, Run>("run", NodeType.Run, listedWhenNamed: true, listedAtRootOnly: true));
+        table.Place(SdtKind, RowKind, Children<StructuredDocumentTag, WordRow>("row", NodeType.Row, listedWhenNamed: true, listedAtRootOnly: true));
+        table.Place(SdtKind, CellKind, Children<StructuredDocumentTag, Cell>("cell", NodeType.Cell, listedWhenNamed: true, listedAtRootOnly: true));
         table.Orders(SdtKind, static owner => Positions(owner));
         table.Adds(SdtKind, ParagraphKind, ParagraphAdder<StructuredDocumentTag>());
         table.Adds(SdtKind, TableKind, TableAdder<StructuredDocumentTag>());
@@ -125,18 +126,6 @@ internal static partial class WordsTable
         table.Adds(SdtKind, RowKind, RowAdder<StructuredDocumentTag>());
         table.Adds(SdtKind, CellKind, CellAdder<StructuredDocumentTag>());
     }
-
-    private static Locator<TParent, T> Unlisted<TParent, T>(Locator<TParent, T> locator)
-        where TParent : class
-        where T : class => new()
-        {
-            Segment = locator.Segment,
-            Key = locator.Key,
-            Find = locator.Find,
-            List = static _ => [],
-            KeyOf = locator.KeyOf,
-            Delete = locator.Delete,
-        };
 
     /// <summary>
     /// The paragraphs, tables and content controls a node holds, listed in the engine's order: read
@@ -428,7 +417,7 @@ internal static partial class WordsTable
     /// position among those: the engine's collection, which holds the content of a content control
     /// as the parent's own.
     /// </summary>
-    private static Locator<TParent, T> Children<TParent, T>(string segment, NodeType type, bool listedWhenNamed)
+    private static Locator<TParent, T> Children<TParent, T>(string segment, NodeType type, bool listedWhenNamed, bool listedAtRootOnly = false)
         where TParent : CompositeNode
         where T : Node => new()
         {
@@ -440,6 +429,7 @@ internal static partial class WordsTable
             Positional = true,
             Delete = static (_, item) => item.Remove(),
             ListedWhenNamed = listedWhenNamed,
+            ListedAtRootOnly = listedAtRootOnly,
         };
 
     /// <summary>The objects of one node type anywhere in the document, in document order.</summary>

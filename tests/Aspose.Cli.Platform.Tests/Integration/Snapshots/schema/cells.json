@@ -4779,6 +4779,15 @@
           ],
           "description": "A member name of the engine's SheetType."
         },
+        "value.enum:SortOrder": {
+          "type": "string",
+          "enum": [
+            "Ascending",
+            "Descending",
+            "Natural"
+          ],
+          "description": "A member name of the engine's SortOrder."
+        },
         "value.enum:SparklineType": {
           "type": "string",
           "enum": [
@@ -4954,10 +4963,7 @@
           "description": "A list; each item: A string, as the engine gives it."
         },
         "value.number": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.range-value": {
@@ -4997,15 +5003,10 @@
             "additionalProperties": false,
             "properties": {
               "column": {
-                "type": "string"
+                "$ref": "#/$defs/value.column-name"
               },
               "order": {
-                "type": "string",
-                "enum": [
-                  "Ascending",
-                  "Descending",
-                  "Natural"
-                ]
+                "$ref": "#/$defs/value.enum:SortOrder"
               }
             }
           },
@@ -5054,35 +5055,86 @@
         "value.style-settings": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": {
-            "enum": [
-              "font.name",
-              "font.doubleSize",
-              "font.isBold",
-              "font.isItalic",
-              "font.underline",
-              "font.isStrikeout",
-              "font.color",
-              "foregroundColor",
-              "backgroundColor",
-              "pattern",
-              "custom",
-              "number",
-              "horizontalAlignment",
-              "verticalAlignment",
-              "isTextWrapped",
-              "indentLevel",
-              "isLocked",
-              "quotePrefix",
-              "borders.top.lineStyle",
-              "borders.top.color",
-              "borders.bottom.lineStyle",
-              "borders.bottom.color",
-              "borders.left.lineStyle",
-              "borders.left.color",
-              "borders.right.lineStyle",
-              "borders.right.color"
-            ]
+          "additionalProperties": false,
+          "properties": {
+            "font.name": {
+              "$ref": "#/$defs/value.text"
+            },
+            "font.doubleSize": {
+              "$ref": "#/$defs/value.number"
+            },
+            "font.isBold": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "font.isItalic": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "font.underline": {
+              "$ref": "#/$defs/value.enum:FontUnderlineType"
+            },
+            "font.isStrikeout": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "font.color": {
+              "$ref": "#/$defs/value.color"
+            },
+            "foregroundColor": {
+              "$ref": "#/$defs/value.color"
+            },
+            "backgroundColor": {
+              "$ref": "#/$defs/value.color"
+            },
+            "pattern": {
+              "$ref": "#/$defs/value.enum:BackgroundType"
+            },
+            "custom": {
+              "$ref": "#/$defs/value.text"
+            },
+            "number": {
+              "$ref": "#/$defs/value.integer"
+            },
+            "horizontalAlignment": {
+              "$ref": "#/$defs/value.enum:TextAlignmentType"
+            },
+            "verticalAlignment": {
+              "$ref": "#/$defs/value.enum:TextAlignmentType"
+            },
+            "isTextWrapped": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "indentLevel": {
+              "$ref": "#/$defs/value.integer"
+            },
+            "isLocked": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "quotePrefix": {
+              "$ref": "#/$defs/value.boolean"
+            },
+            "borders.top.lineStyle": {
+              "$ref": "#/$defs/value.enum:CellBorderType"
+            },
+            "borders.top.color": {
+              "$ref": "#/$defs/value.color"
+            },
+            "borders.bottom.lineStyle": {
+              "$ref": "#/$defs/value.enum:CellBorderType"
+            },
+            "borders.bottom.color": {
+              "$ref": "#/$defs/value.color"
+            },
+            "borders.left.lineStyle": {
+              "$ref": "#/$defs/value.enum:CellBorderType"
+            },
+            "borders.left.color": {
+              "$ref": "#/$defs/value.color"
+            },
+            "borders.right.lineStyle": {
+              "$ref": "#/$defs/value.enum:CellBorderType"
+            },
+            "borders.right.color": {
+              "$ref": "#/$defs/value.color"
+            }
           },
           "description": "An object whose keys are rows of a cell's style (see the style kind), each in that row's form."
         },

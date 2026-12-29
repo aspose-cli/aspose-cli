@@ -3281,10 +3281,7 @@
           "description": "A whole number."
         },
         "value.length": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A length in points; null where the engine gives NaN."
         },
         "value.list:number": {
@@ -3295,10 +3292,7 @@
           "description": "A list; each item: A number; null where the engine gives NaN."
         },
         "value.number": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.optional:enum:PlaceholderType": {
@@ -3363,10 +3357,7 @@
           "description": "A whole number from -32768 to 32767."
         },
         "value.single": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.text": {

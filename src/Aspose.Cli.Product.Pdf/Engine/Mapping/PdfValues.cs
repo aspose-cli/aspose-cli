@@ -17,7 +17,7 @@ internal static class PdfValues
         "The engine's Rectangle as Rectangle.ToString() writes it and Rectangle.Parse reads it, LLX,LLY,URX,URY: the lower-left and upper-right corners in points, in the page's user space, whose origin is the page's lower-left corner before any rotation; null where the engine gives none.",
         static () => new JsonObject
         {
-            ["type"] = new JsonArray("string", "null"),
+            ["type"] = "string",
             ["pattern"] = "^[^,]+,[^,]+,[^,]+,[^,]+$",
             ["examples"] = new JsonArray("150,700,258,713.2"),
         },
@@ -39,7 +39,7 @@ internal static class PdfValues
     internal static ValueKind<PdfColor?> Color { get; } = ValueKinds.Create<PdfColor?>(
         "pdf-color",
         "A color as #RRGGBB, the engine's Color.ToRgb(), set with Color.FromRgb; null where the engine gives none.",
-        static () => new JsonObject { ["type"] = new JsonArray("string", "null"), ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
+        static () => new JsonObject { ["type"] = "string", ["pattern"] = "^#[0-9A-Fa-f]{6}$" },
         static value => value is null ? null : ValueKinds.Color.Encode(value.ToRgb()),
         // The engine has no empty color: null, which it gives where there is none, is no color to set.
         static value => value.ValueKind == JsonValueKind.Null
@@ -50,7 +50,7 @@ internal static class PdfValues
     internal static ValueKind<DateTime?> DateTime { get; } = ValueKinds.Create<DateTime?>(
         "date-time",
         "A date and time as the engine gives it, written yyyy-MM-ddTHH:mm:ss.fffffff; null where the engine gives none.",
-        static () => new JsonObject { ["type"] = new JsonArray("string", "null") },
+        static () => new JsonObject { ["type"] = "string" },
         static value => value is { } present ? JsonValue.Create(present.ToString("o", CultureInfo.InvariantCulture)) : null,
         static value => value.ValueKind == JsonValueKind.String
             && System.DateTime.TryParse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out System.DateTime parsed)

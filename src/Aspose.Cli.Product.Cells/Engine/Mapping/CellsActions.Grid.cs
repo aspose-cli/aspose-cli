@@ -12,11 +12,13 @@ internal static partial class CellsActions
 
     private static readonly Argument UpdateReference = Argument.Optional("updateReference", ValueKinds.Boolean, "UpdateReference of the options: whether references to the moved cells are updated.");
 
+    private static readonly ValueKind<SortOrder> SortOrderKind = ValueKinds.Enum<SortOrder>();
+
     /// <summary>The sort keys: <c>[{"column": "B", "order": "Ascending"}]</c>.</summary>
     private static readonly ValueKind<IReadOnlyList<(string Column, SortOrder Order)>> SortKeys = ValueKinds.Create<IReadOnlyList<(string Column, SortOrder Order)>>(
         "sort-keys",
         "A list of keys, each {\"column\": the column's letters as A1 writes them, \"order\": a member name of the engine's SortOrder}.",
-        static () => new JsonObject
+        static refer => new JsonObject
         {
             ["type"] = "array",
             ["minItems"] = 1,
@@ -27,12 +29,8 @@ internal static partial class CellsActions
                 ["additionalProperties"] = false,
                 ["properties"] = new JsonObject
                 {
-                    ["column"] = new JsonObject { ["type"] = "string" },
-                    ["order"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["enum"] = new JsonArray([.. Enum.GetNames<SortOrder>().Select(static name => (JsonNode)name)]),
-                    },
+                    ["column"] = refer(CellsValues.ColumnName),
+                    ["order"] = refer(SortOrderKind),
                 },
             },
         },
@@ -44,10 +42,9 @@ internal static partial class CellsActions
                 throw ValueKinds.Expected("a list of one or more keys", value);
             }
 
-            ValueKind<SortOrder> order = ValueKinds.Enum<SortOrder>();
             return [.. value.EnumerateArray().Select(key => key.ValueKind == JsonValueKind.Object && key.EnumerateObject().Count() == 2
                 && key.TryGetProperty("column", out JsonElement column) && key.TryGetProperty("order", out JsonElement sorted)
-                    ? (CellsValues.ColumnName.Decode(column), order.Decode(sorted))
+                    ? (CellsValues.ColumnName.Decode(column), SortOrderKind.Decode(sorted))
                     : throw ValueKinds.Expected("a key with column and order", key))];
         });
 

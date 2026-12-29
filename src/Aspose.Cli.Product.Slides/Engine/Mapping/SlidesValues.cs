@@ -124,10 +124,9 @@ internal static class SlidesValues
     internal static ValueKind<object?> Picture { get; } = ValueKinds.Create<object?>(
         "picture",
         "Read: the picture's position among the presentation's images (image/<index>), from 0, or null. Set: the path of an image file, which the presentation adds to its images.",
-        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
+        static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => value is int index ? JsonValue.Create(index) : null,
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw ValueKinds.Expected("an image file path", value),
-        TableInput.Image);
+        static (value, inputs) => ValueKinds.Image.Decode(value, inputs));
 
     /// <summary>The position of a picture among the presentation's images, by reference; null when there is none.</summary>
     internal static object? PictureIndex(IPresentation presentation, IPPImage? image) =>

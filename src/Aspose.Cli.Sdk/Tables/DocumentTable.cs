@@ -256,6 +256,7 @@ public sealed class DocumentTable<TDocument> : DocumentTable
             move is null ? null : (owner, item, to) => move((TParent)owner, (T)item, to))
         {
             ListedWhenNamed = locator.ListedWhenNamed,
+            ListedAtRootOnly = locator.ListedAtRootOnly,
             Positional = locator.Positional,
         });
     }
@@ -514,6 +515,9 @@ internal sealed record Placement(
 {
     /// <summary>Whether read lists the objects only when --kind names their kind.</summary>
     public bool ListedWhenNamed { get; init; }
+
+    /// <summary>Whether a walk lists these children only when the parent is the walk's starting object.</summary>
+    public bool ListedAtRootOnly { get; init; }
 
     /// <summary>Whether the key is the object's position in <see cref="List"/> (see <see cref="Locator{TParent, T}.Positional"/>).</summary>
     public bool Positional { get; init; }

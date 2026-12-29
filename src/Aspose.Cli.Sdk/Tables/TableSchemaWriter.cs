@@ -1,5 +1,5 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using Aspose.Cli.Sdk.Serialization;
 
 namespace Aspose.Cli.Sdk.Tables;
 
@@ -21,7 +21,7 @@ public sealed class TableSchema
     {
         Id = id;
         _document = new Lazy<JsonObject>(() => TableSchemaWriter.Write(uri, table));
-        _text = new Lazy<string>(() => TableSchemaWriter.Text(_document.Value));
+        _text = new Lazy<string>(() => SchemaJson.Serialize(_document.Value));
         _views = new Lazy<IReadOnlyDictionary<string, string>>(() => new Dictionary<string, string>(TableSchemaWriter.Views(uri, _document.Value), StringComparer.Ordinal)
         {
             [DirectoryView] = TableSchemaWriter.Directory(table),
@@ -70,6 +70,7 @@ internal static class TableSchemaWriter
 
     internal static JsonObject Write(string uri, DocumentTable table)
     {
+        IReadOnlySet<ObjectKind> recursive = Recursive(table);
         var definitions = new JsonObject
         {
             ["address"] = new JsonObject
@@ -78,7 +79,7 @@ internal static class TableSchemaWriter
                 ["minLength"] = 1,
                 ["description"] = $"An object's address: '{table.Root.Name}' for the document itself, otherwise segments and keys from the document down, "
                     + "such as each kind's x-addresses shows. read gives every object's address."
-                    + (Recursive(table).Count == 0 ? string.Empty : " A form that starts with {kind} continues an address of an object of that kind, one of the kind's own forms.")
+                    + (recursive.Count == 0 ? string.Empty : " A form that starts with {kind} continues an address of an object of that kind, one of the kind's own forms.")
                     + (UsesOrdinals(table) ? " <ordinal> is a position from 1, as the engine's collection counts it; <index> is a position from 0." : string.Empty)
                     + (UsesText(table) ? @" In a key that is a name, a / is written \/ and a \ is written \\." : string.Empty),
             },
@@ -109,7 +110,7 @@ internal static class TableSchemaWriter
         var values = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         foreach (ObjectKind kind in table.Kinds)
         {
-            definitions[kind.Name] = Kind(table, kind, values);
+            definitions[kind.Name] = Kind(table, kind, values, recursive);
         }
 
         // One definition per add name: the same add can be made under several kinds of parent.
@@ -123,7 +124,7 @@ internal static class TableSchemaWriter
                 ["in"] = With(Ref("address"), $"The address of the {Either(parents)} to add to."),
             };
             var required = new JsonArray("add", "in");
-            properties["args"] = With(Arguments(table, adder.Arguments, values), "The engine call's parameters, by name.");
+            properties["args"] = With(Arguments(table, adder.Arguments, values, recursive), "The engine call's parameters, by name.");
             if (adder.Arguments.Any(static argument => argument.Required))
             {
                 required.Add("args");
@@ -159,7 +160,7 @@ internal static class TableSchemaWriter
                 ["properties"] = new JsonObject
                 {
                     ["do"] = new JsonObject { ["const"] = action.Name, ["description"] = "The action's name." },
-                    ["args"] = With(Arguments(table, action.Arguments, values), "The engine call's parameters, by name."),
+                    ["args"] = With(Arguments(table, action.Arguments, values, recursive), "The engine call's parameters, by name."),
                 },
             };
         }
@@ -196,10 +197,6 @@ internal static class TableSchemaWriter
         };
     }
 
-    internal static string Text(JsonNode node) =>
-        node.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })
-            .ReplaceLineEndings("\n") + "\n";
-
     /// <summary>One self-contained view per kind, add and action: its definition and the definitions it refers to, at any depth.</summary>
     internal static IReadOnlyDictionary<string, string> Views(string uri, JsonObject document)
     {
@@ -234,7 +231,7 @@ internal static class TableSchemaWriter
                     .Select(static pair => KeyValuePair.Create(pair.Key, pair.Value?.DeepClone())));
             }
 
-            views[name] = Text(view);
+            views[name] = SchemaJson.Serialize(view);
         }
 
         return views;
@@ -249,7 +246,7 @@ internal static class TableSchemaWriter
         _ => [],
     };
 
-    private static JsonObject Kind(DocumentTable table, ObjectKind kind, IDictionary<string, JsonObject> values)
+    private static JsonObject Kind(DocumentTable table, ObjectKind kind, IDictionary<string, JsonObject> values, IReadOnlySet<ObjectKind> recursive)
     {
         var properties = new JsonObject();
         foreach (IGrouping<string, TableRow> rows in kind.Rows.GroupBy(static row => row.Name, StringComparer.Ordinal))
@@ -273,7 +270,7 @@ internal static class TableSchemaWriter
         {
             ["type"] = "object",
             ["description"] = kind.Description,
-            ["x-addresses"] = new JsonArray([.. Addresses(table, kind, 0).Select(static address => (JsonNode)address)]),
+            ["x-addresses"] = new JsonArray([.. Addresses(table, kind, 0, recursive).Select(static address => (JsonNode)address)]),
         };
         if (placement is not null)
         {
@@ -294,9 +291,6 @@ internal static class TableSchemaWriter
     /// hold itself, such as a cell that holds a table, is written <c>{cell}</c> and not unrolled:
     /// the form continues an address of that kind, one of its own forms.
     /// </summary>
-    private static IEnumerable<string> Addresses(DocumentTable table, ObjectKind kind, int depth) =>
-        Addresses(table, kind, depth, Recursive(table));
-
     private static IEnumerable<string> Addresses(DocumentTable table, ObjectKind kind, int depth, IReadOnlySet<ObjectKind> recursive)
     {
         if (kind == table.Root)
@@ -387,7 +381,7 @@ internal static class TableSchemaWriter
     private static bool ListedWhenNamed(DocumentTable table, ObjectKind kind) =>
         table.Placements.Any(candidate => candidate.Kind == kind && candidate.ListedWhenNamed);
 
-    private static JsonObject Arguments(DocumentTable table, IReadOnlyList<Argument> arguments, IDictionary<string, JsonObject> values)
+    private static JsonObject Arguments(DocumentTable table, IReadOnlyList<Argument> arguments, IDictionary<string, JsonObject> values, IReadOnlySet<ObjectKind> recursive)
     {
         var properties = new JsonObject();
         foreach (Argument argument in arguments)
@@ -396,7 +390,7 @@ internal static class TableSchemaWriter
             schema["description"] = argument.Description;
             if (argument.Addresses is { } kinds)
             {
-                schema["x-addresses"] = new JsonArray([.. kinds.SelectMany(kind => Addresses(table, kind, 0)).Select(static address => (JsonNode)address)]);
+                schema["x-addresses"] = new JsonArray([.. kinds.SelectMany(kind => Addresses(table, kind, 0, recursive)).Select(static address => (JsonNode)address)]);
             }
 
             properties[argument.Name] = schema;
@@ -434,13 +428,14 @@ internal static class TableSchemaWriter
     /// </summary>
     internal static string Directory(DocumentTable table)
     {
+        IReadOnlySet<ObjectKind> recursive = Recursive(table);
         var kinds = new JsonObject();
         foreach (ObjectKind kind in table.Kinds)
         {
             IGrouping<string, TableRow>[] rows = [.. kind.Rows.GroupBy(static row => row.Name, StringComparer.Ordinal)];
             var entry = new JsonObject
             {
-                ["addresses"] = Names(Addresses(table, kind, 0)),
+                ["addresses"] = Names(Addresses(table, kind, 0, recursive)),
                 ["rows"] = Names(rows.Where(static row => row.Any(static each => each.Settable)).Select(static row => row.Key)),
                 ["readOnlyRows"] = Names(rows.Where(static row => !row.Any(static each => each.Settable)).Select(static row => row.Key)),
             };
@@ -496,12 +491,12 @@ internal static class TableSchemaWriter
             ["partIds"] = $"The schema of one kind, add or action has this document's id with {TableSchema.DirectoryView} replaced by the kind, add.<add> or do.<action>, such as "
                 + string.Join(", ", examples.Select(static example => $"{DocumentTable.SchemaId}/{example}")) + ".",
         };
-        if (Recursive(table).Count > 0)
+        if (recursive.Count > 0)
         {
             directory["addressForms"] = "A form that starts with {kind} continues an address of an object of that kind, one of the kind's own addresses.";
         }
 
-        return Text(directory);
+        return SchemaJson.Serialize(directory);
     }
 
     /// <summary>The parent an add adds to, with the engine type it needs when that is narrower than the kind's.</summary>
