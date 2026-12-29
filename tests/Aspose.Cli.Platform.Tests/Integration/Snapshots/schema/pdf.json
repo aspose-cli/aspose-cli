@@ -3052,6 +3052,7 @@
         "outputs": {
           "description": "Each written image and the page it shows, in page order.",
           "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "#/$defs/pdfPageOutput"
           }

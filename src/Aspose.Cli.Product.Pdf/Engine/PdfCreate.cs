@@ -21,10 +21,9 @@ internal static class PdfCreate
         using Document? created = template is null ? new Document() : null;
         Document document = template?.Document ?? created!;
         OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
-        var documents = new PdfDocuments(session.Loader);
         bool encrypted = PdfDocuments.Encrypted(document, protection);
         PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, temp =>
-            documents.Save(document, temp, protection), encrypted: encrypted);
+            PdfDocuments.Save(document, temp, protection), encrypted: encrypted);
         return new PdfCreateResult
         {
             Output = FileObjects.Output(written, request.Output.Format, encrypted),

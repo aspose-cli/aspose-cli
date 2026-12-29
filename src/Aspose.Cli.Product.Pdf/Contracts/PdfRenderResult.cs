@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Aspose.Cli.Sdk.Rendering;
 
 namespace Aspose.Cli.Product.Pdf.Contracts;
 
@@ -10,10 +11,11 @@ public sealed record PdfRenderResult() : EngineResultEnvelope("render-result")
     public required InputInfo Input { get; init; }
 
     /// <summary>Each written image and the page it shows, in page order.</summary>
+    [MinItems(1)]
     public required IReadOnlyList<PdfPageOutput> Outputs { get; init; }
 
     /// <summary>The resolution raster images were rendered at; absent for SVG.</summary>
-    [Minimum(36)]
-    [Maximum(1200)]
+    [Minimum(RenderPixelGuard.MinimumDpi)]
+    [Maximum(RenderPixelGuard.MaximumDpi)]
     public int? Dpi { get; init; }
 }

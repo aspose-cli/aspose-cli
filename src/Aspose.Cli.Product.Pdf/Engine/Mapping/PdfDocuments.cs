@@ -37,7 +37,7 @@ internal sealed class PdfDocuments(PdfDocumentLoader loader) : ITableDocuments<D
         protection is OutputProtection.Replace || pdf.IsEncrypted;
 
     /// <summary>Saves a PDF, encrypted as <paramref name="protection"/> says.</summary>
-    internal void Save(Document pdf, string path, OutputProtection protection)
+    internal static void Save(Document pdf, string path, OutputProtection protection)
     {
         if (protection is OutputProtection.Replace replace)
         {

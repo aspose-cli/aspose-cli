@@ -30,7 +30,7 @@ internal static class PdfConvert
         PdfEngineFormat target = PdfEngineFormats.Of(request.Output.Format.Id);
         string? log = null;
         bool? converted = null;
-        void Write(string temp)
+        bool Write(string temp)
         {
             switch (target.Write)
             {
@@ -64,18 +64,15 @@ internal static class PdfConvert
             }
 
             resources?.ThrowIfFailed();
+            // A PDF, archival or not, keeps whatever encryption the document carries once saved;
+            // PDF/A conversion strips /Encrypt, and no other format carries encryption.
+            return (target.Save == SaveFormat.Pdf || target.Write == PdfEngineWrite.Archive) && document.IsEncrypted;
         }
 
-        // A PDF, archival or not, keeps the encryption the document carries, as the engine saves it;
-        // no other format carries it.
-        bool encrypted = (target.Save == SaveFormat.Pdf || target.Write == PdfEngineWrite.Archive) && document.IsEncrypted;
         // A format whose save writes files beside the output, such as Markdown's pictures, goes into a new directory with them.
         IReadOnlyList<OutputInfo> outputs = request.Directory is { } directory
-            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, encrypted, Write)
-            : [FileObjects.Output(
-                session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, Write, encrypted),
-                request.Output.Format,
-                encrypted)];
+            ? session.Outputs.WriteWithCompanions(directory, request.Output.Format, request.Input, encrypted: false, temp => _ = Write(temp))
+            : [session.Outputs.Write(request.Output, Write)];
         return new PdfConvertResult
         {
             Input = FileObjects.Input(request.Input, html ? "html" : loaded.FormatId, loaded),
@@ -95,7 +92,7 @@ internal static class PdfConvert
     /// </summary>
     private static void Tiff(PdfSession session, Document document, PdfConvertRequest request, string path)
     {
-        IReadOnlyList<int> pages = request.Pages?.Resolve(document.Pages.Count) ?? [.. Enumerable.Range(1, document.Pages.Count)];
+        IReadOnlyList<int> pages = (request.Pages ?? Aspose.Cli.Sdk.Addressing.PageRange.All).Resolve(document.Pages.Count);
         if (pages[^1] - pages[0] + 1 != pages.Count)
         {
             throw CliErrors.OptionInvalid("--pages",

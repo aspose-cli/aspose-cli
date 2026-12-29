@@ -95,6 +95,14 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
         Uri.TryCreate(reference, UriKind.Absolute, out Uri? uri)
         && !uri.IsFile && !string.Equals(uri.Scheme, "data", StringComparison.OrdinalIgnoreCase);
 
+    // NetworkGate blocks and reports http, https and ftp; any other network scheme (such as
+    // ftps, ws, smb or gopher) is stopped only here and must be reported in Warnings.
+    private static bool IsGatedNetwork(string reference) =>
+        Uri.TryCreate(reference, UriKind.Absolute, out Uri? uri)
+        && (string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Rethrows a captured budget, cancellation or resource failure.</summary>
     internal void ThrowIfFailed() => _local.ThrowIfFailed();
 
@@ -104,7 +112,13 @@ internal sealed class HtmlImportResources(string htmlPath, ResourceBudgetLedger 
         get
         {
             ThrowIfFailed();
-            return _local.Warning is { } omitted ? [omitted] : [];
+            string[] ungated;
+            lock (_network)
+            {
+                ungated = [.. _network.Where(static address => !IsGatedNetwork(address))];
+            }
+
+            return OmittedResources.Report([.. _local.Omitted, .. ungated]) is { } omitted ? [omitted] : [];
         }
     }
 
