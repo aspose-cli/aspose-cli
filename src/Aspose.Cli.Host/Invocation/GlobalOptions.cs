@@ -109,9 +109,21 @@ internal sealed class GlobalOptions
 
         string baseDirectory = Directory.GetCurrentDirectory();
         // An empty value names no directory, so it is refused as every empty path is (PathResolver).
-        string workDirectory = parseResult.GetValue(WorkDir) is { } workDir
-            ? new PathResolver(baseDirectory).ResolveOutput(workDir, GlobalOptionNames.WorkDir)
-            : Path.GetFullPath(baseDirectory);
+        string workDirectory;
+        if (parseResult.GetValue(WorkDir) is { } workDir)
+        {
+            workDirectory = new PathResolver(baseDirectory).ResolveOutput(workDir, GlobalOptionNames.WorkDir);
+            if (!Directory.Exists(workDirectory))
+            {
+                throw CliErrors.OptionInvalid(
+                    GlobalOptionNames.WorkDir,
+                    $"directory does not exist: {workDirectory}");
+            }
+        }
+        else
+        {
+            workDirectory = Path.GetFullPath(baseDirectory);
+        }
         string? explicitLicense = parseResult.GetValue(License);
         if (explicitLicense is not null && string.IsNullOrWhiteSpace(explicitLicense))
         {
@@ -163,6 +175,21 @@ internal sealed class GlobalOptions
         catch (InvalidOperationException)
         {
             return MapOutputFormat(null);
+        }
+    }
+
+    /// <summary>Best-effort read of <c>--verbose</c> when global option resolution fails.</summary>
+    internal bool ResolveVerboseForErrorReporting(ParseResult parseResult)
+    {
+        ArgumentNullException.ThrowIfNull(parseResult);
+
+        try
+        {
+            return parseResult.GetValue(Verbose);
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
         }
     }
 
@@ -221,7 +248,7 @@ internal sealed record GlobalValues(
     OutputMode OutputFormat,
     bool Verbose,
     string? LicensePath,
-    string? WorkDir,
+    string WorkDir,
     long MaxInputBytes)
 {
     /// <summary>

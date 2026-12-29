@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Host.Output;
@@ -195,6 +196,7 @@ internal static class ProcessFailureLog
 {
     private const long MaximumBytes = 512 * 1024;
     private const int MaximumEntryCharacters = 32 * 1024;
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
     private static readonly object Gate = new();
 
     public static void Write(
@@ -219,12 +221,17 @@ internal static class ProcessFailureLog
                 string timestamp = DateTimeOffset.UtcNow.ToString(
                     "O",
                     CultureInfo.InvariantCulture);
-                Aspose.Cli.Host.LocalServices.UserTextFile.AppendLine(
-                    path,
+                var existing = new FileInfo(path);
+                FileMode mode = existing.Exists && existing.Length > MaximumBytes
+                    ? FileMode.Create
+                    : FileMode.Append;
+                string entry =
                     $"{timestamp} pid={Environment.ProcessId} " +
                     $"phase={phase} hresult=0x{exception.HResult:X8} " +
-                    details,
-                    MaximumBytes);
+                    details + Environment.NewLine;
+                using var stream = new FileStream(path, mode, FileAccess.Write, FileShare.Read);
+                stream.Write(Utf8NoBom.GetBytes(entry));
+                stream.Flush(flushToDisk: true);
             }
         }
         catch (Exception)

@@ -1,17 +1,19 @@
+using System.Collections.Immutable;
 using Aspose.Cli.Sdk.Analyzers;
 using Aspose.Cli.Sdk.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Xunit;
 
 namespace Aspose.Cli.Architecture.Tests;
 
-public sealed class ProductJsonContextGeneratorTests
+public sealed class ProductJsonMetadataAnalyzerTests
 {
     [Fact]
-    public void ProductJsonRoot_WithContextMetadata_GeneratesWithoutDiagnostic()
+    public async Task ProductJsonRoot_WithContextMetadata_ReportsNoDiagnostic()
     {
-        GeneratorDriverRunResult result = Run(
+        ImmutableArray<Diagnostic> diagnostics = await Analyze(
             """
             using System.Text.Json.Serialization;
             using Aspose.Cli.Sdk.Serialization;
@@ -23,15 +25,14 @@ public sealed class ProductJsonContextGeneratorTests
             """);
 
         Assert.DoesNotContain(
-            result.Diagnostics,
+            diagnostics,
             static diagnostic => diagnostic.Id == "APCLI003");
-        Assert.Empty(Assert.Single(result.Results).GeneratedSources);
     }
 
     [Fact]
-    public void ProductJsonRoot_WithoutContextMetadata_IsACompileTimeError()
+    public async Task ProductJsonRoot_WithoutContextMetadata_IsACompileTimeError()
     {
-        GeneratorDriverRunResult result = Run(
+        ImmutableArray<Diagnostic> diagnostics = await Analyze(
             """
             using Aspose.Cli.Sdk.Serialization;
             namespace Sample.Product;
@@ -40,7 +41,7 @@ public sealed class ProductJsonContextGeneratorTests
             """);
 
         Diagnostic diagnostic = Assert.Single(
-            result.Diagnostics,
+            diagnostics,
             static item => item.Id == "APCLI003");
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Contains(
@@ -49,7 +50,7 @@ public sealed class ProductJsonContextGeneratorTests
             StringComparison.Ordinal);
     }
 
-    private static GeneratorDriverRunResult Run(string source)
+    private static Task<ImmutableArray<Diagnostic>> Analyze(string source)
     {
         IEnumerable<MetadataReference> references =
             RoslynTestSupport.PlatformReferences()
@@ -60,10 +61,8 @@ public sealed class ProductJsonContextGeneratorTests
             [CSharpSyntaxTree.ParseText(source)],
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(
-            new ProductJsonContextGenerator());
-
-        return driver.RunGenerators(compilation).GetRunResult();
+        return compilation
+            .WithAnalyzers([new ProductContractAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync();
     }
-
 }

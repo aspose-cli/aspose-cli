@@ -58,19 +58,6 @@ public static class CurrentUserFileAccess
     internal static void Restrict(string path) =>
         new FileInfo(path).SetAccessControl(Rules<FileSecurity>(InheritanceFlags.None));
 
-    /// <summary>
-    /// Gives <paramref name="copy"/>, an existing file about to receive the bytes of
-    /// <paramref name="original"/>, current-user-only access when the original has it, so a
-    /// secret copied from one staging area to another keeps it.
-    /// </summary>
-    internal static void Mirror(string original, string copy)
-    {
-        if (IsCurrentUserOnly(original))
-        {
-            Restrict(copy);
-        }
-    }
-
     /// <summary>Whether the file has exactly the rules <see cref="CreateNew"/> gives.</summary>
     internal static bool IsCurrentUserOnly(string path)
     {

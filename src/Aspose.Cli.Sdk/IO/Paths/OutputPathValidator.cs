@@ -5,9 +5,9 @@ using Microsoft.Win32.SafeHandles;
 namespace Aspose.Cli.Sdk.IO.Paths;
 
 /// <summary>Validates local output paths without following filesystem links.</summary>
-internal static class OutputPathValidator
+public static class OutputPathValidator
 {
-    public static string NormalizeFile(
+    internal static string NormalizeFile(
         string path,
         string? baseDirectory = null,
         string phase = "path")
@@ -25,7 +25,7 @@ internal static class OutputPathValidator
     /// Windows), or both existing and one physical file reached through another spelling,
     /// such as a short 8.3 name or a hard link.
     /// </summary>
-    public static bool IsSameFile(string first, string second)
+    internal static bool IsSameFile(string first, string second)
     {
         string left = Path.TrimEndingDirectorySeparator(Path.GetFullPath(first));
         string right = Path.TrimEndingDirectorySeparator(Path.GetFullPath(second));
@@ -45,7 +45,7 @@ internal static class OutputPathValidator
             && identity == FilePublicationOwnedDelete.TryGetIdentity(rightHandle);
     }
 
-    public static void EnsureSafeFile(string path, string phase = "path")
+    internal static void EnsureSafeFile(string path, string phase = "path")
     {
         string full = Path.GetFullPath(path);
         if (Directory.Exists(full))
@@ -58,7 +58,7 @@ internal static class OutputPathValidator
         EnsureSafeComponents(full, phase);
     }
 
-    public static void EnsureSafeDirectory(string path)
+    internal static void EnsureSafeDirectory(string path)
     {
         string full = Path.GetFullPath(path);
         if (File.Exists(full))
@@ -68,7 +68,7 @@ internal static class OutputPathValidator
         EnsureSafeComponents(full);
     }
 
-    public static FilePhysicalIdentity? CaptureParentIdentity(string path)
+    internal static FilePhysicalIdentity? CaptureParentIdentity(string path)
     {
         string parent = Path.GetDirectoryName(Path.GetFullPath(path))
             ?? throw Unsafe(path, "the path has no parent directory");
@@ -82,7 +82,7 @@ internal static class OutputPathValidator
         return identity;
     }
 
-    public static void EnsureParentUnchanged(
+    internal static void EnsureParentUnchanged(
         string path,
         FilePhysicalIdentity? expected)
     {
@@ -91,6 +91,30 @@ internal static class OutputPathValidator
         {
             throw Unsafe(path, "the output directory changed during publication");
         }
+    }
+
+    /// <summary>
+    /// Returns the first existing segment at or above <paramref name="path"/> that is a
+    /// symbolic link or reparse point, or null when none is.
+    /// </summary>
+    public static string? FindReparsePointAncestor(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        for (string? current = Path.GetFullPath(path); current is not null;)
+        {
+            if (FilePublicationOwnedDelete.TryGetAttributesNoFollow(current)?.HasFlag(FileAttributes.ReparsePoint) == true)
+            {
+                return current;
+            }
+            string? parent = Path.GetDirectoryName(current);
+            if (FilePaths.Same(parent, current))
+            {
+                break;
+            }
+            current = parent;
+        }
+
+        return null;
     }
 
     private static void EnsureSafeComponents(
@@ -117,24 +141,12 @@ internal static class OutputPathValidator
                 phase);
         }
 
-        string? current = full;
-        while (current is not null)
+        if (FindReparsePointAncestor(full) is not null)
         {
-            FileAttributes? attributes =
-                FilePublicationOwnedDelete.TryGetAttributesNoFollow(current);
-            if (attributes?.HasFlag(FileAttributes.ReparsePoint) == true)
-            {
-                throw Unsafe(
-                    full,
-                    "the path contains a symbolic link or reparse point",
-                    phase);
-            }
-            string? parent = Path.GetDirectoryName(current);
-            if (string.Equals(parent, current, StringComparison.Ordinal))
-            {
-                break;
-            }
-            current = parent;
+            throw Unsafe(
+                full,
+                "the path contains a symbolic link or reparse point",
+                phase);
         }
     }
 

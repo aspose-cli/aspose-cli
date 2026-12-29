@@ -29,7 +29,7 @@ internal static class TestBindings
             WorkDirectory = workDirectory,
             LicensePath = null,
             EvaluationRequested = true,
-            ConfigDirectory = workDirectory,
+            ConfigDirectory = new Lazy<string>(workDirectory),
             EnvironmentVariable = static _ => null,
             SafeFileWriter = new SafeFileWriter(ledger),
             Inputs = new(ledger, []),

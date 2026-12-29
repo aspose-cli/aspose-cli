@@ -30,16 +30,6 @@ internal sealed class ExtractionBudgetLedger
         return reserved;
     }
 
-    public void ReserveDirectory()
-    {
-        if (_items >= _maxItems)
-        {
-            throw Refused($"extraction exceeds {_maxItems} items or {_maxBytes} bytes");
-        }
-
-        _items++;
-    }
-
     public long WriteLimit(long reservedBytes) =>
         _maxBytes - (Bytes - reservedBytes);
 

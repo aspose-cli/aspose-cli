@@ -23,7 +23,7 @@ internal static class ProductLicenseGateFactory
         {
             LicenseResolution resolution = LicenseResolver.Resolve(
                 context.LicensePath, productId, context.EnvironmentVariable,
-                context.WorkDirectory, context.ConfigDirectory, context.UserLicenseChanges);
+                context.WorkDirectory, () => context.ConfigDirectory.Value, context.UserLicenseChanges);
             return new LicenseGate(resolution, context.EnvironmentVariable, applyLicense);
         }
         catch (CliException exception) { return new UnavailableLicenseGate(exception); }

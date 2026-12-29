@@ -85,6 +85,18 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
 
     private const string Category = "Aspose.Cli.ProductIsolation";
 
+    private static readonly DiagnosticDescriptor MissingJsonMetadata = new(
+        "APCLI003",
+        "Product JSON root is missing source-generated metadata",
+        "JSON root '{0}' is missing from the product JsonSerializerContext",
+        "Aspose.Cli.ProductSerialization",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description:
+            "Every product result and deserialization root must be declared "
+            + "with JsonSerializableAttribute on a product-owned context.",
+        customTags: [WellKnownDiagnosticTags.CompilationEnd]);
+
     private static readonly DiagnosticDescriptor ApiIsolation = AnalyzerTypes.Rule(
         Category,
         "APCLI006",
@@ -126,22 +138,14 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
             + "wire contracts through Contracts and composition through the "
             + "product module only");
 
-    private static readonly DiagnosticDescriptor HostSeam = AnalyzerTypes.Rule(
-        Category,
-        "APCLI011",
-        "Product builds a command outside the host pipeline",
-        "Product code references '{0}', the Host seam that builds and binds a command "
-            + "outside the host pipeline and its admission, budgets and licensing; build "
-            + "product commands with CommandDefinition or EditDefinition");
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         [
+            MissingJsonMetadata,
             ApiIsolation,
             DefinitionPurity,
             OptionAlias,
             LayerDependency,
             ImplementationVisibility,
-            HostSeam,
         ];
 
     public override void Initialize(AnalysisContext context)
@@ -154,6 +158,8 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
 
     private static void Start(CompilationStartAnalysisContext context)
     {
+        context.RegisterCompilationEndAction(AnalyzeJsonRoots);
+
         AttributeData? export = context.Compilation.Assembly.GetAttributes()
             .FirstOrDefault(static attribute =>
                 attribute.AttributeClass?.ToDisplayString()
@@ -166,13 +172,6 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
 
         context.RegisterSymbolAction(
             AnalyzeApi,
-            SymbolKind.NamedType,
-            SymbolKind.Method,
-            SymbolKind.Property,
-            SymbolKind.Field,
-            SymbolKind.Event);
-        context.RegisterSymbolAction(
-            AnalyzeHostSeamSymbol,
             SymbolKind.NamedType,
             SymbolKind.Method,
             SymbolKind.Property,
@@ -200,7 +199,6 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
                 (_, current) =>
                     current.AddRange(operation.OperationBlocks));
             AnalyzeLayerOperations(operation, compositionRoot);
-            AnalyzeHostSeamOperations(operation);
         });
         context.RegisterCompilationEndAction(end =>
             DefinitionPurityWalker.Analyze(end, blocks));
@@ -321,36 +319,36 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
         && (IsCommandLineOption(property.Property.ContainingType)
             || IsCommandLineOption(property.Instance?.Type));
 
-    private static void AnalyzeHostSeamSymbol(SymbolAnalysisContext context)
+    private static void AnalyzeJsonRoots(CompilationAnalysisContext context)
     {
-        if (!context.Symbol.IsImplicitlyDeclared
-            && ExposedTypes(context.Symbol).SelectMany(Flatten).FirstOrDefault(IsHostSeam) is { } seam)
+        INamedTypeSymbol[] types = AnalyzerTypes.Declared(context.Compilation).ToArray();
+        ImmutableArray<ITypeSymbol> metadata = types
+            .Where(static type => AnalyzerTypes.Inherits(type, SdkMetadataNames.Json.SerializerContext))
+            .SelectMany(static type => type.GetAttributes())
+            .Where(static attribute =>
+                attribute.AttributeClass?.ToDisplayString() == SdkMetadataNames.Json.SerializableAttribute
+                && attribute.ConstructorArguments.Length > 0)
+            .Select(static attribute => attribute.ConstructorArguments[0].Value)
+            .OfType<ITypeSymbol>()
+            .ToImmutableArray();
+        foreach (INamedTypeSymbol root in types
+            .Where(IsJsonRoot)
+            .Where(root => !metadata.Any(type => SymbolEqualityComparer.Default.Equals(type, root)))
+            .OrderBy(static type => type.ToDisplayString(), StringComparer.Ordinal))
         {
             context.ReportDiagnostic(Diagnostic.Create(
-                HostSeam,
-                ContractTypes.SourceLocation(context.Symbol),
-                seam.Name));
+                MissingJsonMetadata,
+                ContractTypes.SourceLocation(root),
+                root.ToDisplayString()));
         }
     }
 
-    private static void AnalyzeHostSeamOperations(OperationBlockAnalysisContext context)
-    {
-        foreach (IOperation operation in context.OperationBlocks.SelectMany(static root => root.DescendantsAndSelf()))
-        {
-            if (ReferencedTypes(operation).SelectMany(Flatten).FirstOrDefault(IsHostSeam) is { } seam)
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    HostSeam,
-                    operation.Syntax.GetLocation(),
-                    seam.Name));
-                return;
-            }
-        }
-    }
-
-    private static bool IsHostSeam(ITypeSymbol type) =>
-        type is INamedTypeSymbol named
-        && AnalyzerTypes.MetadataName(named.OriginalDefinition) == SdkMetadataNames.StandardOptions;
+    private static bool IsJsonRoot(INamedTypeSymbol type) =>
+        !type.IsAbstract
+        && type.TypeKind is TypeKind.Class or TypeKind.Struct
+        && (AnalyzerTypes.Inherits(type, SdkMetadataNames.ResultEnvelope)
+            || type.GetAttributes().Any(static item =>
+                item.AttributeClass?.ToDisplayString() == SdkMetadataNames.ProductJsonRootAttribute));
 
     private static void AnalyzeLayerSymbol(SymbolAnalysisContext context, string? compositionRoot)
     {

@@ -87,6 +87,8 @@ internal static class SkillCommandGroup
 
             string? explicitTarget = parseResult.GetValue(targetOption);
             string? host = parseResult.GetValue(hostOption);
+            bool user = parseResult.GetValue(userOption);
+            string? dir = parseResult.GetValue(dirOption);
             if (explicitTarget is null && host is null)
             {
                 throw CliErrors.OptionInvalid("--host", "a host is required unless --target is used", Mistake.Of(string.Empty, [Codex, ClaudeCode, OpenCode]));
@@ -97,8 +99,18 @@ internal static class SkillCommandGroup
                 throw CliErrors.OptionInvalid("--target", "cannot be combined with --host");
             }
 
+            if (explicitTarget is not null && user)
+            {
+                throw CliErrors.OptionInvalid("--target", "cannot be combined with --user");
+            }
+
+            if (explicitTarget is not null && dir is not null)
+            {
+                throw CliErrors.OptionInvalid("--target", "cannot be combined with --dir");
+            }
+
             // --dir names the project and --user the user's own directory, so they never apply together.
-            if (parseResult.GetValue(userOption) && parseResult.GetValue(dirOption) is not null)
+            if (user && dir is not null)
             {
                 throw CliErrors.OptionInvalid("--dir", "cannot be combined with --user");
             }
@@ -107,8 +119,8 @@ internal static class SkillCommandGroup
                 ? context.Paths.ResolveOutput(explicitTarget, targetOption.Name)
                 : ResolveHostParent(
                     host!,
-                    parseResult.GetValue(userOption),
-                    parseResult.GetValue(dirOption),
+                    user,
+                    dir is null ? null : context.Paths.ResolveOutput(dir, dirOption.Name),
                     context.Paths.BaseDirectory);
             return package.InstallInto(context.ResourceBudgets, Path.Combine(parent, package.Name));
         }));
@@ -119,7 +131,7 @@ internal static class SkillCommandGroup
     internal static string ResolveHostParent(string host, bool user, string? projectDirectory, string baseDirectory)
     {
         string root = user
-            ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify)
+            ? ResolveUserProfile()
             : Path.GetFullPath(projectDirectory ?? baseDirectory, baseDirectory);
         return (host, user) switch
         {
@@ -131,5 +143,23 @@ internal static class SkillCommandGroup
             (OpenCode, true) => Path.Combine(root, ".config", "opencode", "skills"),
             _ => throw CliErrors.OptionInvalid("--host", $"unsupported host '{host}'"),
         };
+    }
+
+    private static string ResolveUserProfile()
+    {
+        string profile = Environment.GetFolderPath(
+            Environment.SpecialFolder.UserProfile,
+            Environment.SpecialFolderOption.DoNotVerify);
+        if (string.IsNullOrWhiteSpace(profile))
+        {
+            throw CliErrors.OptionInvalid("--user", "user profile directory could not be resolved");
+        }
+
+        if (!Path.IsPathFullyQualified(profile))
+        {
+            throw CliErrors.OptionInvalid("--user", "user profile directory is not an absolute path");
+        }
+
+        return Path.GetFullPath(profile);
     }
 }

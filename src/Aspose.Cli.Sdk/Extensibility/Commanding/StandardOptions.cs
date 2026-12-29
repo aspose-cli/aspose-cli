@@ -13,7 +13,7 @@ namespace Aspose.Cli.Sdk.Extensibility.Commanding;
 
 /// <summary>
 /// What a command does, in the terms that decide its common parameters. The command
-/// supplies every noun and description; <see cref="StandardOptions"/> decides which arguments
+/// supplies every noun and description; the command template decides which arguments
 /// and options that means, in one fixed order.
 /// </summary>
 public sealed record CommandTraits
@@ -294,19 +294,14 @@ public sealed record EncryptedOutput(string Subject)
 /// parameters, the output, the input passwords, the output password and the font directories.
 /// A new common option is added here, and every command that declares the trait gets it.
 /// Product commands are built on it through <see cref="CommandDefinition{TRequest, TResult}"/>, which
-/// runs them through the host pipeline; only a host command that runs through its own pipeline builds
-/// its command with <see cref="CreateCommand"/> and reads each invocation through
-/// <see cref="Bind"/>, and analyzer <c>APCLI011</c> keeps products from doing so.
+/// runs them through the host pipeline.
 /// </summary>
-public sealed class StandardOptions
+internal sealed class StandardOptions
 {
     private const string CreatedFileArgument = "file";
 
     // The target format of every --to option, so a command can find the commands that write a format.
     private static readonly ConditionalWeakTable<Option, TargetFormat> Targets = new();
-
-    // The common parameters of every command created here, so a command can find what another writes and protects.
-    private static readonly ConditionalWeakTable<Command, StandardOptions> Created = new();
 
     /// <summary>Maps the traits to their common parameters.</summary>
     /// <exception cref="ArgumentException">The traits contradict each other.</exception>
@@ -503,7 +498,6 @@ public sealed class StandardOptions
         }
 
         Own = [.. parameters];
-        Created.AddOrUpdate(command, this);
         return command;
     }
 
@@ -571,10 +565,6 @@ public sealed class StandardOptions
         Targets.Add(option, target);
         return option;
     }
-
-    /// <summary>The common parameters of a command created here, or null for any other command.</summary>
-    internal static StandardOptions? Of(Command command) =>
-        Created.TryGetValue(command, out StandardOptions? options) ? options : null;
 
     /// <summary>
     /// The formats among those the command writes that can carry the password its

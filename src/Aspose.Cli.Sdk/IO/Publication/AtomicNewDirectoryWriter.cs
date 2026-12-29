@@ -68,12 +68,28 @@ public sealed class AtomicNewDirectoryWriter : IDisposable
         _anchorIdentity = FilePublicationOwnedDelete.TryGetDirectoryIdentity(_anchor);
         NewDirectoryPublication.EnsureAnchor(_anchor, _anchorIdentity);
         _parents = new OwnedOutputDirectories();
-        _parents.Ensure(parent);
-        _transaction = PublicationTransactionDirectory.Create(Path.Combine(_transactionParent ?? parent,
-            $".aspose-publication-{Guid.NewGuid():N}"));
-        _transactionIdentity = FilePublicationOwnedDelete.TryGetDirectoryIdentity(_transaction);
-        StagingDirectory = Directory.CreateDirectory(Path.Combine(_transaction, "directory")).FullName;
-        _candidateIdentity = FilePublicationOwnedDelete.TryGetDirectoryIdentity(StagingDirectory);
+        try
+        {
+            _parents.Ensure(parent);
+            _transaction = PublicationTransactionDirectory.Create(Path.Combine(_transactionParent ?? parent,
+                $".aspose-publication-{Guid.NewGuid():N}"));
+            _transactionIdentity = FilePublicationOwnedDelete.TryGetDirectoryIdentity(_transaction);
+            StagingDirectory = Directory.CreateDirectory(Path.Combine(_transaction, "directory")).FullName;
+            _candidateIdentity = FilePublicationOwnedDelete.TryGetDirectoryIdentity(StagingDirectory);
+        }
+        catch
+        {
+            if (_transaction is not null)
+            {
+                try { NewDirectoryPublication.DeleteTransaction(_transaction, _transactionIdentity); }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CliException)
+                {
+                    _budgets.RetainStaging(_transaction);
+                }
+            }
+            _parents.CleanUp();
+            throw;
+        }
     }
 
     public string TargetDirectory { get; }
@@ -250,6 +266,10 @@ public sealed class AtomicNewDirectoryWriter : IDisposable
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CliException)
         { Trace.TraceWarning("Directory publication retained unverified staging ({0}).", error.GetType().Name); }
+        finally
+        {
+            if (Directory.Exists(_transaction)) { _budgets.RetainStaging(_transaction); }
+        }
     }
 }
 

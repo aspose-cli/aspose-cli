@@ -126,12 +126,14 @@ internal sealed class CommandExecutor
         ArgumentNullException.ThrowIfNull(globalOptions);
         ArgumentNullException.ThrowIfNull(action);
 
-        GlobalValues globals = globalOptions.Resolve(parseResult);
-        var writer = new JsonOutputWriter(_host.ContractJson, globals.OutputFormat);
+        OutputMode outputMode = globalOptions.ResolveForErrorReporting(parseResult);
+        var writer = new JsonOutputWriter(_host.ContractJson, outputMode);
         var stopwatch = Stopwatch.StartNew();
+        GlobalValues? globals = null;
         ExecutionScope? scope = null;
         try
         {
+            globals = globalOptions.Resolve(parseResult);
             if (globals.EvaluationRequested
                 && parseResult.CommandResult.Command.Policy().RefusesEvaluationRequest)
             {
@@ -139,7 +141,6 @@ internal sealed class CommandExecutor
             }
             scope = ExecutionScope.Create(
                 _host,
-                parseResult,
                 globals,
                 writer,
                 stopwatch,
@@ -150,7 +151,12 @@ internal sealed class CommandExecutor
         {
             return HandleFailure(
                 writer,
-                globals,
+                globals ?? new GlobalValues(
+                    outputMode,
+                    globalOptions.ResolveVerboseForErrorReporting(parseResult),
+                    LicensePath: null,
+                    WorkDir: string.Empty,
+                    MaxInputBytes: 0),
                 stopwatch,
                 _host.EngineFailures.Translate(exception) ?? exception,
                 // Before the scope exists nothing is committed, and its ledger would answer with this token.
@@ -248,15 +254,13 @@ internal sealed class CommandExecutor
 
         public static ExecutionScope Create(
             HostContext host,
-            ParseResult parseResult,
             GlobalValues globals,
             JsonOutputWriter writer,
             Stopwatch stopwatch,
             CancellationToken cancellationToken)
         {
             ResourceBudgetLedger budgets =
-                CompositionRoot.CreateBudgets(host.Catalog, globals, cancellationToken,
-                    parseResult.CommandResult.Command.Policy().OutputBytesLimit);
+                CompositionRoot.CreateBudgets(host.Catalog, globals, cancellationToken);
             return new ExecutionScope(
                 globals,
                 writer,
