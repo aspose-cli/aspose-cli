@@ -37,6 +37,9 @@ unchanged.
 
 - Setting `valueAxis.isAutomaticMinValue` to false without a `valueAxis.minValue` makes the
   engine's save fail (`ENGINE_ERROR`); set `minValue` with it.
+- Reading `gapWidth` on an Office 2016+ ChartEx chart (`Treemap`, `Sunburst`, `Waterfall`,
+  `Funnel`, `BoxWhisker`, `Histogram`, `ParetoLine`, or `Map`) saved and reopened without a
+  series throws `ArgumentOutOfRangeException` in Aspose.Cells 26.12.0 (`ENGINE_ERROR`).
 - A chart's or picture's id is the engine's shape id, which the add's result gives.
 
 ## Conversion

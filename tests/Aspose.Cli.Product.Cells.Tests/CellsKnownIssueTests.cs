@@ -1180,6 +1180,49 @@ public sealed class CellsKnownIssueTests
             $"xl/worksheets/sheet2.xml was: {xml}");
     }
 
+    /// <summary>
+    /// Reading <see cref="Chart.GapWidth"/> on any of the eight Office 2016+ ChartEx types
+    /// saved and reopened without a series throws <see cref="ArgumentOutOfRangeException"/>.
+    /// </summary>
+    [LicensedFact]
+    public void EmptyChartEx_GapWidthGetter_ThrowsArgumentOutOfRangeException()
+    {
+        using var fixture = new CellsFixture();
+        ChartType[] types =
+        [
+            ChartType.Treemap,
+            ChartType.Sunburst,
+            ChartType.Waterfall,
+            ChartType.Funnel,
+            ChartType.BoxWhisker,
+            ChartType.Histogram,
+            ChartType.ParetoLine,
+            ChartType.Map,
+        ];
+        var unexpected = new List<string>();
+        foreach (ChartType type in types)
+        {
+            using var workbook = new Workbook();
+            Worksheet sheet = workbook.Worksheets[0];
+            sheet.Charts.Add(type, 0, 0, 10, 5);
+            using var saved = new MemoryStream();
+            workbook.Save(saved, SaveFormat.Xlsx);
+            saved.Position = 0;
+            using var reopened = new Workbook(saved);
+            Chart chart = reopened.Worksheets[0].Charts[0];
+            Exception? failure = Record.Exception(() => _ = chart.GapWidth);
+            if (failure is not ArgumentOutOfRangeException)
+            {
+                unexpected.Add($"{type}: {failure?.GetType().Name ?? "returned"}");
+            }
+        }
+
+        KnownIssue.Reproduces(
+            "CELLS-CHARTEX-EMPTY-GAPWIDTH",
+            unexpected.Count == 0,
+            $"reading Chart.GapWidth on a reopened empty ChartEx did not throw ArgumentOutOfRangeException for [{string.Join(", ", unexpected)}]");
+    }
+
     private sealed class ChineseTotals : GlobalizationSettings
     {
         public ChineseTotals() => PivotSettings = new ChinesePivotTotals();
