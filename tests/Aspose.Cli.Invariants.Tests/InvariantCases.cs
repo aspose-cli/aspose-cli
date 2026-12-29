@@ -101,10 +101,11 @@ internal static class InvariantCases
     public static TheoryData<string> Exhaustive(string shard) => Data(shard, static item => item.Slow && !IsListed(item));
 
     /// <summary>
-    /// The slow cases of a shard that a known violation names, in any license mode: they run
+    /// The slow cases that a known violation names, in any license mode: they run
     /// unmarked, so every run checks every entry that applies to its mode.
     /// </summary>
-    public static TheoryData<string> Listed(string shard) => Data(shard, static item => item.Slow && IsListed(item));
+    public static TheoryData<string> Listed() =>
+        [.. All.Values.Where(static item => item.Slow && IsListed(item)).Select(static item => item.Id)];
 
     private static bool IsListed(InvariantCase item) => KnownViolations.Entries.Any(entry => entry.Case == item.Id);
 

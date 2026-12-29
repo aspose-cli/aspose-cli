@@ -32,10 +32,12 @@ only when its scope runs that category.
 
 -Plan lists the test projects the scope starts, with their filters, and stops before building.
 
--TestProject narrows the run to the named test projects (such as Aspose.Cli.Tests) among the
-ones the scope starts; a named project that the scope leaves out is skipped as usual. The
-category-only projects of the scope are still checked, so a run split by -TestProject makes
-every check of the whole run. CI plans the scope once and runs each project in its own job.
+-TestProject narrows the run and build to the named test projects (such as Aspose.Cli.Tests)
+among the ones the scope starts, plus the launcher and any category-only projects of the scope;
+a named project that the scope leaves out is skipped as usual. The category-only projects of the
+scope are still checked, so a run split by -TestProject makes every check of the whole run. CI
+plans the scope once and runs each project in its own job without rebuilding unrelated test
+projects.
 
 Test projects run one at a time, each with its log beside its TRX result, so the machine stays
 usable during a run; -TestThreads and -BuildParallelism raise or lower the defaults. Prerequisites
@@ -353,20 +355,36 @@ if ($missing.Count -ne 0) {
     -Check `
     -RepositoryRoot $repoRoot
 
+$targetedBuild = $PSBoundParameters.ContainsKey('TestProject')
 if (-not $NoBuild) {
-    & dotnet restore $solution `
-        --locked-mode `
-        --nologo
-    if ($LASTEXITCODE -ne 0) {
-        throw "Locked restore failed with exit code $LASTEXITCODE. Run scripts/sync.ps1 after dependency changes."
+    # Every test project runs the composed launcher through the TestKit, and category-only
+    # projects are listed with --no-build; narrow -TestProject builds to only those targets
+    # instead of compiling every other test project in the solution.
+    $buildTargets = if ($targetedBuild) {
+        @($layout.LauncherProject) + @($selected) + @($categoryOnly.Keys) |
+            Select-Object -Unique
     }
-    & dotnet build $solution `
-        --configuration $Configuration `
-        --no-restore `
-        --nologo `
-        "-m:$BuildParallelism"
-    if ($LASTEXITCODE -ne 0) {
-        throw "Solution build failed with exit code $LASTEXITCODE."
+    else {
+        @($solution)
+    }
+
+    foreach ($target in $buildTargets) {
+        & dotnet restore $target `
+            --locked-mode `
+            --nologo
+        if ($LASTEXITCODE -ne 0) {
+            throw "Locked restore failed for $(ConvertTo-RepositoryPath $target) with exit code $LASTEXITCODE. Run scripts/sync.ps1 after dependency changes."
+        }
+    }
+    foreach ($target in $buildTargets) {
+        & dotnet build $target `
+            --configuration $Configuration `
+            --no-restore `
+            --nologo `
+            "-m:$BuildParallelism"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Build failed for $(ConvertTo-RepositoryPath $target) with exit code $LASTEXITCODE."
+        }
     }
 }
 
@@ -569,5 +587,6 @@ if ($failures.Count -ne 0) {
     throw "$Scope test run failed:$([Environment]::NewLine)$($failures -join [Environment]::NewLine)"
 }
 
-Write-Host "PASS $Scope scope$(if ($CiLike) { ', CI-like' }): $($selected.Count) test projects after one solution build."
+$buildKind = if ($targetedBuild) { 'targeted' } else { 'solution' }
+Write-Host "PASS $Scope scope$(if ($CiLike) { ', CI-like' }): $($selected.Count) test projects after one $buildKind build."
 Write-Host "Test results: $resultsRoot"

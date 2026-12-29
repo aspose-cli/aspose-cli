@@ -14,18 +14,6 @@ public sealed partial class RepositoryInputTests
     private static readonly string Root = RepositoryPaths.Root;
 
     /// <summary>
-    /// Literals that name a documentation file but do not read the repository's, by test source
-    /// and literal, with the reason; an entry that no longer matches a literal fails the check.
-    /// </summary>
-    private static readonly Dictionary<(string Source, string Literal), string> NotRead = new()
-    {
-        [("tests/Aspose.Cli.Tests/CodeHealth/CodeHealthReportTests.cs", ".gitignore")] =
-            "Writes a .gitignore into the temporary git repository the test builds, not the repository's.",
-        [("tests/Aspose.Cli.Tests/CodeHealth/CodeHealthReportTests.cs", ".gitattributes")] =
-            "Writes a .gitattributes into the temporary git repository the test builds, not the repository's.",
-    };
-
-    /// <summary>
     /// Every documentation or metadata file that a test project's sources name, by its repository
     /// path or its file name, is one of the project's RepositoryInput items.
     /// </summary>
@@ -42,7 +30,6 @@ public sealed partial class RepositoryInputTests
         Assert.NotEmpty(documents);
 
         var undeclared = new List<string>();
-        var excused = new HashSet<(string, string)>();
         foreach (string project in TestProjects())
         {
             string directory = Path.GetDirectoryName(project)!;
@@ -54,11 +41,6 @@ public sealed partial class RepositoryInputTests
                 foreach (string literal in Literals(File.ReadAllText(source)))
                 {
                     string[] named = [.. documents.Where(document => Names(document, literal))];
-                    if (named.Length != 0 && NotRead.ContainsKey((Relative(source), literal)))
-                    {
-                        excused.Add((Relative(source), literal));
-                        continue;
-                    }
                     if (named.Length != 0 && !named.Any(declared.Contains))
                     {
                         undeclared.Add($"{Relative(source)} names \"{literal}\" ({string.Join(" or ", named)}), which {Path.GetFileName(project)} does not list as a RepositoryInput.");
@@ -67,8 +49,6 @@ public sealed partial class RepositoryInputTests
             }
         }
 
-        undeclared.AddRange(NotRead.Keys.Where(key => !excused.Contains(key))
-            .Select(static key => $"The exemption of \"{key.Literal}\" in {key.Source} no longer matches a literal there; delete it."));
         Assert.True(undeclared.Count == 0, string.Join(Environment.NewLine, undeclared.Distinct(StringComparer.Ordinal)));
     }
 

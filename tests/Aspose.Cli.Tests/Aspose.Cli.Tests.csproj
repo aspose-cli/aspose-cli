@@ -7,8 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Aspose.Cli\Aspose.Cli.csproj" />
     <ProjectReference Include="..\..\src\Aspose.Cli.Sdk\Aspose.Cli.Sdk.csproj" />
-    <!-- The code health report tool (CodeHealth/ holds its tests); this reference builds it with the solution. -->
-    <ProjectReference Include="..\..\eng\tools\CodeHealth\CodeHealth.csproj" />
   </ItemGroup>
 
   <!-- Repository files outside the projects that these tests read; scripts/test.ps1 runs this project when one changes. -->

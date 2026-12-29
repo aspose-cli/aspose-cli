@@ -8,8 +8,8 @@ namespace Aspose.Cli.Invariants.Tests;
 // Generic invariants that every command satisfies, generated from the live CLI catalog by
 // InvariantCases and checked against known-violations.json. Each class is one shard, so the
 // shards run side by side; its Holds theory is the unmarked sample and HoldsExhaustively the
-// rest of the matrix. The slow cases a known violation names run unmarked in *ListedInvariantTests
-// classes of their own, so every run checks every entry of its license mode beside the samples.
+// rest of the matrix. The slow cases a known violation names run unmarked in ListedInvariantTests,
+// so every run checks every entry of its license mode beside the samples.
 
 /// <summary>The platform commands: the root, fonts, license, skills and the other host commands.</summary>
 public sealed class PlatformInvariantTests
@@ -123,52 +123,11 @@ public sealed class FormatMatrixInvariantTests
     public void Holds(string id) => KnownViolations.Verify(id);
 }
 
-public sealed class PlatformListedInvariantTests
+/// <summary>The slow cases named in <c>known-violations.json</c>, run unmarked in every scope.</summary>
+public sealed class ListedInvariantTests
 {
     [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), InvariantCases.Platform, MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class CellsListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), "cells", MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class PdfListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), "pdf", MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class SlidesListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), "slides", MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class WordsListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), "words", MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class ContractListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), InvariantCases.Contract, MemberType = typeof(InvariantCases))]
-    public void Holds(string id) => KnownViolations.Verify(id);
-}
-
-public sealed class FormatMatrixListedInvariantTests
-{
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(InvariantCases.Listed), InvariantCases.FormatMatrix, MemberType = typeof(InvariantCases))]
+    [MemberData(nameof(InvariantCases.Listed), MemberType = typeof(InvariantCases))]
     public void Holds(string id) => KnownViolations.Verify(id);
 }
 
