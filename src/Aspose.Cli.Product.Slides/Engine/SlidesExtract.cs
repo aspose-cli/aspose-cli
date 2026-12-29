@@ -1,11 +1,10 @@
+using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Extraction;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Results;
 using Aspose.Cli.Sdk.Tables;
 using Aspose.Slides;
-using static Aspose.Cli.Product.Slides.Engine.SlidesResultParts;
-using static Aspose.Cli.Product.Slides.Engine.SlidesSlideSelection;
 
 namespace Aspose.Cli.Product.Slides.Engine;
 
@@ -17,7 +16,7 @@ internal static class SlidesExtract
         LicenseState state = session.Outputs.License;
         var log = new EngineWarningLog();
         using LoadedPresentation loaded = session.Loader.OpenTable(request.Input, request.Password, log);
-        IReadOnlyList<int>? slides = request.Slides is null ? null : ResolveSlideRange(request.Slides, loaded.Presentation.Slides.Count);
+        IReadOnlyList<int>? slides = request.Slides?.Resolve(loaded.Presentation.Slides.Count, ErrorCodes.AddressNotFound, "slide");
         // Media is copied as the presentation stores it.
         using ExtractionGuard guard = session.Outputs.BeginExtraction(request.Output, ExtractionContent.EmbeddedFiles);
         var items = new List<SlidesExtractedOutput>();
@@ -26,12 +25,12 @@ internal static class SlidesExtract
         guard.Commit();
         return new SlidesExtractResult
         {
-            Input = Source(request.Input, loaded),
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             What = request.What,
             Outputs = items,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),
-            Warnings = InputWarnings(loaded),
+            Warnings = loaded.Resources.Warning is { } omitted ? [omitted] : null,
         };
     }
     /// <summary>
@@ -99,24 +98,38 @@ internal static class SlidesExtract
 
     private static void AddShown(HashSet<object> shown, IShape shape)
     {
-        switch (shape)
+        if (shape is IGroupShape group)
         {
-            case IGroupShape group:
-                foreach (IShape child in group.Shapes)
+            foreach (IShape child in group.Shapes)
+            {
+                AddShown(shown, child);
+            }
+        }
+        else if (shape is ITable table)
+        {
+            foreach (IRow row in table.Rows)
+            {
+                foreach (ICell cell in row)
                 {
-                    AddShown(shown, child);
+                    AddPicture(shown, cell.CellFormat.FillFormat);
                 }
+            }
+        }
 
-                break;
-            case IAudioFrame { EmbeddedAudio: { } audio }:
-                shown.Add(audio);
-                break;
-            case IVideoFrame { EmbeddedVideo: { } video }:
-                shown.Add(video);
-                break;
-            case IPictureFrame { PictureFormat.Picture.Image: { } image }:
-                shown.Add(image);
-                break;
+        if (shape is IAudioFrame { EmbeddedAudio: { } audio })
+        {
+            shown.Add(audio);
+        }
+
+        if (shape is IVideoFrame { EmbeddedVideo: { } video })
+        {
+            shown.Add(video);
+        }
+
+        // Audio and video frames inherit from IPictureFrame for their poster image.
+        if (shape is IPictureFrame { PictureFormat.Picture.Image: { } image })
+        {
+            shown.Add(image);
         }
 
         AddPicture(shown, shape.FillFormat);

@@ -198,6 +198,7 @@ internal static partial class SlidesTable
             Find = static (shape, key) => shape is IChart chart && key.Index() < chart.ChartData.Categories.Count ? chart.ChartData.Categories[key.Index()] : null,
             List = static shape => shape is IChart chart ? chart.ChartData.Categories : [],
             KeyOf = static (shape, category) => Key.Of(((IChart)shape).ChartData.Categories.IndexOf(category)),
+            Positional = true,
             Delete = static (shape, category) => ((IChart)shape).ChartData.Categories.RemoveAt(((IChart)shape).ChartData.Categories.IndexOf(category)),
         });
         table.Adds(ShapeKind, CategoryKind, new Adder<IChart, IChartCategory>
@@ -212,7 +213,9 @@ internal static partial class SlidesTable
         {
             Segment = "data",
             Key = [KeyPart.Index, KeyPart.Index, KeyPart.Index],
-            Find = static (shape, key) => shape is IChart chart ? SlidesValues.Resolve(chart.ChartData, new(key.Index(0), key.Index(1), key.Index(2))) : null,
+            Find = static (shape, key) => shape is IChart chart && key.Index(0) < chart.ChartData.ChartDataWorkbook.Worksheets.Count
+                ? chart.ChartData.ChartDataWorkbook.GetCell(key.Index(0), key.Index(1), key.Index(2))
+                : null,
             List = static _ => [],
             KeyOf = static (_, cell) => Key.Of(cell.ChartDataWorksheet.Index, cell.Row, cell.Column),
         });

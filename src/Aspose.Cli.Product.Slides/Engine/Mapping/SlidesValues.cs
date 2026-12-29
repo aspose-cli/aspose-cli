@@ -26,9 +26,10 @@ internal static class SlidesValues
         },
         static value => value.ValueKind switch
         {
+            JsonValueKind.Null => null,
             JsonValueKind.Number => ValueKinds.Double(value),
             JsonValueKind.String => value.GetString(),
-            _ => throw ValueKinds.Expected("a number or a string", value),
+            _ => throw ValueKinds.Expected("a number, a string or null", value),
         });
 
     /// <summary>Where a chart value comes from: the engine's <c>DataSourceType</c>, and the workbook cell when it is one.</summary>
@@ -87,20 +88,20 @@ internal static class SlidesValues
             ["additionalProperties"] = false,
             ["properties"] = new JsonObject
             {
-                ["worksheet"] = new JsonObject { ["type"] = "integer" },
-                ["row"] = new JsonObject { ["type"] = "integer" },
-                ["column"] = new JsonObject { ["type"] = "integer" },
+                ["worksheet"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0 },
+                ["row"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0 },
+                ["column"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0 },
             },
         },
         static cell => new JsonObject { ["worksheet"] = cell.Worksheet, ["row"] = cell.Row, ["column"] = cell.Column },
         static value =>
             value.ValueKind == JsonValueKind.Object
             && value.EnumerateObject().Count() == 3
-            && value.TryGetProperty("worksheet", out JsonElement worksheet) && worksheet.TryGetInt32(out int sheet)
-            && value.TryGetProperty("row", out JsonElement row) && row.TryGetInt32(out int rowIndex)
-            && value.TryGetProperty("column", out JsonElement column) && column.TryGetInt32(out int columnIndex)
+            && value.TryGetProperty("worksheet", out JsonElement worksheet) && worksheet.ValueKind == JsonValueKind.Number && worksheet.TryGetInt32(out int sheet) && sheet >= 0
+            && value.TryGetProperty("row", out JsonElement row) && row.ValueKind == JsonValueKind.Number && row.TryGetInt32(out int rowIndex) && rowIndex >= 0
+            && value.TryGetProperty("column", out JsonElement column) && column.ValueKind == JsonValueKind.Number && column.TryGetInt32(out int columnIndex) && columnIndex >= 0
                 ? new CellReference(sheet, rowIndex, columnIndex)
-                : throw ValueKinds.Expected("an object of worksheet, row and column, each a whole number", value));
+                : throw ValueKinds.Expected("an object of worksheet, row and column, each a whole number from 0", value));
 
     /// <summary>
     /// The workbook cell a reference names, through <c>GetCell</c>. A worksheet the workbook does
@@ -123,7 +124,7 @@ internal static class SlidesValues
     internal static ValueKind<object?> Picture { get; } = ValueKinds.Create<object?>(
         "picture",
         "Read: the picture's position among the presentation's images (image/<index>), from 0, or null. Set: the path of an image file, which the presentation adds to its images.",
-        static () => new JsonObject { ["type"] = new JsonArray("integer", "string", "null") },
+        static () => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => value is int index ? JsonValue.Create(index) : null,
         static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw ValueKinds.Expected("an image file path", value),
         TableInput.Image);
