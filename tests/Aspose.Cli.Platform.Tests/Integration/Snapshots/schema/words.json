@@ -4898,10 +4898,7 @@
           "description": "A list; each item: A string, as the engine gives it."
         },
         "value.number": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.optional:boolean": {
@@ -4951,10 +4948,7 @@
           "description": "The name of an environment variable that holds the secret."
         },
         "value.single": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.text": {

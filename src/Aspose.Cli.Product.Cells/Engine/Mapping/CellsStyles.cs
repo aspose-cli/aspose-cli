@@ -58,11 +58,12 @@ internal static class CellsStyles
     internal static ValueKind<Action<Style>> Settings { get; } = ValueKinds.Create<Action<Style>>(
         "style-settings",
         "An object whose keys are rows of a cell's style (see the style kind), each in that row's form.",
-        static () => new JsonObject
+        static refer => new JsonObject
         {
             ["type"] = "object",
             ["minProperties"] = 1,
-            ["propertyNames"] = new JsonObject { ["enum"] = new JsonArray([.. Members.Select(static member => (JsonNode)member.Name)]) },
+            ["additionalProperties"] = false,
+            ["properties"] = new JsonObject(Members.Select(member => KeyValuePair.Create(member.Name, (JsonNode?)refer(member.Kind)))),
         },
         static _ => null,
         static value =>
@@ -104,6 +105,9 @@ internal abstract class StyleMember
     /// <summary>The row's name, such as <c>font.isBold</c>.</summary>
     internal abstract string Name { get; }
 
+    /// <summary>The row's value kind.</summary>
+    internal abstract ValueKind Kind { get; }
+
     /// <summary>The member as a row of a cell's style.</summary>
     internal abstract Row<Cell> OnCell();
 
@@ -116,6 +120,8 @@ internal abstract class StyleMember
 internal sealed class StyleMember<T>(string name, ValueKind<T> kind, string description, Func<Style, T> get, Action<Style, T> set) : StyleMember
 {
     internal override string Name => name;
+
+    internal override ValueKind Kind => kind;
 
     internal override Row<Cell> OnCell() => Row.Of<Cell, T>(
         name,

@@ -328,11 +328,7 @@ public static class TableEdit
             Located? located;
             try
             {
-                located = AddressResolver.Resolve(table, document, TableAddress.Parse(table, op.At));
-            }
-            catch (CliException error) when (error.Code == ErrorCodes.AddressNotFound)
-            {
-                located = null;
+                located = AddressResolver.TryResolve(table, document, TableAddress.Parse(table, op.At));
             }
             catch (CliException error) when (error.Code == ErrorCodes.AddressAmbiguous)
             {

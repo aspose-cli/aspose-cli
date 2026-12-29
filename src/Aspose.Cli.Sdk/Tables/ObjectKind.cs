@@ -271,6 +271,13 @@ public sealed class Locator<TParent, T>
     public bool ListedWhenNamed { get; init; }
 
     /// <summary>
+    /// Whether a walk lists these children only when the parent is the walk's starting object
+    /// (<c>--at</c> names the parent directly), skipping them when descending from an ancestor
+    /// whose own listing already yields the same objects.
+    /// </summary>
+    public bool ListedAtRootOnly { get; init; }
+
+    /// <summary>
     /// Every object below the parent, in document order. A null the engine's collection gives in
     /// place of an object holds its position and is not listed.
     /// </summary>

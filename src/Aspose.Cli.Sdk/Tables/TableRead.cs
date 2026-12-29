@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
@@ -123,7 +124,12 @@ public static class TableRead
         var warnings = new EngineWarningLog();
         using IOpenedDocument<TDocument> opened = documents.Open(request.Input, request.Password, warnings);
         SearchHits<TableHit> hits = request.Query.Collect<TableHit>();
-        foreach ((object item, ObjectKind kind, string address) in Walk(table, opened.Document, table.Root, table.Root.Name))
+        HashSet<string> searchable =
+        [
+            .. table.TextRows.Select(static text => text.Kind.Name),
+            .. table.EngineSearches.Select(static engine => engine.Kind.Name),
+        ];
+        foreach ((object item, ObjectKind kind, string address) in Walk(table, opened.Document, table.Root, table.Root.Name, DescendTo(table, searchable)))
         {
             foreach ((ObjectKind _, string row) in table.TextRows.Where(text => text.Kind == kind))
             {
@@ -171,13 +177,17 @@ public static class TableRead
     /// it, through the placements <paramref name="descend"/> admits (all when it is null).
     /// </summary>
     internal static IEnumerable<(object Item, ObjectKind Kind, string Address)> Walk(
-        DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend = null)
+        DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend = null) =>
+        Walk(table, item, kind, address, descend, depth: 0);
+
+    private static IEnumerable<(object Item, ObjectKind Kind, string Address)> Walk(
+        DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend, int depth)
     {
         yield return (item, kind, address);
-        foreach ((Placement placement, object child, int index) in Children(table, item, kind, address, descend))
+        foreach ((Placement placement, object child, int index) in Children(table, item, kind, address, descend, depth))
         {
             string below = AddressResolver.Below(table, address, placement, placement.KeyAt(item, child, index));
-            foreach ((object, ObjectKind, string) found in Walk(table, child, placement.Kind, below, descend))
+            foreach ((object, ObjectKind, string) found in Walk(table, child, placement.Kind, below, descend, depth + 1))
             {
                 yield return found;
             }
@@ -185,22 +195,42 @@ public static class TableRead
     }
 
     /// <summary>
-    /// The children of an object, each with its position in its placement's list: one placement's
-    /// after another's, or all together in the order the table declares for the object's kind.
+    /// The children of an object, each with its position in its placement's list: streamed directly
+    /// one placement after another, or sorted together in the order the table declares for the kind.
     /// </summary>
     private static IEnumerable<(Placement Placement, object Child, int Index)> Children(
-        DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend)
+        DocumentTable table, object item, ObjectKind kind, string address, Func<Placement, bool>? descend, int depth)
     {
-        (Placement Placement, object Child, int Index)[] children = [.. table.Placements
-            .Where(candidate => candidate.Parent == kind && (descend is null || descend(candidate)))
-            .SelectMany(placement => AddressResolver.Engine(address, () => placement.Listed(item).ToArray()).Select(found => (placement, found.Item, found.Index)))];
-        return table.OrderOf(kind) is { } positions
-            ? AddressResolver.Engine(address, () =>
+        IEnumerable<Placement> placements = table.Placements
+            .Where(candidate => candidate.Parent == kind
+                && (depth == 0 || !candidate.ListedAtRootOnly)
+                && (descend is null || descend(candidate)));
+        if (table.OrderOf(kind) is { } positions)
+        {
+            (Placement Placement, object Child, int Index)[] children = [.. placements
+                .SelectMany(placement => AddressResolver.Engine(address, () => placement.Listed(item).ToArray()).Select(found => (placement, found.Item, found.Index)))];
+            return AddressResolver.Engine(address, () =>
             {
                 Func<object, int> position = positions(item);
                 return children.OrderBy(found => position(found.Child)).ToArray();
-            })
-            : children;
+            });
+        }
+
+        return StreamChildren(placements, item, address);
+    }
+
+    private static IEnumerable<(Placement Placement, object Child, int Index)> StreamChildren(
+        IEnumerable<Placement> placements, object item, string address)
+    {
+        foreach (Placement placement in placements)
+        {
+            using IEnumerator<(object Item, int Index)> enumerator = AddressResolver.Engine(address, () => placement.Listed(item).GetEnumerator());
+            while (AddressResolver.Engine(address, () => enumerator.MoveNext()))
+            {
+                (object child, int index) = enumerator.Current;
+                yield return (placement, child, index);
+            }
+        }
     }
 
     /// <summary>
@@ -219,20 +249,19 @@ public static class TableRead
         DocumentTable table, Located root, IReadOnlyCollection<string> named)
     {
         var kinds = new HashSet<string>(named, StringComparer.Ordinal);
-        Func<Placement, bool> descend;
-        if (kinds.Count == 0)
-        {
-            descend = static placement => !placement.ListedWhenNamed;
-        }
-        else
-        {
-            HashSet<ObjectKind> reaching = [.. table.Placements.Select(static placement => placement.Kind).Distinct().Where(kind => Reaches(table, kind, kinds))];
-            descend = placement => reaching.Contains(placement.Kind);
-        }
+        Func<Placement, bool> descend = kinds.Count == 0
+            ? static placement => !placement.ListedWhenNamed
+            : DescendTo(table, kinds);
 
         IEnumerable<(object Item, ObjectKind Kind, string Address)> selected = Walk(table, root.Item, root.Kind, root.Address, descend)
             .Where(found => kinds.Count == 0 || kinds.Contains(found.Kind.Name));
         return (selected, kinds.Count == 0 ? ListedWhenNamedBelow(table, root.Kind) : []);
+    }
+
+    private static Func<Placement, bool> DescendTo(DocumentTable table, IReadOnlySet<string> kinds)
+    {
+        HashSet<ObjectKind> reaching = [.. table.Placements.Select(static placement => placement.Kind).Distinct().Where(kind => Reaches(table, kind, kinds))];
+        return placement => reaching.Contains(placement.Kind);
     }
 
     /// <summary>
@@ -255,7 +284,8 @@ public static class TableRead
             }
             else if (nextAddress is null)
             {
-                nextAddress = found.Address;
+                int occurrence = items.Count(prior => prior.Address == found.Address);
+                nextAddress = FormatCursor(found.Address, occurrence);
             }
 
             total++;
@@ -266,17 +296,29 @@ public static class TableRead
 
     /// <summary>
     /// Selects a continuation window from <paramref name="fromAddress"/> after materializing the
-    /// selection, so resolving <c>--from</c> cannot add in-memory engine objects to it.
+    /// selection, matching the stream directly so colliding or duplicate keys page cleanly without
+    /// triggering ambiguity errors or loops.
     /// </summary>
     private static SelectedWindow SelectWindowFrom(
         DocumentTable table, object document, Located root, IReadOnlyCollection<string> named, string fromAddress, int maxObjects)
     {
         ((object Item, ObjectKind Kind, string Address)[] selected, IReadOnlyList<string> unnamed) = Select(table, root, named);
-        string from = AddressResolver.Resolve(table, document, Parse(table, fromAddress, FromOption)).Address;
-        int start = Array.FindIndex(selected, found => found.Address == from);
+        (string rawAddress, int occurrence) = SplitCursor(fromAddress);
+        TableAddress parsed = Parse(table, rawAddress, FromOption);
+        int start = FindOccurrence(selected, rawAddress, occurrence);
         if (start < 0)
         {
-            throw CliErrors.OptionInvalid(FromOption, $"{from} is not among the objects this read selects");
+            string display = fromAddress;
+            if (occurrence == 0 || FindOccurrence(selected, rawAddress, 0) < 0)
+            {
+                display = AddressResolver.Resolve(table, document, parsed).Address;
+                start = FindOccurrence(selected, display, occurrence);
+            }
+
+            if (start < 0)
+            {
+                throw CliErrors.OptionInvalid(FromOption, $"{display} is not among the objects this read selects");
+            }
         }
 
         int limit = Math.Max(0, maxObjects);
@@ -285,9 +327,58 @@ public static class TableRead
         return new SelectedWindow(
             selected[start..next],
             selected.Length - start,
-            next < selected.Length ? selected[next].Address : null,
+            next < selected.Length ? FormatCursor(selected, next) : null,
             unnamed);
     }
+
+    private static (string Address, int Occurrence) SplitCursor(string text)
+    {
+        if (text.Length > 2 && text[0] == '+' && text.IndexOf(':', 1) is int colon and > 1
+            && int.TryParse(text.AsSpan(1, colon - 1), NumberStyles.None, CultureInfo.InvariantCulture, out int occurrence)
+            && occurrence >= 1)
+        {
+            return (text[(colon + 1)..], occurrence);
+        }
+
+        return (text, 0);
+    }
+
+    private static int FindOccurrence((object Item, ObjectKind Kind, string Address)[] selected, string address, int occurrence)
+    {
+        int seen = 0;
+        for (int index = 0; index < selected.Length; index++)
+        {
+            if (selected[index].Address == address)
+            {
+                if (seen == occurrence)
+                {
+                    return index;
+                }
+
+                seen++;
+            }
+        }
+
+        return -1;
+    }
+
+    private static string FormatCursor((object Item, ObjectKind Kind, string Address)[] selected, int index)
+    {
+        string address = selected[index].Address;
+        int occurrence = 0;
+        for (int i = 0; i < index; i++)
+        {
+            if (selected[i].Address == address)
+            {
+                occurrence++;
+            }
+        }
+
+        return FormatCursor(address, occurrence);
+    }
+
+    private static string FormatCursor(string address, int occurrence) =>
+        occurrence == 0 ? address : $"+{occurrence.ToString(CultureInfo.InvariantCulture)}:{address}";
 
     private readonly record struct SelectedWindow(
         IReadOnlyList<(object Item, ObjectKind Kind, string Address)> Items,
@@ -311,7 +402,7 @@ public static class TableRead
                 return true;
             }
 
-            foreach (Placement placement in table.Placements.Where(candidate => candidate.Parent == current))
+            foreach (Placement placement in table.Placements.Where(candidate => candidate.Parent == current && !candidate.ListedAtRootOnly))
             {
                 if (seen.Add(placement.Kind))
                 {
@@ -398,5 +489,6 @@ public static class TableRead
 
     /// <summary>Checks an address an option gives, before any document is opened.</summary>
     /// <exception cref="CliException"><c>OPTION_INVALID</c> naming the option.</exception>
-    public static void CheckAddress(DocumentTable table, string text, string option) => _ = Parse(table, text, option);
+    public static void CheckAddress(DocumentTable table, string text, string option) =>
+        _ = Parse(table, option == FromOption ? SplitCursor(text).Address : text, option);
 }

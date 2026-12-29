@@ -214,7 +214,15 @@ internal static class AddressResolver
 {
     /// <summary>Finds the object an address names.</summary>
     /// <exception cref="CliException"><c>ADDRESS_NOT_FOUND</c> or <c>ADDRESS_AMBIGUOUS</c>.</exception>
-    public static Located Resolve(DocumentTable table, object document, TableAddress address)
+    public static Located Resolve(DocumentTable table, object document, TableAddress address) =>
+        ResolveCore(table, document, address, throwIfNotFound: true)!;
+
+    /// <summary>Finds the object an address names, or null when no object sits at it.</summary>
+    /// <exception cref="CliException"><c>ADDRESS_AMBIGUOUS</c>.</exception>
+    public static Located? TryResolve(DocumentTable table, object document, TableAddress address) =>
+        ResolveCore(table, document, address, throwIfNotFound: false);
+
+    private static Located? ResolveCore(DocumentTable table, object document, TableAddress address, bool throwIfNotFound)
     {
         object current = document;
         object? parent = null;
@@ -226,43 +234,32 @@ internal static class AddressResolver
         {
             string here = path.Count == 0 ? table.Root.Name : string.Join('/', path);
             parentAddress = here;
-            object? found;
-            if (step.Alias is { } alias)
+            IReadOnlyList<object> matches = step.Alias is { } alias
+                ? Engine(address.Text, () => alias.Find(current, step.Key))
+                : Engine(address.Text, () => step.Placement.Find(current, step.Key));
+            if (matches.Count == 0)
             {
-                IReadOnlyList<object> matches = Engine(address.Text, () => alias.Find(current, step.Key));
-                if (matches.Count == 0)
+                if (!throwIfNotFound)
                 {
-                    throw TableErrors.NotFound(alias.Segment, step.Key.ToString(), here, [.. alias.List(current).Select(static key => key.ToString())], address.Text);
+                    return null;
                 }
 
-                if (matches.Count > 1)
-                {
-                    string prefix = path.Count == 0 ? string.Empty : here + "/";
-                    throw TableErrors.Ambiguous(alias.Segment, step.Key.ToString(), here,
-                        [.. matches.Select(match => $"{prefix}{Text(step.Placement, step.Placement.KeyOf(current, match))}")], address.Text);
-                }
-
-                found = matches[0];
-            }
-            else
-            {
-                IReadOnlyList<object> matches = Engine(address.Text, () => step.Placement.Find(current, step.Key));
-                if (matches.Count == 0)
-                {
-                    throw TableErrors.NotFound(step.Placement.Segment, step.Key.ToString(), path.Count == 0 ? null : here,
+                throw step.Alias is { } missingAlias
+                    ? TableErrors.NotFound(missingAlias.Segment, step.Key.ToString(), here,
+                        [.. missingAlias.List(current).Select(static key => key.ToString())], address.Text)
+                    : TableErrors.NotFound(step.Placement.Segment, step.Key.ToString(), path.Count == 0 ? null : here,
                         [.. step.Placement.Listed(current).Select(found => step.Placement.KeyAt(current, found.Item, found.Index).ToString())], address.Text);
-                }
-
-                if (matches.Count > 1)
-                {
-                    string prefix = path.Count == 0 ? string.Empty : here + "/";
-                    throw TableErrors.Ambiguous(step.Placement.Segment, step.Key.ToString(), here,
-                        [.. matches.Select(match => $"{prefix}{Text(step.Placement, step.Placement.KeyOf(current, match))}")], address.Text);
-                }
-
-                found = matches[0];
             }
 
+            if (matches.Count > 1)
+            {
+                string prefix = path.Count == 0 ? string.Empty : here + "/";
+                string segment = step.Alias?.Segment ?? step.Placement.Segment;
+                throw TableErrors.Ambiguous(segment, step.Key.ToString(), here,
+                    [.. matches.Select(match => $"{prefix}{Text(step.Placement, step.Placement.KeyOf(current, match))}")], address.Text);
+            }
+
+            object found = matches[0];
             path.Add(Text(step.Placement, step.Placement.KeyOf(current, found)));
             parent = current;
             current = found;

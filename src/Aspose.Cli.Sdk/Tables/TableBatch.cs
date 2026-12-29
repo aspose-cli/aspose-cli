@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 
 namespace Aspose.Cli.Sdk.Tables;
@@ -176,9 +177,9 @@ public sealed class TableBatch
 
     private sealed class Parser(DocumentTable table, ITableInputs inputs)
     {
-        private readonly List<string> _files = [];
+        private readonly RecordingInputs _inputs = new(inputs);
 
-        public IReadOnlyList<string> Files => _files;
+        public IReadOnlyList<string> Files => _inputs.Files;
 
         public TableOp Operation(int index, JsonElement op)
         {
@@ -410,49 +411,39 @@ public sealed class TableBatch
 
         private object? Decode(int index, string field, ValueKind kind, JsonElement value, string? at)
         {
-            object? decoded;
             try
             {
-                decoded = kind.DecodeObject(value);
-                // No file name holds a NUL character, so a path that holds one is no path at all.
-                if (kind.Input is TableInput.File or TableInput.Image or TableInput.FileBytes && decoded is string path && path.Contains('\0', StringComparison.Ordinal))
-                {
-                    throw ValueKinds.Expected(kind.Input == TableInput.Image ? "an image file path" : "a file path", value);
-                }
+                return kind.DecodeObject(value, _inputs);
             }
             catch (TableValueException invalid)
             {
                 throw TableErrors.Invalid(index, value.ValueKind == JsonValueKind.Null ? OpsInvalidReasons.WrongType : OpsInvalidReasons.InvalidValue,
                     field, $"{field}: {invalid.Message}", at);
             }
-
-            if (kind.Input == TableInput.None || decoded is not string named)
+            catch (CliException failure)
             {
-                return decoded;
+                throw TableErrors.At(index, at, failure, field);
             }
-
-            if (kind.Input == TableInput.Secret)
-            {
-                return inputs.ReadSecret(named)
-                    ?? throw TableErrors.Invalid(index, OpsInvalidReasons.InvalidValue, field, $"{field}: the environment variable '{named}' is not set or is empty", at);
-            }
-
-            // Windows drops the spaces and dots that end a path's last name, so a last name of only
-            // those, '.' and '..' among them, names a directory and no file: the path is not found
-            // as the caller wrote it, below the directory that holds it.
-            if (Path.GetFileName(named) is { Length: > 0 } last && last.TrimEnd(' ', '.').Length == 0)
-            {
-                throw CliErrors.FileNotFound(Path.Join(inputs.ResolvePath(Path.Join(Path.GetDirectoryName(named), ".")), last));
-            }
-
-            string resolved = inputs.ResolvePath(named);
-            _files.Add(resolved);
-            return kind.Input switch
-            {
-                TableInput.Image => inputs.ReadImage(resolved),
-                TableInput.FileBytes => inputs.ReadFile(resolved),
-                _ => resolved,
-            };
         }
+    }
+
+    private sealed class RecordingInputs(ITableInputs inner) : ITableInputs
+    {
+        private readonly List<string> _files = [];
+
+        public IReadOnlyList<string> Files => _files;
+
+        public string ResolvePath(string path)
+        {
+            string resolved = inner.ResolvePath(path);
+            _files.Add(resolved);
+            return resolved;
+        }
+
+        public byte[] ReadImage(string path) => inner.ReadImage(path);
+
+        public byte[] ReadFile(string path) => inner.ReadFile(path);
+
+        public Secret? ReadSecret(string variable) => inner.ReadSecret(variable);
     }
 }

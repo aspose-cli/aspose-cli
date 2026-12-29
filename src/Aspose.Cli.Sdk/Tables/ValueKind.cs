@@ -2,6 +2,8 @@ using System.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Aspose.Cli.Sdk.Contracts;
+using Aspose.Cli.Sdk.Errors;
 
 namespace Aspose.Cli.Sdk.Tables;
 
@@ -13,9 +15,8 @@ namespace Aspose.Cli.Sdk.Tables;
 /// </summary>
 public abstract class ValueKind
 {
-    private protected ValueKind(string name, string description, TableInput input = TableInput.None)
+    private protected ValueKind(string name, string description)
     {
-        Input = input;
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
         Name = name;
@@ -28,15 +29,14 @@ public abstract class ValueKind
     /// <summary>What a value of the kind is, written into the schema.</summary>
     public string Description { get; }
 
-    /// <summary>What the edit reads for a value of the kind before it opens the document: nothing, a file's path, an image's bytes or a secret.</summary>
-    public TableInput Input { get; }
-
     /// <summary>A new JSON Schema fragment for a value of the kind; <paramref name="refer"/> gives the schema of another kind it holds, such as a list's items.</summary>
     internal abstract JsonObject Schema(Func<ValueKind, JsonObject> refer);
 
     internal abstract JsonNode? EncodeObject(object? value);
 
-    internal abstract object? DecodeObject(JsonElement value);
+    internal object? DecodeObject(JsonElement value) => DecodeObject(value, NoTableInputs.Instance);
+
+    internal abstract object? DecodeObject(JsonElement value, ITableInputs inputs);
 }
 
 /// <summary>A value kind whose engine values are <typeparamref name="T"/>.</summary>
@@ -44,10 +44,15 @@ public sealed class ValueKind<T> : ValueKind
 {
     private readonly Func<Func<ValueKind, JsonObject>, JsonObject> _schema;
     private readonly Func<T, JsonNode?> _encode;
-    private readonly Func<JsonElement, T> _decode;
+    private readonly Func<JsonElement, ITableInputs, T> _decode;
 
-    internal ValueKind(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None)
-        : base(name, description, input)
+    internal ValueKind(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode)
+        : this(name, description, schema, encode, decode is null ? throw new ArgumentNullException(nameof(decode)) : (value, _) => decode(value))
+    {
+    }
+
+    internal ValueKind(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, ITableInputs, T> decode)
+        : base(name, description)
     {
         _schema = schema ?? throw new ArgumentNullException(nameof(schema));
         _encode = encode ?? throw new ArgumentNullException(nameof(encode));
@@ -59,32 +64,33 @@ public sealed class ValueKind<T> : ValueKind
 
     /// <summary>Reads a value the caller wrote.</summary>
     /// <exception cref="TableValueException">The value is not of this kind.</exception>
-    public T Decode(JsonElement value) => _decode(value);
+    public T Decode(JsonElement value) => _decode(value, NoTableInputs.Instance);
+
+    /// <summary>Reads a value the caller wrote, resolving any external files or secrets through <paramref name="inputs"/>.</summary>
+    /// <exception cref="TableValueException">The value is not of this kind.</exception>
+    public T Decode(JsonElement value, ITableInputs inputs) => _decode(value, inputs ?? throw new ArgumentNullException(nameof(inputs)));
 
     internal override JsonObject Schema(Func<ValueKind, JsonObject> refer) => _schema(refer);
 
     internal override JsonNode? EncodeObject(object? value) => _encode((T)value!);
 
-    internal override object? DecodeObject(JsonElement value) => _decode(value);
+    internal override object? DecodeObject(JsonElement value, ITableInputs inputs) => _decode(value, inputs);
 }
 
-/// <summary>What the edit reads for a value before it opens the document.</summary>
-public enum TableInput
+internal sealed class NoTableInputs : ITableInputs
 {
-    /// <summary>Nothing: the value is used as written.</summary>
-    None,
+    public static NoTableInputs Instance { get; } = new();
 
-    /// <summary>The path of a local file, resolved against the directory the command runs in.</summary>
-    File,
+    public string ResolvePath(string path) => throw Unavailable();
 
-    /// <summary>The bytes of a local image file, which the SDK checks is an intact image.</summary>
-    Image,
+    public byte[] ReadImage(string path) => throw Unavailable();
 
-    /// <summary>The bytes of a local file, read through the command's input admission and budgets.</summary>
-    FileBytes,
+    public byte[] ReadFile(string path) => throw Unavailable();
 
-    /// <summary>The value of the environment variable the value names, a secret such as a password.</summary>
-    Secret,
+    public Secret? ReadSecret(string variable) => throw Unavailable();
+
+    private static InvalidOperationException Unavailable() =>
+        new("This value kind reads an external input and requires an ITableInputs.");
 }
 
 /// <summary>A value the caller wrote is not of the kind it is given for; the message states the fact.</summary>
@@ -131,14 +137,14 @@ public static class ValueKinds
     /// <summary>A number; an engine value that is not a number (NaN) is written as null.</summary>
     public static ValueKind<double> Number { get; } = new(
         "number", "A number; null where the engine gives NaN.",
-        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = "number" },
         static value => double.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number ? Double(value) : throw Expected("a number", value));
 
     /// <summary>A length in points; an engine value that is not a number (NaN) is written as null.</summary>
     public static ValueKind<float> Length { get; } = new(
         "length", "A length in points; null where the engine gives NaN.",
-        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = "number" },
         static value => float.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float number) && float.IsFinite(number)
             ? number
@@ -147,7 +153,7 @@ public static class ValueKinds
     /// <summary>A number of the engine's single-precision type, such as a duration in seconds.</summary>
     public static ValueKind<float> Single { get; } = new(
         "single", "A number; null where the engine gives NaN.",
-        static _ => new JsonObject { ["type"] = new JsonArray("number", "null") },
+        static _ => new JsonObject { ["type"] = "number" },
         static value => float.IsFinite(value) ? JsonValue.Create(value) : null,
         static value => value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float number) && float.IsFinite(number)
             ? number
@@ -196,39 +202,37 @@ public static class ValueKinds
         "file", "The path of a local file to read, relative to the directory the command runs in.",
         static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static value => JsonValue.Create(value),
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("a file path", value),
-        TableInput.File);
+        static (value, inputs) => DecodeFilePath(value, inputs, "a file path"));
 
     /// <summary>
     /// The path of a local file whose bytes an operation takes, relative to the directory the
     /// command runs in; the edit reads the file under the command's input budget before it opens
     /// the document, and passes its bytes on.
     /// </summary>
-    public static ValueKind<object> FileBytes { get; } = new(
+    public static ValueKind<byte[]> FileBytes { get; } = new(
         "file-bytes", "The path of a local file whose content the operation takes, relative to the directory the command runs in.",
         static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
-        static value => value is string path ? JsonValue.Create(path) : null,
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("a file path", value),
-        TableInput.FileBytes);
+        static _ => null,
+        static (value, inputs) => inputs.ReadFile(DecodeFilePath(value, inputs, "a file path")));
 
     /// <summary>
     /// The path of a local image file, relative to the directory the command runs in; the edit reads
     /// the image and checks it before it opens the document, and passes its bytes on.
     /// </summary>
-    public static ValueKind<object> Image { get; } = new(
+    public static ValueKind<byte[]> Image { get; } = new(
         "image", "The path of a local image file (PNG, JPEG, GIF, BMP, TIFF and the other bitmap and engine formats the CLI checks; no SVG), relative to the directory the command runs in.",
         static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
-        static value => value is string path ? JsonValue.Create(path) : null,
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } path ? path : throw Expected("an image file path", value),
-        TableInput.Image);
+        static _ => null,
+        static (value, inputs) => inputs.ReadImage(DecodeFilePath(value, inputs, "an image file path")));
 
     /// <summary>The name of an environment variable whose value is a secret, such as a password; the edit reads it, and never writes it.</summary>
-    public static ValueKind<object> SecretVariable { get; } = new(
+    public static ValueKind<Secret> SecretVariable { get; } = new(
         "secret-variable", "The name of an environment variable that holds the secret.",
         static _ => new JsonObject { ["type"] = "string", ["minLength"] = 1 },
         static _ => null,
-        static value => value.ValueKind == JsonValueKind.String && value.GetString() is { } name && IsVariableName(name) ? name : throw Expected("an environment variable name", value),
-        TableInput.Secret);
+        static (value, inputs) => value.ValueKind == JsonValueKind.String && value.GetString() is { } name && IsVariableName(name)
+            ? inputs.ReadSecret(name) ?? throw new TableValueException($"the environment variable '{name}' is not set or is empty")
+            : throw Expected("an environment variable name", value));
 
     /// <summary>
     /// Text written as a key part of <paramref name="part"/> is, such as an A1 area <c>B2:D10</c> or
@@ -281,7 +285,7 @@ public static class ValueKinds
             $"{kind.Description} null where the engine gives none.",
             refer => new JsonObject { ["anyOf"] = new JsonArray(refer(kind), new JsonObject { ["type"] = "null" }) },
             value => value is { } present ? kind.Encode(present) : null,
-            value => value.ValueKind == JsonValueKind.Null ? null : kind.Decode(value));
+            (value, inputs) => value.ValueKind == JsonValueKind.Null ? null : kind.Decode(value, inputs));
     }
 
     /// <summary>A list of values of <paramref name="item"/>.</summary>
@@ -293,16 +297,45 @@ public static class ValueKinds
             $"A list; each item: {item.Description}",
             refer => new JsonObject { ["type"] = "array", ["items"] = refer(item) },
             values => new JsonArray([.. values.Select(item.Encode)]),
-            value => value.ValueKind == JsonValueKind.Array
-                ? [.. value.EnumerateArray().Select(item.Decode)]
+            (value, inputs) => value.ValueKind == JsonValueKind.Array
+                ? [.. value.EnumerateArray().Select(element => item.Decode(element, inputs))]
                 : throw Expected("a list", value));
     }
 
     /// <summary>A product's own kind, such as a reference to a cell of a chart's workbook.</summary>
-    public static ValueKind<T> Create<T>(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode, TableInput input = TableInput.None)
+    public static ValueKind<T> Create<T>(string name, string description, Func<JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode)
     {
         ArgumentNullException.ThrowIfNull(schema);
-        return new(name, description, _ => schema(), encode, decode, input);
+        return new(name, description, _ => schema(), encode, decode);
+    }
+
+    /// <summary>A product's own kind whose schema refers to other value kinds through <paramref name="schema"/>'s reference callback.</summary>
+    public static ValueKind<T> Create<T>(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, T> decode) =>
+        new(name, description, schema, encode, decode);
+
+    /// <summary>A product's own kind whose decoder reads external inputs through <see cref="ITableInputs"/>.</summary>
+    public static ValueKind<T> Create<T>(string name, string description, Func<Func<ValueKind, JsonObject>, JsonObject> schema, Func<T, JsonNode?> encode, Func<JsonElement, ITableInputs, T> decode) =>
+        new(name, description, schema, encode, decode);
+
+    private static string DecodeFilePath(JsonElement value, ITableInputs inputs, string expected)
+    {
+        // No file name holds a NUL character, so a path that holds one is no path at all.
+        if (value.ValueKind != JsonValueKind.String
+            || value.GetString() is not { Length: > 0 } path
+            || path.Contains('\0', StringComparison.Ordinal))
+        {
+            throw Expected(expected, value);
+        }
+
+        // Windows drops the spaces and dots that end a path's last name, so a last name of only
+        // those, '.' and '..' among them, names a directory and no file: the path is not found
+        // as the caller wrote it, below the directory that holds it.
+        if (Path.GetFileName(path) is { Length: > 0 } last && last.TrimEnd(' ', '.').Length == 0)
+        {
+            throw CliErrors.FileNotFound(Path.Join(inputs.ResolvePath(Path.Join(Path.GetDirectoryName(path), ".")), last));
+        }
+
+        return inputs.ResolvePath(path);
     }
 
     /// <summary>

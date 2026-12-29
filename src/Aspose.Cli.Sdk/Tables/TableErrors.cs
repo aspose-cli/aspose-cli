@@ -1,6 +1,7 @@
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Serialization;
 
@@ -198,7 +199,8 @@ public static class TableErrors
             details["at"] = at;
         }
 
-        if (field is not null && details["field"] is null)
+        // NotFoundDetails (v4/common/not-found-details) is a closed schema without a field property.
+        if (field is not null && details["field"] is null && error.Code.DetailsSchemaId != NotFoundDetails.CatalogId)
         {
             details["field"] = field;
         }

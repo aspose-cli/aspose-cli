@@ -676,6 +676,8 @@ C-R20 | v4/cells/ops#value.enum:ProtectionType ranges
 C-R20 | v4/cells/ops#value.enum:ProtectionType secrets
 C-R20 | v4/cells/ops#value.enum:SheetType ranges
 C-R20 | v4/cells/ops#value.enum:SheetType secrets
+C-R20 | v4/cells/ops#value.enum:SortOrder ranges
+C-R20 | v4/cells/ops#value.enum:SortOrder secrets
 C-R20 | v4/cells/ops#value.enum:SparklineType ranges
 C-R20 | v4/cells/ops#value.enum:SparklineType secrets
 C-R20 | v4/cells/ops#value.enum:TableStyleType ranges

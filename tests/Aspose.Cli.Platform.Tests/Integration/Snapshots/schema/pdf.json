@@ -2516,10 +2516,7 @@
           "description": "A color as #RRGGBB; null where the engine gives an empty color."
         },
         "value.date-time": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
           "description": "A date and time as the engine gives it, written yyyy-MM-ddTHH:mm:ss.fffffff; null where the engine gives none."
         },
         "value.enum:AnnotationType": {
@@ -2733,10 +2730,7 @@
           "description": "A list; each item: A string, as the engine gives it."
         },
         "value.number": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.optional:boolean": {
@@ -2783,18 +2777,12 @@
           "description": "The field's options in the engine's order, each {\"name\": Option.Name, \"value\": Option.Value}."
         },
         "value.pdf-color": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$",
           "description": "A color as #RRGGBB, the engine's Color.ToRgb(), set with Color.FromRgb; null where the engine gives none."
         },
         "value.rectangle": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
           "pattern": "^[^,]+,[^,]+,[^,]+,[^,]+$",
           "examples": [
             "150,700,258,713.2"
@@ -2807,10 +2795,7 @@
           "description": "The name of an environment variable that holds the secret."
         },
         "value.single": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": "number",
           "description": "A number; null where the engine gives NaN."
         },
         "value.text": {
