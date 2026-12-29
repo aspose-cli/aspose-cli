@@ -76,7 +76,7 @@ internal static class PdfConvert
         return new PdfConvertResult
         {
             Input = FileObjects.Input(request.Input, html ? "html" : loaded.FormatId, loaded),
-            Outputs = [.. outputs.Select(static output => new PdfConvertOutput(output))],
+            Outputs = outputs,
             Pages = request.Pages?.Text,
             Converted = converted,
             ConversionLog = log,

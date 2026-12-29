@@ -31,7 +31,6 @@ public sealed class SlidesModule : IProductModule
         Aspose.Cli.Sdk.Extensibility.Product
             .Define<SlidesSession>(Manifest)
             .Formats(SlidesFormats.Definitions)
-            .Diagnostics(SlidesDiagnostics.All)
             .Json(ProductJsonContext.Definition)
             .Table(Table)
             // Aspose.Slides writes to standard output while it renders (known issue SLIDES-FALLBACK-STDOUT).

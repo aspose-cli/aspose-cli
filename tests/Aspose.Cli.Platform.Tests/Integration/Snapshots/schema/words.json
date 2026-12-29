@@ -465,7 +465,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/wordsConvertOutput"
+            "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/output.schema.json"
           }
         },
         "pages": {
@@ -488,37 +488,6 @@
           "type": "array",
           "items": {
             "$ref": "https://schemas.aspose.com/aspose-cli/v4/common/warning.schema.json"
-          }
-        }
-      },
-      "$defs": {
-        "wordsConvertOutput": {
-          "description": "The file a document was converted to.",
-          "type": "object",
-          "required": [
-            "path",
-            "format",
-            "sizeBytes"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "path": {
-              "description": "Absolute path of the produced file.",
-              "type": "string"
-            },
-            "format": {
-              "description": "Format id of the produced file, e.g. png.",
-              "type": "string"
-            },
-            "sizeBytes": {
-              "description": "File size in bytes.",
-              "type": "integer",
-              "minimum": 0
-            },
-            "encrypted": {
-              "description": "true when the produced file is encrypted, as the engine saved it, also a PDF with only an owner password, which opens without one; omitted when its format cannot carry a password.",
-              "type": "boolean"
-            }
           }
         }
       }

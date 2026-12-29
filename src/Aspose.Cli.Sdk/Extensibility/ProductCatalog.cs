@@ -16,7 +16,6 @@ public sealed class ProductCatalog
             static product => product.Manifest.Id,
             StringComparer.OrdinalIgnoreCase);
         Resources = resources ?? throw new ArgumentNullException(nameof(resources));
-        Diagnostics = DiagnosticCatalog.Build(Products, Resources);
         JsonDefinitions = Array.AsReadOnly(Products
             .Select(static product => product.Json)
             .ToArray());
@@ -27,9 +26,6 @@ public sealed class ProductCatalog
 
     /// <summary>Immutable product-owned embedded resource catalog.</summary>
     public ProductResourceCatalog Resources { get; }
-
-    /// <summary>Validated diagnostics from common infrastructure and compiled products.</summary>
-    public DiagnosticCatalog Diagnostics { get; }
 
     /// <summary>Product JSON contributions in deterministic product order.</summary>
     public IReadOnlyList<Serialization.ProductJsonDefinition> JsonDefinitions { get; }

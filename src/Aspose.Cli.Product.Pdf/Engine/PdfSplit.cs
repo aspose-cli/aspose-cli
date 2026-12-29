@@ -24,34 +24,22 @@ internal static class PdfSplit
         OutputProtection protection = OutputProtection.For(PdfFormats.Document[0], request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
         using DirectorySet writer = session.Outputs.BeginDirectory(request.Output);
         var files = new List<PublishedFile>();
-        var parts = new List<Document>();
-        try
+        foreach ((IReadOnlyList<int> pages, string path) in groups.Zip(paths))
         {
-            foreach ((IReadOnlyList<int> pages, string path) in groups.Zip(paths))
-            {
-                var part = new Document();
-                parts.Add(part);
-                part.Pages.Add([.. pages.Select(number => source.Pages[number])]);
-                files.Add(writer.Write(Path.GetFileName(path), PdfFormats.Document[0], staged => PdfDocuments.Save(part, staged, protection), encrypted: protection.Encrypted));
-            }
+            using var part = new Document();
+            part.Pages.Add([.. pages.Select(number => source.Pages[number])]);
+            files.Add(writer.Write(Path.GetFileName(path), PdfFormats.Document[0], staged => PdfDocuments.Save(part, staged, protection), encrypted: protection.Encrypted));
+        }
 
-            writer.Commit();
-            return new PdfSplitResult
-            {
-                Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
-                Outputs = [.. groups.Select((pages, index) => new PdfPartOutput(FileObjects.Output(files[index], PdfFormats.Document[0], protection.Encrypted))
-                {
-                    Pages = Aspose.Cli.Sdk.Addressing.PageRange.Describe(pages) ?? string.Empty,
-                })],
-                License = EnvelopeParts.License(state),
-            };
-        }
-        finally
+        writer.Commit();
+        return new PdfSplitResult
         {
-            foreach (Document part in parts)
+            Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
+            Outputs = [.. groups.Select((pages, index) => new PdfPartOutput(FileObjects.Output(files[index], PdfFormats.Document[0], protection.Encrypted))
             {
-                part.Dispose();
-            }
-        }
+                Pages = Aspose.Cli.Sdk.Addressing.PageRange.Describe(pages) ?? string.Empty,
+            })],
+            License = EnvelopeParts.License(state),
+        };
     }
 }

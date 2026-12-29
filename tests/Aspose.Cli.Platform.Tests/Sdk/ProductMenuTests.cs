@@ -124,7 +124,6 @@ public sealed class ProductMenuTests : IDisposable
             .Describe("A product in a menu.")
             .Command(InspectCommand.Create, static (StringBuilder _, InfoRequest _) => new TextResult("x"))
             .Formats([])
-            .Diagnostics([])
             .Json(new ProductJsonDefinition(Manifest.Id, SdkJsonContext.Default))
             .Activator(static _ => throw new InvalidOperationException("Not activated."))
             .Build();
@@ -286,7 +285,6 @@ internal static class ProductMenuTestDefinitions
         this ProductDefinitionBuilder<ProductMenuTests.TestSession> builder) =>
         builder
             .Formats([])
-            .Diagnostics([])
             .Json(new ProductJsonDefinition("menu", SdkJsonContext.Default))
             .Activator(static _ => throw new InvalidOperationException("The tests bind through their host."));
 }

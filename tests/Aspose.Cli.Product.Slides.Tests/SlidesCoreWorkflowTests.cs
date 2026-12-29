@@ -225,7 +225,7 @@ public sealed class SlidesCoreWorkflowTests
                 Slides = PageRange.Parse("1"),
             }));
 
-        SlidesConvertOutput artifact = Assert.Single(result.Outputs);
+        OutputInfo artifact = Assert.Single(result.Outputs);
         Assert.Equal(format, artifact.Format);
         Assert.True(File.Exists(artifact.Path));
         Assert.True(artifact.SizeBytes > 0);

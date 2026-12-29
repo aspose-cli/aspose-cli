@@ -16,7 +16,7 @@ public sealed record PdfConvertResult() : EngineResultEnvelope("convert-result")
     /// </summary>
     [JsonPropertyOrder(-49)]
     [MinItems(1)]
-    public required IReadOnlyList<PdfConvertOutput> Outputs { get; init; }
+    public required IReadOnlyList<OutputInfo> Outputs { get; init; }
 
     /// <summary>The page range converted, as <c>--pages</c> gave it; absent when every page was.</summary>
     public string? Pages { get; init; }
@@ -26,15 +26,4 @@ public sealed record PdfConvertResult() : EngineResultEnvelope("convert-result")
 
     /// <summary>The log Document.Convert wrote for a PDF/A output, as the engine wrote it; absent for any other.</summary>
     public string? ConversionLog { get; init; }
-}
-
-/// <summary>A file a PDF was converted to: the output, or a file the engine wrote beside it in the <c>--out-dir</c> directory.</summary>
-public sealed record PdfConvertOutput : OutputItem
-{
-    /// <summary>Describes the converted <paramref name="file"/>.</summary>
-    /// <param name="file">The published file, as <c>FileObjects.Output</c> describes it.</param>
-    internal PdfConvertOutput(OutputInfo file)
-        : base(file)
-    {
-    }
 }

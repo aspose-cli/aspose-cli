@@ -1,9 +1,9 @@
 using System.CommandLine;
-using System.Text;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.Sdk.Text;
 
 namespace Aspose.Cli.Product.Words.Commands;
 
@@ -124,23 +124,10 @@ internal static class ConvertCommand
             return null;
         }
 
-        System.Text.Encoding? text = encodingName is not null ? standard.Check(() => Named(encodingName)) : null;
+        System.Text.Encoding? text = encodingName is not null ? standard.Check(() => TextEncodings.Parse(Encoding, encodingName)) : null;
         standard.RefuseInputPassword($"a {format} input carries no password");
         return options.Any(static option => option.Given)
             ? new WordsTextInput(text, autoNumbering, numberingWhitespaces, detectHyperlinks, leadingName)
             : null;
-    }
-
-    private static System.Text.Encoding Named(string name)
-    {
-        System.Text.Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        try
-        {
-            return System.Text.Encoding.GetEncoding(name);
-        }
-        catch (ArgumentException)
-        {
-            throw CliErrors.OptionInvalid(Encoding, $"'{name}' is no encoding name .NET knows, such as utf-8, gb18030 or windows-1252");
-        }
     }
 }
