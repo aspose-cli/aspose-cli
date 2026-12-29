@@ -62,18 +62,6 @@ internal static class SameNameOptions
         new("--out", OptionAspect.Required,
             "C-R07: merge has no single input to name a default output after, so its --out is required.",
             "pdf merge"),
-        new("--ops", OptionAspect.Required,
-            "C-R07: Slides edit has no other source of operations, so its --ops is required.",
-            "slides edit"),
-        new("--ops", OptionAspect.Required,
-            "C-R07: Cells edit has no other source of operations, so its --ops is required.",
-            "cells edit"),
-        new("--ops", OptionAspect.Required,
-            "C-R07: Words edit has no other source of operations, so its --ops is required.",
-            "words edit"),
-        new("--ops", OptionAspect.Required,
-            "C-R07: PDF edit has no other source of operations, so its --ops is required.",
-            "pdf edit"),
         new("--out-dir", OptionAspect.Required,
             "C-R07: Cells render writes one sheet to --out and several to --out-dir, so neither is required.",
             "cells render"),
@@ -174,14 +162,14 @@ internal static class SameNameOptions
         {
             foreach (OptionAspect aspect in Compared.Where(candidate => exemption.Aspects.HasFlag(candidate)))
             {
-                // A command-wide exemption is needed while the commands differ; one command's while
-                // its option differs from that of every command no exemption of the aspect names.
-                bool differs = exemption.Command is null
-                    ? declared.Select(option => option.Read(aspect)).Distinct(StringComparer.Ordinal).Count() > 1
-                    : declared.Where(option => option.Command == exemption.Command).Select(option => option.Read(aspect))
-                        .Except(declared.Where(option => !exemptions.Any(other => other.Command == option.Command && other.Aspects.HasFlag(aspect)))
-                            .Select(option => option.Read(aspect)), StringComparer.Ordinal)
-                        .Any();
+                // Any exemption requires the declared commands to actually differ in this aspect;
+                // a per-command exemption also requires its command to differ from the unexempted set.
+                bool differs = declared.Select(option => option.Read(aspect)).Distinct(StringComparer.Ordinal).Count() > 1
+                    && (exemption.Command is null
+                        || declared.Where(option => option.Command == exemption.Command).Select(option => option.Read(aspect))
+                            .Except(declared.Where(option => !exemptions.Any(other => other.Command == option.Command && other.Aspects.HasFlag(aspect)))
+                                .Select(option => option.Read(aspect)), StringComparer.Ordinal)
+                            .Any());
                 if (!differs)
                 {
                     problems.Add(Problem(

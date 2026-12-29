@@ -47,8 +47,10 @@ type and message in `details`.
 
 After the save, the file is opened again and each operation is read from it:
 
-- a `set`, `add` or `move` gives its `at` and the object's rows `now`;
-- a `delete` gives its `at` and `now: null`;
+- a `set`, `add` or `move` gives its `at`, `exists`, and the object's rows `now`;
+- a `delete` gives its `at` and `exists: false` with `now` omitted when nothing
+  remains at that address (at a positional address, `exists: true` and the rows
+  of the object now at that position);
 - a `do` gives the engine's `returned` value, and the `at` it names, if any.
 
 `counts` lists the inventory counts that changed, before and after. The

@@ -47,26 +47,14 @@ internal static class IsolationCases
     };
 
     /// <summary>
-    /// The unmarked sample that every run checks: the formats with known reference handling of
-    /// their own (Cells ODS, PDF HTML import) and each other product's own format, each rendered
-    /// or created from, against the outside sentinels, the pipe and as a control.
+    /// The unmarked sample that every run checks: PDF HTML import (convert-only) and each other
+    /// product's primary format, rendered, created from or converted against the outside sentinels,
+    /// the pipe and as a control.
     /// </summary>
     private static readonly (string Product, string Format)[] SampleRows =
-        [("cells", "ods"), ("pdf", "html"), ("slides", "pptx"), ("words", "docx")];
+        [("cells", "xlsx"), ("pdf", "html"), ("slides", "pptx"), ("words", "docx")];
 
     private static readonly Lazy<IReadOnlyDictionary<string, IsolationCase>> Generated = new(Generate);
-
-    /// <summary>
-    /// The controls whose drawing cannot show their resource, by design, with the decision that
-    /// removes it. The control still must succeed and keep every sentinel out; only the check that
-    /// its picture holds the resource is not applicable.
-    /// </summary>
-    private static readonly Dictionary<(string Product, string Format), string> KeepsNoResource = new()
-    {
-        // The only form a Cells ODS shows is an SVG picture naming the file; a draw:image link
-        // was never followed, master included.
-        [("cells", "ods")] = "CELLS-SVG-EGRESS: an SVG picture keeps only its own content, so the same-folder image it names is removed.",
-    };
 
     // rule-exemptions: begin
     /// <summary>
@@ -92,7 +80,9 @@ internal static class IsolationCases
     private static bool IsSample(IsolationCase item) =>
         item.Kind != ReferenceKind.Unc
         && SampleRows.Contains((item.Product, item.Format))
-        && item.Command.Verb is "render" or "create";
+        && (item.Command.Verb is "render" or "create"
+            || (item.Command.Verb == "convert"
+                && ConvertOnlyInputs.Options(item.Product, "sample." + IsolationDocuments.Extension(item.Format)) is not null));
 
     /// <summary>The formats each product opens: the formats it reads and those its create sources read.</summary>
     public static IEnumerable<(CliProduct Product, string Format)> Formats(CliCatalog catalog) =>
@@ -216,7 +206,7 @@ internal static class IsolationCases
         Assert.True(result.ExitCode is 0 or 8, Describe("The control, which references only files of its own folder, did not succeed."));
         // A command that draws the document shows whether it kept the resource; another, such as an
         // extraction of embedded media, writes pictures that never held it.
-        string[] pictures = item.Command.Verb is "render" && !KeepsNoResource.ContainsKey((item.Product, item.Format))
+        string[] pictures = item.Command.Verb is "render"
             ? [.. written.Where(static file => Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg")]
             : [];
         if (pictures.Length > 0)
