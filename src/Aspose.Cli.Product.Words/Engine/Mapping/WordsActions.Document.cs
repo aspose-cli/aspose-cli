@@ -178,10 +178,24 @@ internal static partial class WordsActions
     private static DataTable Data(Arguments arguments, string name)
     {
         IReadOnlyList<string?> names = arguments.Get<IReadOnlyList<string?>>("fieldNames");
+        var seen = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);
+        foreach (string? column in names)
+        {
+            if (string.IsNullOrWhiteSpace(column))
+            {
+                throw TableErrors.InvalidArguments("fieldNames holds an empty or blank name; each is a column's name");
+            }
+
+            if (!seen.Add(column))
+            {
+                throw TableErrors.InvalidArguments($"fieldNames names '{column}' more than once; column names are unique without case");
+            }
+        }
+
         var data = new DataTable(name) { Locale = System.Globalization.CultureInfo.InvariantCulture };
         foreach (string? column in names)
         {
-            data.Columns.Add(column ?? throw TableErrors.InvalidArguments("fieldNames holds null; each is a column's name"), typeof(string));
+            data.Columns.Add(column!, typeof(string));
         }
 
         int index = 0;

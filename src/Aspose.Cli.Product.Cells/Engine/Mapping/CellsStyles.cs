@@ -73,11 +73,22 @@ internal static class CellsStyles
             }
 
             var settings = new List<Action<Style>>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (JsonProperty property in value.EnumerateObject())
             {
+                if (!seen.Add(property.Name))
+                {
+                    throw new TableValueException($"'{property.Name}' is written twice");
+                }
+
                 StyleMember member = Members.FirstOrDefault(candidate => candidate.Name == property.Name)
                     ?? throw new TableValueException($"'{property.Name}' is no row of a cell's style; it is one of: {string.Join(", ", Members.Select(static candidate => candidate.Name))}");
                 settings.Add(member.Decode(property.Value));
+            }
+
+            if (settings.Count == 0)
+            {
+                throw new TableValueException("the style is empty; it names at least one row of a cell's style");
             }
 
             return style => settings.ForEach(set => set(style));

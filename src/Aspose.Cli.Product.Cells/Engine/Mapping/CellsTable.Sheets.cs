@@ -174,9 +174,9 @@ internal static partial class CellsTable
     internal static readonly ObjectKind<SparklineGroup> SparklineGroupKind = new("sparklineGroup", "A group of sparklines of a worksheet.")
     {
         Row.Enum<SparklineGroup, SparklineType>("type", "SparklineGroup.Type", static g => g.Type, static (g, v) => g.Type = v),
-        Row.Of<SparklineGroup, Color?>("seriesColor", ValueKinds.Optional(ValueKinds.Color), "SparklineGroup.SeriesColor.Color",
-            static g => g.SeriesColor?.Color,
-            static (g, v) => (g.SeriesColor ?? throw TableErrors.Absent("SparklineGroup.SeriesColor")).Color = v ?? Color.Empty),
+        Row.Color<SparklineGroup>("seriesColor", "SparklineGroup.SeriesColor.Color",
+            static g => g.SeriesColor?.Color ?? Color.Empty,
+            static (g, v) => (g.SeriesColor ?? throw TableErrors.Absent("SparklineGroup.SeriesColor")).Color = v),
         Row.Of<SparklineGroup, IReadOnlyList<string?>>("sparklines", ValueKinds.ListOf(ValueKinds.Text), "SparklineGroup.Sparklines: each sparkline's cell, as A1 writes it, and its DataRange, written cell=dataRange",
             static g => [.. g.Sparklines.Cast<Sparkline>().Select(static line => $"{CellsHelper.CellIndexToName(line.Row, line.Column)}={line.DataRange}")]),
     };

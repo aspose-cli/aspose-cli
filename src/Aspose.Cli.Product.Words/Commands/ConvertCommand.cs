@@ -45,7 +45,7 @@ internal static class ConvertCommand
             (parse, standard) =>
             {
                 PageRange? range = standard.Check(() => pages.ReadRange(parse));
-                (WordsTextInput? textInput, System.Text.Encoding? htmlEncoding) = TextInput(standard, parse, encoding, numbering, whitespaces, hyperlinks, leading);
+                WordsTextInput? textInput = TextInput(standard, parse, encoding, numbering, whitespaces, hyperlinks, leading);
                 ResolvedOutput output = standard.Output;
                 string format = output.Format.Id;
                 if (pages.Read(parse) is not null && !pages.AppliesTo(format))
@@ -61,7 +61,6 @@ internal static class ConvertCommand
                     Password = standard.InputPassword,
                     EncryptPassword = standard.EncryptPassword(),
                     TextInput = textInput,
-                    HtmlEncoding = htmlEncoding,
                 };
             })
         {
@@ -80,34 +79,37 @@ internal static class ConvertCommand
     }
 
     /// <summary>
-    /// How a txt, md or html input is read, by the input's extension: a txt or md input with every
-    /// option it takes stated, the text input; an html input with the encoding when it is given,
-    /// apart from it, so the html input is loaded as it is without the option. Both are null for
-    /// any other input. Each problem is kept (<see cref="StandardInvocation.Refuse"/>), so all of
-    /// them are reported.
+    /// Validates the text and HTML load options on the command line: refuses options that cannot
+    /// apply to the input's extension, requires every option for plain-text and Markdown inputs,
+    /// checks the syntax of <c>--encoding</c>, and refuses input passwords for text and HTML inputs.
     /// </summary>
-    private static (WordsTextInput? Text, System.Text.Encoding? Html) TextInput(
+    private static WordsTextInput? TextInput(
         StandardInvocation standard, ParseResult parse, Option<string?> encoding, Option<bool?> numbering, Option<bool?> whitespaces, Option<bool?> hyperlinks, Option<string?> leading)
     {
         string? format = WordsFormats.Definitions.NamedBy(standard.Input)
             .FirstOrDefault(static candidate => WordsFormats.IsText(candidate.Id) || WordsFormats.IsHtml(candidate.Id))?.Id;
         bool txt = format is not null && WordsFormats.IsPlainText(format);
         bool html = format is not null && WordsFormats.IsHtml(format);
+        string? encodingName = parse.GetValue(encoding);
+        bool? autoNumbering = parse.GetValue(numbering);
+        bool? numberingWhitespaces = parse.GetValue(whitespaces);
+        bool? detectHyperlinks = parse.GetValue(hyperlinks);
+        string? leadingName = parse.GetValue(leading);
         (string Name, bool Given)[] options =
         [
-            (Encoding, parse.GetValue(encoding) is not null),
-            (AutoNumbering, parse.GetValue(numbering) is not null),
-            (NumberingWithWhitespaces, parse.GetValue(whitespaces) is not null),
-            (Hyperlinks, parse.GetValue(hyperlinks) is not null),
-            (LeadingSpaces, parse.GetValue(leading) is not null),
+            (Encoding, encodingName is not null),
+            (AutoNumbering, autoNumbering is not null),
+            (NumberingWithWhitespaces, numberingWhitespaces is not null),
+            (Hyperlinks, detectHyperlinks is not null),
+            (LeadingSpaces, leadingName is not null),
         ];
         foreach ((string name, bool given) in options)
         {
-            // A txt input takes every option; an md or html input the encoding only, which html need not state.
+            // A txt input takes every option; an md or html input takes --encoding only, which html need not state.
             bool applies = txt || (format is not null && name == Encoding);
             if (given && !applies)
             {
-                string takers = name == Encoding ? "txt, md or html" : "txt or md";
+                string takers = name == Encoding ? "txt, md or html" : "txt";
                 standard.Refuse(CliErrors.OptionInvalid(name, format is null ? $"the input is no {takers} text" : $"a {format} input does not take it"));
             }
 
@@ -119,18 +121,14 @@ internal static class ConvertCommand
 
         if (format is null)
         {
-            return (null, null);
+            return null;
         }
 
-        System.Text.Encoding? text = parse.GetValue(encoding) is { } encodingName ? standard.Check(() => Named(encodingName)) : null;
-        if (html)
-        {
-            return (null, text);
-        }
-
-        return (txt
-            ? new WordsTextInput(text!, parse.GetValue(numbering), parse.GetValue(whitespaces), parse.GetValue(hyperlinks), parse.GetValue(leading))
-            : new WordsTextInput(text!), null);
+        System.Text.Encoding? text = encodingName is not null ? standard.Check(() => Named(encodingName)) : null;
+        standard.RefuseInputPassword($"a {format} input carries no password");
+        return options.Any(static option => option.Given)
+            ? new WordsTextInput(text, autoNumbering, numberingWhitespaces, detectHyperlinks, leadingName)
+            : null;
     }
 
     private static System.Text.Encoding Named(string name)

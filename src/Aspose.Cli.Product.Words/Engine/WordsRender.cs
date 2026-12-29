@@ -18,8 +18,8 @@ internal static class WordsRender
         var log = new EngineWarningLog();
         using LoadedDocument loaded = session.Loader.Open(request.Input, request.Password, log);
         Document document = loaded.Document;
-        IReadOnlyList<int> pages = RenderSelection.Resolve(request.Pages, document.PageCount, ErrorCodes.PageNotFound, "page");
         log.During = "save";
+        IReadOnlyList<int> pages = RenderSelection.Resolve(request.Pages, document.PageCount, ErrorCodes.PageNotFound, "page");
         IReadOnlyList<PublishedFile> files = session.Outputs.WriteParts(request.Output, request.Directory, request.Input, pages, "page", "--pages",
             (index, temp) =>
             {

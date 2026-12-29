@@ -178,6 +178,7 @@ internal static class ConvertCommand
 
         Encoding? textEncoding = encodingName is null ? null : standard.Check(() => Named(encodingName));
         CultureInfo? textCulture = cultureName is null ? null : standard.Check(() => Culture(cultureName));
+        standard.RefuseInputPassword($"a {text.Id} input carries no password");
         return new CellsTextInput(
             text.Id, fixedSeparator ? own : separatorText?.FirstOrDefault() ?? default, textEncoding!, numbers ?? false, dates ?? false, textCulture);
     }

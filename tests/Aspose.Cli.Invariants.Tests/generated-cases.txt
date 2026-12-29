@@ -704,8 +704,6 @@ C-R20 | v4/cells/ops#value.list:text ranges
 C-R20 | v4/cells/ops#value.list:text secrets
 C-R20 | v4/cells/ops#value.number ranges
 C-R20 | v4/cells/ops#value.number secrets
-C-R20 | v4/cells/ops#value.optional:color ranges
-C-R20 | v4/cells/ops#value.optional:color secrets
 C-R20 | v4/cells/ops#value.range-value ranges
 C-R20 | v4/cells/ops#value.range-value secrets
 C-R20 | v4/cells/ops#value.row-number ranges
@@ -1405,8 +1403,6 @@ C-R20 | v4/words/ops#value.number ranges
 C-R20 | v4/words/ops#value.number secrets
 C-R20 | v4/words/ops#value.optional:boolean ranges
 C-R20 | v4/words/ops#value.optional:boolean secrets
-C-R20 | v4/words/ops#value.optional:color ranges
-C-R20 | v4/words/ops#value.optional:color secrets
 C-R20 | v4/words/ops#value.optional:integer ranges
 C-R20 | v4/words/ops#value.optional:integer secrets
 C-R20 | v4/words/ops#value.optional:number ranges

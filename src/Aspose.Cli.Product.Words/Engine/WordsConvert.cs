@@ -14,13 +14,13 @@ internal static class WordsConvert
     {
         LicenseState state = session.Outputs.License;
         var log = new EngineWarningLog();
-        using LoadedDocument loaded = session.Loader.OpenAny(request.Input, request.Password, request.TextInput, request.HtmlEncoding, log);
+        using LoadedDocument loaded = session.Loader.OpenAny(request.Input, request.Password, request.TextInput, log);
         Document document = loaded.Document;
+        log.During = "save";
         IReadOnlyList<int>? pages = request.Pages?.Resolve(document.PageCount);
         OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, loaded.Protection, request.Password);
         PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite, temp =>
         {
-            log.During = "save";
             document.Save(temp, WordsEngineFormats.Options(request.Output.Format.Id, protection.Password, pages));
             loaded.Resources.ThrowIfFailed();
         }, encrypted: protection.Encrypted);

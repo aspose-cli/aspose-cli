@@ -216,5 +216,5 @@ internal static partial class WordsTable
             ? document.Lists.GetListByListId(listId)
                 ?? throw TableErrors.NotFound("list", listId.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     [.. document.Lists.Select(static list => list.ListId.ToString(System.Globalization.CultureInfo.InvariantCulture))])
-            : throw TableErrors.InvalidArguments("listFormat.list is set to a list's ListId; the remove_list_numbers action makes the paragraph no list item");
+            : throw TableErrors.DoesNotFit("listFormat.list is set to a list's ListId; the remove_list_numbers action makes the paragraph no list item");
 }

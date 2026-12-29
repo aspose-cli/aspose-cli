@@ -48,6 +48,22 @@ internal static class WordsValues
             _ => throw ValueKinds.Expected("a string, true or false, or a number", value),
         });
 
+    /// <summary>
+    /// Sets a custom property's value, preserving <see cref="PropertyType.DateTime"/> when a date-time
+    /// property is updated with a <c>yyyy-MM-ddTHH:mm:ss</c> string.
+    /// </summary>
+    internal static void SetPropertyValue(DocumentProperty property, object value)
+    {
+        if (property.Type == PropertyType.DateTime && value is string text
+            && System.DateTime.TryParseExact(text, DateTimeForm, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+        {
+            property.Value = parsed;
+            return;
+        }
+
+        property.Value = value;
+    }
+
     /// <summary>Adds a custom property with the engine's overload for the value's type.</summary>
     internal static DocumentProperty AddProperty(CustomDocumentProperties properties, string name, object value) => value switch
     {
