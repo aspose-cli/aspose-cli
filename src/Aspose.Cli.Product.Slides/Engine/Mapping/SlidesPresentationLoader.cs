@@ -109,7 +109,7 @@ internal sealed class SlidesPresentationLoader(InputOpening inputs, OutputPipeli
                 inputs.Budgets.EnsureWithin(SlidesBudgetDomains.Slides, presentation.Slides.Count, "items", "post-load");
                 inputs.Budgets.EnsureWithin(
                     SlidesBudgetDomains.Shapes,
-                    presentation.Slides.Sum(static slide => (long)slide.Shapes.Count),
+                    presentation.Slides.Sum(static slide => SlidesShapeTypes.All(slide.Shapes).LongCount()),
                     "items",
                     "projection");
             }

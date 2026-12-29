@@ -9,16 +9,16 @@ public static class SlidesFormats
     /// <summary>Canonical immutable format declarations owned by this product.</summary>
     internal static readonly IReadOnlyList<FormatDescriptor> Definitions =
     [
-        FormatDescriptor.Declare("ppt", FormatUse.Input | FormatUse.Convert, ".ppt"),
+        FormatDescriptor.Declare("ppt", FormatUse.Input | FormatUse.Convert, ".ppt") with { Protectable = true },
         // pptx leads the convert formats.
         FormatDescriptor.Declare("pptx", FormatUse.Input | FormatUse.Convert, ".pptx") with { Protectable = true, ConvertOrder = -1 },
         FormatDescriptor.Declare("pptm", FormatUse.Input | FormatUse.Convert, ".pptm") with { Protectable = true },
-        FormatDescriptor.Declare("pps", FormatUse.Input, ".pps"),
-        FormatDescriptor.Declare("ppsx", FormatUse.Input, ".ppsx"),
-        FormatDescriptor.Declare("ppsm", FormatUse.Input, ".ppsm"),
-        FormatDescriptor.Declare("pot", FormatUse.Input, ".pot"),
-        FormatDescriptor.Declare("potx", FormatUse.Input, ".potx"),
-        FormatDescriptor.Declare("potm", FormatUse.Input, ".potm"),
+        FormatDescriptor.Declare("pps", FormatUse.Input, ".pps") with { Protectable = true },
+        FormatDescriptor.Declare("ppsx", FormatUse.Input, ".ppsx") with { Protectable = true },
+        FormatDescriptor.Declare("ppsm", FormatUse.Input, ".ppsm") with { Protectable = true },
+        FormatDescriptor.Declare("pot", FormatUse.Input, ".pot") with { Protectable = true },
+        FormatDescriptor.Declare("potx", FormatUse.Input, ".potx") with { Protectable = true },
+        FormatDescriptor.Declare("potm", FormatUse.Input, ".potm") with { Protectable = true },
         FormatDescriptor.Declare("odp", FormatUse.Input | FormatUse.Convert, ".odp"),
         FormatDescriptor.Declare("otp", FormatUse.Input, ".otp"),
         FormatDescriptor.Declare("fodp", FormatUse.Input, ".fodp"),

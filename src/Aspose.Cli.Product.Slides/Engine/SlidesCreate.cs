@@ -38,7 +38,7 @@ internal static class SlidesCreate
             Inputs = template is null ? [] : FileObjects.Sources((request.Template, template.FormatId, template)),
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),
-            Warnings = template is null ? null : SlidesResultParts.InputWarnings(template),
+            Warnings = template?.Resources.Warning is { } omitted ? [omitted] : null,
         };
     }
 }

@@ -1,5 +1,6 @@
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Output;
+using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.Tables;
 using Aspose.Slides;
 using Aspose.Slides.Export;
@@ -46,14 +47,17 @@ internal sealed class SlidesDocuments(SlidesPresentationLoader loader) : ITableD
     {
         // The Markdown export makes its image folder under its base path even when it writes no
         // image; a private folder keeps it out of the working directory.
-        DirectoryInfo? scratch = format == SaveFormat.Md ? Directory.CreateTempSubdirectory("aspose-cli-md-") : null;
+        string? scratch = format == SaveFormat.Md ? UserStorage.CreateTemporaryDirectory("slides-md") : null;
         try
         {
-            Save(presentation, path, format, slides, Options(format, warnings, scratch?.FullName));
+            Save(presentation, path, format, slides, Options(format, warnings, scratch));
         }
         finally
         {
-            scratch?.Delete(recursive: true);
+            if (scratch is not null)
+            {
+                UserStorage.TryDeleteTree(scratch);
+            }
         }
     }
 
@@ -109,8 +113,8 @@ internal sealed class SlidesDocuments(SlidesPresentationLoader loader) : ITableD
     {
         ISaveOptions? options = format switch
         {
-            SaveFormat.Ppt => new PptOptions(),
-            SaveFormat.Pptx or SaveFormat.Pptm => new PptxOptions(),
+            SaveFormat.Ppt or SaveFormat.Pps or SaveFormat.Pot => new PptOptions(),
+            SaveFormat.Pptx or SaveFormat.Pptm or SaveFormat.Ppsx or SaveFormat.Ppsm or SaveFormat.Potx or SaveFormat.Potm => new PptxOptions(),
             SaveFormat.Pdf => new PdfOptions(),
             SaveFormat.Xps => new XpsOptions(),
             SaveFormat.Html => new HtmlOptions(),

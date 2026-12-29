@@ -18,6 +18,7 @@ internal static class SlidesOutputProtection
                 presentation.ProtectionManager.Encrypt(replace.NewPassword.Reveal());
                 break;
             case OutputProtection.Keep:
+            case OutputProtection.SetByTheDocument:
                 break;
             default:
                 if (presentation.ProtectionManager.IsEncrypted)

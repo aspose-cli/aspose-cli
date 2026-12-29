@@ -2637,13 +2637,16 @@
           "additionalProperties": false,
           "properties": {
             "worksheet": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0
             },
             "row": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0
             },
             "column": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0
             }
           },
           "description": "A cell of the chart's workbook: worksheet, row and column, the engine's indexes from 0."
@@ -3321,11 +3324,8 @@
           "description": "A whole number from 0. null where the engine gives none."
         },
         "value.picture": {
-          "type": [
-            "integer",
-            "string",
-            "null"
-          ],
+          "type": "string",
+          "minLength": 1,
           "description": "Read: the picture's position among the presentation's images (image/<index>), from 0, or null. Set: the path of an image file, which the presentation adds to its images."
         },
         "value.point-method": {

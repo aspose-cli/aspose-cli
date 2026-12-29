@@ -1,8 +1,8 @@
 {
-  "name": "words and slides edit --in-place --encrypt-env of an input whose format cannot carry a password, rtf and ppt, is refused naming that format and the ones that can, and writes nothing",
+  "name": "words and slides edit --in-place --encrypt-env of an input whose format cannot carry a password, rtf and odp, is refused naming that format and the ones that can, and writes nothing",
   "files": {
     "doc.rtf": { "fixture": "words.rtf" },
-    "deck.ppt": { "fixture": "slides.ppt" },
+    "deck.odp": { "fixture": "slides.odp" },
     "words-ops.json": { "fixture": "words.ops" },
     "slides-ops.json": { "fixture": "slides.ops" }
   },
@@ -22,13 +22,13 @@
       }
     },
     {
-      "args": ["slides", "edit", "deck.ppt", "--ops", "slides-ops.json", "--in-place", "--encrypt-env", "NEW_PASSWORD"],
+      "args": ["slides", "edit", "deck.odp", "--ops", "slides-ops.json", "--in-place", "--encrypt-env", "NEW_PASSWORD"],
       "env": { "NEW_PASSWORD": "Scenario-New-Secret-7d2a" },
       "expect": {
         "exitCode": 2,
         "error": "OPTION_INVALID",
         "json": [
-          { "path": "error.message", "equals": "Invalid use of --encrypt-env: the 'ppt' format cannot be password-protected; pptx, pptm can" },
+          { "path": "error.message", "equals": "Invalid use of --encrypt-env: the 'odp' format cannot be password-protected; ppt, pptx, pptm, pps, ppsx, ppsm, pot, potx, potm can" },
           { "path": "error.details.option", "equals": "--encrypt-env" }
         ],
         "files": { "nothingWritten": true },
