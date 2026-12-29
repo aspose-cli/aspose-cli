@@ -121,6 +121,7 @@ public sealed class ProductBuildMetadataGenerator : IIncrementalGenerator
             yield return ("AsposeProductNamespace", Namespace);
             yield return ("AsposeProductDisplayName", DisplayName);
             yield return ("AsposeProductEngineName", EngineName);
+            yield return ("AsposeProductSdkPackageId", SdkPackageId);
             yield return ("AsposeProductSdkVersion", SdkVersion);
             yield return ("AsposeProductDisplayOrder", int.TryParse(DisplayOrder, System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture, out _) ? DisplayOrder : string.Empty);

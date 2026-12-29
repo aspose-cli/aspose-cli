@@ -395,9 +395,9 @@ internal sealed class ResultContractWriter(
             Invalid(property, "only one member of a record may depend on a discriminator");
         }
 
-        string?[] discriminators = [.. cases.Select(static attribute => attribute.ConstructorArguments[0].Value as string).Distinct()];
+        string?[] discriminators = [.. cases.Select(static attribute => attribute.ConstructorArguments[0].Value as string).Distinct(StringComparer.Ordinal)];
         IPropertySymbol? discriminator = discriminators.Length == 1
-            ? Properties(owner).FirstOrDefault(candidate => CamelCase(candidate.Name) == discriminators[0])
+            ? AllProperties(owner).LastOrDefault(candidate => WireName(candidate) == discriminators[0])
             : null;
         AttributeData? allowed = discriminator?.GetAttributes().FirstOrDefault(static attribute => attribute.AttributeClass?.ToDisplayString() == SdkMetadataNames.AllowedValuesAttribute);
         string[]? values = allowed is null ? null : AllowedStrings(allowed);

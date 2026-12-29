@@ -63,7 +63,10 @@ public sealed class TableBatch
     /// <param name="table">The product's table.</param>
     /// <param name="inputs">Reads what the operations name outside the document: files, images and secrets.</param>
     /// <param name="quotesContent">Whether a syntax error may quote the text it stopped at; false for a document read from standard input.</param>
-    /// <exception cref="CliException"><c>OPS_INVALID</c>, every problem listed up to a failure of the whole invocation, at which the check stops.</exception>
+    /// <exception cref="CliException">
+    /// The first operation failure (with <c>details.errors</c> listing all failures when its details
+    /// schema is open), or an invocation-level failure such as a spent budget thrown immediately.
+    /// </exception>
     public static TableBatch Parse(string json, DocumentTable table, ITableInputs inputs, bool quotesContent = true)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -105,11 +108,13 @@ public sealed class TableBatch
             catch (CliException failure)
             {
                 // An error the inputs raise, such as an image argument's file, states no operation.
-                failures.Add(TableErrors.At(index, at: null, failure));
+                CliException indexed = TableErrors.At(index, at: null, failure);
                 if (failure.IsInvocationFailure)
                 {
-                    break;
+                    throw indexed;
                 }
+
+                failures.Add(indexed);
             }
 
             index++;

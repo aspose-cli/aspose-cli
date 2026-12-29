@@ -428,7 +428,8 @@ public abstract class DocumentTable
 
     private protected void AddAlias(AliasPlacement alias)
     {
-        if (_placements.Any(existing => existing.Parent == alias.Target.Parent && existing.Segment == alias.Segment))
+        if (_placements.Any(existing => existing.Parent == alias.Target.Parent && existing.Segment == alias.Segment)
+            || _aliases.Any(existing => existing.Target.Parent == alias.Target.Parent && existing.Segment == alias.Segment))
         {
             throw new ArgumentException($"Kind '{alias.Target.Parent.Name}' has segment '{alias.Segment}' twice.", nameof(alias));
         }
@@ -451,8 +452,38 @@ public abstract class DocumentTable
             throw new ArgumentException($"Add '{adder.Name}' is declared twice below '{adder.Placement.Parent.Name}'.", nameof(adder));
         }
 
+        if (_adders.FirstOrDefault(existing => existing.Name == adder.Name) is { } other)
+        {
+            if (other.Placement.Kind != adder.Placement.Kind)
+            {
+                throw new ArgumentException(
+                    $"Add '{adder.Name}' adds '{adder.Placement.Kind.Name}' below '{adder.Placement.Parent.Name}', but '{other.Placement.Kind.Name}' below '{other.Placement.Parent.Name}'.",
+                    nameof(adder));
+            }
+
+            if (!SameArguments(other.Arguments, adder.Arguments))
+            {
+                throw new ArgumentException(
+                    $"Add '{adder.Name}' declares different arguments below '{adder.Placement.Parent.Name}' than below '{other.Placement.Parent.Name}'.",
+                    nameof(adder));
+            }
+        }
+
         _adders.Add(adder);
     }
+
+    private static bool SameArguments(IReadOnlyList<Argument> left, IReadOnlyList<Argument> right) =>
+        left.Count == right.Count
+        && left.Zip(right, static (a, b) =>
+            a.Name == b.Name
+            && a.Kind.Name == b.Kind.Name
+            && a.Required == b.Required
+            && a.ResolvedByTheCall == b.ResolvedByTheCall
+            && SameAddresses(a.Addresses, b.Addresses)).All(static same => same);
+
+    private static bool SameAddresses(IReadOnlyList<ObjectKind>? left, IReadOnlyList<ObjectKind>? right) =>
+        (left is null && right is null)
+        || (left is not null && right is not null && left.SequenceEqual(right));
 
     private protected void AddAction(ActionEntry action)
     {

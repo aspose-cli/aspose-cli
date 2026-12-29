@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Aspose.Cli.Sdk.Contracts;
@@ -328,6 +329,10 @@ public static partial class CliErrors
 
     public static CliException RenderTooLarge(long width, long height, int? dpi, long maxPixels, string? target = null)
     {
+        BigInteger pixels = (BigInteger)width * height;
+        JsonNode actual = pixels >= long.MinValue && pixels <= long.MaxValue
+            ? JsonValue.Create((long)pixels)
+            : JsonNode.Parse(pixels.ToString(CultureInfo.InvariantCulture))!;
         string megabytes = ((double)width * height * 4d / 1_048_576d)
             .ToString("0", CultureInfo.InvariantCulture);
         string resolution = dpi is { } value
@@ -341,7 +346,7 @@ public static partial class CliErrors
                 ["width"] = width,
                 ["height"] = height,
                 ["dpi"] = dpi,
-                ["actual"] = width * height,
+                ["actual"] = actual,
                 ["limit"] = maxPixels,
                 ["unit"] = "pixels",
                 ["target"] = target,
