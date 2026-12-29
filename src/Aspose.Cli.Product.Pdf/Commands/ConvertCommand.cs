@@ -56,6 +56,11 @@ internal static class ConvertCommand
                     standard.Refuse(CliErrors.OptionInvalid(ErrorAction, $"applies only to a pdfa output, not to '{format}'"));
                 }
 
+                if (PdfFormats.IsHtmlInput(standard.Input))
+                {
+                    standard.RefuseInputPassword("an html input carries no password");
+                }
+
                 return new PdfConvertRequest
                 {
                     Input = standard.Input,

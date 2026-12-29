@@ -102,9 +102,9 @@ internal static class PdfExtract
         var items = new List<PdfExtractOutput>();
         foreach (FileSpecification file in document.EmbeddedFiles)
         {
-            string? name = file.UnicodeName ?? file.Name;
+            string? name = string.IsNullOrEmpty(file.UnicodeName) ? file.Name : file.UnicodeName;
             // The engine gives no contents for a damaged entry, whose file is then empty.
-            Stream? contents = file.Contents;
+            using Stream? contents = file.Contents;
             long declaredLength = contents is { CanSeek: true }
                 ? contents.Length
                 : 0;
@@ -155,8 +155,69 @@ internal static class PdfExtract
     {
         Action<Aspose.Pdf.Facades.Form, Stream> export = PdfEngineFormats.Of(format.Id).Export
             ?? throw new InvalidOperationException($"'{format.Id}' is not a form data format.");
-        using var data = new MemoryStream();
-        export(new Aspose.Pdf.Facades.Form(document), data);
-        return guard.StageAllBytes("form" + (format.OutputExtension ?? format.Extensions[0]), data.ToArray());
+        return guard.Stage("form" + (format.OutputExtension ?? format.Extensions[0]), sizeBytes: 0, stream =>
+        {
+            // Form.ExportJson/ExportFdf/ExportXfdf write sequentially and then call Seek(0, Begin)
+            // even on non-seekable streams; accept that trailing rewind while streaming directly
+            // into the budgeted output stream without an unbounded MemoryStream copy.
+            using var sink = new RewindIgnoringStream(stream);
+            export(new Aspose.Pdf.Facades.Form(document), sink);
+        });
+    }
+
+    private sealed class RewindIgnoringStream(Stream inner) : Stream
+    {
+        private bool _rewound;
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => inner.Length;
+        public override long Position
+        {
+            get => inner.Position;
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() => inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            if (offset == 0 && origin == SeekOrigin.Begin)
+            {
+                if (inner.Position > 0)
+                {
+                    _rewound = true;
+                }
+
+                return 0;
+            }
+
+            throw new NotSupportedException();
+        }
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (_rewound)
+            {
+                throw new NotSupportedException();
+            }
+
+            inner.Write(buffer, offset, count);
+        }
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (_rewound)
+            {
+                throw new NotSupportedException();
+            }
+
+            inner.Write(buffer);
+        }
     }
 }

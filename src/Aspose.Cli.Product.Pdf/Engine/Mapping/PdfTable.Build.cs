@@ -243,9 +243,11 @@ internal static partial class PdfTable
         {
             Segment = "attachment",
             Key = [KeyPart.Ordinal],
-            Find = static (d, key) => key.Ordinal() <= d.EmbeddedFiles.Count ? new PdfAttachment(d.EmbeddedFiles[key.Ordinal()], key.Ordinal()) : null,
+            Find = static (d, key) => key.Ordinal() <= d.EmbeddedFiles.Count && d.EmbeddedFiles[key.Ordinal()] is { } file
+                ? new PdfAttachment(file, key.Ordinal())
+                : null,
             // The enumeration: EmbeddedFiles.Keys throws on a document without attachments (known issue PDF-ATTACHMENT-KEYS-EMPTY).
-            List = static d => Each(d.EmbeddedFiles).Select(static (file, index) => new PdfAttachment(file, index + 1)),
+            List = static d => Attachments(d.EmbeddedFiles),
             KeyOf = static (_, attachment) => Key.Of(attachment.Position),
             // Keys holds the name tree's keys in the enumeration's order; with an attachment present it reads.
             Delete = static (d, attachment) => d.EmbeddedFiles.DeleteByKey(d.EmbeddedFiles.Keys[attachment.Position - 1]),
@@ -318,8 +320,14 @@ internal static partial class PdfTable
             ],
             Create = static (d, a) =>
             {
-                d.Info.Add(a.Get<string>("key"), a.Get<string>("value"));
-                return new PdfInfoEntry(d.Info, a.Get<string>("key"));
+                string key = a.Get<string>("key");
+                if (DocumentInfo.IsPredefinedKey(key))
+                {
+                    throw TableErrors.InvalidArguments($"'{key}' is a predefined Document.Info key (DocumentInfo.IsPredefinedKey), not a custom info entry");
+                }
+
+                d.Info.Add(key, a.Get<string>("value"));
+                return new PdfInfoEntry(d.Info, key);
             },
         });
         table.Place(DocumentKind, XmpKind, new Locator<Document, PdfXmpEntry>
@@ -332,28 +340,80 @@ internal static partial class PdfTable
         });
     }
 
+    private const int MaxFieldDepth = 64;
+    private const int MaxVisitedFields = 100_000;
+
     /// <summary>
     /// Every terminal field of the form, once: Document.Form's fields as the engine enumerates
     /// them, where a node the engine gives as the untyped Field, which holds no value of its own,
     /// stands for the fields its kids are, Field[1] to Field[Count], at any depth. A typed field,
-    /// such as TextBoxField or RadioButtonField, is a terminal field with its controls.
+    /// such as TextBoxField or RadioButtonField, is a terminal field with its controls. Nameless
+    /// widgets (empty FullName) cannot be addressed as <c>field/&lt;name&gt;</c> and are omitted.
     /// </summary>
-    internal static IEnumerable<Field> Fields(Document document) => Terminal(Each(document.Form.Cast<Field>()));
-
-    private static IEnumerable<Field> Terminal(IEnumerable<Field> fields)
+    internal static IReadOnlyList<Field> Fields(Document document)
     {
+        var results = new List<Field>();
+        var ancestors = new HashSet<string>(StringComparer.Ordinal);
+        int visited = 0;
+        CollectTerminal(Each(document.Form.Cast<Field>()), ancestors, depth: 0, ref visited, results);
+        return results;
+    }
+
+    private static void CollectTerminal(
+        IEnumerable<Field> fields, HashSet<string> ancestors, int depth, ref int visited, List<Field> results)
+    {
+        if (depth >= MaxFieldDepth || visited >= MaxVisitedFields)
+        {
+            return;
+        }
+
         foreach (Field field in fields)
         {
-            Field[] kids = field.GetType() == typeof(Field) ? [.. Kids(field)] : [];
-            if (kids.Length == 0)
+            if (++visited > MaxVisitedFields)
             {
-                yield return field;
+                return;
+            }
+
+            if (field.GetType() != typeof(Field))
+            {
+                if (!string.IsNullOrEmpty(field.FullName))
+                {
+                    results.Add(field);
+                }
+
                 continue;
             }
 
-            foreach (Field kid in Terminal(kids))
+            // Aspose.PDF returns fresh wrapper instances from Field[i], so ReferenceEquals cannot
+            // detect cyclic /Kids; track non-empty ancestor names along the active path alongside
+            // depth and a total-visit cap (which also bounds unnamed branching cycles).
+            string name = field.FullName ?? string.Empty;
+            if (name.Length > 0 && !ancestors.Add(name))
             {
-                yield return kid;
+                continue;
+            }
+
+            try
+            {
+                Field[] kids = [.. Kids(field)];
+                if (kids.Length == 0)
+                {
+                    if (name.Length > 0)
+                    {
+                        results.Add(field);
+                    }
+
+                    continue;
+                }
+
+                CollectTerminal(kids, ancestors, depth + 1, ref visited, results);
+            }
+            finally
+            {
+                if (name.Length > 0)
+                {
+                    ancestors.Remove(name);
+                }
             }
         }
     }
@@ -362,9 +422,26 @@ internal static partial class PdfTable
     {
         for (int index = 1; index <= field.Count; index++)
         {
-            if (field[index] is Field kid && !ReferenceEquals(kid, field))
+            if (field[index] is Field kid)
             {
                 yield return kid;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Non-null embedded files with their true 1-based slot ordinals in <paramref name="files"/>,
+    /// so a null entry in a damaged name tree does not shift the positions of later attachments.
+    /// </summary>
+    private static IEnumerable<PdfAttachment> Attachments(EmbeddedFileCollection files)
+    {
+        int position = 0;
+        foreach (FileSpecification? file in files)
+        {
+            position++;
+            if (file is not null)
+            {
+                yield return new PdfAttachment(file, position);
             }
         }
     }

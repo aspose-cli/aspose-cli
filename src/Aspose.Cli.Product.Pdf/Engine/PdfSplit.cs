@@ -22,7 +22,6 @@ internal static class PdfSplit
         IReadOnlyList<int> numbers = request.Plan.PartNumbers(groups);
         IReadOnlyList<string> paths = request.Output.Parts(Path.GetFileNameWithoutExtension(request.Input), "pdf", numbers);
         OutputProtection protection = OutputProtection.For(PdfFormats.Document[0], request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
-        var documents = new PdfDocuments(session.Loader);
         using DirectorySet writer = session.Outputs.BeginDirectory(request.Output);
         var files = new List<PublishedFile>();
         var parts = new List<Document>();
@@ -33,7 +32,7 @@ internal static class PdfSplit
                 var part = new Document();
                 parts.Add(part);
                 part.Pages.Add([.. pages.Select(number => source.Pages[number])]);
-                files.Add(writer.Write(Path.GetFileName(path), PdfFormats.Document[0], staged => documents.Save(part, staged, protection), encrypted: protection.Encrypted));
+                files.Add(writer.Write(Path.GetFileName(path), PdfFormats.Document[0], staged => PdfDocuments.Save(part, staged, protection), encrypted: protection.Encrypted));
             }
 
             writer.Commit();

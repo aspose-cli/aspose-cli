@@ -221,6 +221,23 @@ public sealed class OutputPipeline : ILicenseState
     }
 
     /// <summary>
+    /// Publishes a resolved output, one file, and describes it, using the encryption state
+    /// <paramref name="write"/> observes once the engine has saved the file.
+    /// </summary>
+    /// <param name="output">The resolved output.</param>
+    /// <param name="write">Writes the staged output and returns whether the saved file is encrypted.</param>
+    /// <param name="byteOrderMark">Whether the file keeps the UTF-8 byte order mark <paramref name="write"/> starts it with (<see cref="ByteOrderMarks"/>).</param>
+    public OutputInfo Write(ResolvedOutput output, Func<string, bool> write, bool byteOrderMark = false)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(write);
+        bool encrypted = false;
+        PublishedFile published = Writer.Write(output.Path, output.Overwrite, ByteOrderMarks.Unless(byteOrderMark, path => encrypted = write(path)));
+        RecordCopy(new Copy(output.Format.Id, output.Format.Image, encrypted));
+        return FileObjects.Output(published, output.Format, encrypted);
+    }
+
+    /// <summary>
     /// Writes an output in a format whose engine writes companion files beside it, such as an
     /// HTML5 deck's scripts, into the new directory <paramref name="directory"/>: the output as
     /// <c>&lt;stem&gt;&lt;ext&gt;</c> after the input, then the files the engine wrote beside it,

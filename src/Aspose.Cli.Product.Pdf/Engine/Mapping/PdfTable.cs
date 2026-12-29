@@ -175,7 +175,7 @@ internal static partial class PdfTable
     private static int? DestinationPage(IAppointment? destination) => destination is ExplicitDestination explicitDestination ? explicitDestination.PageNumber : null;
 
     private static Rectangle Required(Rectangle? value, string row) =>
-        value ?? throw TableErrors.InvalidArguments($"{row} is set to a rectangle LLX,LLY,URX,URY");
+        value ?? throw TableErrors.DoesNotFit($"{row} is set to a rectangle LLX,LLY,URX,URY");
 
     /// <summary>The text the engine's TextAbsorber gives for a page, or for a rectangle of it.</summary>
     internal static string PageText(Page page, Rectangle? rect)

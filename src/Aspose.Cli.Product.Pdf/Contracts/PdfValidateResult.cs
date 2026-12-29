@@ -10,7 +10,7 @@ public sealed record PdfValidateResult() : EngineResultEnvelope("validate-result
     public required InputInfo Input { get; init; }
 
     /// <summary>The PDF/A profile checked against.</summary>
-    [AllowedValues("pdfa-1b", "pdfa-2b", "pdfa-3b")]
+    [AllowedValues(typeof(PdfFormats))]
     public required string Profile { get; init; }
 
     /// <summary>What Document.Validate returned.</summary>

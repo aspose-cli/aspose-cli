@@ -28,10 +28,9 @@ internal static class PdfMerge
             using var merged = new Document();
             bool concatenated = new PdfFileEditor().Concatenate([.. opened.Select(static loaded => loaded.Document)], merged);
             OutputProtection protection = OutputProtection.For(request.Output.Format, request.EncryptPassword, new InputProtection(Encrypted: false), inputPassword: null);
-            var documents = new PdfDocuments(session.Loader);
             bool encrypted = PdfDocuments.Encrypted(merged, protection);
             PublishedFile written = session.Outputs.Write(request.Output.Path, request.Output.Format, request.Output.Overwrite,
-                path => documents.Save(merged, path, protection), encrypted: encrypted);
+                path => PdfDocuments.Save(merged, path, protection), encrypted: encrypted);
             return new PdfMergeResult
             {
                 Output = FileObjects.Output(written, request.Output.Format, encrypted),

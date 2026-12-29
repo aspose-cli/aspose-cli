@@ -8,7 +8,7 @@ internal static class ValidateCommand
     public static CommandDefinition<PdfValidateRequest, PdfValidateResult> Create()
     {
         var profile = new Option<string>("--profile") { Required = true, Description = "PDF/A profile to validate against." }.WithInput(InputKind.None);
-        profile.AcceptOnlyFromAmong("pdfa-1b", "pdfa-2b", "pdfa-3b");
+        profile.AcceptOnlyFromAmong([.. PdfFormats.ArchiveIds]);
         return new(
             "validate",
             "Validate a PDF against a PDF/A profile with Document.Validate; the result holds its return value and its log.",

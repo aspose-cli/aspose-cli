@@ -39,7 +39,7 @@ internal static class PdfInventory
             ["fonts"] = pages.Sum(static page => (long)(page.Resources.Fonts?.Count ?? 0)),
             ["layers"] = pages.Sum(static page => (long)(page.Layers?.Count ?? 0)),
             ["bookmarks"] = Bookmarks(PdfTable.Each(document.Outlines)),
-            ["fields"] = PdfTable.Fields(document).LongCount(),
+            ["fields"] = PdfTable.Fields(document).Count,
             ["attachments"] = PdfTable.Each(document.EmbeddedFiles).LongCount(),
             ["pageLabels"] = PdfTable.PageLabels(document.PageLabels).LongCount(),
             ["info"] = document.Info.Keys.LongCount(key => !DocumentInfo.IsPredefinedKey(key)),
