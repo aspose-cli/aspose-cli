@@ -7,7 +7,8 @@ description: Read, edit, fill, stamp, redact, encrypt, sign, merge, split, conve
 
 `aspose-cli pdf` reads and edits PDF through Aspose.PDF; `edit` writes PDF. An HTML page is read
 only by `convert`, which imports it; Markdown is read by no PDF command (`words convert` reads it).
-The shared rules (session start, secrets, licensing, errors) are in the Platform Skill.
+Shared platform mechanics (session start, object-table & batch contract, windows, secrets,
+licensing, errors) are in `aspose-cli-platform`.
 
 **Positions are the engine's, and they count from 1**: `page/1` is the first page, as are
 `annotation/1`, `font/1`, `bookmark/1` and `attachment/1`. Only a page label counts from 0: it is
@@ -30,13 +31,8 @@ rotation.
 
 ## The object table
 
-`aspose-cli schema v4/pdf/ops/directory` lists the vocabulary in one short JSON
-document: each kind with its address forms, the rows a set writes (`rows`) and the rows that are
-read only (`readOnlyRows`), and whether it can be deleted; each add with the kinds it adds to and
-its parameters; each action with its parameters. One entry in full, with each row's type and the
-engine member it names: `ops/field`, `ops/add.page`, `ops/do.stamp_text`.
-A row names one engine member; setting it sets that member only, and whatever else the engine
-changes with it is the engine's doing.
+Schema vocabulary: `aspose-cli schema v4/pdf/ops/directory`, and one entry in full with
+`ops/field`, `ops/add.page` or `ops/do.stamp_text`.
 
 | Address | Object |
 |---|---|
@@ -49,8 +45,6 @@ changes with it is the engine's doing.
 | `attachment/1`, `pageLabel/0`, `info/Department`, `xmp/dc:title` | An embedded file; a page label by page index; a custom information entry; an XMP entry |
 | `taggedContent` | The structure tree, read only by `--at` |
 
-In a name with a `/`, write `\/` (and `\\` for a `\`): `info/dept\/team`.
-
 ## Reading
 
 ```powershell
@@ -61,16 +55,13 @@ aspose-cli pdf read report.pdf --kind text --max-objects 20
 aspose-cli pdf search form.pdf --pattern "110101199003074518"
 ```
 
-- Each object comes with its `at` address, its `kind` and its `props`.
 - A read without `--kind` lists the document, attachments, page labels, information and XMP
   entries; pages, page text, annotations, fonts, layers, bookmarks and fields are listed only when
-  `--kind` names them, which `window.notListedUnlessNamed` says. `inventory.read.pages` is the
-  page count.
+  `--kind` names them (`window.notListedUnlessNamed`). `inventory.read.pages` is the page count.
 - A page's text is `TextAbsorber.Text` with the engine's defaults; `--kind text` reads every
   page's. A form field's value is no page text: read it at `field/…`.
 - A form field's controls on the pages are annotations of type `Widget`, with `fullName` naming
   the field; their rows are the control's own (rectangle, color). The value is the field's.
-- When `window.truncated` is true, run the same command with `--from` set to `window.next.from`.
 
 ## Editing
 
@@ -88,15 +79,10 @@ aspose-cli pdf search form.pdf --pattern "110101199003074518"
 aspose-cli pdf edit form.pdf --ops ops.json --out form.edited.pdf
 ```
 
-- Operations run in order, each on what the ones before it left: after `delete page/2`, the old
-  `page/3` is `page/2`. When one fails, nothing is written, and the error names it:
-  `details.index` and `details.at`.
-- The result has one entry per operation, read from the saved file after it was opened again:
-  `at` and `now`; an action gives `returned` and the `at` it names. `counts` lists the inventory
-  counts that changed. A position in `at` is read after the whole batch.
-- Every argument of an add or an action is the engine call's parameter of that name; the ones not
-  given are not passed, so the engine's defaults hold (a stamp: no alignment, margins 0,
-  Helvetica 10, black).
+- Positions shift within a batch as earlier operations run: after `delete page/2`, the old
+  `page/3` is `page/2`, and positional read-back reads the saved file after the whole batch.
+- Omitted arguments use the engine's defaults (for a stamp: no alignment, margins 0, Helvetica 10,
+  black).
 
 Tasks, as the table does them:
 
@@ -144,8 +130,8 @@ aspose-cli pdf sign contract.pdf --page 1 --certificate signer.pfx --certificate
 
 ## Evaluation mode
 
-Without a PDF license the result says `"license": {"mode": "evaluation"}`. `read` then lists, and
-`search` traverses, only the first four pages while `pages` counts all of them, and an address past
+Without a PDF license (`aspose-cli-platform` describes the `license` marker), `read` lists and
+`search` traverses only the first four pages while `pages` counts all of them, and an address past
 the fourth, such as `page/5`, is `EVALUATION_LIMIT`.
 
 ## More

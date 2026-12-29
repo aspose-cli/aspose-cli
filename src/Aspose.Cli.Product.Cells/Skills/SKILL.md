@@ -7,8 +7,8 @@ description: Read, edit, convert and render Excel workbooks with the local Aspos
 
 `aspose-cli cells` reads, edits and converts XLSX, XLTX, XLSM, XLTM, XLAM, XLSB, XLS and XLT
 through Aspose.Cells; `edit` writes the format it reads. CSV and TSV text is read only by
-`convert`, with the text options it states. The shared rules (session start, secrets, licensing,
-errors) are in the Platform Skill.
+`convert`, with the text options it states. Shared platform mechanics (session start, object-table
+& batch contract, windows, secrets, licensing, errors) are in `aspose-cli-platform`.
 
 | Command | What it does |
 |---|---|
@@ -21,15 +21,10 @@ errors) are in the Platform Skill.
 
 ## The object table
 
-`aspose-cli schema v4/cells/ops/directory` lists the vocabulary in one short JSON
-document: each kind with its address forms, the rows a set writes (`rows`) and the rows that are
-read only (`readOnlyRows`), and whether it can be deleted and moved; each add with the kind it adds
-to and its parameters; each action with its parameters. One entry in full, with each row's type and
-the engine member it names: `ops/style`, `ops/add.chart`, `ops/do.sort`. A
-row names one engine member; setting it sets that member only, and whatever else the engine
-changes with it is the engine's doing. Colors are `#RRGGBB`, sizes are points unless the row names
-another unit (a column's `width` is in characters), enumeration values are the engine's member
-names (`Solid`, `Center`, `Column`), and a date is the number the engine holds for it.
+Schema vocabulary: `aspose-cli schema v4/cells/ops/directory`, and one entry in full with
+`ops/style`, `ops/add.chart` or `ops/do.sort`. Product units and values: a column's `width` is in
+characters, dates are the engine's serial numbers, and enumerations use Aspose.Cells member names
+(`Solid`, `Center`, `Column`).
 
 | Address | Object |
 |---|---|
@@ -57,21 +52,15 @@ aspose-cli cells read book.xlsx --at "sheet/Sales/range/A1:F20"
 aspose-cli cells read book.xlsx --at sheet/Sales --kind cell --max-objects 500
 ```
 
-- Each object comes with its `at` address, its `kind` and its `props`.
 - A read without `--kind` lists sheets, names, tables, charts, pivots and the other objects, but no
-  row, column, cell, style or chart point: `window.notListedUnlessNamed` says which kinds it left
-  out. Name them with `--kind` to list them; a cell is listed when the engine holds it.
+  row, column, cell, style or chart point (`window.notListedUnlessNamed`). Name them with `--kind`
+  to list them; a cell is listed when the engine holds it.
 - The values of an area are cheapest as a range: `--at sheet/Sales/range/A1:F20` reads one object
   whose `value` is a list of rows. A sheet's `maxDisplayRange` is the area that holds its data; a
   whole column such as `C:C` is all 1,048,576 rows, so read `maxDisplayRange` instead.
-- A cell read with `--kind cell` is about 300 characters: 200 cells, the default window, are about
-  65,000. A window holds at most `--max-objects` objects; when `window.truncated` is true, run the
-  same command with `--from` set to `window.next.from`.
-- To find where some text is, use `cells search`: each hit gives the address of the object that
-  holds it.
-- `inventory.read` counts the objects read lists; `inventory.notRead` counts content the table
-  does not address, such as shapes other than charts and pictures, OLE objects, slicers, external
-  links and VBA projects.
+- A cell read with `--kind cell` is about 300 characters (200 cells ≈ 65,000 characters).
+- `inventory.notRead` counts content the table does not address: shapes other than charts and
+  pictures, OLE objects, slicers, external links and VBA projects.
 
 ## Editing
 
@@ -89,18 +78,11 @@ aspose-cli cells read book.xlsx --at sheet/Sales --kind cell --max-objects 500
 aspose-cli cells edit book.xlsx --ops ops.json --out book.edited.xlsx
 ```
 
-- Operations run in order, each on what the ones before it left. When one fails, nothing is
-  written, and the error names it: `details.index` (its position in `ops`), `details.at`.
-- The result has one entry per operation, read from the saved file after it was opened again:
-  `at` and `now` (every row of the object there); an action gives `returned`, the engine's return
-  value, and `at` when it names an object. `counts` lists the inventory counts that changed.
 - An add's entry gives the new object's address; a set that renames a sheet gives the sheet's new
   address. Use them in the next batch; do not guess ids.
-- A position in `at` is read after the whole batch: when a later operation inserts or deletes
+- A positional `at` is read back after the whole batch: when a later operation inserts or deletes
   before it, `now` is whatever object is at that position then.
-- Every argument of an add or an action is the engine call's parameter of that name; the ones not
-  given are not passed. `ops/add.<name>` and `ops/do.<name>` list them. An
-  argument that takes an object takes its address: `{"do": "sort", "args": {"range":
+- Object-typed arguments take an address: `{"do": "sort", "args": {"range":
   "sheet/Sales/range/A1:C5", …}}`.
 
 Tasks, as the table does them:
@@ -155,9 +137,9 @@ aspose-cli cells render book.xlsx --sheet Sales --area A1:F20 --out sales.png
 
 ## Evaluation mode
 
-Without a Cells license the result says `"license": {"mode": "evaluation"}`. The engine then
-writes the first sheet to CSV, TSV or Markdown, then a line of notice, whatever sheet is active or
-`--sheet` names. One process opens at most 100 files.
+Without a Cells license (`aspose-cli-platform` describes the `license` marker), the engine writes
+the first sheet to CSV, TSV or Markdown followed by a notice line, whatever sheet is active or
+`--sheet` names, and one process opens at most 100 files.
 
 ## More
 

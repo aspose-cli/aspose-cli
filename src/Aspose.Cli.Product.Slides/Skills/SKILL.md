@@ -6,8 +6,9 @@ description: Read, edit, convert and render PowerPoint presentations with the lo
 # Aspose Slides
 
 `aspose-cli slides` reads, edits and converts PPTX, PPTM, PPSX, PPSM, POTX, POTM, PPT, PPS, POT,
-ODP, OTP and FODP through Aspose.Slides; `edit` writes the format it reads. The shared rules (session start, secrets, licensing,
-errors) are in the Platform Skill. A deck exported to PDF is a PDF: use the PDF Skill for it.
+ODP, OTP and FODP through Aspose.Slides; `edit` writes the format it reads. Shared platform
+mechanics (session start, object-table & batch contract, windows, secrets, licensing, errors) are
+in `aspose-cli-platform`. A deck exported to PDF is a PDF: use `aspose-cli-pdf` for it.
 
 | Command | What it does |
 |---|---|
@@ -23,15 +24,10 @@ which holds no pictures; `slides extract --what media` writes the deck's picture
 
 ## The object table
 
-`aspose-cli schema v4/slides/ops/directory` lists the vocabulary in one short JSON
-document: each kind with its address forms, the rows a set writes (`rows`) and the rows that are
-read only (`readOnlyRows`), and whether it can be deleted and moved; each add with the kinds it adds
-to and its parameters; each action with its parameters. One entry in full, with each row's type and
-the engine member it names: `aspose-cli schema v4/slides/ops/shape`,
-`ops/add.slide`, `ops/do.replace_text`. A row names one engine member; setting it sets that member only, and whatever else the engine
-changes with it is the engine's doing. Colors are `#RRGGBB`, lengths are points, enumeration values
-are the engine's member names (`Solid`, `Title`, `ClusteredColumn`); a number the engine has not
-set (NaN) reads as `null`.
+Schema vocabulary: `aspose-cli schema v4/slides/ops/directory`, and one entry in full with
+`ops/shape`, `ops/add.slide` or `ops/do.replace_text`. Product values: enumerations use
+Aspose.Slides member names (`Solid`, `Title`, `ClusteredColumn`), and a number the engine has not
+set (`NaN`) reads as `null`.
 
 Addresses use the engine's ids and positions, positions counted from 0:
 
@@ -54,16 +50,11 @@ aspose-cli slides read deck.pptx --kind slide --kind shape
 aspose-cli slides read deck.pptx --at slide/257
 ```
 
-- Each object comes with its `at` address, its `kind` and its `props`. Read `--kind slide --kind
-  shape` first: a shape's `text` row holds all its text, paragraphs separated by `\r`; its
-  paragraphs and runs repeat that text with their formatting, so read them (`--kind paragraph
-  --kind run`) only to change formatting.
-- To find where some text is, use `slides search`: each hit gives the address of the object that
-  holds it.
-- A window holds at most `--max-objects` objects (200 by default); when `window.truncated` is
-  true, run the same command with `--from` set to `window.next.from`.
-- `inventory.read` counts the objects read lists; `inventory.notRead` counts content the table
-  does not address, such as comments, animations and SmartArt nodes.
+- Read `--kind slide --kind shape` first: a shape's `text` row holds all its text, paragraphs
+  separated by `\r`; its paragraphs and runs repeat that text with their formatting, so read them
+  (`--kind paragraph --kind run`) only to change formatting.
+- `inventory.notRead` counts content the table does not address: comments, animations and SmartArt
+  nodes.
 - Layout ids for a new slide or a slide's `layout` row: `slides read deck.pptx --kind layout`.
 
 ## Editing
@@ -83,19 +74,12 @@ aspose-cli slides read deck.pptx --at slide/257
 aspose-cli slides edit deck.pptx --ops ops.json --out deck.edited.pptx
 ```
 
-- Operations run in order, each on what the ones before it left. When one fails, nothing is
-  written, and the error names it: `details.index` (its position in `ops`), `details.at`.
-- The result has one entry per operation, read from the saved file after it was opened again:
-  `at` and `now` (every row of the object there); an action gives `returned`, the engine's return
-  value. `counts` lists the inventory counts that changed. After a delete by id, `exists` is
-  false. After a delete by position (`…/paragraph/2`), the entry reads that position: `exists:
-  true` with the rows of the object that moved into it, `false` only when nothing is there. That
-  is no failed delete: do not delete again, read the parent to see what is left.
-- An add's entry gives the new object's address. Use it in the next batch; do not guess ids.
-- A position in `at` is read after the whole batch: when a later operation inserts or deletes
-  before it, `now` is whatever object is at that position then.
-- Every argument of an add or an action is the engine call's parameter of that name; the ones not
-  given are not passed. `ops/add.<name>` lists them.
+- After a delete by id, `exists` is `false`. After a delete by position (`…/paragraph/2`), the
+  entry reads that position: `exists: true` with the rows of the object that moved into it, `false`
+  only when nothing is there. That is no failed delete: do not delete again, read the parent to see
+  what is left.
+- An add's entry gives the new object's address; use it in the next batch rather than guessing ids.
+  A positional `at` is read back after the whole batch.
 
 Tasks, as the table does them:
 
@@ -116,10 +100,6 @@ Tasks, as the table does them:
   of `placeholder/Footer`. On a slide whose layout has no such placeholder, setting it to true
   changes nothing: the row still reads false.
 - Speaker notes: `add notes` on a slide without them, then set `text` on `slide/<id>/notes`.
-
-## Evaluation mode
-
-Without a Slides license the result says `"license": {"mode": "evaluation"}`.
 
 ## More
 
