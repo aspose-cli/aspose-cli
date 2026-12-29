@@ -208,6 +208,9 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
         context.RegisterOperationAction(
             AnalyzeCreation,
             OperationKind.ObjectCreation);
+        context.RegisterOperationAction(
+            AnalyzeAliasAdd,
+            OperationKind.Invocation);
     }
 
     private static void AnalyzeApi(SymbolAnalysisContext context)
@@ -236,37 +239,87 @@ public sealed class ProductContractAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeCreation(OperationAnalysisContext context)
     {
         var creation = (IObjectCreationOperation)context.Operation;
-        if (IsCommandLineOption(creation.Type))
+        if (!IsCommandLineOption(creation.Type))
         {
-            foreach (IArgumentOperation argument in creation.Arguments
-                .Where(static argument =>
-                    IsAliasParameter(argument.Parameter?.Type)))
-            {
-                string[]? aliases = Constants(argument.Value);
-                if (aliases is null)
-                {
-                    ReportAlias(
-                        context,
-                        argument,
-                        "<non-constant>",
-                        "must be a compile-time constant");
-                    continue;
-                }
-                foreach (string alias in aliases)
-                {
-                    if (HostAliases.Contains(alias))
-                    {
-                        ReportAlias(context, argument, alias, "is reserved by the CLI host");
-                    }
-                    else if (TemplateAliases.Contains(alias))
-                    {
-                        ReportAlias(context, argument, alias, "is owned by the command template; declare it through CommandTraits");
-                    }
-                }
-            }
+            return;
         }
 
+        foreach (IArgumentOperation argument in creation.Arguments
+            .Where(static argument => IsAliasParameter(argument.Parameter?.Type)))
+        {
+            CheckAliasArgument(context, argument);
+        }
     }
+
+    private static void AnalyzeAliasAdd(OperationAnalysisContext context)
+    {
+        var invocation = (IInvocationOperation)context.Operation;
+        if (invocation.TargetMethod.Name != "Add" || !IsOptionAliases(invocation))
+        {
+            return;
+        }
+
+        foreach (IArgumentOperation argument in invocation.Arguments
+            .Where(static argument => IsAliasParameter(argument.Parameter?.Type)))
+        {
+            CheckAliasArgument(context, argument);
+        }
+    }
+
+    private static void CheckAliasArgument(OperationAnalysisContext context, IArgumentOperation argument)
+    {
+        string[]? aliases = Constants(argument.Value);
+        if (aliases is null)
+        {
+            ReportAlias(
+                context,
+                argument,
+                "<non-constant>",
+                "must be a compile-time constant");
+            return;
+        }
+
+        foreach (string alias in aliases)
+        {
+            if (HostAliases.Contains(alias))
+            {
+                ReportAlias(context, argument, alias, "is reserved by the CLI host");
+            }
+            else if (TemplateAliases.Contains(alias))
+            {
+                ReportAlias(context, argument, alias, "is owned by the command template; declare it through CommandTraits");
+            }
+        }
+    }
+
+    private static bool IsOptionAliases(IInvocationOperation invocation)
+    {
+        IOperation? target = invocation.Instance;
+        while (target is IConversionOperation conversion)
+        {
+            target = conversion.Operand;
+        }
+
+        if (target is IPropertyReferenceOperation property)
+        {
+            return IsOptionAliasesProperty(property);
+        }
+
+        return target is IInstanceReferenceOperation
+            && invocation.Parent is IObjectOrCollectionInitializerOperation
+            {
+                Parent: IMemberInitializerOperation
+                {
+                    InitializedMember: IPropertyReferenceOperation initialized,
+                },
+            }
+            && IsOptionAliasesProperty(initialized);
+    }
+
+    private static bool IsOptionAliasesProperty(IPropertyReferenceOperation property) =>
+        property.Property.Name == "Aliases"
+        && (IsCommandLineOption(property.Property.ContainingType)
+            || IsCommandLineOption(property.Instance?.Type));
 
     private static void AnalyzeHostSeamSymbol(SymbolAnalysisContext context)
     {

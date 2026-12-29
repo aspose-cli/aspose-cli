@@ -90,7 +90,9 @@ public static class TableErrors
 
     /// <summary>
     /// Every invalid operation at once: the first leads, <c>details.errors</c> lists each as the
-    /// error envelope states an error, with its code, message and details.
+    /// error envelope states an error, with its code, message and details. When the leading code's
+    /// details schema is closed (such as <c>v4/common/not-found-details</c>), the first error is
+    /// returned as it is so the payload stays within its schema.
     /// </summary>
     internal static CliException InvalidAll(IReadOnlyList<CliException> failures)
     {
@@ -99,11 +101,17 @@ public static class TableErrors
             return failures[0];
         }
 
-        JsonObject details = failures[0].Details!.DeepClone().AsObject();
+        CliException first = failures[0];
+        if (first.Code.DetailsSchemaId != DiagnosticDetails.CatalogId)
+        {
+            return first;
+        }
+
+        JsonObject details = first.Details?.DeepClone().AsObject() ?? [];
         details["errors"] = new JsonArray([.. failures.Select(static failure => JsonSerializer.SerializeToNode(failure.ToEnvelope().Error, SdkJsonContext.Default.ErrorPayload))]);
         return CliException.Create(
-            ErrorCodes.OpsInvalid,
-            $"{failures.Count} problems make the batch invalid, each listed in details.errors; the first: {failures[0].Message}",
+            first.Code,
+            $"{failures.Count} problems make the batch invalid, each listed in details.errors; the first: {first.Message}",
             details);
     }
 
@@ -176,7 +184,7 @@ public static class TableErrors
     /// An error an operation raised, restated with the operation's position and address; one
     /// that states a position already is returned as it is.
     /// </summary>
-    internal static CliException At(int index, string? at, CliException error)
+    internal static CliException At(int index, string? at, CliException error, string? field = null)
     {
         if (error.Details?["index"] is not null)
         {
@@ -188,6 +196,11 @@ public static class TableErrors
         if (at is not null && details["at"] is null)
         {
             details["at"] = at;
+        }
+
+        if (field is not null && details["field"] is null)
+        {
+            details["field"] = field;
         }
 
         return CliException.Create(error.Code, $"ops[{index}]: {error.Message}", details, error);

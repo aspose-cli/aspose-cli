@@ -28,7 +28,7 @@ public static class ErrorDetailKeys
         ("dpi", "The resolution of a render, in dots per inch."),
         ("engineException", "The type of the exception the document engine threw, such as System.ArgumentException."),
         ("engineMessage", "The document engine's own message."),
-        ("errors", "Every problem of an object table batch, when there are several, each as an error with its code, message and details. The check stops at a spent budget, so no problem after it is listed."),
+        ("errors", "Every problem of an object table batch, when there are several, each as an error with its code, message and details. An invocation-level failure such as a spent budget stops the check and is reported on its own."),
         ("expectedExists", "Whether the output existed when the command read it."),
         ("expectedSizeBytes", "The size the file had when the command read it."),
         ("extension", "The file extension the error is about."),

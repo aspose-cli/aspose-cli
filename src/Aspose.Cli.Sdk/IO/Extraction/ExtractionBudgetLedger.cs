@@ -20,16 +20,24 @@ internal sealed class ExtractionBudgetLedger
     public long ReserveFile(long sizeBytes)
     {
         long reserved = Math.Max(0, sizeBytes);
+        if (_items >= _maxItems || reserved > _maxBytes - Bytes)
+        {
+            throw Refused($"extraction exceeds {_maxItems} items or {_maxBytes} bytes");
+        }
+
         _items++;
         Bytes += reserved;
-        EnsureWithinBudget();
         return reserved;
     }
 
     public void ReserveDirectory()
     {
+        if (_items >= _maxItems)
+        {
+            throw Refused($"extraction exceeds {_maxItems} items or {_maxBytes} bytes");
+        }
+
         _items++;
-        EnsureWithinBudget();
     }
 
     public long WriteLimit(long reservedBytes) =>
@@ -44,15 +52,6 @@ internal sealed class ExtractionBudgetLedger
     private static CliException Refused(string reason) => CliException.Create(
         ErrorCodes.ExtractBudgetExceeded,
         $"Extraction was refused: {reason}.");
-
-    private void EnsureWithinBudget()
-    {
-        if (_items > _maxItems || Bytes > _maxBytes)
-        {
-            throw Refused(
-                $"extraction exceeds {_maxItems} items or {_maxBytes} bytes");
-        }
-    }
 
     private sealed class BudgetWriteStream : Stream
     {

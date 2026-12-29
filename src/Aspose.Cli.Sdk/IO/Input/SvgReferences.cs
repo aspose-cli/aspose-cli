@@ -84,6 +84,7 @@ public static class SvgReferences
             instruction.Remove();
         }
 
+        bool rewritten = declared;
         foreach (XElement element in document.Descendants().ToList())
         {
             if (element.Document is null)
@@ -101,22 +102,11 @@ public static class SvgReferences
             CleanAttributes(document, element, removed);
             if (element.Document is not null && element.Name.LocalName.Equals("style", StringComparison.OrdinalIgnoreCase))
             {
-                foreach (XText text in element.Nodes().OfType<XText>().ToList())
-                {
-                    string? css = CleanCss(text.Value, removed);
-                    if (css is null)
-                    {
-                        text.Remove();
-                    }
-                    else if (!ReferenceEquals(css, text.Value))
-                    {
-                        text.Value = css;
-                    }
-                }
+                rewritten |= CleanStyle(element, removed);
             }
         }
 
-        if (removed.Count == 0 && !declared)
+        if (removed.Count == 0 && !rewritten)
         {
             return new Cleaned(svg, []);
         }
@@ -206,6 +196,39 @@ public static class SvgReferences
                 attribute.Value = css;
             }
         }
+    }
+
+    /// <summary>
+    /// Strips non-text nodes (such as XML comments that can split CSS tokens) from a <c>style</c>
+    /// element and cleans the concatenated CSS text. Returns whether the element changed.
+    /// </summary>
+    private static bool CleanStyle(XElement element, List<string> removed)
+    {
+        bool hadNonText = false;
+        foreach (XNode node in element.Nodes().ToList())
+        {
+            if (node is not XText)
+            {
+                node.Remove();
+                hadNonText = true;
+            }
+        }
+
+        string raw = element.Value;
+        string? css = CleanCss(raw, removed);
+        if (css is null)
+        {
+            element.RemoveNodes();
+            return true;
+        }
+
+        if (!ReferenceEquals(css, raw) || hadNonText)
+        {
+            element.Value = css;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>

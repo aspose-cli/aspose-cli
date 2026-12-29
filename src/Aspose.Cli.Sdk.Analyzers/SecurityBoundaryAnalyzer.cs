@@ -23,8 +23,13 @@ public sealed class SecurityBoundaryAnalyzer : DiagnosticAnalyzer
             "System.Net.WebClient",
             "System.Net.Sockets.Socket",
             "System.Net.Sockets.TcpClient",
+            "System.Net.Sockets.TcpListener",
             "System.Net.Sockets.UdpClient",
-            "System.Net.WebSockets.ClientWebSocket");
+            "System.Net.WebSockets.ClientWebSocket",
+            "System.Net.Dns",
+            "System.Net.NetworkInformation.Ping",
+            "System.Net.Mail.SmtpClient",
+            "System.Net.HttpListener");
 
     private static readonly DiagnosticDescriptor ProductNetworkClient = AnalyzerTypes.SourceRule(
         Category,
@@ -119,13 +124,23 @@ public sealed class SecurityBoundaryAnalyzer : DiagnosticAnalyzer
             reader));
     }
 
-    // Path.GetTempPath, Path.GetTempFileName, or the TEMP or TMP variable read by name.
+    // Path.GetTempPath, Path.GetTempFileName, Directory.CreateTempSubdirectory,
+    // Environment.ExpandEnvironmentVariables, Environment.GetEnvironmentVariables,
+    // or the TEMP or TMP variable read by name.
     private static string? TemporaryPathReader(IMethodSymbol method, IOperation operation)
     {
         string? type = method.ContainingType?.ToDisplayString();
         if (type == "System.IO.Path" && method.Name is "GetTempPath" or "GetTempFileName")
         {
             return "Path." + method.Name;
+        }
+        if (type == "System.IO.Directory" && method.Name == "CreateTempSubdirectory")
+        {
+            return "Directory.CreateTempSubdirectory";
+        }
+        if (type == "System.Environment" && method.Name is "ExpandEnvironmentVariables" or "GetEnvironmentVariables")
+        {
+            return "Environment." + method.Name;
         }
         if (type == "System.Environment"
             && method.Name == "GetEnvironmentVariable"

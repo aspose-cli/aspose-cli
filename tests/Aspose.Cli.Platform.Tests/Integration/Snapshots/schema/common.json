@@ -1147,7 +1147,7 @@
               "description": "The document engine's own message."
             },
             "errors": {
-              "description": "Every problem of an object table batch, when there are several, each as an error with its code, message and details. The check stops at a spent budget, so no problem after it is listed."
+              "description": "Every problem of an object table batch, when there are several, each as an error with its code, message and details. An invocation-level failure such as a spent budget stops the check and is reported on its own."
             },
             "expectedExists": {
               "description": "Whether the output existed when the command read it."

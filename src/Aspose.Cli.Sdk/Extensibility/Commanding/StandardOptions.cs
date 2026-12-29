@@ -834,6 +834,19 @@ public partial class StandardInvocation
     /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
     public Secret? InputPassword => Secret(Declared(_options.InputPassword, "input document"));
 
+    /// <summary>
+    /// Refuses an input password option when the caller gave one for an input that carries no
+    /// password, recording the problem with <see cref="Refuse"/> so all command-line mistakes are
+    /// reported together before any secret is read.
+    /// </summary>
+    public void RefuseInputPassword(string reason)
+    {
+        if (Declared(_options.InputPassword, "input document").SelectedOption(_parse) is { } option)
+        {
+            Refuse(CliErrors.OptionInvalid(option, reason));
+        }
+    }
+
     /// <summary>The password for <see cref="Other"/>, or null when none was given.</summary>
     /// <exception cref="CliException">What <see cref="Checked"/> reports, such as an unavailable source.</exception>
     public Secret? OtherPassword => Secret(Declared(_options.OtherPassword, "second input document"));

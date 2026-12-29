@@ -96,7 +96,7 @@ public static class TableCommands
     /// <summary>What a batch reads before the document is opened, through the invocation's own paths, input budgets and environment.</summary>
     private sealed class BatchInputs(StandardInvocation standard) : ITableInputs
     {
-        public string ResolvePath(string path) => standard.Paths.ResolveOutput(path);
+        public string ResolvePath(string path) => standard.Paths.ResolveOutput(path, StandardOptionNames.Ops);
 
         public byte[] ReadImage(string path) => ImageInput.ReadSelfContained(standard.Inputs, path);
 

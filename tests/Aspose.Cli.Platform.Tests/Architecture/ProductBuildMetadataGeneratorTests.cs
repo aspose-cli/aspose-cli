@@ -44,7 +44,7 @@ public sealed class ProductBuildMetadataGeneratorTests
     }
 
     [Fact]
-    public void MissingSdkPackageId_GeneratesStableEngineMetadata()
+    public void MissingSdkPackageId_IsACompileTimeError()
     {
         GeneratorDriverRunResult result = Run(new Dictionary<string, string>
         {
@@ -56,23 +56,12 @@ public sealed class ProductBuildMetadataGeneratorTests
             ["build_property.AsposeProductDisplayOrder"] = "1",
         });
 
-        Assert.DoesNotContain(
+        Diagnostic diagnostic = Assert.Single(
             result.Diagnostics,
-            static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
-        string generated = Assert.Single(Assert.Single(result.Results).GeneratedSources)
-            .SourceText
-            .ToString();
+            static item => item.Id == "APCLI005");
         Assert.Contains(
-            "EngineName = \"Sample.SourceEngine\"",
-            generated,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "SdkPackageId = \"\"",
-            generated,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "SdkVersion = \"1.2.3\"",
-            generated,
+            "AsposeProductSdkPackageId",
+            diagnostic.GetMessage(),
             StringComparison.Ordinal);
     }
 

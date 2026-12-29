@@ -38,21 +38,29 @@ public sealed class LicenseGate : ILicenseGate
         byte[] content = ReadContent(source);
         try
         {
-            using var stream = new MemoryStream(content, writable: false);
-            _applyLicense(stream);
+            try
+            {
+                using var stream = new MemoryStream(content, writable: false);
+                _applyLicense(stream);
+            }
+            catch (Exception exception)
+            {
+                throw CliErrors.LicenseInvalid(
+                    source,
+                    "it is not an Aspose license the SDK can verify, so it is damaged, edited or not a license",
+                    exception);
+            }
+
+            using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            string path = FilePaths.LockKey(Resolution.Path ?? string.Empty);
+            hash.AppendData(Encoding.UTF8.GetBytes(source + "\0" + path + "\0"));
+            hash.AppendData(content);
+            return (LicenseState.Licensed, Convert.ToHexStringLower(hash.GetHashAndReset()));
         }
-        catch (Exception exception)
+        finally
         {
-            throw CliErrors.LicenseInvalid(
-                source,
-                $"it is not an Aspose license the SDK can verify, so it is damaged, edited or not a license ({exception.Message})",
-                exception);
+            CryptographicOperations.ZeroMemory(content);
         }
-        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        string path = FilePaths.LockKey(Resolution.Path ?? string.Empty);
-        hash.AppendData(Encoding.UTF8.GetBytes(source + "\0" + path + "\0"));
-        hash.AppendData(content);
-        return (LicenseState.Licensed, Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     private byte[] ReadContent(string source)
