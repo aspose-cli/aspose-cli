@@ -73,9 +73,10 @@ A row a read returns is set under the same name.
   that is not given is not set: the engine's default applies.
 - When any operation fails, nothing is written (`references/editing.md`).
 - The result reports each operation as it reads it back from the saved file,
-  opened again: its address (`at`) and its rows `now`, `now: null` for a
-  deleted object, and an action's `returned` value. `counts` lists the
-  inventory counts that changed, before and after.
+  opened again: its address (`at`), whether an object is there (`exists`) and
+  its rows (`now`, omitted when `exists` is `false`), and an action's
+  `returned` value. `counts` lists the inventory counts that changed, before
+  and after.
 
 `aspose-cli schema v4/<product>/ops/directory` lists the product's kinds with
 their address forms and rows, its adds and its actions. A name it lists is

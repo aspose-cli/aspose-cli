@@ -57,13 +57,14 @@ public sealed class IsolationMatrixTests
         Assert.True(stale.Length == 0, "IsolationCases.KnownBreaches names cases the matrix no longer generates: " + string.Join(", ", stale));
     }
 
-    /// <summary>The matrix generates a case for every kind, so a generator change cannot drop one in silence.</summary>
+    /// <summary>The matrix generates a case for every kind, and the CI sample covers every active product, so a generator change cannot drop one in silence.</summary>
     [Fact]
     public void Matrix_CoversEveryKindAndProduct()
     {
         IReadOnlyCollection<IsolationCase> cases = [.. IsolationCases.All.Values];
+        IReadOnlyCollection<IsolationCase> sample = [.. IsolationCases.Sample.Select(static row => IsolationCases.All[row.Data])];
         Assert.All(Enum.GetValues<ReferenceKind>(), kind => Assert.Contains(cases, item => item.Kind == kind));
         Assert.All(CliCatalog.Current.Products, product => Assert.Contains(cases, item => item.Product == product.Id));
-        Assert.NotEmpty(IsolationCases.Sample);
+        Assert.All(CliCatalog.Current.Products, product => Assert.Contains(sample, item => item.Product == product.Id));
     }
 }

@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Aspose.Cli.TestKit;
 using Aspose.Cli.TestKit.Scenarios;
+using Xunit;
 
 namespace Aspose.Cli.Invariants.Tests;
 
@@ -50,8 +51,6 @@ internal static partial class ContractRules
     /// </summary>
     private static readonly Dictionary<(string Schema, string Path), string> RealNoneChoices = new()
     {
-        [("v4/cells/ops", "set_page_setup.printComments")] = "omitting printComments leaves the setting as it is, so only none takes back a sheet-end",
-        [("v4/cells/inspect-result", "cellsPageSetupInfo.printComments.anyOf[0]")] = "reads back the printComments none that set_page_setup writes",
     };
     // rule-exemptions: end
 
@@ -219,11 +218,7 @@ internal static partial class ContractRules
     /// The operations whose <c>from</c> and <c>to</c> are a source range and the cell it lands at,
     /// not the two ends of one range (C-N178).
     /// </summary>
-    private static readonly HashSet<(string Schema, string Op)> SourceAndDestination =
-    [
-        ("v4/cells/ops", "copy_range"),
-        ("v4/cells/ops", "import_range"),
-    ];
+    private static readonly HashSet<(string Schema, string Op)> SourceAndDestination = [];
 
     /// <summary>The parts of C-R20's name rules, one case each, since each is a fix of its own.</summary>
     private enum NameAspect
@@ -623,4 +618,69 @@ internal static partial class ContractRules
     }
 
     private static string Located(string path) => path.Length == 0 ? "the schema" : path;
+
+    /// <summary>Entries in <see cref="RealNoneChoices"/> that match no judged schema node offering <c>none</c>.</summary>
+    internal static IEnumerable<(string Schema, string Path)> StaleRealNoneChoices(CliCatalog catalog)
+    {
+        var live = new HashSet<(string Schema, string Path)>();
+        foreach (SchemaSubject subject in NamedByUs(catalog))
+        {
+            if (subject.OpsRoot)
+            {
+                continue;
+            }
+            foreach (SchemaNode node in subject.Nodes())
+            {
+                if (PublishedSchema.Enum(node.Node)?.Contains("none") == true)
+                {
+                    string path = subject.Definition is { } definition ? PublishedSchema.Join(definition, node.Path) : node.Path;
+                    live.Add((subject.SchemaId, path));
+                }
+            }
+        }
+        return RealNoneChoices.Keys.Where(key => !live.Contains(key));
+    }
+
+    /// <summary>Entries in <see cref="SourceAndDestination"/> that match no live ops definition declaring <c>from</c> and <c>to</c>.</summary>
+    internal static IEnumerable<(string Schema, string Op)> StaleSourceAndDestination(CliCatalog catalog)
+    {
+        var live = new HashSet<(string Schema, string Op)>();
+        foreach (SchemaSubject subject in PublishedSchema.Subjects(catalog))
+        {
+            if (PublishedSchema.IsOps(subject.SchemaId)
+                && subject.Definition is { } op
+                && PublishedSchema.Definition(subject.SchemaId, op)["properties"] is { } own
+                && own["from"] is not null
+                && own["to"] is not null)
+            {
+                live.Add((subject.SchemaId, op));
+            }
+        }
+        return SourceAndDestination.Where(key => !live.Contains(key));
+    }
+}
+
+/// <summary>
+/// Schema-rule exception tables stay honest even when an entire schema or definition disappears
+/// (so per-subject checks never visit it).
+/// </summary>
+public sealed class SchemaRulesExemptionTests
+{
+    [Fact]
+    public void RealNoneChoices_EveryEntryMatchesALiveSchemaNode()
+    {
+        string[] stale = [.. ContractRules.StaleRealNoneChoices(CliCatalog.Current)
+            .Select(static entry => $"{entry.Schema}:{entry.Path}")];
+        Assert.True(stale.Length == 0,
+            "RealNoneChoices names schemas or paths that no longer exist or offer 'none': " + string.Join(", ", stale));
+    }
+
+    [Fact]
+    public void SourceAndDestination_EveryEntryMatchesALiveOpsDefinition()
+    {
+        string[] stale = [.. ContractRules.StaleSourceAndDestination(CliCatalog.Current)
+            .Select(static entry => $"{entry.Schema}#{entry.Op}")];
+        Assert.True(stale.Length == 0,
+            "SourceAndDestination names ops definitions that no longer exist or declare from/to: " + string.Join(", ", stale));
+    }
 }

@@ -1,8 +1,8 @@
 name: CI
 # Pull requests run the tests their change reaches (the Changed scope of scripts/test.ps1) and
-# package only when a packaging input changes. Pushes to master run the whole Fast scope, so a
-# test a pull request skipped runs when it merges. A manual run adds packaging, to rehearse a
-# release; release.yml packages and publishes on a version tag.
+# package only when a packaging input changes. Pushes to master run the whole Fast scope and
+# package, so any test or packaging change a pull request skipped runs when it merges. A manual run
+# also packages, to rehearse a release; release.yml packages and publishes on a version tag.
 # The plan job lists the test projects the scope starts and each runs in its own test job, so a
 # new test project gets its job without a change here. verify, the required check, passes only
 # when every job it needs has passed.
@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
     outputs:
       projects: ${{ steps.plan.outputs.projects }}
-      package: ${{ github.event_name == 'workflow_dispatch' || steps.packaging.outputs.changed == 'true' }}
+      package: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master') || steps.packaging.outputs.changed == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,7 +53,7 @@ jobs:
         run: |
           $base = git merge-base $env:BASE_REF HEAD
           if ($LASTEXITCODE -ne 0) { throw "The merge base with $env:BASE_REF could not be found." }
-          $inputs = @('install.ps1', 'scripts/', 'eng/', 'Directory.Build.', 'global.json', 'src/Aspose.Cli/')
+          $inputs = @('install.ps1', 'scripts/', 'eng/', 'Directory.Build.', 'Directory.Packages.props', 'global.json', 'LICENSE', 'nuget.config', 'src/Aspose.Cli/')
           $changed = @(git diff --name-only --no-renames $base HEAD |
             Where-Object { $path = $_; $inputs | Where-Object { $path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) } })
           "changed=$($changed.Count -ne 0)".ToLowerInvariant() >> $env:GITHUB_OUTPUT

@@ -182,6 +182,8 @@ $script:AllowedSkills = @('aspose-cli-platform', 'aspose-cli-cells', 'aspose-cli
 $script:AllowedLicenseProducts = @('cells', 'pdf', 'slides', 'words')
 # </generated-distribution-identity>
 
+$script:DownloadedReleaseManifest = $null
+
 
 
 function Get-StringSha256 {
@@ -1452,6 +1454,7 @@ function Assert-SkillsRootPlacement {
 # file by file like any other.
 function Get-ReleasePackage {
     param([Parameter(Mandatory)][string] $Root)
+    $script:DownloadedReleaseManifest = $null
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $ProgressPreference = 'SilentlyContinue'
     $latest = "https://github.com/$($script:ReleaseRepository)/releases/latest/download"
@@ -1466,6 +1469,8 @@ function Get-ReleasePackage {
     $archive = $manifest.archive
     if (-not (Test-JsonInteger $manifest.schemaVersion 1) -or $manifest.productId -cne $script:ProductId -or
         $manifest.runtimeIdentifier -cne 'win-x64' -or
+        $manifest.artifactVersion -isnot [string] -or $manifest.artifactVersion -cnotmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$' -or
+        $manifest.sourceRevision -isnot [string] -or $manifest.sourceRevision -cnotmatch '^[0-9a-f]{40}$' -or
         $archive.path -isnot [string] -or $archive.path -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]*\.zip$' -or
         -not ($archive.size -is [int] -or $archive.size -is [long]) -or $archive.size -le 0 -or $archive.size -gt 1GB -or
         $archive.sha256 -isnot [string] -or $archive.sha256 -cnotmatch '^[0-9a-f]{64}$') {
@@ -1481,6 +1486,7 @@ function Get-ReleasePackage {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     # ExtractToDirectory refuses entries that would land outside the package directory.
     [IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $package)
+    $script:DownloadedReleaseManifest = $manifest
     return $package
 }
 
@@ -1539,6 +1545,7 @@ function Remove-OwnedConfiguration {
 }
 
 function Install-Release {
+    param($ReleaseManifest = $null)
     $bound = $script:ScriptParameters
     if ($bound.ContainsKey('LicenseProduct') -and $LicenseProduct -cnotin $script:AllowedLicenseProducts) {
         throw "Unknown license product '$LicenseProduct'. Active products: $($script:AllowedLicenseProducts -join ', ')."
@@ -1583,18 +1590,49 @@ function Install-Release {
     foreach ($payload in $verifiedFiles) {
         if ($payload.Sha256 -cne $checksums[$payload.Path]) { throw "Checksum mismatch for '$($payload.Path)': expected $($checksums[$payload.Path]), got $($payload.Sha256)." }
     }
-    $identity = Invoke-VersionIdentity $sourceExecutable
-    $releaseIndicators = @('install.ps1',$script:BuildManifestName) |
-        Where-Object { $_ -cin @($packageInventory.Files.Path) }
-    if (@($releaseIndicators).Count -ne 0) {
+    # Validate build provenance before executing the staged binary. Release packages must carry
+    # both install.ps1 and the build manifest; -DevelopmentPackage allows minimal local builds.
+    $packagePaths = @($packageInventory.Files.Path)
+    $hasReleaseIndicator = ($script:BuildManifestName -cin $packagePaths) -or ('install.ps1' -cin $packagePaths)
+    $packageBuildMetadata = $null
+    if (-not $DevelopmentPackage -or $hasReleaseIndicator) {
         foreach ($required in @('install.ps1',$script:BuildManifestName)) {
-            if ($required -cnotin @($packageInventory.Files.Path)) { throw "Release package is missing '$required'." }
+            if ($required -cnotin $packagePaths) { throw "Release package is missing '$required'." }
         }
         $packageBuildMetadata = Read-BuildMetadata $packageDirectory
+    }
+    if ($null -ne $ReleaseManifest) {
+        if ($null -eq $packageBuildMetadata) {
+            throw "Release package is missing '$($script:BuildManifestName)'."
+        }
+        if ($packageBuildMetadata.sourceRevision -cne [string]$ReleaseManifest.sourceRevision) {
+            throw "Downloaded release manifest sourceRevision '$($ReleaseManifest.sourceRevision)' does not match package build manifest sourceRevision '$($packageBuildMetadata.sourceRevision)'."
+        }
+    }
+    $identity = Invoke-VersionIdentity $sourceExecutable
+    if ($null -ne $packageBuildMetadata) {
         Assert-VersionMatchesBuildMetadata $identity $packageBuildMetadata
     }
+    if ($null -ne $ReleaseManifest) {
+        $identityArtifactVersion = if ('artifactVersion' -cin @($identity.PSObject.Properties.Name) -and -not [string]::IsNullOrWhiteSpace([string]$identity.artifactVersion)) {
+            [string]$identity.artifactVersion
+        }
+        else {
+            [string]$identity.cliVersion
+        }
+        if ($identityArtifactVersion -cne [string]$ReleaseManifest.artifactVersion -or
+            [string]$identity.sourceRevision -cne [string]$ReleaseManifest.sourceRevision) {
+            throw "Downloaded release manifest ($($ReleaseManifest.artifactVersion), revision $($ReleaseManifest.sourceRevision)) does not match package executable ($identityArtifactVersion, revision $($identity.sourceRevision))."
+        }
+    }
 
-    $installRoot = Resolve-InstallRoot $InstallDirectory
+    # The installed copy of this script updates the installation it belongs to.
+    $requestedInstallDirectory = $InstallDirectory
+    if (-not $bound.ContainsKey('InstallDirectory') -and -not [string]::IsNullOrWhiteSpace($PSScriptRoot) -and
+        (Test-Path -LiteralPath (Join-Path $PSScriptRoot $script:MarkerName) -PathType Leaf)) {
+        $requestedInstallDirectory = $PSScriptRoot
+    }
+    $installRoot = Resolve-InstallRoot $requestedInstallDirectory
     if ((Test-IsSameOrChildPath $installRoot $packageDirectory) -or (Test-IsSameOrChildPath $packageDirectory $installRoot)) { throw 'Package and install directories may not overlap.' }
     Assert-SkillsRootPlacement $customSkillsRoot $packageDirectory $installRoot
     # An account that could change a parent created for the installation could rename it and put
@@ -1995,17 +2033,27 @@ try {
     }
     else {
         if ($RemoveConfiguration) { throw '-RemoveConfiguration applies only to -Uninstall.' }
-        # The package defaults to the installer's own directory, read here because Windows
-        # PowerShell leaves $PSScriptRoot empty in parameter defaults. Without a package there,
-        # as under 'irm | iex', the installer downloads the latest release.
+        # Treat the script's own directory as a local release package only when it holds an
+        # extracted package (executable + SHA256SUMS) and is not an installed copy (no install
+        # marker). Otherwise, as under 'irm | iex' or an installed copy's -Update, download the
+        # latest release.
+        $releaseManifest = $null
         if (-not $PSBoundParameters.ContainsKey('PackageRoot')) {
-            $PackageRoot = $PSScriptRoot
-            if ([string]::IsNullOrWhiteSpace($PackageRoot) -or -not (Test-Path -LiteralPath (Join-Path $PackageRoot $script:ExecutableName) -PathType Leaf)) {
+            $isLocalPackage = -not [string]::IsNullOrWhiteSpace($PSScriptRoot) -and
+                (Test-Path -LiteralPath (Join-Path $PSScriptRoot $script:ExecutableName) -PathType Leaf) -and
+                (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS') -PathType Leaf) -and
+                -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $script:MarkerName) -PathType Leaf)
+            if ($isLocalPackage) {
+                $PackageRoot = $PSScriptRoot
+            }
+            else {
                 $cleanupDirectory = Join-Path ([IO.Path]::GetTempPath()) ("$($script:ProductId)-install-" + [Guid]::NewGuid().ToString('N'))
                 $PackageRoot = Get-ReleasePackage $cleanupDirectory
+                $releaseManifest = $script:DownloadedReleaseManifest
+                $script:DownloadedReleaseManifest = $null
             }
         }
-        Install-Release
+        Install-Release -ReleaseManifest $releaseManifest
     }
 }
 finally {

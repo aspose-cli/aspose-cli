@@ -1,23 +1,30 @@
 using System.Text.RegularExpressions;
 using Aspose.Cli.TestKit;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Aspose.Cli.Architecture.Tests;
 
 /// <summary>
 /// SECURITY.md stays true: each boundary it states ends with a <c>Checked by:</c> line naming the
-/// test classes or <c>Class.Method</c> tests that check it, and each name is a test in this
-/// repository, so a boundary cannot be stated without a check or outlive the check it names.
+/// test classes or <c>Class.Method</c> tests that check it, and each name is an active test in a
+/// test project of this repository, so a boundary cannot be stated without a check or outlive the
+/// check it names.
 /// </summary>
 public sealed partial class SecurityClaimsTests
 {
     private static readonly string Security = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "SECURITY.md"));
 
-    private static readonly Lazy<Dictionary<string, string>> TestSources = new(static () =>
-        Directory.EnumerateFiles(Path.Combine(RepositoryPaths.Root, "tests"), "*.cs", SearchOption.AllDirectories)
-            .Where(static file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .ToDictionary(static file => file, File.ReadAllText, StringComparer.OrdinalIgnoreCase));
+    // Only real test projects (*.Tests), excluding shared helpers such as Aspose.Cli.TestKit.
+    private static readonly Lazy<Dictionary<string, HashSet<string>>> TestIndex = new(static () =>
+        IndexTests(
+            Directory.EnumerateDirectories(Path.Combine(RepositoryPaths.Root, "tests"), "*.Tests")
+                .SelectMany(static project => Directory.EnumerateFiles(project, "*.cs", SearchOption.AllDirectories))
+                .Where(static file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                    && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                .Select(File.ReadAllText)));
 
     [Fact]
     public void EveryBoundaryNamesTheTestsThatCheckIt()
@@ -31,8 +38,8 @@ public sealed partial class SecurityClaimsTests
             string[] checks = Checks(boundary);
             Assert.True(checks.Length > 0, $"SECURITY.md boundary '{title}' has no 'Checked by:' line naming a test.");
             Assert.All(checks, check => Assert.True(
-                Exists(check),
-                $"SECURITY.md boundary '{title}' names '{check}', which is no test class or Class.Method test under tests/."));
+                Exists(check, TestIndex.Value),
+                $"SECURITY.md boundary '{title}' names '{check}', which is no active test class or Class.Method test under tests/*.Tests/."));
         });
     }
 
@@ -54,9 +61,62 @@ public sealed partial class SecurityClaimsTests
             """);
 
         Assert.Equal(["Linked.", "Unlinked.", "Missing."], boundaries.Select(Title));
-        Assert.All(Checks(boundaries[0]), static check => Assert.True(Exists(check), check));
+        Assert.All(Checks(boundaries[0]), static check => Assert.True(Exists(check, TestIndex.Value), check));
         Assert.Empty(Checks(boundaries[1]));
-        Assert.All(Checks(boundaries[2]), static check => Assert.False(Exists(check), check));
+        Assert.All(Checks(boundaries[2]), static check => Assert.False(Exists(check, TestIndex.Value), check));
+    }
+
+    [Fact]
+    public void CommentsHelpersWrongClassSkippedAndTestKitAreNotCountedAsTests()
+    {
+        Dictionary<string, HashSet<string>> index = IndexTests(
+        [
+            """
+            using Xunit;
+            // public class CommentedTests { [Fact] public void Ghost() { } }
+            public sealed class RealTests
+            {
+                [Fact]
+                public void ActiveFact() { }
+
+                [Xunit.TheoryAttribute]
+                public void ActiveTheory() { }
+
+                [LicensedFact]
+                public void ActiveLicensedFact() { }
+
+                [Fact(Skip = "temporarily disabled")]
+                public void SkippedFact() { }
+
+                public void HelperMethod() { }
+            }
+
+            public sealed class OtherTests
+            {
+                [Fact]
+                public void BelongsToOther() { }
+            }
+
+            public sealed class OnlySkippedTests
+            {
+                [Theory(Skip = "disabled")]
+                public void SkippedTheory() { }
+            }
+            """,
+        ]);
+
+        Assert.True(Exists("RealTests", index));
+        Assert.True(Exists("RealTests.ActiveFact", index));
+        Assert.True(Exists("RealTests.ActiveTheory", index));
+        Assert.True(Exists("RealTests.ActiveLicensedFact", index));
+        Assert.False(Exists("CommentedTests", index));
+        Assert.False(Exists("CommentedTests.Ghost", index));
+        Assert.False(Exists("RealTests.SkippedFact", index));
+        Assert.False(Exists("RealTests.HelperMethod", index));
+        Assert.False(Exists("RealTests.BelongsToOther", index));
+        Assert.False(Exists("OnlySkippedTests", index));
+        // A TestKit helper class is never indexed as a test project class.
+        Assert.False(Exists(nameof(RepositoryPaths), TestIndex.Value));
     }
 
     private static string[] Boundaries(string markdown)
@@ -73,16 +133,61 @@ public sealed partial class SecurityClaimsTests
             .SelectMany(static line => CheckName().Matches(line.Groups["names"].Value))
             .Select(static name => name.Groups["name"].Value)];
 
-    private static bool Exists(string check)
+    private static Dictionary<string, HashSet<string>> IndexTests(IEnumerable<string> sources)
+    {
+        var index = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (string source in sources)
+        {
+            SyntaxNode root = CSharpSyntaxTree.ParseText(source).GetRoot();
+            foreach (ClassDeclarationSyntax type in root.DescendantNodes().OfType<ClassDeclarationSyntax>())
+            {
+                if (type.Modifiers.Any(SyntaxKind.AbstractKeyword))
+                {
+                    continue;
+                }
+                string className = type.Identifier.ValueText;
+                foreach (MethodDeclarationSyntax method in type.Members.OfType<MethodDeclarationSyntax>())
+                {
+                    if (!method.AttributeLists.SelectMany(static list => list.Attributes).Any(IsUnskippedTestAttribute))
+                    {
+                        continue;
+                    }
+                    if (!index.TryGetValue(className, out HashSet<string>? methods))
+                    {
+                        index[className] = methods = new HashSet<string>(StringComparer.Ordinal);
+                    }
+                    methods.Add(method.Identifier.ValueText);
+                }
+            }
+        }
+        return index;
+    }
+
+    private static bool IsUnskippedTestAttribute(AttributeSyntax attribute)
+    {
+        string name = attribute.Name switch
+        {
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+            AliasQualifiedNameSyntax alias => alias.Name.Identifier.ValueText,
+            _ => attribute.Name.ToString(),
+        };
+        if (name is not ("Fact" or "FactAttribute" or "Theory" or "TheoryAttribute" or "LicensedFact" or "LicensedFactAttribute"))
+        {
+            return false;
+        }
+        return attribute.ArgumentList?.Arguments.All(static argument =>
+            !string.Equals(argument.NameEquals?.Name.Identifier.ValueText, "Skip", StringComparison.Ordinal)
+            || argument.Expression.IsKind(SyntaxKind.NullLiteralExpression)) ?? true;
+    }
+
+    private static bool Exists(string check, IReadOnlyDictionary<string, HashSet<string>> index)
     {
         string[] parts = check.Split('.');
-        string[] classFiles = [.. TestSources.Value
-            .Where(source => Regex.IsMatch(source.Value, $@"\bclass {Regex.Escape(parts[0])}\b"))
-            .Select(static source => source.Value)];
         return parts.Length switch
         {
-            1 => classFiles.Length > 0,
-            2 => classFiles.Any(source => Regex.IsMatch(source, $@"\b(?:void|Task) {Regex.Escape(parts[1])}\(")),
+            1 => index.TryGetValue(parts[0], out HashSet<string>? methods) && methods.Count > 0,
+            2 => index.TryGetValue(parts[0], out HashSet<string>? methods) && methods.Contains(parts[1]),
             _ => false,
         };
     }
