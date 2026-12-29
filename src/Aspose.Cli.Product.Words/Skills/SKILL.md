@@ -7,8 +7,9 @@ description: Read, edit, convert, compare and render Word documents with the loc
 
 `aspose-cli words` reads, edits and converts DOC, DOT, DOCX, DOCM, DOTX, DOTM, Flat OPC, RTF,
 WordML, ODT and OTT through Aspose.Words; `edit` writes the format it reads. HTML, MHTML, plain
-text, Markdown, PDF, EPUB, MOBI, AZW3 and CHM are read only by `convert`. The shared rules
-(session start, secrets, licensing, errors) are in the Platform Skill.
+text, Markdown, PDF, EPUB, MOBI, AZW3 and CHM are read only by `convert`. Shared platform
+mechanics (session start, object-table & batch contract, windows, secrets, licensing, errors) are
+in `aspose-cli-platform`.
 
 | Command | What it does |
 |---|---|
@@ -23,13 +24,9 @@ text, Markdown, PDF, EPUB, MOBI, AZW3 and CHM are read only by `convert`. The sh
 
 ## The object table
 
-`aspose-cli schema v4/words/ops/directory` lists the vocabulary in one short JSON
-document: each kind with its address forms, the rows a set writes (`rows`) and the rows that are
-read only (`readOnlyRows`), and whether it can be deleted; each add with the kinds it adds to and
-its parameters; each action with its parameters. One entry in full, with each row's type and the
-engine member it names: `ops/paragraph`, `ops/add.paragraph`, `ops/do.replace`. A row names one engine member; setting it sets that member only, and whatever else the
-engine changes with it is the engine's doing. Colors are `#RRGGBB`, lengths are points,
-enumeration values are the engine's member names (`Center`, `Landscape`, `FooterPrimary`).
+Schema vocabulary: `aspose-cli schema v4/words/ops/directory`, and one entry in full with
+`ops/paragraph`, `ops/add.paragraph` or `ops/do.replace`. Enumerations use Aspose.Words member
+names (`Center`, `Landscape`, `FooterPrimary`).
 
 | Address | Object |
 |---|---|
@@ -56,18 +53,14 @@ aspose-cli words read contract.docx --kind paragraph --kind table --max-objects 
 aspose-cli words search contract.docx --pattern "Contoso"
 ```
 
-- Each object comes with its `at` address, its `kind` and its `props`.
 - A read without `--kind` lists the document, sections, headers and footers, bodies, tables,
   content controls, comments, footnotes, lists and custom properties, but no paragraph, run,
-  field, shape, row, cell, bookmark, style, list level or revision: `window.notListedUnlessNamed`
-  says which kinds it left out. Name them with `--kind`.
+  field, shape, row, cell, bookmark, style, list level or revision (`window.notListedUnlessNamed`).
 - The cheapest way to read the text is a range: `--at section/0/body/range` is one object whose
   `text` is the body's text. `words search` gives the address of each paragraph that holds a
   match; read or edit at it.
-- A paragraph is about 1,200 characters with all its rows; `--max-objects 25` keeps a window
-  under 30,000. When `window.truncated` is true, run the same command with `--from` set to
-  `window.next.from`. read lists objects in the document's order: a table among the paragraphs
-  around it.
+- A paragraph is about 1,200 characters with all its rows (`--max-objects 25` keeps a window
+  under 30,000); `read` lists objects in document order (a table among the paragraphs around it).
 - Text is as the engine gives it: `\r` ends a paragraph, `\a` ends a cell, `\f` a section or page,
   `\u0013`, `\u0014`, `\u0015` surround a field's code and result. A paragraph's `text` holds the
   text of tracked deletions too; each run says whether it is an insertion or a deletion.
@@ -82,8 +75,8 @@ aspose-cli words search contract.docx --pattern "Contoso"
 - A field's `result`, a paragraph's `listLabel.labelString` and the document's word count are as
   the engine last updated them: the `update_fields`, `update_list_labels`, `update_word_count`
   and `update_page_layout` actions update them; opening and saving do not.
-- `inventory.read` counts the objects of the kinds the table addresses; `inventory.notRead`
-  counts content it does not, such as group shapes, charts, equations and form fields.
+- `inventory.notRead` counts content the table does not address: group shapes, charts, equations
+  and form fields.
 
 ## Editing
 
@@ -101,17 +94,10 @@ aspose-cli words search contract.docx --pattern "Contoso"
 aspose-cli words edit proposal.docx --ops ops.json --out proposal.edited.docx
 ```
 
-- Operations run in order, each on what the ones before it left: after an add before
-  `paragraph/7`, the new paragraph is `paragraph/7` and the old one `paragraph/8`. When one fails,
-  nothing is written, and the error names it: `details.index` (its position in `ops`),
-  `details.at`.
-- The result has one entry per operation, read from the saved file after it was opened again:
-  `at` and `now` (every row of the object there); an action gives `returned`, the engine's return
-  value, and `at` when it names an object. `counts` lists the inventory counts that changed. A
-  position in `at` is read after the whole batch.
-- Every argument of an add or an action is the engine call's parameter of that name; the ones not
-  given are not passed. An add's `before` is the sibling the new object goes before; without it,
-  it goes last.
+- Positions shift within a batch as earlier operations run: after an add before `paragraph/7`,
+  the new paragraph is `paragraph/7` and the old one `paragraph/8`, and positional read-back reads
+  the saved file after the whole batch.
+- An add's `before` is the sibling the new object goes before; without it, it goes last.
 
 Tasks, as the table does them:
 
@@ -157,7 +143,7 @@ aspose-cli words render contract.docx --pages 1-2 --out-dir pages
 
 ## Evaluation mode
 
-Without a Words license the result says `"license": {"mode": "evaluation"}`. The engine then does
+Without a Words license (`aspose-cli-platform` describes the `license` marker), the engine does
 not save a document that holds revisions while `start_track_revisions` is in effect
 (`ENGINE_ERROR`); a batch that ends with `stop_track_revisions` saves.
 
