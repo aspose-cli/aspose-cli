@@ -1,4 +1,3 @@
-using Aspose.Cli.Sdk;
 using Aspose.Cli.Sdk.Contracts;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
@@ -25,7 +24,7 @@ internal static class CompositionRoot
         ArgumentNullException.ThrowIfNull(globals);
         ArgumentNullException.ThrowIfNull(resourceBudgets);
 
-        string workDir = ResolveWorkDir(globals.WorkDir);
+        string workDir = globals.WorkDir;
         return new CommandContext
         {
             ReadEnvironment = new EnvironmentSecrets(Environment.GetEnvironmentVariable, resourceBudgets).Read,
@@ -53,50 +52,26 @@ internal static class CompositionRoot
         return new ProductActivationContext
         {
             WorkDirectory = workDirectory,
-            LicensePath = ResolveLicensePath(globals.LicensePath, workDirectory),
+            LicensePath = globals.LicensePath,
             EvaluationRequested = globals.EvaluationRequested,
             UserLicenseChanges = licenseChanges,
-            ConfigDirectory = Aspose.Cli.Sdk.Configuration.ConfigurationPaths.UserDirectory(),
+            ConfigDirectory = new Lazy<string>(Aspose.Cli.Sdk.Configuration.ConfigurationPaths.UserDirectory),
             EnvironmentVariable = Environment.GetEnvironmentVariable,
             SafeFileWriter = writer,
             Inputs = new(resourceBudgets, [.. catalog.Products.SelectMany(static product => product.Formats)]),
         };
     }
 
-    private static string ResolveWorkDir(string? workDir)
-    {
-        if (workDir is null)
-        {
-            return Directory.GetCurrentDirectory();
-        }
-
-        string full = Path.GetFullPath(workDir);
-        return Directory.Exists(full)
-            ? full
-            : throw CliErrors.OptionInvalid(
-                GlobalOptionNames.WorkDir,
-                $"directory does not exist: {full}");
-    }
-
-    private static string? ResolveLicensePath(
-        string? licensePath,
-        string workDirectory) =>
-        licensePath is null
-            ? null
-            : Path.GetFullPath(licensePath, workDirectory);
-
     internal static ResourceBudgetLedger CreateBudgets(
         ProductCatalog catalog,
         GlobalValues globals,
-        CancellationToken cancellation,
-        long? outputBytesLimit = null)
+        CancellationToken cancellation)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         var limits = new Dictionary<string, long>(StringComparer.Ordinal)
         {
             [ResourceBudgetKinds.InputBytes] = globals.MaxInputBytes,
         };
-        if (outputBytesLimit is { } bytes) { limits[ResourceBudgetKinds.OutputBytes] = bytes; }
         foreach (ResourceBudget budget
             in catalog.Products.SelectMany(static product => product.Manifest.ResourceBudgets))
         {

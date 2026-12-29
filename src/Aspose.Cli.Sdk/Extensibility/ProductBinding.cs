@@ -25,8 +25,8 @@ public sealed class ProductActivationContext
     /// <summary>Explicit validated configuration changes for a license command result.</summary>
     public UserLicenseChanges? UserLicenseChanges { get; init; }
 
-    /// <summary>Per-user CLI configuration directory.</summary>
-    public required string ConfigDirectory { get; init; }
+    /// <summary>Per-user CLI configuration directory, resolved on first access.</summary>
+    public required Lazy<string> ConfigDirectory { get; init; }
 
     /// <summary>Environment lookup supplied explicitly for deterministic tests.</summary>
     public required Func<string, string?> EnvironmentVariable { get; init; }

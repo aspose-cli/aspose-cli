@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Aspose.Cli.Host.Catalog;
 using Aspose.Cli.Host.Invocation;
 using Aspose.Cli.Sdk.Configuration;
 using Aspose.Cli.Sdk.Contracts;
@@ -32,12 +31,13 @@ internal static class LicenseManager
             }
             identity = Convert.ToHexStringLower(hash.GetHashAndReset());
         }
+        string configDirectory = context.ProductActivation.ConfigDirectory.Value;
         return new LicenseStatusResult
         {
             Products = Array.AsReadOnly(statuses),
             Identity = identity,
-            SharedUserLicenseInstalled = context.ProductActivation.UserLicenseChanges?.IsSharedInstalled(context.ProductActivation.ConfigDirectory)
-                ?? File.Exists(LicenseResolver.SharedUserLicensePath(context.ProductActivation.ConfigDirectory)),
+            SharedUserLicenseInstalled = context.ProductActivation.UserLicenseChanges?.IsSharedInstalled(configDirectory)
+                ?? File.Exists(LicenseResolver.SharedUserLicensePath(configDirectory)),
         };
     }
 
@@ -66,8 +66,9 @@ internal static class LicenseManager
                 ?? "the file is not valid for the selected products");
         }
         ConfigurationPaths.EnsureUserDirectory();
+        string configDirectory = context.ProductActivation.ConfigDirectory.Value;
         return (compatible, compatible.Select(id =>
-            LicenseResolver.UserLicensePath(context.ProductActivation.ConfigDirectory, id)).ToArray());
+            LicenseResolver.UserLicensePath(configDirectory, id)).ToArray());
     }
 
     /// <summary>
@@ -82,7 +83,7 @@ internal static class LicenseManager
         var changes = new UserLicenseChanges(products.Select(product =>
             KeyValuePair.Create<string, string?>(product.Manifest.Id, null)), shared);
         LicenseStatusResult result = Inspect(WithChanges(context, changes));
-        string directory = context.ProductActivation.ConfigDirectory;
+        string directory = context.ProductActivation.ConfigDirectory.Value;
         IEnumerable<string> paths = products.Select(product => LicenseResolver.UserLicensePath(directory, product.Manifest.Id));
         LicenseInstaller.RemoveMany(context.ResourceBudgets, shared ? paths.Prepend(LicenseResolver.SharedUserLicensePath(directory)) : paths);
         return result;
@@ -98,6 +99,7 @@ internal static class LicenseManager
         string mode;
         try { mode = gate.EnsureApplied().ToContractName(); }
         catch (CliException exception) { error = exception; mode = LicenseModes.Invalid; }
+        string configDirectory = context.ProductActivation.ConfigDirectory.Value;
         return new ProductLicenseStatus
         {
             Product = product.Manifest.Id,
@@ -109,11 +111,15 @@ internal static class LicenseManager
             // an installation that refuses the file states it once.
             Problem = error?.Explanation ?? error?.Message,
             Os = error is null ? null : SystemRefusals.Stated(error),
-            UserLicenseInstalled = context.ProductActivation.UserLicenseChanges?.IsProductInstalled(context.ProductActivation.ConfigDirectory, product.Manifest.Id)
-                ?? File.Exists(LicenseResolver.UserLicensePath(context.ProductActivation.ConfigDirectory, product.Manifest.Id)),
+            UserLicenseInstalled = context.ProductActivation.UserLicenseChanges?.IsProductInstalled(configDirectory, product.Manifest.Id)
+                ?? File.Exists(LicenseResolver.UserLicensePath(configDirectory, product.Manifest.Id)),
         };
     }
 
     private static ProductDefinition[] Select(ProductCatalog catalog, string? productId) =>
-        productId is null ? catalog.Products.ToArray() : [catalog.ResolveById(productId)];
+        productId is null
+            ? catalog.Products.ToArray()
+            : [catalog.TryGet(productId, out ProductDefinition? product)
+                ? product!
+                : throw CliErrors.OptionInvalid("--product", $"unknown product '{productId}'")];
 }

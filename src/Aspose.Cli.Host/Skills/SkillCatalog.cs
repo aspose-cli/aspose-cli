@@ -5,6 +5,7 @@ using System.Text.Json;
 using Aspose.Cli.Sdk;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Budgets;
+using Aspose.Cli.Sdk.IO.Paths;
 using Aspose.Cli.Sdk.IO.Publication;
 
 namespace Aspose.Cli.Host.Skills;
@@ -222,7 +223,7 @@ internal sealed record BundledSkill(
             using var publication = new AtomicNewDirectoryWriter(
                 resourceBudgets, target, replace: true, transactionParent);
             files = ExtractTo(publication.StagingDirectory);
-            ValidateManagedTarget(publication.StagingDirectory);
+            ValidateManifest(publication.StagingDirectory);
             // Admitted after the publication captures the tree it replaces.
             publication.Commit(ValidateExistingTarget);
         }
@@ -256,14 +257,19 @@ internal sealed record BundledSkill(
             return;
         }
 
-        string manifestPath = Path.Combine(target, ManifestName);
-        if (!File.Exists(manifestPath))
+        if (!File.Exists(Path.Combine(target, ManifestName)))
         {
             throw ManagedSkillConflict(
                 target,
                 $"the non-empty directory has no {ManifestName} ownership manifest");
         }
 
+        ValidateManifest(target);
+    }
+
+    private void ValidateManifest(string target)
+    {
+        string manifestPath = Path.Combine(target, ManifestName);
         try
         {
             using JsonDocument document = JsonDocument.Parse(
@@ -276,53 +282,10 @@ internal sealed record BundledSkill(
                 });
             EnsureUniqueProperties(document.RootElement);
             int schemaVersion = document.RootElement.GetProperty("schemaVersion").GetInt32();
-
-            if (schemaVersion == 2)
+            if (schemaVersion != 2)
             {
-                RequireProperties(
-                    document.RootElement,
-                    "schemaVersion",
-                    "productId",
-                    "skill",
-                    "cliVersion",
-                    "executable",
-                    "executableSha256",
-                    "contentSha256",
-                    "files");
-                ValidateManagedTarget(target, document.RootElement);
-                return;
+                throw new InvalidDataException($"unsupported manifest schemaVersion {schemaVersion}");
             }
-            throw new InvalidDataException($"unsupported manifest schemaVersion {schemaVersion}");
-        }
-        catch (CliException)
-        {
-            throw;
-        }
-        catch (Exception exception) when (exception is JsonException
-            or InvalidDataException
-            or InvalidOperationException
-            or KeyNotFoundException)
-        {
-            throw ManagedSkillConflict(target, $"the ownership manifest is invalid: {exception.Message}", exception);
-        }
-    }
-
-
-
-    private void ValidateManagedTarget(string target)
-    {
-        try
-        {
-            string manifestPath = Path.Combine(target, ManifestName);
-            using JsonDocument document = JsonDocument.Parse(
-                File.ReadAllBytes(manifestPath),
-                new JsonDocumentOptions
-                {
-                    AllowTrailingCommas = false,
-                    CommentHandling = JsonCommentHandling.Disallow,
-                    MaxDepth = 32,
-                });
-            EnsureUniqueProperties(document.RootElement);
             RequireProperties(
                 document.RootElement,
                 "schemaVersion",
@@ -339,26 +302,17 @@ internal sealed record BundledSkill(
         {
             throw;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw SystemRefusals.Of(ManagedSkillConflict(target, "the Skill could not be read", exception), exception);
-        }
         catch (Exception exception) when (exception is JsonException
             or InvalidDataException
             or InvalidOperationException
             or KeyNotFoundException)
         {
-            throw ManagedSkillConflict(
-                target, $"the ownership manifest is invalid: {exception.Message}", exception);
+            throw ManagedSkillConflict(target, $"the ownership manifest is invalid: {exception.Message}", exception);
         }
     }
 
     private void ValidateManagedTarget(string target, JsonElement manifest)
     {
-        if (manifest.GetProperty("schemaVersion").GetInt32() != 2)
-        {
-            throw new InvalidDataException("the Skill manifest is not schemaVersion 2");
-        }
         RequireString(manifest, "productId", ManifestProductId);
         RequireString(manifest, "skill", Name);
         string expectedContentSha256 = RequireSha256(manifest, "contentSha256");
@@ -499,23 +453,11 @@ internal sealed record BundledSkill(
             throw ManagedSkillConflict(fullPath, "remote and device paths are not allowed");
         }
 
-        for (string? cursor = fullPath;
-             !string.IsNullOrEmpty(cursor);
-             cursor = Path.GetDirectoryName(cursor))
+        if (OutputPathValidator.FindReparsePointAncestor(fullPath) is { } ancestor)
         {
-            if ((File.Exists(cursor) || Directory.Exists(cursor))
-                && (File.GetAttributes(cursor) & FileAttributes.ReparsePoint) != 0)
-            {
-                throw ManagedSkillConflict(
-                    fullPath,
-                    $"reparse-point ancestor '{cursor}' is not allowed");
-            }
-
-            string? parent = Path.GetDirectoryName(cursor);
-            if (FilePaths.Same(parent, cursor))
-            {
-                break;
-            }
+            throw ManagedSkillConflict(
+                fullPath,
+                $"reparse-point ancestor '{ancestor}' is not allowed");
         }
     }
 

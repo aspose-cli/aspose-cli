@@ -39,9 +39,40 @@ public static class LicenseResolver
         string userConfigDirectory,
         UserLicenseChanges? changes = null)
     {
+        ArgumentException.ThrowIfNullOrEmpty(userConfigDirectory);
+        return Resolve(
+            flagPath,
+            productId,
+            getEnvironmentVariable,
+            workingDirectory,
+            () => userConfigDirectory,
+            changes);
+    }
+
+    /// <summary>
+    /// Runs the resolution chain for one product, resolving the user configuration directory only
+    /// when no higher-precedence source supplies a license.
+    /// </summary>
+    /// <param name="flagPath">Value of the <c>--license</c> option, if given.</param>
+    /// <param name="productId">Stable product identifier, such as <c>cells</c> or <c>words</c>.</param>
+    /// <param name="getEnvironmentVariable">Environment lookup (injected for testability).</param>
+    /// <param name="workingDirectory">Base directory for project-level files.</param>
+    /// <param name="userConfigDirectory">Deferred lookup for the directory of user-level files.</param>
+    /// <param name="changes">Pending user-level license changes that override the files on disk, if any.</param>
+    /// <exception cref="CliException">
+    /// <c>LICENSE_FILE_NOT_FOUND</c> when an explicit source names a missing file or a directory.
+    /// </exception>
+    public static LicenseResolution Resolve(
+        string? flagPath,
+        string productId,
+        Func<string, string?> getEnvironmentVariable,
+        string workingDirectory,
+        Func<string> userConfigDirectory,
+        UserLicenseChanges? changes = null)
+    {
         ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
         ArgumentException.ThrowIfNullOrEmpty(workingDirectory);
-        ArgumentException.ThrowIfNullOrEmpty(userConfigDirectory);
+        ArgumentNullException.ThrowIfNull(userConfigDirectory);
         string product = NormalizeProductId(productId);
 
         if (flagPath is not null)
@@ -101,7 +132,9 @@ public static class LicenseResolver
             return new LicenseResolution(LicenseSourceKind.ProjectFile, projectPath);
         }
 
-        string productUserPath = UserLicensePath(userConfigDirectory, product);
+        string resolvedUserConfigDirectory = userConfigDirectory();
+        ArgumentException.ThrowIfNullOrEmpty(resolvedUserConfigDirectory, nameof(userConfigDirectory));
+        string productUserPath = UserLicensePath(resolvedUserConfigDirectory, product);
         if (changes?.Products.TryGetValue(product, out string? snapshot) == true)
         {
             if (snapshot is not null)
@@ -118,7 +151,7 @@ public static class LicenseResolver
                 productUserPath);
         }
 
-        string userPath = SharedUserLicensePath(userConfigDirectory);
+        string userPath = SharedUserLicensePath(resolvedUserConfigDirectory);
         if (changes?.RemoveShared != true && File.Exists(userPath))
         {
             return new LicenseResolution(LicenseSourceKind.UserFile, userPath);

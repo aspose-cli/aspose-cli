@@ -76,7 +76,7 @@ public static class LicenseInstaller
                     nameof(validateAndSelectDestinations));
             }
             VerifySnapshot(resourceBudgets, snapshot, contents);
-            string directory = CommonDirectory(destinations);
+            string directory = LicenseDirectory(destinations);
             if (IsInsideSnapshot(snapshotDirectory, directory))
             {
                 throw new ArgumentException("A license destination cannot be inside its temporary snapshot.");
@@ -147,7 +147,7 @@ public static class LicenseInstaller
         {
             return;
         }
-        string directory = CommonDirectory(destinations);
+        string directory = LicenseDirectory(destinations);
         try
         {
             EnsureDirectory(directory);
@@ -242,18 +242,11 @@ public static class LicenseInstaller
             .ToArray();
     }
 
-    private static string CommonDirectory(IReadOnlyList<string> paths)
+    private static string LicenseDirectory(IReadOnlyList<string> paths)
     {
-        string directory = Path.GetDirectoryName(paths[0])!;
-        foreach (string path in paths.Skip(1))
-        {
-            string parent = Path.GetDirectoryName(path)!;
-            while (!FilePaths.IsWithin(directory, parent, allowEqual: true))
-            {
-                directory = Path.GetDirectoryName(directory)
-                    ?? throw new ArgumentException("License destinations must share a filesystem root.", nameof(paths));
-            }
-        }
+        string directory = OutputSetPaths.CommonDirectory(
+            paths.Select(static path => Path.GetDirectoryName(path) ?? path),
+            validateDirectories: false);
         if (FilePaths.Same(directory, Path.GetPathRoot(directory)))
         {
             throw new ArgumentException("License storage must be below the filesystem root.", nameof(paths));

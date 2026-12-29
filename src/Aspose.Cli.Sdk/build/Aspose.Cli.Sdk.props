@@ -18,9 +18,6 @@
       ReferenceOutputAssembly="false"
       GlobalPropertiesToRemove="$(AsposeCliAnalyzerGlobalPropertiesToRemove)"
       PrivateAssets="all" />
-    <Analyzer
-      Include="$(MSBuildThisFileDirectory)..\analyzers\dotnet\cs\Aspose.Cli.Sdk.Analyzers.dll"
-      Condition="Exists('$(MSBuildThisFileDirectory)..\analyzers\dotnet\cs\Aspose.Cli.Sdk.Analyzers.dll')" />
 
     <EmbeddedResource Include="$(MSBuildProjectDirectory)\Skills\**\*.*">
       <LogicalName>skill/$(AsposeCliSkillPrefix)$(AsposeProductId)/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>

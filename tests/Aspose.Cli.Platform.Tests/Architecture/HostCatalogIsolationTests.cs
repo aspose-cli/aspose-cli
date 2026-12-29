@@ -53,7 +53,6 @@ public sealed class HostCatalogIsolationTests
                     FormatUse.Input,
                     extension),
             ])
-            .Diagnostics([])
             .Json(new ProductJsonDefinition(id, SdkJsonContext.Default))
             .WithCommand<ITestSession, TestResult>()
             .Activator(static _ =>

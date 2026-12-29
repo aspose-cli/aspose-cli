@@ -23,8 +23,7 @@ public sealed class HostLayeringTests
     /// </summary>
     /// <remarks>
     /// <list type="number">
-    /// <item>Leaves: the Host result contracts, the owned child processes and the product
-    /// routing over the catalog.</item>
+    /// <item>Leaves: the Host result contracts.</item>
     /// <item>The Skill and docs catalogs, over the contracts.</item>
     /// <item>Output: the JSON writer for each output mode.</item>
     /// <item>Invocation: parsing, the command context and composition root, execution and
@@ -37,7 +36,7 @@ public sealed class HostLayeringTests
     /// </remarks>
     private static readonly string[][] Layers =
     [
-        [$"{Root}.Contracts", $"{Root}.LocalServices", $"{Root}.Catalog"],
+        [$"{Root}.Contracts"],
         [$"{Root}.Skills"],
         [$"{Root}.Output"],
         [$"{Root}.Invocation"],

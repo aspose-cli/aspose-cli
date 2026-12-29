@@ -7,13 +7,12 @@ using Aspose.Cli.Sdk.Errors;
 
 namespace Aspose.Cli.Host.Invocation;
 
-/// <summary>The actual parsed command, resolved globals and declared execution ownership.</summary>
+/// <summary>The actual parsed command and declared execution ownership.</summary>
 internal sealed class ParsedInvocation
 {
-    internal ParsedInvocation(ParseResult parse, GlobalOptions globals)
+    internal ParsedInvocation(ParseResult parse)
     {
         ParseResult = parse;
-        GlobalValues = parse.Errors.Count == 0 ? Globals(parse, globals) : null;
         var path = new List<Command>();
         for (CommandResult? current = parse.CommandResult; current?.Parent is not null;
             current = current.Parent as CommandResult)
@@ -22,23 +21,6 @@ internal sealed class ParsedInvocation
         }
         path.Reverse();
         CommandPath = path.AsReadOnly();
-        ProductId = path.Select(static command => command.Policy().ProductId).FirstOrDefault(static id => id is not null);
-    }
-
-    /// <summary>
-    /// The global values. Help stops the parser before it checks values, so beside --help a
-    /// global value that does not parse leaves them unread, and help prints as the parser gives it.
-    /// </summary>
-    private static GlobalValues? Globals(ParseResult parse, GlobalOptions globals)
-    {
-        try
-        {
-            return globals.Resolve(parse);
-        }
-        catch (InvalidOperationException) when (AsksForHelp(parse))
-        {
-            return null;
-        }
     }
 
     /// <summary>Whether the command line asks for help, which the parser gives without checking any value.</summary>
@@ -46,10 +28,8 @@ internal sealed class ParsedInvocation
         parse.RootCommandResult.Command.Options.OfType<HelpOption>().Any(help => parse.GetResult(help) is not null);
 
     public ParseResult ParseResult { get; }
-    public GlobalValues? GlobalValues { get; }
     public IReadOnlyList<Command> CommandPath { get; }
     public Command Command => ParseResult.CommandResult.Command;
-    public string? ProductId { get; }
 
     /// <summary>
     /// Whether the command only groups other commands and was given none of them, such as
@@ -472,7 +452,7 @@ internal sealed class InvocationParser(RootCommand root, GlobalOptions globals)
     internal static readonly ParserConfiguration Configuration = new() { ResponseFileTokenReplacer = null };
 
     internal ParsedInvocation Parse(string[] args) =>
-        new(root.Parse(args, Configuration), globals);
+        new(root.Parse(args, Configuration));
 
     internal OutputMode ResolveErrorOutput(IReadOnlyList<string> args) =>
         globals.ResolveForErrorReporting(root.Parse(args, Configuration));

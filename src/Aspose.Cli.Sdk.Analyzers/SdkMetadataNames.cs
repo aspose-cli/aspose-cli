@@ -22,7 +22,6 @@ internal static class SdkMetadataNames
     internal const string Product = "Aspose.Cli.Sdk.Extensibility.Product";
     internal const string ProductManifest = "Aspose.Cli.Sdk.Extensibility.ProductManifest";
     internal const string ProductMenu = CommandingNamespace + ".ProductMenu";
-    internal const string StandardOptions = CommandingNamespace + ".StandardOptions";
     internal const string FormatDescriptor = "Aspose.Cli.Sdk.Formats.FormatDescriptor";
     internal const string FormatDescriptorExtensions = "Aspose.Cli.Sdk.Formats.FormatDescriptorExtensions";
     internal const string ResourceBudget = ContractsNamespace + ".ResourceBudget";
