@@ -2,6 +2,7 @@ using System.CommandLine;
 using Aspose.Cli.Host.Invocation;
 using Aspose.Cli.Sdk;
 using Aspose.Cli.Sdk.Contracts;
+using Aspose.Cli.Sdk.Diagnostics;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.IO.Budgets;
@@ -51,7 +52,7 @@ internal sealed class SchemaDirectory
             documents.Add(ResultEnvelope.CatalogId(product.Manifest.Id, "formats"), Formats(product));
         }
 
-        documents.Add(ResultEnvelope.CatalogId("common", "diagnostics"), Diagnostics(catalog));
+        documents.Add(ResultEnvelope.CatalogId("common", "diagnostics"), Diagnostics());
         documents.Add(ResultEnvelope.CatalogId("common", "budgets"), Budgets(catalog));
         string[] wholeIds = [.. schemas.Ids.Concat(documents.Keys).Order(StringComparer.Ordinal)];
         if (wholeIds.Zip(wholeIds.Skip(1)).FirstOrDefault(static pair => pair.First == pair.Second).First is { } shared)
@@ -176,11 +177,11 @@ internal sealed class SchemaDirectory
         (FormatUse.Render, "render"),
     ];
 
-    private static DiagnosticListResult Diagnostics(ProductCatalog catalog) => new()
+    private static DiagnosticListResult Diagnostics() => new()
     {
         Diagnostics =
         [
-            .. catalog.Diagnostics.All
+            .. CommonDiagnostics.All
                 .OrderBy(static descriptor => descriptor.Code, StringComparer.Ordinal)
                 .Select(static descriptor => new DiagnosticInfo
                 {

@@ -102,7 +102,6 @@ internal static class TestProducts
         where TSession : class =>
         menu(Extensibility.Product.Define<TSession>(Manifest).Describe("Tests."))
             .Formats([])
-            .Diagnostics([])
             .Json(new ProductJsonDefinition(Manifest.Id, SdkJsonContext.Default))
             .Activator(static _ => throw new InvalidOperationException("The tests bind through their runner."))
             .Build()

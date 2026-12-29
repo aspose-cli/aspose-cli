@@ -52,7 +52,18 @@ public sealed class ConvertOutputsContractTests : IDisposable
         Assert.True(schema.ExitCode == 0, schema.StdErr);
         JsonObject document = JsonNode.Parse(schema.StdOut)!.AsObject();
         string reference = document["properties"]!["outputs"]!["items"]!["$ref"]!.GetValue<string>();
-        JsonObject item = document["$defs"]![reference["#/$defs/".Length..]]!.AsObject();
+        JsonObject item;
+        if (reference.StartsWith("#/$defs/", StringComparison.Ordinal))
+        {
+            item = document["$defs"]![reference["#/$defs/".Length..]]!.AsObject();
+        }
+        else
+        {
+            Assert.Equal("https://schemas.aspose.com/aspose-cli/v4/common/output.schema.json", reference);
+            CliResult common = _workspace.Run("schema", "v4/common/output");
+            Assert.True(common.ExitCode == 0, common.StdErr);
+            item = JsonNode.Parse(common.StdOut)!.AsObject();
+        }
         Assert.Equal(FileFields, item["properties"]!.AsObject().Select(static pair => pair.Key));
     }
 }

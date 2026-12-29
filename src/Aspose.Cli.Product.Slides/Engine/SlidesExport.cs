@@ -39,7 +39,7 @@ internal static class SlidesExport
         return new SlidesConvertResult
         {
             Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
-            Outputs = [.. written.Select(static file => new SlidesConvertOutput(file))],
+            Outputs = written,
             Slides = request.Slides?.Text,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),

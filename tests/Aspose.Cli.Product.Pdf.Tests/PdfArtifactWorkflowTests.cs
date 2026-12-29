@@ -240,6 +240,11 @@ public sealed class PdfArtifactWorkflowTests
         Assert.Equal(
             ["region.1.pdf", "region.2.pdf", "region.3.pdf"],
             split.Outputs.Select(static part => Path.GetFileName(part.Path)));
+        Assert.Equal([3, 3, 1], split.Outputs.Select(static part =>
+        {
+            using var reopened = new Document(part.Path);
+            return reopened.Pages.Count;
+        }));
     }
 
     private static OutlineItemCollection Bookmark(

@@ -32,7 +32,6 @@ public sealed class CellsModule : IProductModule
     public ProductDefinition Define() =>
         Aspose.Cli.Sdk.Extensibility.Product.Define<CellsSession>(Manifest)
             .Formats(CellsFormats.Definitions)
-            .Diagnostics(CellsDiagnostics.All)
             .Json(ProductJsonContext.Definition)
             .Table(Table)
             .Describe("Read, edit, convert and render workbooks through the Aspose.Cells object model.", Help)

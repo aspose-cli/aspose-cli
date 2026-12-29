@@ -29,7 +29,6 @@ public sealed class PdfModule : IProductModule
     public ProductDefinition Define() =>
         Aspose.Cli.Sdk.Extensibility.Product.Define<PdfSession>(Manifest)
             .Formats(PdfFormats.Definitions)
-            .Diagnostics(PdfDiagnostics.All)
             .Json(ProductJsonContext.Definition)
             .Table(Table)
             .Describe("Read, edit, convert and render PDF documents through the Aspose.PDF object model.", Help)

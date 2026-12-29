@@ -29,10 +29,7 @@ public sealed record DiagnosticDescriptor
     /// <summary>SCREAMING_SNAKE_CASE public code.</summary>
     public required string Code { get; init; }
 
-    /// <summary>
-    /// Product id, <c>common</c> for the SDK's shared mechanisms, or <c>host</c>. A product declares
-    /// its own without one; its definition's <c>Diagnostics</c> fills in the product id.
-    /// </summary>
+    /// <summary>Diagnostic owner id, <c>common</c> for the SDK's shared diagnostics.</summary>
     public required string Owner { get; init; }
 
     /// <summary>Whether this is a fatal error or a non-fatal warning.</summary>

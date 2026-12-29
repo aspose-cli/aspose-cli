@@ -1,7 +1,6 @@
 namespace Aspose.Cli.Sdk.Extensibility;
 
 using System.CommandLine;
-using Aspose.Cli.Sdk.Diagnostics;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.Serialization;
 
@@ -18,7 +17,6 @@ public sealed class ProductDefinition
         IReadOnlyList<FormatDescriptor> formats,
         ProductJsonDefinition json,
         Func<Tables.DocumentTable>? table,
-        IReadOnlyList<DiagnosticDescriptor> diagnostics,
         Func<ProductCommandRunner, Command> commandFactory,
         Func<
             ProductActivationContext,
@@ -29,7 +27,6 @@ public sealed class ProductDefinition
         Formats = formats;
         Json = json ?? throw new ArgumentNullException(nameof(json));
         Table = table;
-        Diagnostics = diagnostics;
         CommandFactory = commandFactory
             ?? throw new ArgumentNullException(nameof(commandFactory));
         BindingFactory = bindingFactory
@@ -53,9 +50,6 @@ public sealed class ProductDefinition
     /// schema it publishes, or null for a product without one; the table loads the engine's types.
     /// </summary>
     public Func<Tables.DocumentTable>? Table { get; }
-
-    /// <summary>Immutable error and warning descriptors owned by this product.</summary>
-    public IReadOnlyList<DiagnosticDescriptor> Diagnostics { get; }
 
     /// <summary>Creates the product's command tree, whose commands run through <paramref name="runner"/>.</summary>
     /// <param name="runner">The host pipeline, which runs each command in a scope for this product.</param>
@@ -116,7 +110,6 @@ public sealed class ProductDefinitionBuilder<TSession>
     private readonly ProductManifest _manifest;
     private readonly List<FormatDescriptor> _formats = [];
     private ProductJsonDefinition? _json;
-    private readonly List<DiagnosticDescriptor> _diagnostics = [];
     private readonly List<Func<MenuContext<TSession>, Command>> _menu = [];
     private Func<Tables.DocumentTable>? _table;
     private string? _description;
@@ -126,7 +119,6 @@ public sealed class ProductDefinitionBuilder<TSession>
         ProductActivationContext,
         ProductBinding>? _bindingFactory;
     private bool _formatsDeclared;
-    private bool _diagnosticsDeclared;
     private bool _built;
 
     internal ProductDefinitionBuilder(ProductManifest manifest)
@@ -210,21 +202,6 @@ public sealed class ProductDefinitionBuilder<TSession>
         return this;
     }
 
-    /// <summary>
-    /// Registers immutable diagnostic descriptors owned by this product; one declared without an
-    /// owner takes the product id.
-    /// </summary>
-    public ProductDefinitionBuilder<TSession> Diagnostics(
-        IEnumerable<DiagnosticDescriptor> diagnostics)
-    {
-        EnsureMutable();
-        ArgumentNullException.ThrowIfNull(diagnostics);
-        _diagnostics.AddRange(diagnostics.Select(descriptor =>
-            descriptor is { Owner.Length: 0 } ? descriptor with { Owner = _manifest.Id } : descriptor));
-        _diagnosticsDeclared = true;
-        return this;
-    }
-
     /// <summary>Freezes and returns the immutable product definition.</summary>
     public ProductDefinition Build()
     {
@@ -236,10 +213,6 @@ public sealed class ProductDefinitionBuilder<TSession>
         if (_json is null)
         {
             throw Missing(nameof(Json));
-        }
-        if (!_diagnosticsDeclared)
-        {
-            throw Missing(nameof(Diagnostics));
         }
         if (_description is null)
         {
@@ -259,7 +232,6 @@ public sealed class ProductDefinitionBuilder<TSession>
             formats,
             _json,
             _table,
-            Array.AsReadOnly(_diagnostics.ToArray()),
             CreateCommand,
             _bindingFactory);
     }

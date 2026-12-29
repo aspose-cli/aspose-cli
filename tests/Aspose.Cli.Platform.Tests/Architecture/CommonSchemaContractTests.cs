@@ -174,7 +174,6 @@ public sealed class CommonSchemaContractTests
                     FormatUse.Input,
                     ".test"),
             ])
-            .Diagnostics([])
             .Json(new ProductJsonDefinition(productId, SdkJsonContext.Default))
             .Describe("A test product.")
             .Command(

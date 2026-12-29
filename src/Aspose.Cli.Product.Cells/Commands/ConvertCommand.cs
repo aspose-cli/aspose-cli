@@ -4,6 +4,7 @@ using System.Text;
 using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.Formats;
+using Aspose.Cli.Sdk.Text;
 
 namespace Aspose.Cli.Product.Cells.Commands;
 
@@ -176,7 +177,7 @@ internal static class ConvertCommand
                 : "it applies when --convert-numbers or --convert-dates is true"));
         }
 
-        Encoding? textEncoding = encodingName is null ? null : standard.Check(() => Named(encodingName));
+        Encoding? textEncoding = encodingName is null ? null : standard.Check(() => TextEncodings.Parse(CellsOptionNames.Encoding, encodingName));
         CultureInfo? textCulture = cultureName is null ? null : standard.Check(() => Culture(cultureName));
         standard.RefuseInputPassword($"a {text.Id} input carries no password");
         return new CellsTextInput(
@@ -192,19 +193,6 @@ internal static class ConvertCommand
         catch (CultureNotFoundException)
         {
             throw CliErrors.OptionInvalid(CellsOptionNames.Culture, $"'{name}' is no culture name");
-        }
-    }
-
-    private static Encoding Named(string name)
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        try
-        {
-            return Encoding.GetEncoding(name);
-        }
-        catch (ArgumentException)
-        {
-            throw CliErrors.OptionInvalid(CellsOptionNames.Encoding, $"'{name}' is no encoding name");
         }
     }
 }

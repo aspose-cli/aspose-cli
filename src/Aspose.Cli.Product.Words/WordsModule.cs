@@ -29,7 +29,6 @@ public sealed class WordsModule : IProductModule
     public ProductDefinition Define() =>
         Aspose.Cli.Sdk.Extensibility.Product.Define<WordsSession>(Manifest)
             .Formats(WordsFormats.Definitions)
-            .Diagnostics(WordsDiagnostics.All)
             .Json(ProductJsonContext.Definition)
             .Table(Table)
             .Describe("Read, edit, convert and render documents through the Aspose.Words object model.", Help)

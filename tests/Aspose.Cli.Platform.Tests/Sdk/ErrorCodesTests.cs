@@ -1,5 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
+using Aspose.Cli.Sdk.Contracts;
+using Aspose.Cli.Sdk.Diagnostics;
 using Aspose.Cli.Sdk.Errors;
 using Xunit;
 
@@ -49,5 +51,24 @@ public sealed class ErrorCodesTests
         {
             Assert.NotEqual(ExitCode.Success, code.ExitCode);
         }
+    }
+
+    [Fact]
+    public void WarningCodes_FollowScreamingSnakeCaseAndDoNotCollideWithErrorCodes()
+    {
+        var pattern = new Regex("^[A-Z][A-Z0-9_]*$");
+        string[] warnings = [.. WarningCodes.All.Select(static code => code.Name)];
+        string[] errors = [.. ErrorCodes.All.Select(static code => code.Name)];
+
+        Assert.Equal(warnings.Length, warnings.Distinct(StringComparer.Ordinal).Count());
+        foreach (string warning in warnings)
+        {
+            Assert.Matches(pattern, warning);
+        }
+
+        Assert.Empty(warnings.Intersect(errors, StringComparer.Ordinal));
+        Assert.Equal(
+            errors.Length + warnings.Length,
+            CommonDiagnostics.All.Select(static d => d.Code).Distinct(StringComparer.Ordinal).Count());
     }
 }

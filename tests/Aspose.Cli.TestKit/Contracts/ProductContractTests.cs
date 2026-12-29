@@ -6,7 +6,6 @@ using System.Text.Json.Serialization.Metadata;
 using System.CommandLine;
 using System.CommandLine.Completions;
 using Aspose.Cli.Sdk.Contracts;
-using Aspose.Cli.Sdk.Diagnostics;
 using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.Formats;
 using Aspose.Cli.Sdk.Serialization;
@@ -326,18 +325,6 @@ public abstract class ProductContractTests<TModule>
                             string.Join(',', format.Aliases)))
                     .Order(StringComparer.Ordinal)),
             string.Join(
-                "\n",
-                definition.Diagnostics
-                    .Select(static diagnostic => string.Join(
-                        ":",
-                        diagnostic.Code,
-                        diagnostic.Owner,
-                        diagnostic.Severity,
-                        diagnostic.ExitCode,
-                        diagnostic.Category,
-                        diagnostic.DetailsSchemaId))
-                    .Order(StringComparer.Ordinal)),
-            string.Join(
                 "|",
                 definition.Json.ProductId,
                 definition.Json.Resolver.GetType().AssemblyQualifiedName,
@@ -450,7 +437,6 @@ public abstract class ProductContractTests<TModule>
         Type SessionType,
         string OutputTypes,
         string Formats,
-        string Diagnostics,
         string? Json,
         string? CommandFactory,
         string? BindingFactory);

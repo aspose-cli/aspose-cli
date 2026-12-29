@@ -88,7 +88,7 @@ internal static class CellsConvert
         return new CellsConvertResult
         {
             Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
-            Outputs = [new CellsConvertOutput(FileObjects.Output(written, request.Output.Format, protection.Encrypted))],
+            Outputs = [FileObjects.Output(written, request.Output.Format, protection.Encrypted)],
             Sheets = selectedSheets,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),

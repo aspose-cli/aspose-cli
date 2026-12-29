@@ -4,8 +4,6 @@ using System.Text.Json.Serialization.Metadata;
 using Aspose.Cli.Architecture.Tests;
 using Aspose.Cli.Platform.Tests;
 using Aspose.Cli.Sdk.Contracts;
-using Aspose.Cli.Sdk.Diagnostics;
-using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.Extensibility;
 using Aspose.Cli.Sdk.Formats;
 using Xunit;
@@ -15,25 +13,19 @@ namespace Aspose.Cli.Host.Tests;
 
 /// <summary>
 /// Every invocation builds the product catalog before it parses its command line, so the catalog
-/// defers what most commands never read: it checks that a diagnostic's details schema is
-/// published without writing the schema, which is written when a command reads it, and a
-/// pattern constraint compiles its expression on its first check.
+/// defers what most commands never read: product schemas are written on first read rather than
+/// during catalog build, and a pattern constraint compiles its expression on its first check.
 /// </summary>
 public sealed class StartupCatalogTests
 {
     private const string DetailsSchemaId = "v4/alpha/unwritable";
 
     [Fact]
-    public void Build_ChecksADiagnosticDetailsSchemaWithoutWritingIt()
+    public void Build_RegistersProductSchemasWithoutWritingThem()
     {
-        DiagnosticDescriptor diagnostic = DiagnosticDescriptor.Error(
-            new ErrorCode("ALPHA_FAILURE", ExitCode.ValidationError),
-            "alpha") with { DetailsSchemaId = DetailsSchemaId };
+        // The schema's record names a base no generator described, so writing it fails on read.
+        ProductCatalog catalog = Build();
 
-        // The details schema's record names a base no generator described, so writing it fails.
-        ProductCatalog catalog = Build(diagnostic);
-
-        Assert.Contains(catalog.Diagnostics.All, static descriptor => descriptor.Code == "ALPHA_FAILURE");
         Assert.Contains(DetailsSchemaId, catalog.Resources.SchemaIds);
         Assert.Contains(
             nameof(UndescribedBase),
@@ -78,7 +70,7 @@ public sealed class StartupCatalogTests
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
-    private static ProductCatalog Build(DiagnosticDescriptor diagnostic)
+    private static ProductCatalog Build()
     {
         ProductDefinition definition = ExtProduct.Define<IStartupSession>(new ProductManifest
             {
@@ -91,7 +83,6 @@ public sealed class StartupCatalogTests
                 },
             })
             .Formats([FormatDescriptor.Declare("alpha", FormatUse.Input, ".alpha")])
-            .Diagnostics([diagnostic])
             .Json(new Aspose.Cli.Sdk.Serialization.ProductJsonDefinition("alpha", new UnwritableSchemaSource()))
             .WithCommand<IStartupSession, StartupResult>()
             .Activator(static _ =>
