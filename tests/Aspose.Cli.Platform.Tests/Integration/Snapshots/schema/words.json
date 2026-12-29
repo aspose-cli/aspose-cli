@@ -2219,7 +2219,7 @@
               "description": "Style.Font.Italic."
             },
             "font.color": {
-              "$ref": "#/$defs/value.optional:color",
+              "$ref": "#/$defs/value.color",
               "description": "Style.Font.Color; null for the automatic color, Color.Empty."
             },
             "paragraphFormat.spaceBefore": {
@@ -4914,17 +4914,6 @@
             }
           ],
           "description": "true or false. null where the engine gives none."
-        },
-        "value.optional:color": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/value.color"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "A color as #RRGGBB; null where the engine gives an empty color. null where the engine gives none."
         },
         "value.optional:integer": {
           "anyOf": [

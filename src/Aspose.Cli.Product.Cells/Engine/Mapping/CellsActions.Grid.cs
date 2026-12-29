@@ -25,7 +25,15 @@ internal static partial class CellsActions
                 ["type"] = "object",
                 ["required"] = new JsonArray("column", "order"),
                 ["additionalProperties"] = false,
-                ["properties"] = new JsonObject { ["column"] = new JsonObject { ["type"] = "string" }, ["order"] = new JsonObject { ["type"] = "string" } },
+                ["properties"] = new JsonObject
+                {
+                    ["column"] = new JsonObject { ["type"] = "string" },
+                    ["order"] = new JsonObject
+                    {
+                        ["type"] = "string",
+                        ["enum"] = new JsonArray([.. Enum.GetNames<SortOrder>().Select(static name => (JsonNode)name)]),
+                    },
+                },
             },
         },
         static _ => null,
@@ -255,13 +263,13 @@ internal static partial class CellsActions
         table.Action(new TableAction<Workbook>
         {
             Name = name,
-            Description = $"Cells.{member}(CellArea range). Returns the range's address.",
+            Description = $"Cells.{member}(CellArea range). Returns nothing.",
             Arguments = [Argument.Address("range", CellsTable.RangeKind, "The range.")],
             Run = (_, a, _) =>
             {
                 Aspose.Cells.Range range = a.Get<Aspose.Cells.Range>("range");
                 clear(range.Worksheet.Cells, Area(range));
-                return new ActionResult(null, a.AddressOf("range"));
+                return new ActionResult(null);
             },
         });
 
@@ -272,8 +280,17 @@ internal static partial class CellsActions
         CellArea.CreateCellArea(range.FirstRow, range.FirstColumn, range.FirstRow + range.RowCount - 1, range.FirstColumn + range.ColumnCount - 1);
 
     /// <summary>The workbook an address argument the call finds names its object in: the one file names, opened, or this one.</summary>
-    private static Workbook Source(Workbook w, Arguments a, TableActionContext<Workbook> context) =>
-        a.Has("file") ? context.Open(a.Get<string>("file"), a.Has("passwordEnv") ? a.Get<Secret>("passwordEnv") : null).Document : w;
+    private static Workbook Source(Workbook w, Arguments a, TableActionContext<Workbook> context)
+    {
+        if (!a.Has("file"))
+        {
+            return a.Has("passwordEnv")
+                ? throw TableErrors.InvalidArguments("args.passwordEnv applies only with args.file")
+                : w;
+        }
+
+        return context.Open(a.Get<string>("file"), a.Has("passwordEnv") ? a.Get<Secret>("passwordEnv") : null).Document;
+    }
 
     /// <summary>The worksheet a canonical address starts with, <c>sheet/&lt;name&gt;/…</c>: a worksheet's name holds no slash.</summary>
     private static Worksheet SheetOf(Workbook w, string address)

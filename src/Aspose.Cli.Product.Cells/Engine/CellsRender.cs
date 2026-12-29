@@ -36,6 +36,7 @@ internal static class CellsRender
         {
             ImageType = CellsEngineFormats.Image(request.Output.Format.Id),
             OnePagePerSheet = true,
+            WarningCallback = new CellsWarnings(log),
         };
         if (request.Output.Format.Raster)
         {
@@ -51,6 +52,7 @@ internal static class CellsRender
 
         // A sheet the engine lays out on no page, such as an empty or a hidden one, has no image:
         // the render stops at it before anything is written, whether it was named or not.
+        log.During = "save";
         SheetRender[] renders = [.. sheets.Select(sheet => new SheetRender(sheet, options))];
         for (int i = 0; i < sheets.Length; i++)
         {
@@ -61,7 +63,6 @@ internal static class CellsRender
             }
         }
 
-        log.During = "save";
         IReadOnlyList<PublishedFile> files = session.Outputs.WriteParts(request.Output, request.Directory, request.Input, Labels(sheets), "sheet", "--sheet",
             (index, temp) =>
             {

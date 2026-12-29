@@ -1106,7 +1106,7 @@
               "description": "Worksheet.VisibilityType."
             },
             "tabColor": {
-              "$ref": "#/$defs/value.optional:color",
+              "$ref": "#/$defs/value.color",
               "description": "Worksheet.TabColor; null sets Color.Empty, no tab color."
             },
             "isGridlinesVisible": {
@@ -1860,7 +1860,7 @@
               "description": "SparklineGroup.Type."
             },
             "seriesColor": {
-              "$ref": "#/$defs/value.optional:color",
+              "$ref": "#/$defs/value.color",
               "description": "SparklineGroup.SeriesColor.Color."
             },
             "sparklines": {
@@ -3383,7 +3383,7 @@
         },
         "do.clear_contents": {
           "type": "object",
-          "description": "Cells.ClearContents(CellArea range). Returns the range's address.",
+          "description": "Cells.ClearContents(CellArea range). Returns nothing.",
           "required": [
             "do",
             "args"
@@ -3415,7 +3415,7 @@
         },
         "do.clear_formats": {
           "type": "object",
-          "description": "Cells.ClearFormats(CellArea range). Returns the range's address.",
+          "description": "Cells.ClearFormats(CellArea range). Returns nothing.",
           "required": [
             "do",
             "args"
@@ -3447,7 +3447,7 @@
         },
         "do.clear_range": {
           "type": "object",
-          "description": "Cells.ClearRange(CellArea range). Returns the range's address.",
+          "description": "Cells.ClearRange(CellArea range). Returns nothing.",
           "required": [
             "do",
             "args"
@@ -4960,17 +4960,6 @@
           ],
           "description": "A number; null where the engine gives NaN."
         },
-        "value.optional:color": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/value.color"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "A color as #RRGGBB; null where the engine gives an empty color. null where the engine gives none."
-        },
         "value.range-value": {
           "type": "array",
           "items": {
@@ -5011,7 +5000,12 @@
                 "type": "string"
               },
               "order": {
-                "type": "string"
+                "type": "string",
+                "enum": [
+                  "Ascending",
+                  "Descending",
+                  "Natural"
+                ]
               }
             }
           },

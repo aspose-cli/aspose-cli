@@ -118,6 +118,7 @@ internal static partial class WordsTable
         table.Place(SdtKind, RunKind, Unlisted(Children<StructuredDocumentTag, Run>("run", NodeType.Run, listedWhenNamed: false)));
         table.Place(SdtKind, RowKind, Unlisted(Children<StructuredDocumentTag, WordRow>("row", NodeType.Row, listedWhenNamed: false)));
         table.Place(SdtKind, CellKind, Unlisted(Children<StructuredDocumentTag, Cell>("cell", NodeType.Cell, listedWhenNamed: false)));
+        table.Orders(SdtKind, static owner => Positions(owner));
         table.Adds(SdtKind, ParagraphKind, ParagraphAdder<StructuredDocumentTag>());
         table.Adds(SdtKind, TableKind, TableAdder<StructuredDocumentTag>());
         table.Adds(SdtKind, RunKind, RunAdder<StructuredDocumentTag>());
@@ -455,35 +456,31 @@ internal static partial class WordsTable
         };
 
     /// <summary>
-    /// Where each child sits among its parent's child nodes, by the position of the node that holds
-    /// it there: the engine's collections hold the content of a content control as their own, so a
-    /// paragraph in a content control sits just after the control, before its next sibling. A field
-    /// sits where its FieldStart does. The child nodes are numbered in one pass: CompositeNode.IndexOf
-    /// counts from the first child each time.
+    /// Preorder DFS document-order position of each node under <paramref name="parent"/>, descending
+    /// into transparent content controls so mixed blocks, inline runs/fields, and nested controls
+    /// sort in exact document order. A field sits where its <see cref="Field.Start"/> does.
     /// </summary>
     private static Func<object, int> Positions(CompositeNode parent)
     {
         var positions = new Dictionary<Node, int>(ReferenceEqualityComparer.Instance);
-        for (Node? sibling = parent.FirstChild; sibling is not null; sibling = sibling.NextSibling)
+        Index(parent, positions);
+        return child => child switch
         {
-            positions.Add(sibling, positions.Count);
-        }
-
-        return child =>
-        {
-            Node? node = child switch
-            {
-                Field field => field.Start,
-                Node own => own,
-                _ => null,
-            };
-            Node? holder = node;
-            while (holder is not null && holder.ParentNode != parent)
-            {
-                holder = holder.ParentNode;
-            }
-
-            return holder is null ? int.MaxValue : (2 * positions[holder]) + (holder == node ? 0 : 1);
+            Field field when field.Start is { } start && positions.TryGetValue(start, out int at) => at,
+            Node node when positions.TryGetValue(node, out int at) => at,
+            _ => int.MaxValue,
         };
+
+        static void Index(CompositeNode container, Dictionary<Node, int> positions)
+        {
+            for (Node? child = container.FirstChild; child is not null; child = child.NextSibling)
+            {
+                positions.Add(child, positions.Count);
+                if (child is StructuredDocumentTag sdt)
+                {
+                    Index(sdt, positions);
+                }
+            }
+        }
     }
 }

@@ -1,4 +1,3 @@
-using System.Drawing;
 using Aspose.Cells;
 using Aspose.Cli.Sdk.Tables;
 using Row = Aspose.Cli.Sdk.Tables.Row;
@@ -45,8 +44,8 @@ internal static partial class CellsTable
         Row.Integer<Worksheet>("index", "Worksheet.Index: the sheet's position, from 0; move changes it", static s => s.Index),
         Row.Enum<Worksheet, SheetType>("type", "Worksheet.Type", static s => s.Type),
         Row.Enum<Worksheet, VisibilityType>("visibilityType", "Worksheet.VisibilityType", static s => s.VisibilityType, static (s, v) => s.VisibilityType = v),
-        Row.Of<Worksheet, Color?>("tabColor", ValueKinds.Optional(ValueKinds.Color), "Worksheet.TabColor; null sets Color.Empty, no tab color",
-            static s => s.TabColor, static (s, v) => s.TabColor = v ?? Color.Empty),
+        Row.Color<Worksheet>("tabColor", "Worksheet.TabColor; null sets Color.Empty, no tab color",
+            static s => s.TabColor, static (s, v) => s.TabColor = v),
         Row.Boolean<Worksheet>("isGridlinesVisible", "Worksheet.IsGridlinesVisible", static s => s.IsGridlinesVisible, static (s, v) => s.IsGridlinesVisible = v),
         Row.Boolean<Worksheet>("isRowColumnHeadersVisible", "Worksheet.IsRowColumnHeadersVisible", static s => s.IsRowColumnHeadersVisible, static (s, v) => s.IsRowColumnHeadersVisible = v),
         Row.Integer<Worksheet>("zoom", "Worksheet.Zoom, in percent", static s => s.Zoom, static (s, v) => s.Zoom = v),

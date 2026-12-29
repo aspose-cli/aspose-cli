@@ -30,8 +30,8 @@ internal static partial class WordsTable
         Row.Of<Style, double?>("font.size", ValueKinds.Optional(ValueKinds.Number), "Style.Font.Size, in points", static s => s.Font?.Size, static (s, v) => FontOf(s).Size = Given(v, "font.size")),
         Row.Of<Style, bool?>("font.bold", ValueKinds.Optional(ValueKinds.Boolean), "Style.Font.Bold", static s => s.Font?.Bold, static (s, v) => FontOf(s).Bold = Given(v, "font.bold")),
         Row.Of<Style, bool?>("font.italic", ValueKinds.Optional(ValueKinds.Boolean), "Style.Font.Italic", static s => s.Font?.Italic, static (s, v) => FontOf(s).Italic = Given(v, "font.italic")),
-        Row.Of<Style, System.Drawing.Color?>("font.color", ValueKinds.Optional(ValueKinds.Color), "Style.Font.Color; null for the automatic color, Color.Empty",
-            static s => s.Font is { } font ? font.Color : null, static (s, v) => FontOf(s).Color = v ?? System.Drawing.Color.Empty),
+        Row.Color<Style>("font.color", "Style.Font.Color; null for the automatic color, Color.Empty",
+            static s => s.Font?.Color ?? System.Drawing.Color.Empty, static (s, v) => FontOf(s).Color = v),
         Row.Of<Style, double?>("paragraphFormat.spaceBefore", ValueKinds.Optional(ValueKinds.Number), "Style.ParagraphFormat.SpaceBefore, in points", static s => s.ParagraphFormat?.SpaceBefore, static (s, v) => ParagraphFormatOf(s).SpaceBefore = Given(v, "paragraphFormat.spaceBefore")),
         Row.Of<Style, double?>("paragraphFormat.spaceAfter", ValueKinds.Optional(ValueKinds.Number), "Style.ParagraphFormat.SpaceAfter, in points", static s => s.ParagraphFormat?.SpaceAfter, static (s, v) => ParagraphFormatOf(s).SpaceAfter = Given(v, "paragraphFormat.spaceAfter")),
     };
@@ -65,7 +65,7 @@ internal static partial class WordsTable
     {
         Row.Text<DocumentProperty>("name", "DocumentProperty.Name", static p => p.Name),
         Row.Enum<DocumentProperty, PropertyType>("type", "DocumentProperty.Type", static p => p.Type),
-        Row.Of<DocumentProperty, object>("value", WordsValues.PropertyValue, "DocumentProperty.Value", static p => p.Value, static (p, v) => p.Value = v),
+        Row.Of<DocumentProperty, object>("value", WordsValues.PropertyValue, "DocumentProperty.Value", static p => p.Value, WordsValues.SetPropertyValue),
     };
 
     private static Font FontOf(Style style) => style.Font ?? throw TableErrors.Absent("Style.Font");
@@ -74,5 +74,5 @@ internal static partial class WordsTable
 
     private static T Given<T>(T? value, string row)
         where T : struct =>
-        value ?? throw TableErrors.InvalidArguments($"{row} takes a value; null only reads a style without one");
+        value ?? throw TableErrors.DoesNotFit($"{row} takes a value; null only reads a style without one");
 }

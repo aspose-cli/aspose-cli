@@ -21,19 +21,13 @@ public sealed record WordsConvertRequest
     /// <summary>The password the output opens with, or null.</summary>
     public Secret? EncryptPassword { get; init; }
 
-    /// <summary>How a txt or md input is read, every option stated; null for any other input.</summary>
+    /// <summary>How a txt, md or html input is read, with the options the caller stated; null when none were given.</summary>
     public WordsTextInput? TextInput { get; init; }
-
-    /// <summary>
-    /// The encoding an html input is read in, LoadOptions.Encoding, when <c>--encoding</c> gives
-    /// it; null for any other input and for an html input without it.
-    /// </summary>
-    public Encoding? HtmlEncoding { get; init; }
 }
 
 /// <summary>
-/// How a plain text or Markdown input is read: the options the engine would otherwise guess,
-/// each stated. Markdown takes the encoding only.
+/// How a plain text, Markdown or HTML input is read: the options the caller stated. Plain text
+/// takes every option; Markdown and HTML take the encoding only.
 /// </summary>
 /// <param name="Encoding">LoadOptions.Encoding.</param>
 /// <param name="AutoNumberingDetection">TxtLoadOptions.AutoNumberingDetection of a txt input.</param>
@@ -41,7 +35,7 @@ public sealed record WordsConvertRequest
 /// <param name="DetectHyperlinks">TxtLoadOptions.DetectHyperlinks of a txt input.</param>
 /// <param name="LeadingSpaces">TxtLoadOptions.LeadingSpacesOptions of a txt input, by its member name.</param>
 public sealed record WordsTextInput(
-    Encoding Encoding,
+    Encoding? Encoding,
     bool? AutoNumberingDetection = null,
     bool? DetectNumberingWithWhitespaces = null,
     bool? DetectHyperlinks = null,

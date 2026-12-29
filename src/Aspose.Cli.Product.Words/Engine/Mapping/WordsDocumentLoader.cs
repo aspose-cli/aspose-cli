@@ -29,25 +29,30 @@ internal sealed class WordsDocumentLoader(InputOpening inputs, OutputPipeline ou
 
     /// <summary>Opens a user input in a format edit writes, with the password its options give.</summary>
     internal LoadedDocument Open(string path, Secret? password, EngineWarningLog warnings) =>
-        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
+        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null));
 
     /// <summary>Opens a user input such as a template, with the password <paramref name="password"/> gives.</summary>
     internal LoadedDocument Open(string path, PasswordSource password, EngineWarningLog warnings) =>
-        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null, html: null));
+        inputs.Open(outputs, WordsFormats.Definitions, path, () => OpenCore(path, password, warnings, editable: true, text: null));
 
     /// <summary>
-    /// Opens a user input in any format the engine reads; a text format with <paramref name="text"/>,
-    /// an HTML page in <paramref name="html"/> when it is given.
+    /// Opens a user input in any format the engine reads; a text or HTML format with the options
+    /// <paramref name="text"/> states.
     /// </summary>
-    internal LoadedDocument OpenAny(string path, Secret? password, WordsTextInput? text, System.Text.Encoding? html, EngineWarningLog warnings) =>
-        inputs.OpenForConvert(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text, html));
+    internal LoadedDocument OpenAny(string path, Secret? password, WordsTextInput? text, EngineWarningLog warnings) =>
+        inputs.OpenForConvert(outputs, WordsFormats.Definitions, path, () => OpenCore(path, PasswordSource.Option(password), warnings, editable: false, text));
 
     /// <summary>Opens an output this invocation just saved, to read it back; its size is bounded by publication.</summary>
     internal LoadedDocument Reopen(string path, Secret? password, EngineWarningLog warnings) =>
-        InputOpening.OpenPublished(() => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null, html: null));
+        InputOpening.OpenPublished(() => OpenCore(path, PasswordSource.Option(password), warnings, editable: true, text: null));
 
-    private LoadedDocument OpenCore(string path, PasswordSource password, EngineWarningLog warnings, bool editable, WordsTextInput? text, System.Text.Encoding? html)
+    private LoadedDocument OpenCore(string path, PasswordSource password, EngineWarningLog warnings, bool editable, WordsTextInput? text)
     {
+        if (text?.LeadingSpaces is { } leadingName)
+        {
+            _ = ParseLeadingSpaces(leadingName);
+        }
+
         using FileStream input = Loading.Load(path, password, () => InputFiles.OpenRead(path));
         long size = input.Length;
         FileFormatInfo detected = Loading.Load(path, password, () =>
@@ -70,7 +75,7 @@ internal sealed class WordsDocumentLoader(InputOpening inputs, OutputPipeline ou
             throw CliErrors.FormatUnsupported(Loading.Unreadable(path, $"its content is {id}, which only convert reads"));
         }
 
-        if (WordsFormats.IsText(id) && text is null)
+        if (WordsFormats.IsText(id) && !namedText)
         {
             throw Loading.Unreadable(path, $"the engine reads its content as {id} text, which convert reads only from a .{id} file with the options for it stated");
         }
@@ -84,11 +89,10 @@ internal sealed class WordsDocumentLoader(InputOpening inputs, OutputPipeline ou
         bool loaded = false;
         try
         {
-            // The encoding the caller stated for an html input, set only on a page the engine reads as
-            // html; null is the engine's default, as for every other input.
+            // The encoding the caller stated applies to every text or HTML format the engine sniffs.
             LoadOptions options = WordsFormats.IsText(id)
-                ? TextOptions(path, id, text!)
-                : new LoadOptions { Encoding = WordsFormats.IsHtml(id) ? html : null };
+                ? TextOptions(id, text)
+                : new LoadOptions { Encoding = WordsFormats.IsHtml(id) ? text?.Encoding : null };
             options.LoadFormat = detected.LoadFormat;
             options.Password = password.Password?.Reveal();
             // A stream carries no name: relative links resolve against the file's folder, as a path load does.
@@ -118,32 +122,46 @@ internal sealed class WordsDocumentLoader(InputOpening inputs, OutputPipeline ou
         }
     }
 
-    /// <summary>The engine's load options of a txt or md input, with the values the caller stated.</summary>
-    private static LoadOptions TextOptions(string path, string formatId, WordsTextInput text)
+    /// <summary>The engine's load options of a txt or md input, requiring every option the sniffed format takes.</summary>
+    private static LoadOptions TextOptions(string formatId, WordsTextInput? text)
     {
         if (WordsFormats.IsMarkdown(formatId))
         {
-            return new MarkdownLoadOptions { Encoding = text.Encoding };
+            return text?.Encoding is { } encoding
+                ? new MarkdownLoadOptions { Encoding = encoding }
+                : throw CliErrors.OptionInvalid("--encoding", "a md input is read with it stated: the engine would otherwise detect it");
         }
 
-        if (text.AutoNumberingDetection is not { } numbering || text.DetectNumberingWithWhitespaces is not { } whitespaces
-            || text.DetectHyperlinks is not { } hyperlinks || text.LeadingSpaces is not { } leading)
+        var missing = new List<string>(5);
+        if (text?.Encoding is null) { missing.Add("--encoding"); }
+        if (text?.AutoNumberingDetection is null) { missing.Add("--auto-numbering-detection"); }
+        if (text?.DetectNumberingWithWhitespaces is null) { missing.Add("--detect-numbering-with-whitespaces"); }
+        if (text?.DetectHyperlinks is null) { missing.Add("--detect-hyperlinks"); }
+        if (text?.LeadingSpaces is null) { missing.Add("--leading-spaces"); }
+        if (missing.Count > 0)
         {
-            throw Loading.Unreadable(path, "the engine reads its content as txt text, which convert reads only from a .txt file with the options for it stated");
+            string reason = missing.Count == 1
+                ? "a txt input is read with it stated: the engine would otherwise detect it"
+                : $"a txt input is read with {string.Join(", ", missing)} stated: the engine would otherwise detect them";
+            throw CliErrors.OptionInvalid(missing[0], reason);
         }
 
         return new TxtLoadOptions
         {
-            Encoding = text.Encoding,
-            AutoNumberingDetection = numbering,
-            DetectNumberingWithWhitespaces = whitespaces,
-            DetectHyperlinks = hyperlinks,
-            LeadingSpacesOptions = Enum.TryParse(leading, ignoreCase: false, out TxtLeadingSpacesOptions parsed) && Enum.IsDefined(parsed)
-                && Enum.GetNames<TxtLeadingSpacesOptions>().Contains(leading, StringComparer.Ordinal)
-                ? parsed
-                : throw CliErrors.OptionInvalid("--leading-spaces", $"'{leading}' is no member of TxtLeadingSpacesOptions; it is one of: {string.Join(", ", Enum.GetNames<TxtLeadingSpacesOptions>())}"),
+            Encoding = text!.Encoding!,
+            AutoNumberingDetection = text.AutoNumberingDetection!.Value,
+            DetectNumberingWithWhitespaces = text.DetectNumberingWithWhitespaces!.Value,
+            DetectHyperlinks = text.DetectHyperlinks!.Value,
+            LeadingSpacesOptions = ParseLeadingSpaces(text.LeadingSpaces!),
         };
     }
+
+    /// <summary>Parses a <see cref="TxtLeadingSpacesOptions"/> member name in exact case.</summary>
+    internal static TxtLeadingSpacesOptions ParseLeadingSpaces(string leading) =>
+        Enum.TryParse(leading, ignoreCase: false, out TxtLeadingSpacesOptions parsed) && Enum.IsDefined(parsed)
+        && Enum.GetNames<TxtLeadingSpacesOptions>().Contains(leading, StringComparer.Ordinal)
+            ? parsed
+            : throw CliErrors.OptionInvalid("--leading-spaces", $"'{leading}' is no member of TxtLeadingSpacesOptions; it is one of: {string.Join(", ", Enum.GetNames<TxtLeadingSpacesOptions>())}");
 
     private static LoadFailureKind Classify(Exception exception) => exception switch
     {

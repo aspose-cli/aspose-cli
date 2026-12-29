@@ -317,7 +317,6 @@ internal static partial class WordsActions
         WordRow => "row",
         Cell => "cell",
         Run => "run",
-        StructuredDocumentTag => "sdt",
         _ => throw new InvalidOperationException($"A {node.NodeType} node was cloned, which clone does not take."),
     };
 }

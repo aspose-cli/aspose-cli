@@ -94,26 +94,20 @@ internal static class CellsValues
     }
 
     /// <summary>
-    /// What <see cref="Aspose.Cells.Range.Value"/> gives, as rows: the engine gives one value for a
-    /// range of one cell, and a two-dimensional array otherwise. A date is its serial number in
-    /// the workbook's date system.
+    /// The values of <paramref name="range"/> as rows, reading each populated cell through
+    /// <see cref="Of"/> so date cells keep their exact serial numbers (including Excel's 1900-02-29
+    /// serial 60) without instantiating empty cells.
     /// </summary>
     internal static object?[][] Rows(Aspose.Cells.Range range)
     {
-        bool date1904 = range.Worksheet.Workbook.Settings.Date1904;
-        object? value = range.Value;
-        if (value is not object[,] matrix)
-        {
-            return [[Scalar(value, date1904)]];
-        }
-
-        var rows = new object?[matrix.GetLength(0)][];
+        Aspose.Cells.Cells cells = range.Worksheet.Cells;
+        var rows = new object?[range.RowCount][];
         for (int row = 0; row < rows.Length; row++)
         {
-            rows[row] = new object?[matrix.GetLength(1)];
+            rows[row] = new object?[range.ColumnCount];
             for (int column = 0; column < rows[row].Length; column++)
             {
-                rows[row][column] = Scalar(matrix[row, column], date1904);
+                rows[row][column] = cells.CheckCell(range.FirstRow + row, range.FirstColumn + column) is { } cell ? Of(cell) : null;
             }
         }
 
@@ -171,9 +165,6 @@ internal static class CellsValues
     internal static object? Of(Cell cell) => cell.Type == CellValueType.IsDateTime ? cell.DoubleValue : cell.Value;
 
     private static string Plural(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
-
-    private static object? Scalar(object? value, bool date1904) =>
-        value is DateTime date ? CellsHelper.GetDoubleFromDateTime(date, date1904) : value;
 
     private static JsonNode? Encode(object? value) => value switch
     {

@@ -1,6 +1,7 @@
 using Aspose.Cells;
 using Aspose.Cells.Rendering;
 using Aspose.Cli.Product.Cells.Engine.Mapping;
+using Aspose.Cli.Sdk.Errors;
 using Aspose.Cli.Sdk.IO.Output;
 using Aspose.Cli.Sdk.Licensing;
 using Aspose.Cli.Sdk.Results;
@@ -26,9 +27,16 @@ internal static class CellsConvert
         Workbook workbook = loaded.Workbook;
         string format = request.Output.Format.Id;
         SaveOptions options = CellsEngineFormats.Options(format, log);
+        string[]? selectedSheets = null;
         if (request.Sheets is { } names)
         {
-            int[] sheets = [.. names.Select(name => CellsSheets.Find(workbook, name).Index)];
+            (string Name, Worksheet Sheet)[] matched =
+            [
+                .. names.Select(name => (Name: name, Sheet: CellsSheets.Find(workbook, name)))
+                    .DistinctBy(static item => item.Sheet.Index),
+            ];
+            selectedSheets = [.. matched.Select(static item => item.Name)];
+            int[] sheets = [.. matched.Select(static item => item.Sheet.Index)];
             switch (options)
             {
                 // A delimited text output is the workbook's active sheet.
@@ -81,7 +89,7 @@ internal static class CellsConvert
         {
             Input = FileObjects.Input(request.Input, loaded.FormatId, loaded),
             Outputs = [new CellsConvertOutput(FileObjects.Output(written, request.Output.Format, protection.Encrypted))],
-            Sheets = request.Sheets,
+            Sheets = selectedSheets,
             EngineWarnings = log.Warnings.Count == 0 ? null : log.Warnings,
             License = EnvelopeParts.License(state),
             Warnings = loaded.Warnings.Count == 0 ? null : loaded.Warnings,
@@ -93,7 +101,7 @@ internal static class CellsConvert
 internal static class CellsSheets
 {
     /// <summary>The one sheet whose name is <paramref name="name"/> but for case.</summary>
-    /// <exception cref="Sdk.Errors.CliException"><c>ADDRESS_NOT_FOUND</c> for none, <c>ADDRESS_AMBIGUOUS</c>'s fact for several.</exception>
+    /// <exception cref="CliException"><c>ADDRESS_NOT_FOUND</c> for none, <c>ADDRESS_AMBIGUOUS</c>'s fact for several.</exception>
     internal static Worksheet Find(Workbook workbook, string name)
     {
         Worksheet[] matches = [.. workbook.Worksheets.Where(sheet => string.Equals(sheet.Name, name, StringComparison.OrdinalIgnoreCase))];
@@ -101,7 +109,7 @@ internal static class CellsSheets
         {
             1 => matches[0],
             0 => throw TableErrors.NotFound("sheet", name, [.. workbook.Worksheets.Select(static sheet => sheet.Name)]),
-            _ => throw Sdk.Errors.CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"'{name}' names {matches.Length} sheets: {string.Join(", ", matches.Select(static sheet => $"'{sheet.Name}'"))}"),
+            _ => throw CliErrors.OptionInvalid(CellsOptionNames.Sheet, $"'{name}' names {matches.Length} sheets: {string.Join(", ", matches.Select(static sheet => $"'{sheet.Name}'"))}"),
         };
     }
 }
